@@ -67,42 +67,40 @@ def get_video_keyframes(input_path: str) -> list[float]:
 
 def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], input_path: str = None) -> list[dict]:
     """
-    Phân hoạch segment: 
-    Nếu là iPhone/MOV/HEVC -> Ép Encode toàn bộ đoạn để tránh lỗi xanh màn/mất tiếng.
+    Phân hoạch Smart Cut chuẩn LosslessCut:
+    - Head (Part 1): RE-ENCODE từ `start` đến Keyframe đầu tiên sau `start`.
+    - Tail (Part 2): LOSSLESS COPY từ Keyframe đó đến thẳng `end`.
     """
     if start >= end:
         return []
 
-    # Check điều kiện đặc biệt cho file MOV / HEVC
+    # Kiểm tra file đặc biệt (iPhone / MOV / HEVC)
     if input_path and is_iphone_or_hevc(input_path):
         return [{"type": "encode", "start": start, "end": end}]
 
     if not keyframes:
         return [{"type": "encode", "start": start, "end": end}]
 
-    first_kf_after_start = next((k for k in keyframes if k >= start), None)
+    # Tìm Keyframe đầu tiên NẰM SAU thời điểm start
+    first_kf_after_start = next((k for k in keyframes if k > start), None)
 
+    # Nếu start trùng đúng Keyframe hoặc không có Keyframe nào giữa start và end -> Copy hết hoặc Encode hết
     if first_kf_after_start is None or first_kf_after_start >= end:
-        return [{"type": "encode", "start": start, "end": end}]
-
-    last_kf_before_end = next((k for k in reversed(keyframes) if k <= end), None)
+        # Nếu start đúng ngay điểm Keyframe thì copy 100%
+        if start in keyframes:
+            return [{"type": "copy", "start": start, "end": end}]
+        else:
+            return [{"type": "encode", "start": start, "end": end}]
 
     parts = []
-    current_pos = start
 
-    # Head Re-encode
-    if abs(start - first_kf_after_start) > 0.001:
+    # Part 1: Head Re-encode (Từ start -> Keyframe kế tiếp)
+    if first_kf_after_start > start:
         parts.append({"type": "encode", "start": start, "end": first_kf_after_start})
-        current_pos = first_kf_after_start
 
-    # Body Lossless Copy
-    if last_kf_before_end is not None and last_kf_before_end > current_pos:
-        parts.append({"type": "copy", "start": current_pos, "end": last_kf_before_end})
-        current_pos = last_kf_before_end
-
-    # Tail Re-encode
-    if abs(end - current_pos) > 0.001:
-        parts.append({"type": "encode", "start": current_pos, "end": end})
+    # Part 2: Tail Lossless Copy (Từ Keyframe đó -> hết điểm end)
+    if end > first_kf_after_start:
+        parts.append({"type": "copy", "start": first_kf_after_start, "end": end})
 
     return parts
 
@@ -146,14 +144,14 @@ def encode_subpart(input_path: str, start_sec: float, duration_sec: float, outpu
         FFMPEG_FLAGS.YES,
         FFMPEG_FLAGS.START_TIME, f"{start_sec:.5f}",
         "-i", input_path,
-        # FFMPEG_FLAGS.START_TIME, "0",
+        FFMPEG_FLAGS.START_TIME, "0",
         FFMPEG_FLAGS.DURATION, f"{duration_sec:.5f}",
         FFMPEG_FLAGS.MAP, "0:v:0",
         FFMPEG_FLAGS.MAP, "0:a:0?",
         FFMPEG_COMMANDS.VIDEO_CODEC, VIDEO_CODECS.CPU_H264,
         FFMPEG_COMMANDS.VIDEO_BITRATE, bitrate_str,
         FFMPEG_COMMANDS.AUDIO_CODEC, VIDEO_CODECS.COPY,
-        # FFMPEG_COMMANDS.PROFILE, FFMPEG_CONFIGS["PROFILE_VAL"],
+        FFMPEG_COMMANDS.PROFILE, FFMPEG_CONFIGS["PROFILE_VAL"],
         FFMPEG_FLAGS.IGNORE_UNKNOWN
     ]
 

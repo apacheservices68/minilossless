@@ -133,6 +133,15 @@ class CropVideoTab(QWidget):
         self.right_layout.process_button.setEnabled(False)
         self.right_layout.process_button.setText("Processing...")
 
+        # 100626 stop worker safety
+        if self.crop_worker is not None:
+            if self.crop_worker.isRunning():
+                self.crop_worker.cancel() 
+                if not self.crop_worker.wait(1000):
+                    self.crop_worker.terminate()
+                    self.crop_worker.wait()
+            self.crop_worker = None
+
         # 5. Khởi tạo và chạy Worker
         self.crop_worker = CropWorker(
             input_path=self.current_video_path,
@@ -241,6 +250,11 @@ class CropVideoTab(QWidget):
 
 
     def set_video_path_only(self, file_path):
+        # 100626 stop worker safety
+        if self.crop_worker and self.crop_worker.isRunning():
+            self.crop_worker.cancel()
+            self.crop_worker.wait()
+            self.crop_worker = None
         self.current_video_path = file_path
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path(file_path)
@@ -286,7 +300,10 @@ class CropVideoTab(QWidget):
     def reset_ui(self):
         if self.crop_worker and self.crop_worker.isRunning():
             self.crop_worker.cancel()
-            self.crop_worker.wait()
+            # 100626 stop worker safety
+            if not self.crop_worker.wait(1000): 
+                self.crop_worker.terminate()
+                self.crop_worker.wait()
             self.crop_worker = None
         # self.video_path = None
         self.current_video_path = None
