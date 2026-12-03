@@ -1,6 +1,6 @@
 import os
-from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QLabel, QPushButton, QFileDialog
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QLabel, QPushButton, QFileDialog, QSizePolicy
+from PyQt6.QtCore import Qt, pyqtSignal
 
 class VideoSourceWidget(QWidget):
     # Signal phát ra đường dẫn file video khi người dùng chọn xong file
@@ -19,7 +19,13 @@ class VideoSourceWidget(QWidget):
         file_layout = QHBoxLayout()
 
         self.lbl_video_path = QLabel("No video selected. Click 'Open Video' to select one.")
-        self.lbl_video_path.setWordWrap(True)
+        # Cố định chiều cao 2 dòng, phần tên/đường dẫn dư ra bị cắt (overflow hidden)
+        # để không đẩy video player xuống che mất control bar
+        self.lbl_video_path.setTextFormat(Qt.TextFormat.PlainText)
+        self.lbl_video_path.ensurePolished()
+        self.lbl_video_path.setFixedHeight(self.lbl_video_path.fontMetrics().lineSpacing() * 2 + 4)
+        # Ignored: độ dài text không làm giãn chiều ngang của layout
+        self.lbl_video_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
 
         self.btn_open = QPushButton("Open Video")
         self.btn_open.setObjectName("btn_open")
@@ -30,6 +36,7 @@ class VideoSourceWidget(QWidget):
         file_group.setLayout(file_layout)
 
         main_layout.addWidget(file_group)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
     def open_video_dialog(self):
         file_path, _ = QFileDialog.getOpenFileName(
@@ -47,8 +54,10 @@ class VideoSourceWidget(QWidget):
         if path:
             filename = os.path.basename(path)
             self.lbl_video_path.setText(f"Selected: {filename}\nFull Path: {path}")
+            self.lbl_video_path.setToolTip(path)
         else:
             self.lbl_video_path.setText("No video selected. Click 'Open Video' to select one.")
+            self.lbl_video_path.setToolTip("")
 
     def get_video_path(self) -> str:
         """Lấy đường dẫn video hiện tại"""
