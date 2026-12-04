@@ -4,12 +4,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QKeySequence, QShortcut
 
-# Keyboard seeking
-SEEK_STEP_MS = 5_000
-KEY_SEEK_BACKWARD = QKeySequence(Qt.Key.Key_Left)
-KEY_SEEK_FORWARD = QKeySequence(Qt.Key.Key_Right)
+from app.core.control import KeyboardSeekController
 
 class VideoPlayerWidget(QWidget):
     def __init__(self, main_window=None, parent=None):
@@ -17,7 +13,7 @@ class VideoPlayerWidget(QWidget):
         self.main_window = main_window
         self.is_slider_moving = False
         self.init_ui()
-        self._init_shortcuts()
+        self.seek_controller = KeyboardSeekController(self.player, self)
 
     def init_ui(self):
         player_group = QGroupBox("Video Player")
@@ -84,31 +80,6 @@ class VideoPlayerWidget(QWidget):
         # Connect signals
         self.btn_mute.toggled.connect(self.on_mute_toggled)
         self.slider_volume.valueChanged.connect(self.on_volume_changed)
-
-    def _init_shortcuts(self):
-        """Bind the seek keys. Only a player that is currently visible reacts."""
-        bindings = (
-            (KEY_SEEK_BACKWARD, self.seek_backward),
-            (KEY_SEEK_FORWARD, self.seek_forward),
-        )
-        for key_sequence, handler in bindings:
-            shortcut = QShortcut(key_sequence, self)
-            shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
-            shortcut.activated.connect(handler)
-
-    def seek_backward(self):
-        self.seek_by(-SEEK_STEP_MS)
-
-    def seek_forward(self):
-        self.seek_by(SEEK_STEP_MS)
-
-    def seek_by(self, offset_ms):
-        """Move the playback position by offset_ms, clamped to the media length."""
-        duration = self.player.duration()
-        if duration <= 0:
-            return
-        target = self.player.position() + offset_ms
-        self.player.setPosition(max(0, min(target, duration)))
 
     def on_mute_toggled(self, is_muted):
         self.audio_output.setMuted(is_muted)

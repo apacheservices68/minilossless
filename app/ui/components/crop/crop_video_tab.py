@@ -171,7 +171,10 @@ class CropVideoTab(QWidget):
         else:
             self.log_message.emit(f"ERROR: Crop process failed: {result_message}")
         
-        self.crop_worker = None
+        # Signal được phát từ trong run(): phải chờ thread thoát hẳn rồi mới bỏ tham chiếu
+        if self.crop_worker is not None:
+            self.crop_worker.wait()
+            self.crop_worker = None
 
     def reset_crop_to_default(self):
         # Lấy độ phân giải video thực tế từ overlay_widget

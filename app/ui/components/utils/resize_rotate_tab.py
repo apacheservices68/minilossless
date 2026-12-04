@@ -138,6 +138,8 @@ class ResizeRotateTab(QWidget):
             self.log_message.emit(f"Process failed: {result_msg}")
         # An toàn bộ nhớ: Lịch dọn dẹp QThread đúng chuẩn C++ Qt
         if self.worker:
+            # Signal được phát từ trong run(): phải chờ thread thoát hẳn rồi mới bỏ tham chiếu
+            self.worker.wait()
             self.worker.deleteLater()
             self.worker = None
 

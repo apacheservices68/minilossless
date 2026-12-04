@@ -21,6 +21,12 @@ DEFAULT_ROTATION = 0
 DEFAULT_FACE_BLUR_STRENGTH = 15
 DEFAULT_BG_BLUR_STRENGTH = 101
 
+# Keyboard seeking
+class KEYBOARD_SEEK:
+    STEP_MS = 5_000
+    KEY_BACKWARD = "Left"
+    KEY_FORWARD = "Right"
+
 # FFmpeg constants
 class VIDEO_CODECS:
     CPU_H264 = "libx264"

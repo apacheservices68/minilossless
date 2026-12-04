@@ -8,7 +8,6 @@ import numpy as np
 import ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 
-from app.core.constants import BASE_DIR
 from app.core.helpers import get_origin_bitrate, my_round
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
@@ -24,6 +23,13 @@ from app.core.ffmpeg_config import (
 from app.services.exact_cut_service import exact_cut as exact_cut_video
 from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
+
+
+def _make_temp_png() -> str:
+    """Tạo file PNG tạm riêng cho mỗi task, để nhiều app chạy song song không ghi đè nhau."""
+    fd, path = tempfile.mkstemp(prefix="lossless_wm_", suffix=".png")
+    os.close(fd)
+    return path
 
 
 def get_video_info(input_path: str) -> dict:
@@ -213,7 +219,7 @@ def create_text_watermark_image(text: str, output_image_path: str) -> None:
 
 def watermark_video(input_path: str, output_path: str, text: str, position: str) -> bool:
     """Add a text watermark to video using Pillow-generated image and FFmpeg overlay."""
-    temp_watermark = "temp_watermark.png"
+    temp_watermark = _make_temp_png()
     
     try:
         create_text_watermark_image(text, temp_watermark)
@@ -273,7 +279,7 @@ def process_video_ai(
                 except Exception:
                     pass
 
-    temp_watermark_path = os.path.join(BASE_DIR, "temp_wm.png")
+    temp_watermark_path = _make_temp_png()
     
     detector = get_face_detector() if face_blur_enabled else None
     segmenter = get_selfie_segmenter() if bg_blur_enabled else None
@@ -281,6 +287,7 @@ def process_video_ai(
 
     cap = cv2.VideoCapture(input_video_path)
     if not cap.isOpened():
+        os.remove(temp_watermark_path)
         err_msg = f"Cannot open input video: {input_video_path}"
         if signals:
             signals.finished.emit(False, err_msg)
@@ -309,13 +316,13 @@ def process_video_ai(
     pipe_error_msg = None
     
     try:
-        if texts:
-            from app.services.ai_processor import create_advanced_watermark_image
-            create_advanced_watermark_image(
-                width, height, texts, temp_watermark_path, 
-                preview_width=preview_width, 
-                preview_height=preview_height
-            )
+        # Luôn tạo overlay (trong suốt nếu không có text) vì lệnh FFmpeg luôn cần input này
+        from app.services.ai_processor import create_advanced_watermark_image
+        create_advanced_watermark_image(
+            width, height, texts, temp_watermark_path, 
+            preview_width=preview_width, 
+            preview_height=preview_height
+        )
 
         bitrate_origin = get_origin_bitrate(input_video_path)
         
@@ -454,6 +461,14 @@ def process_video_ai(
             except Exception as e:
                 print(f"Error closing segmenter: {e}")
             segmenter = None
+
+        if not temp_log_file.closed:
+            temp_log_file.close()
+        for path in (temp_watermark_path, log_path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
 
         # Thu gom rác Python ngay lập tức
         import gc
