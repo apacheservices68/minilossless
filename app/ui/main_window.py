@@ -43,10 +43,16 @@ from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.components.track_control_widget import TrackControlWidget
 from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
+from app.ui.components.icon_button import IconButton
 
 from app.core.config_manager import save_project_state
 from app.core.config_manager import load_project_state
 from app.core.config_manager import reset_workspace
+
+RIGHT_COLUMN_WIDTH = 440
+LOG_BOTTOM_MAX_HEIGHT = 150
+QWIDGETSIZE_MAX = 16777215  # giá trị mặc định "không giới hạn" của Qt
+
 
 class BasicCutTab(QWidget):
     def __init__(self, main_window):
@@ -59,24 +65,32 @@ class BasicCutTab(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
 
+        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
         left_layout = QVBoxLayout()
-        main_layout.addLayout(left_layout, 3)
+        main_layout.addLayout(left_layout, 1)
 
-        self.video_source_widget = VideoSourceWidget(self)
+        # Hàng trên gồm 3 block: nguồn video | chụp frame | tracks
+        top_layout = QHBoxLayout()
+        left_layout.addLayout(top_layout)
+
+        self.video_source_widget = VideoSourceWidget(self, compact=True)
         self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
-        left_layout.addWidget(self.video_source_widget)
-
-        self.track_control_widget = TrackControlWidget(self)
-        left_layout.addWidget(self.track_control_widget)
-
-        self.video_player_widget = VideoPlayerWidget(self)
-        left_layout.addWidget(self.video_player_widget)
+        top_layout.addWidget(self.video_source_widget, 1)
 
         self.snapshot_widget = SnapshotWidget(self)
-        left_layout.addWidget(self.snapshot_widget)
+        top_layout.addWidget(self.snapshot_widget, 1)
 
-        right_layout = QVBoxLayout()
-        main_layout.addLayout(right_layout, 2)
+        self.track_control_widget = TrackControlWidget(self)
+        top_layout.addWidget(self.track_control_widget)
+
+        self.video_player_widget = VideoPlayerWidget(self, compact=True)
+        left_layout.addWidget(self.video_player_widget, 1)
+
+        right_column = QWidget()
+        right_column.setFixedWidth(RIGHT_COLUMN_WIDTH)
+        right_layout = QVBoxLayout(right_column)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.addWidget(right_column)
 
         self.segments_widget = SegmentsWidget(self)
         right_layout.addWidget(self.segments_widget)
@@ -94,7 +108,7 @@ class BasicCutTab(QWidget):
         for name, value in WATERMARK_POSITIONS.items():
             # Added on 08132026: [VI] Them item vao combobox / [EN] Add item to combobox
             self.cb_position.addItem(value["label"], userData=name)
-        btn_watermark = QPushButton("Watermark Video")
+        btn_watermark = IconButton("💧 Watermark", "Watermark Video")
         btn_watermark.clicked.connect(self.watermark_video_action)
         watermark_sub_layout.addRow("Text:", self.txt_watermark)
         watermark_sub_layout.addRow("Pos:", self.cb_position)
@@ -106,20 +120,23 @@ class BasicCutTab(QWidget):
 
         watermark_sub_layout.addRow(btn_watermark)
         watermark_sub.setLayout(watermark_sub_layout)
-        adv_tools_layout.addWidget(watermark_sub)
+        adv_tools_layout.addWidget(watermark_sub, 1)
 
-        merge_sub = QGroupBox("Merge (No Re-encode)")
+        merge_sub = QGroupBox("Merge")
         merge_sub_layout = QVBoxLayout()
-        btn_merge = QPushButton("Merge Videos...")
+        btn_merge = IconButton("🔗", "Merge Videos... (No Re-encode, same format)")
         btn_merge.clicked.connect(self.merge_videos_action)
-        merge_sub_layout.addWidget(QLabel("Merge videos of same format."))
         merge_sub_layout.addWidget(btn_merge)
         merge_sub.setLayout(merge_sub_layout)
         adv_tools_layout.addWidget(merge_sub)
 
         adv_tools_group.setLayout(adv_tools_layout)
         right_layout.addWidget(adv_tools_group)
-        
+
+        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        self.log_slot = QVBoxLayout()
+        right_layout.addLayout(self.log_slot, 1)
+
         self.connect_signals()
 
     def connect_signals(self):
@@ -572,7 +589,7 @@ class BasicCutTab(QWidget):
         
         enabled_tracks = sum(1 for t in self.track_control_widget.tracks if t.get("enabled", True))
 
-        self.track_control_widget.btn_tracks_status.setText(f"Tracks ({enabled_tracks}/{total_tracks})")
+        self.track_control_widget.set_track_count(enabled_tracks, total_tracks)
 
     def show_tracks_dialog(self):
         if not self.track_control_widget.tracks:
@@ -639,6 +656,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.selected_video_path = ""
+        self._is_loading_project = False
         self.init_ui()
 
     def init_ui(self):
@@ -677,10 +695,22 @@ class MainWindow(QMainWindow):
         log_layout = QVBoxLayout()
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
-        self.log_output.setMaximumHeight(150)
+        self.log_output.setMinimumHeight(60)
         log_layout.addWidget(self.log_output)
         log_group.setLayout(log_layout)
-        main_layout.addWidget(log_group)
+        self.log_group = log_group
+
+        self.tabs.currentChanged.connect(self.place_log_console)
+        self.place_log_console()
+
+    def place_log_console(self, *_):
+        """Tab Basic Cut: console nằm ở cột phải; tab khác: nằm dưới cùng cửa sổ."""
+        if self.tabs.currentWidget() == self.basic_tab:
+            self.log_output.setMaximumHeight(QWIDGETSIZE_MAX)
+            self.basic_tab.log_slot.addWidget(self.log_group)
+        else:
+            self.log_output.setMaximumHeight(LOG_BOTTOM_MAX_HEIGHT)
+            self.centralWidget().layout().addWidget(self.log_group)
 
     def set_active_video(self, video_path):
         # Step 1: Reset workspace first to ensure a clean state.
@@ -708,10 +738,18 @@ class MainWindow(QMainWindow):
         self.log("Workspace reset. Closing player and clearing state.")
 
     def save_project_state(self):
+        # Đang nạp JSON lên UI: các widget phát signal auto-save, nhưng chưa có gì để lưu
+        # (lưu lúc này còn có thể ghi đè phần chưa kịp khôi phục)
+        if self._is_loading_project:
+            return
         save_project_state(self)
 
     def load_project_state(self, video_path):
-        load_project_state(self, video_path)
+        self._is_loading_project = True
+        try:
+            load_project_state(self, video_path)
+        finally:
+            self._is_loading_project = False
 
     def log(self, message: str):
         self.log_output.append(message)

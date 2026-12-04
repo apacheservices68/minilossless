@@ -2,12 +2,15 @@ import os
 from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QLabel, QPushButton, QFileDialog, QSizePolicy
 from PyQt6.QtCore import Qt, pyqtSignal
 
+from app.ui.components.icon_button import IconButton
+
 class VideoSourceWidget(QWidget):
     # Signal phát ra đường dẫn file video khi người dùng chọn xong file
     file_selected = pyqtSignal(str)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, compact=False):
         super().__init__(parent)
+        self.compact = compact
         self.selected_file = ""
         self.init_ui()
 
@@ -27,7 +30,10 @@ class VideoSourceWidget(QWidget):
         # Ignored: độ dài text không làm giãn chiều ngang của layout
         self.lbl_video_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
 
-        self.btn_open = QPushButton("Open Video")
+        if self.compact:
+            self.btn_open = IconButton("📂", "Open Video")
+        else:
+            self.btn_open = QPushButton("Open Video")
         self.btn_open.setObjectName("btn_open")
         self.btn_open.clicked.connect(self.open_video_dialog)
 

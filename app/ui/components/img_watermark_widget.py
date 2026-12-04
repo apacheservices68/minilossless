@@ -1,7 +1,8 @@
 # Added on 08132026: [VI] Import cac thu vien can thiet / [EN] Import necessary libraries
 from PyQt6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QCheckBox, QLineEdit, QPushButton, QFileDialog, QLabel
+    QWidget, QHBoxLayout, QVBoxLayout, QCheckBox, QLineEdit, QFileDialog, QLabel
 )
+from app.ui.components.icon_button import IconButton
 
 # Added on 08132026: [VI] Dinh nghia widget cho watermark hinh anh / [EN] Define the image watermark widget
 class ImgWatermarkWidget(QWidget):
@@ -41,7 +42,7 @@ class ImgWatermarkWidget(QWidget):
         file_picker_layout.addWidget(self.txt_image_path)
 
         # Added on 08132026: [VI] Tao nut "Browse..." / [EN] Create "Browse..." button
-        btn_browse = QPushButton("Browse...")
+        btn_browse = IconButton("📂", "Browse...")
         # Added on 08132026: [VI] Ket noi su kien click / [EN] Connect click signal
         btn_browse.clicked.connect(self.browse_image)
         # Added on 08132026: [VI] Them vao layout / [EN] Add to layout

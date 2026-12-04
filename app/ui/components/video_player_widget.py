@@ -7,11 +7,13 @@ from PyQt6.QtCore import Qt, QUrl
 
 from app.core.control import KeyboardSeekController
 from app.ui.utils import show_first_frame
+from app.ui.components.icon_button import IconButton
 
 class VideoPlayerWidget(QWidget):
-    def __init__(self, main_window=None, parent=None):
+    def __init__(self, main_window=None, parent=None, compact=False):
         super().__init__()
         self.main_window = main_window
+        self.compact = compact
         self.is_slider_moving = False
         self.init_ui()
         self.seek_controller = KeyboardSeekController(self.player, self)
@@ -43,11 +45,21 @@ class VideoPlayerWidget(QWidget):
         player_layout.addLayout(timeline_layout)
 
         controls_layout = QHBoxLayout()
-        self.btn_play_pause = QPushButton("Play")
-        self.btn_set_start = QPushButton("Set Start [")
-        self.btn_set_end = QPushButton("Set End ]")
-        self.btn_prev_seg = QPushButton("< Prev Segment")
-        self.btn_next_seg = QPushButton("Next Segment >")
+        if self.compact:
+            self.btn_play_pause = IconButton("Play", states={
+                "Play": ("▶️", "Play (Space)"),
+                "Pause": ("⏸️", "Pause (Space)"),
+            })
+            self.btn_set_start = IconButton("🟢[", "Set Start [")
+            self.btn_set_end = IconButton("]🔴", "Set End ]")
+            self.btn_prev_seg = IconButton("⏮️", "Previous Segment")
+            self.btn_next_seg = IconButton("⏭️", "Next Segment")
+        else:
+            self.btn_play_pause = QPushButton("Play")
+            self.btn_set_start = QPushButton("Set Start [")
+            self.btn_set_end = QPushButton("Set End ]")
+            self.btn_prev_seg = QPushButton("< Prev Segment")
+            self.btn_next_seg = QPushButton("Next Segment >")
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setFixedWidth(28)
 
@@ -74,7 +86,14 @@ class VideoPlayerWidget(QWidget):
         player_layout.addLayout(controls_layout)
         player_group.setLayout(player_layout)
 
+        if self.compact:
+            self.btn_mute.setToolTip("Mute / Unmute")
+            self.slider_volume.setToolTip("Volume")
+            self.btn_help_close.setToolTip("Help")
+
         main_layout = QVBoxLayout(self)
+        if self.compact:
+            main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.addWidget(player_group)
         self.setLayout(main_layout)
 

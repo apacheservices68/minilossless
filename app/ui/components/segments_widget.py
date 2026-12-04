@@ -1,8 +1,10 @@
 # app/ui/components/segments_widget.py
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QTableWidget, QLineEdit, 
-    QPushButton, QComboBox, QCheckBox, QLabel, QAbstractItemView
+    QComboBox, QCheckBox, QLabel, QAbstractItemView, QHeaderView
 )
+
+from app.ui.components.icon_button import IconButton
 
 class SegmentsWidget(QWidget):
     def __init__(self, main_window):
@@ -20,6 +22,13 @@ class SegmentsWidget(QWidget):
         self.table_segments.setHorizontalHeaderLabels(["Index", "Start", "End", "Duration"])
         self.table_segments.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_segments.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        # Số thứ tự đã có ở cột Index; các cột còn lại chia đều để vừa cột hẹp
+        self.table_segments.verticalHeader().setVisible(False)
+        header = self.table_segments.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.table_segments.setMinimumHeight(100)
+        self.table_segments.setMaximumHeight(180)
         segments_layout.addWidget(self.table_segments)
 
         manual_layout = QHBoxLayout()
@@ -35,9 +44,9 @@ class SegmentsWidget(QWidget):
         segments_layout.addLayout(manual_layout)
 
         actions_layout = QHBoxLayout()
-        self.btn_add_seg = QPushButton("Add Segment")
-        self.btn_update_seg = QPushButton("Update Selected")
-        self.btn_delete_seg = QPushButton("Delete Selected")
+        self.btn_add_seg = IconButton("➕", "Add Segment")
+        self.btn_update_seg = IconButton("✏️", "Update Selected")
+        self.btn_delete_seg = IconButton("🗑️", "Delete Selected")
 
         actions_layout.addWidget(self.btn_add_seg)
         actions_layout.addWidget(self.btn_update_seg)
@@ -45,13 +54,13 @@ class SegmentsWidget(QWidget):
         segments_layout.addLayout(actions_layout)
 
         export_layout = QHBoxLayout()
-        self.btn_export = QPushButton("⚡ Export Segments (Lossless)")
+        self.btn_export = IconButton("⚡ Export", "Export Segments (Lossless)")
         self.btn_export.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
         self.cb_export_mode = QComboBox()
         self.cb_export_mode.addItem("Separate files", "separate")
         self.cb_export_mode.addItem("Merge & Separate", "merge")
 
-        export_layout.addWidget(self.btn_export)
+        export_layout.addWidget(self.btn_export, 1)
         export_layout.addWidget(self.cb_export_mode)
         segments_layout.addLayout(export_layout)
 
@@ -68,6 +77,7 @@ class SegmentsWidget(QWidget):
         segments_group.setLayout(segments_layout)
 
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.addWidget(segments_group)
         self.setLayout(main_layout)
 
