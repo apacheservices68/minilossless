@@ -1,7 +1,9 @@
 from PyQt6.QtWidgets import (
-    QGroupBox, QVBoxLayout, QComboBox, QPushButton, QHBoxLayout
+    QGroupBox, QVBoxLayout, QComboBox
 )
 from PyQt6.QtCore import pyqtSignal
+
+from app.ui.components.icon_button import IconButton, action_row
 
 class RightRotateBlockWidget(QGroupBox):
     """
@@ -27,13 +29,10 @@ class RightRotateBlockWidget(QGroupBox):
         ])
         layout.addWidget(self.rotate_options_dropdown)
 
-        buttons_layout = QHBoxLayout()
-        self.preview_button = QPushButton("Preview Rotate")
-        self.apply_button = QPushButton("Apply Rotate")
-        buttons_layout.addWidget(self.preview_button)
-        buttons_layout.addWidget(self.apply_button)
+        self.preview_button = IconButton("👁️", "Preview Rotate")
+        self.apply_button = IconButton("🔄", "Apply Rotate")
 
-        layout.addLayout(buttons_layout)
+        layout.addLayout(action_row(self.preview_button, self.apply_button))
         self.setLayout(layout)
 
     def connect_signals(self):

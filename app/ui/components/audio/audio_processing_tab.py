@@ -1,14 +1,16 @@
 
 import os
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QSplitter, QFileDialog
-from PyQt6.QtCore import Qt, pyqtSignal, QUrl
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog
+from PyQt6.QtCore import pyqtSignal, QUrl
 
+from app.core.constants import UI_LAYOUT
 from app.services.audio_worker import AudioWorker
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
-    handle_player_position_changed, handle_player_duration_changed
+    handle_player_position_changed, handle_player_duration_changed,
+    show_close_video_help
 )
 
 from app.ui.components.audio.player_segment_widget import PlayerSegmentWidget
@@ -28,39 +30,36 @@ class AudioProcessingTab(QWidget):
         # Main layout
         main_layout = QHBoxLayout(self)
 
-        # Left side container
-        left_container = QWidget()
-        left_layout = QVBoxLayout(left_container)
-        left_layout.setContentsMargins(0, 0, 0, 0)
+        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        left_layout = QVBoxLayout()
+        main_layout.addLayout(left_layout, 1)
 
         # 1. Khởi tạo VideoSourceWidget
-        self.video_source_widget = VideoSourceWidget(self)
+        self.video_source_widget = VideoSourceWidget(self, compact=True, single_line=True)
         if hasattr(self.main_window, 'set_active_video'):
             self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
-
-        # Left side: Player and Segment Manager
-        self.left_widget = PlayerSegmentWidget()
-
         left_layout.addWidget(self.video_source_widget)
-        left_layout.addWidget(self.left_widget)        
 
-        # Right side: Controls and Export
-        right_widget = QWidget()
-        right_layout = QVBoxLayout(right_widget)
+        self.left_widget = PlayerSegmentWidget()
+        left_layout.addWidget(self.left_widget, 1)
 
-        self.mute_controls = MuteControlWidget()
+        # Cột phải: segments | mute controls | log console
+        right_column = QWidget()
+        right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
+        right_layout = QVBoxLayout(right_column)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.addWidget(right_column)
+
         self.segment_manager = SegmentManagerWidget()
         right_layout.addWidget(self.segment_manager)
+
+        self.mute_controls = MuteControlWidget()
         right_layout.addWidget(self.mute_controls)
-        right_layout.addStretch()
 
-        # Splitter to make layout adjustable
-        splitter = QSplitter(Qt.Orientation.Horizontal)
-        splitter.addWidget(left_container)
-        splitter.addWidget(right_widget)
-        splitter.setSizes([700, 300]) # Initial size distribution
+        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        self.log_slot = QVBoxLayout()
+        right_layout.addLayout(self.log_slot, 1)
 
-        main_layout.addWidget(splitter)
         self.connect_signals()
 
     def connect_signals(self):
@@ -74,6 +73,7 @@ class AudioProcessingTab(QWidget):
         video_player.slider_timeline.sliderMoved.connect(self.on_slider_moved)
         
         video_player.btn_play_pause.clicked.connect(self.toggle_play_pause)
+        video_player.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
         self.mute_controls.export_button.clicked.connect(self.start_export)
         
         # Connect segment controls
@@ -143,7 +143,7 @@ class AudioProcessingTab(QWidget):
         self.log_message.emit("Export finished.")
         # Mở lại nút bấm
         self.mute_controls.export_button.setEnabled(True)
-        self.mute_controls.export_button.setText("🚀 Run Export Process")
+        self.mute_controls.export_button.setText("🚀 Export")
 
         if success:
             self.log_message.emit(f"SUCCESS: Smart mute video saved to: {result_message}")

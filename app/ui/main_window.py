@@ -45,13 +45,10 @@ from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
 from app.ui.components.icon_button import IconButton
 
+from app.core.constants import UI_LAYOUT
 from app.core.config_manager import save_project_state
 from app.core.config_manager import load_project_state
 from app.core.config_manager import reset_workspace
-
-RIGHT_COLUMN_WIDTH = 440
-LOG_BOTTOM_MAX_HEIGHT = 150
-QWIDGETSIZE_MAX = 16777215  # giá trị mặc định "không giới hạn" của Qt
 
 
 class BasicCutTab(QWidget):
@@ -87,7 +84,7 @@ class BasicCutTab(QWidget):
         left_layout.addWidget(self.video_player_widget, 1)
 
         right_column = QWidget()
-        right_column.setFixedWidth(RIGHT_COLUMN_WIDTH)
+        right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
         right_layout = QVBoxLayout(right_column)
         right_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.addWidget(right_column)
@@ -704,13 +701,8 @@ class MainWindow(QMainWindow):
         self.place_log_console()
 
     def place_log_console(self, *_):
-        """Tab Basic Cut: console nằm ở cột phải; tab khác: nằm dưới cùng cửa sổ."""
-        if self.tabs.currentWidget() == self.basic_tab:
-            self.log_output.setMaximumHeight(QWIDGETSIZE_MAX)
-            self.basic_tab.log_slot.addWidget(self.log_group)
-        else:
-            self.log_output.setMaximumHeight(LOG_BOTTOM_MAX_HEIGHT)
-            self.centralWidget().layout().addWidget(self.log_group)
+        """Chuyển console vào cột phải của tab đang mở."""
+        self.tabs.currentWidget().log_slot.addWidget(self.log_group)
 
     def set_active_video(self, video_path):
         # Step 1: Reset workspace first to ensure a clean state.
@@ -761,15 +753,23 @@ class MainWindow(QMainWindow):
             self.close_video()
             return
 
-        if self.tabs.currentWidget() == self.basic_tab:
+        # Phím tắt đặt điểm cắt / play cho các tab có segment
+        segment_actions = {
+            self.basic_tab: (self.basic_tab.set_start_to_current, self.basic_tab.set_end_to_current,
+                             self.basic_tab.toggle_play_pause),
+            self.audio_tab: (self.audio_tab.set_segment_start, self.audio_tab.set_segment_end,
+                             self.audio_tab.toggle_play_pause),
+        }
+        actions = segment_actions.get(self.tabs.currentWidget())
+        if actions:
+            set_start, set_end, play_pause = actions
             if event.key() == Qt.Key.Key_BracketLeft:
-                self.basic_tab.set_start_to_current()
+                set_start()
             elif event.key() == Qt.Key.Key_BracketRight:
-                self.basic_tab.set_end_to_current()
+                set_end()
             elif event.key() == Qt.Key.Key_Space:
-                focused = self.focusWidget()
-                if not isinstance(focused, QLineEdit):
-                    self.basic_tab.toggle_play_pause()
+                if not isinstance(self.focusWidget(), QLineEdit):
+                    play_pause()
             else:
                 super().keyPressEvent(event)
         else:

@@ -1,9 +1,11 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLineEdit,
+    QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
     QSlider, QSpinBox, QListWidget, QGroupBox,
     QFormLayout, QMessageBox
 )
 from PyQt6.QtCore import Qt, pyqtSignal
+
+from app.ui.components.icon_button import IconButton, icon_label
 
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
@@ -17,6 +19,7 @@ class TextOverlayEditorWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         
         text_group = QGroupBox("Canva-Style Multi-Text Overlays")
         text_layout = QVBoxLayout()
@@ -40,22 +43,24 @@ class TextOverlayEditorWidget(QWidget):
         self.slider_opacity.setValue(100)
         self.slider_opacity.valueChanged.connect(self.on_properties_changed)
         
-        edit_form.addRow("Text Content:", self.txt_overlay_text)
-        edit_form.addRow("Font Size (px):", self.spin_font_size)
-        edit_form.addRow("Rotation Angle (°):", self.slider_rotation)
-        edit_form.addRow("Opacity (%):", self.slider_opacity)
+        edit_form.addRow(icon_label("🔤", "Text Content", self.txt_overlay_text), self.txt_overlay_text)
+        edit_form.addRow(icon_label("🔠", "Font Size (px)", self.spin_font_size), self.spin_font_size)
+        edit_form.addRow(icon_label("🔄", "Rotation Angle (°)", self.slider_rotation), self.slider_rotation)
+        edit_form.addRow(icon_label("💧", "Opacity (%)", self.slider_opacity), self.slider_opacity)
         text_layout.addLayout(edit_form)
         
         self.list_overlays = QListWidget()
         self.list_overlays.currentRowChanged.connect(self.selection_changed.emit)
+        self.list_overlays.setMinimumHeight(48)
+        self.list_overlays.setMaximumHeight(110)
         text_layout.addWidget(self.list_overlays)
         
         buttons_layout = QHBoxLayout()
-        btn_add_text = QPushButton("Add New Text Overlay")
+        btn_add_text = IconButton("➕", "Add New Text Overlay")
         btn_add_text.setStyleSheet("background-color: #008CBA; color: white;")
         btn_add_text.clicked.connect(self.add_text_overlay.emit)
         
-        btn_delete_text = QPushButton("Delete Selected Text")
+        btn_delete_text = IconButton("🗑️", "Delete Selected Text")
         btn_delete_text.setStyleSheet("background-color: #f44336; color: white;")
         btn_delete_text.clicked.connect(self.delete_selected_text.emit)
         

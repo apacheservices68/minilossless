@@ -21,6 +21,11 @@ DEFAULT_ROTATION = 0
 DEFAULT_FACE_BLUR_STRENGTH = 15
 DEFAULT_BG_BLUR_STRENGTH = 101
 
+# Layout dùng chung giữa các tab
+class UI_LAYOUT:
+    RIGHT_COLUMN_WIDTH = 440
+    ACTION_BUTTON_SIZE = (96, 32)  # nút thao tác chỉ có icon, mọi nút bằng nhau
+
 # Keyboard seeking
 class KEYBOARD_SEEK:
     STEP_MS = 5_000

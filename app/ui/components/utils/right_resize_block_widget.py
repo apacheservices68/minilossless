@@ -1,7 +1,8 @@
 from PyQt6.QtWidgets import (
-    QGroupBox, QGridLayout, QLabel, QSpinBox, QCheckBox, QPushButton
+    QGroupBox, QGridLayout, QSpinBox, QCheckBox
 )
-from PyQt6.QtCore import Qt
+
+from app.ui.components.icon_button import IconButton, action_row, icon_label
 
 class RightResizeBlockWidget(QGroupBox):
     """
@@ -21,22 +22,26 @@ class RightResizeBlockWidget(QGroupBox):
         """
         layout = QGridLayout(self)
 
-        layout.addWidget(QLabel("Width:"), 0, 0)
+        # Width và Height nằm cạnh nhau cho gọn
         self.width_spinbox = QSpinBox()
         self.width_spinbox.setRange(0, 9999)
+        layout.addWidget(icon_label("↔️", "Width", self.width_spinbox), 0, 0)
         layout.addWidget(self.width_spinbox, 0, 1)
 
-        layout.addWidget(QLabel("Height:"), 1, 0)
         self.height_spinbox = QSpinBox()
         self.height_spinbox.setRange(0, 9999)
-        layout.addWidget(self.height_spinbox, 1, 1)
+        layout.addWidget(icon_label("↕️", "Height", self.height_spinbox), 0, 2)
+        layout.addWidget(self.height_spinbox, 0, 3)
+        layout.setColumnStretch(1, 1)
+        layout.setColumnStretch(3, 1)
 
-        self.keep_aspect_ratio_checkbox = QCheckBox("Keep Aspect Ratio")
+        self.keep_aspect_ratio_checkbox = QCheckBox("🔒 Keep Ratio")
+        self.keep_aspect_ratio_checkbox.setToolTip("Keep Aspect Ratio")
         self.keep_aspect_ratio_checkbox.setChecked(True)
-        layout.addWidget(self.keep_aspect_ratio_checkbox, 2, 0, 1, 2)
+        layout.addWidget(self.keep_aspect_ratio_checkbox, 1, 0, 1, 4)
 
-        self.apply_button = QPushButton("Apply Resize")
-        layout.addWidget(self.apply_button, 3, 0, 1, 2)
+        self.apply_button = IconButton("📐", "Apply Resize")
+        layout.addLayout(action_row(self.apply_button), 2, 0, 1, 4)
 
         self.setLayout(layout)
 

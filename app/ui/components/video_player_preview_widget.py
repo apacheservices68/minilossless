@@ -11,6 +11,7 @@ from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 
 from app.core.control import KeyboardSeekController
+from app.ui.components.icon_button import IconButton
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
     handle_player_position_changed, handle_player_duration_changed,
@@ -58,7 +59,8 @@ class DraggableTextItem(QGraphicsTextItem):
             self.angle = angle
         if opacity is not None:
             self.opacity_val = opacity
-            self.setOpacity(self.opacity_val)
+        # Độ mờ chỉ áp một lần ở mức item (kể cả item vừa khởi tạo / nạp từ project)
+        self.setOpacity(self.opacity_val)
 
         font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
         self.setFont(font)
@@ -77,21 +79,20 @@ class DraggableTextItem(QGraphicsTextItem):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawRect(self.boundingRect())
 
+        self.paint_text(painter)
+
+    def paint_text(self, painter):
+        """Vẽ riêng phần chữ (không có khung chọn); export dùng lại hàm này."""
         path = QPainterPath()
         font = self.font()
         path.addText(0, font.pointSize(), font, self.toPlainText())
         
         stroke_w = max(2, self.font_size // 8)
-        stroke_color = QColor(self.color_stroke)
-        stroke_color.setAlphaF(self.opacity_val)
-        
-        fill_color = QColor(self.color_fill)
-        fill_color.setAlphaF(self.opacity_val)
-
-        painter.setPen(QPen(stroke_color, stroke_w, Qt.PenStyle.SolidLine))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(QPen(self.color_stroke, stroke_w, Qt.PenStyle.SolidLine))
         painter.drawPath(path)
 
-        painter.fillPath(path, QBrush(fill_color))
+        painter.fillPath(path, QBrush(self.color_fill))
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
@@ -120,6 +121,7 @@ class VideoPlayerPreviewWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         
         player_group = QGroupBox("Interactive Video Player Preview (QGraphicsScene)")
         player_layout = QVBoxLayout()
@@ -127,7 +129,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.scene = QGraphicsScene(self)
         self.scene.setSceneRect(0, 0, self.video_w, self.video_h)
         self.view = ResizableGraphicsView(self.scene, self)
-        self.view.setMinimumHeight(400)
+        self.view.setMinimumHeight(240)
         self.view.resized.connect(self.fit_video_in_view)
         
         self.video_item = QGraphicsVideoItem()
@@ -146,30 +148,33 @@ class VideoPlayerPreviewWidget(QWidget):
         self.player.positionChanged.connect(self.on_player_position_changed)
         self.player.durationChanged.connect(self.on_player_duration_changed)
         
-        timeline_layout = QHBoxLayout()
+        # Một hàng điều khiển duy nhất để dành tối đa chiều cao cho video
+        controls_layout = QHBoxLayout()
+
+        self.btn_play_pause = IconButton("Play", states={
+            "Play": ("▶️", "Play"),
+            "Pause": ("⏸️", "Pause"),
+        })
+        self.btn_play_pause.clicked.connect(self.toggle_play_pause)
+        controls_layout.addWidget(self.btn_play_pause)
+
         self.slider_timeline = QSlider(Qt.Orientation.Horizontal)
         self.slider_timeline.setRange(0, 0)
         self.slider_timeline.sliderPressed.connect(self.on_slider_pressed)
         self.slider_timeline.sliderReleased.connect(self.on_slider_released)
         self.slider_timeline.sliderMoved.connect(self.on_slider_moved)
-        
+        controls_layout.addWidget(self.slider_timeline, 1)
+
         self.lbl_time = QLabel("00:00:00.000 / 00:00:00.000")
-        timeline_layout.addWidget(self.slider_timeline, 1)
-        timeline_layout.addWidget(self.lbl_time)
-        player_layout.addLayout(timeline_layout)
-        
-        media_controls = QHBoxLayout()
-        self.btn_play_pause = QPushButton("Play")
-        self.btn_play_pause.clicked.connect(self.toggle_play_pause)
-        media_controls.addWidget(self.btn_play_pause)
-        
+        controls_layout.addWidget(self.lbl_time)
+
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setFixedWidth(28)
         self.btn_help_close.setToolTip("Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại.")
         self.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
-        media_controls.addWidget(self.btn_help_close)
-        
-        player_layout.addLayout(media_controls)
+        controls_layout.addWidget(self.btn_help_close)
+
+        player_layout.addLayout(controls_layout)
         
         player_group.setLayout(player_layout)
         layout.addWidget(player_group)

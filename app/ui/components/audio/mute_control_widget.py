@@ -1,11 +1,12 @@
 import os
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QGroupBox, QCheckBox, QDoubleSpinBox,
-    QSlider, QFileDialog, QHBoxLayout, QLabel, QSizePolicy, QPushButton, QMessageBox
+    QSlider, QFileDialog, QHBoxLayout, QLabel, QSizePolicy, QMessageBox
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.core import audio_constants as const
+from app.ui.components.icon_button import IconButton, icon_label
 
 class MuteControlWidget(QWidget):
     state_changed = pyqtSignal()
@@ -16,12 +17,15 @@ class MuteControlWidget(QWidget):
         self.beep_file_path = None
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         mute_group = QGroupBox("Mute / Audio Controls")
         mute_layout = QVBoxLayout()
 
         # === Main Checkboxes ===
-        self.mute_all_checkbox = QCheckBox("Mute Video Completely")
-        self.smart_mute_checkbox = QCheckBox("Enable Smart AI Mute")
+        self.mute_all_checkbox = QCheckBox("🔇 Mute All")
+        self.mute_all_checkbox.setToolTip("Mute Video Completely")
+        self.smart_mute_checkbox = QCheckBox("🤖 Smart Mute")
+        self.smart_mute_checkbox.setToolTip("Enable Smart AI Mute")
 
         mute_layout.addWidget(self.mute_all_checkbox)
         mute_layout.addWidget(self.smart_mute_checkbox)
@@ -34,30 +38,31 @@ class MuteControlWidget(QWidget):
         self.threshold_slider, self.threshold_spinbox = self._create_slider_spinbox(
             "Threshold", const.THRESHOLD_MIN, const.THRESHOLD_MAX, const.THRESHOLD_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("Threshold:", self.threshold_slider, self.threshold_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("🎚️", "Threshold", self.threshold_slider, self.threshold_spinbox))
 
         self.duration_slider, self.duration_spinbox = self._create_slider_spinbox(
             "Duration", const.DURATION_MIN, const.DURATION_MAX, const.DURATION_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("Min Duration (s):", self.duration_slider, self.duration_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("⏱️", "Min Duration (s)", self.duration_slider, self.duration_spinbox))
 
         self.padding_slider, self.padding_spinbox = self._create_slider_spinbox(
             "Padding", const.PADDING_MIN, const.PADDING_MAX, const.PADDING_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("Padding (s):", self.padding_slider, self.padding_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("↔️", "Padding (s)", self.padding_slider, self.padding_spinbox))
 
         # === Beep Sound Replacement ===
-        self.beep_checkbox = QCheckBox("Replace Muted Audio with Beep Sound")
+        self.beep_checkbox = QCheckBox("🔔 Beep")
+        self.beep_checkbox.setToolTip("Replace Muted Audio with Beep Sound")
         ai_controls_layout.addWidget(self.beep_checkbox)
 
         self.file_picker_widget = QWidget()
         file_picker_layout = QHBoxLayout(self.file_picker_widget)
         file_picker_layout.setContentsMargins(20, 0, 0, 0)
         self.beep_file_label = QLabel("No file selected.")
-        self.beep_file_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        self.browse_button = QPushButton("Browse...")
+        self.beep_file_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.browse_button = IconButton("📂", "Browse...")
 
-        file_picker_layout.addWidget(self.beep_file_label)
+        file_picker_layout.addWidget(self.beep_file_label, 1)
         file_picker_layout.addWidget(self.browse_button)
         ai_controls_layout.addWidget(self.file_picker_widget)
 
@@ -67,8 +72,8 @@ class MuteControlWidget(QWidget):
         layout.addWidget(mute_group)
 
         # === Export Button ===
-        self.export_button = QPushButton("🚀 Run Export Process")
-        self.export_button.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 14px; padding: 10px;")
+        self.export_button = IconButton("🚀 Export", "Run Export Process")
+        self.export_button.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
         layout.addWidget(self.export_button)
 
         # === Connections ===
@@ -106,10 +111,11 @@ class MuteControlWidget(QWidget):
 
         return slider, spinbox
 
-    def _create_labeled_control(self, label_text, slider, spinbox):
+    def _create_labeled_control(self, icon, tooltip, slider, spinbox):
         layout = QHBoxLayout()
-        label = QLabel(label_text)
-        label.setFixedWidth(120)
+        label = icon_label(icon, tooltip, slider)
+        label.setFixedWidth(28)
+        spinbox.setToolTip(tooltip)
         layout.addWidget(label)
         layout.addWidget(slider)
         layout.addWidget(spinbox)

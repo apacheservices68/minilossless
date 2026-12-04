@@ -1,4 +1,25 @@
-from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton
+
+from app.core.constants import UI_LAYOUT
+
+
+def icon_label(icon, tooltip, field):
+    """Nhãn emoji cho một dòng form; hover vào nhãn hoặc ô nhập đều hiện tên."""
+    label = QLabel(icon)
+    label.setToolTip(tooltip)
+    field.setToolTip(tooltip)
+    return label
+
+
+def action_row(*buttons):
+    """Hàng nút thao tác: cùng một cỡ, căn giữa."""
+    row = QHBoxLayout()
+    row.addStretch()
+    for button in buttons:
+        button.setFixedSize(*UI_LAYOUT.ACTION_BUTTON_SIZE)
+        row.addWidget(button)
+    row.addStretch()
+    return row
 
 
 class IconButton(QPushButton):

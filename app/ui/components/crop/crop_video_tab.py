@@ -1,7 +1,7 @@
 import os
 
 from PyQt6.QtWidgets import (
-    QWidget, QHBoxLayout, QVBoxLayout, QGroupBox, QGridLayout, QLabel, QSpinBox, QPushButton, QSizePolicy, QStackedLayout, QSlider
+    QWidget, QHBoxLayout, QVBoxLayout
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QUrl, QRect
 
@@ -43,49 +43,33 @@ class CropVideoTab(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
 
-        # Left Layout (Rulers and Player)
-        left_container = QWidget()
-        left_grid = QGridLayout(left_container)
-        main_layout.setContentsMargins(5, 5, 5, 5)
-        left_grid.setSpacing(0)
-        left_grid.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        left_layout = QVBoxLayout()
+        main_layout.addLayout(left_layout, 1)
 
-        # --- 1. THÊM VIDEO SOURCE WIDGET VÀO ĐÂY ---
-        self.video_source_widget = VideoSourceWidget(self)
+        self.video_source_widget = VideoSourceWidget(self, compact=True, single_line=True)
         self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
-        # Đưa VideoSourceWidget vào cột 1 (chiếm 2 cột từ 0 đến 1) ở hàng 0
-        left_grid.addWidget(self.video_source_widget, 0, 0, 1, 2)
+        left_layout.addWidget(self.video_source_widget)
 
         self.h_ruler = RulerWidget(Qt.Orientation.Horizontal)
         self.v_ruler = RulerWidget(Qt.Orientation.Vertical)
 
-        # Container for the video player and overlay
-        self.video_container = VideoContainer()
+        # Container for the rulers, video player and overlay
         self.overlay_widget = CropOverlayWidget()
-        self.overlay_widget.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.video_container.set_video_widget(self.video_player_widget.view, self.overlay_widget)
-
-        # Add các widget vào Grid chuẩn vị trí
-        left_grid.addWidget(QWidget(), 1, 0)  # Corner widget (hàng 1)
-        left_grid.addWidget(self.h_ruler, 1, 1) # (hàng 1)
-        left_grid.addWidget(self.v_ruler, 2, 0) # (hàng 2)
-        left_grid.addWidget(self.video_container, 2, 1) # (hàng 2)
+        self.video_container = VideoContainer(
+            self.video_player_widget.view, self.overlay_widget, self.h_ruler, self.v_ruler
+        )
+        self.video_container.video_resized.connect(self.video_player_widget.fit_in_view)
+        left_layout.addWidget(self.video_container, 1)
 
         # Initialize separate controls widget
         self.player_controls = PlayerControlsWidget()
+        left_layout.addWidget(self.player_controls)
 
-        # Add to left_grid in row 2
-        left_grid.addWidget(self.player_controls, 3, 1)
-
-        # Set row stretch factors to prioritize video expansion
-        left_grid.setRowStretch(2, 1)  # Cập nhật stretch cho row 2 chứa video container
-        left_grid.setRowStretch(3, 0)
-
-        # Right Layout (Controls)
+        # Cột phải: thông số crop | xuất file | log console
         self.right_layout = RightLayoutWidget()
-
-        main_layout.addWidget(left_container, 7)
-        main_layout.addWidget(self.right_layout, 3)
+        main_layout.addWidget(self.right_layout)
+        self.log_slot = self.right_layout.log_slot
 
     def connect_signals(self):
         # Crop signals
@@ -134,7 +118,7 @@ class CropVideoTab(QWidget):
 
         # 4. Khóa nút để tránh bấm dồn dập
         self.right_layout.process_button.setEnabled(False)
-        self.right_layout.process_button.setText("Processing...")
+        self.right_layout.process_button.setText("⏳")
 
         # 100626 stop worker safety
         if self.crop_worker is not None:
@@ -162,12 +146,12 @@ class CropVideoTab(QWidget):
 
     def on_crop_progress(self, percent):
         # Cập nhật phần trăm lên nút bấm hoặc Log
-        self.right_layout.process_button.setText(f"Processing... {percent}%")
+        self.right_layout.process_button.setText(f"⏳ {percent}%")
 
     def on_crop_finished(self, success, result_message):
         # Mở lại nút bấm
         self.right_layout.process_button.setEnabled(True)
-        self.right_layout.process_button.setText("Process Crop Video")
+        self.right_layout.process_button.setText("✂️")
 
         if success:
             self.log_message.emit(f"SUCCESS: Cropped video saved to: {result_message}")
@@ -275,8 +259,6 @@ class CropVideoTab(QWidget):
 
                 self.overlay_widget.set_video_resolution(video_width, video_height)
 
-                self.video_container.set_h_ruler(self.h_ruler)
-                self.video_container.set_v_ruler(self.v_ruler)
                 self.video_container.set_aspect_ratio(aspect_ratio)
 
                 self.h_ruler.set_max_value(video_width)

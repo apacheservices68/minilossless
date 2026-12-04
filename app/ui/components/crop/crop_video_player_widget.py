@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtCore import Qt, QUrl, QSizeF
+from PyQt6.QtGui import QTransform
 
 from app.ui.utils import show_first_frame
 
@@ -127,8 +128,11 @@ class CropVideoPlayerWidget(QWidget):
         if self.video_item and not self.video_item.boundingRect().isEmpty():
             rect = self.video_item.boundingRect()
             self.scene.setSceneRect(rect)
-            # Ép video lấp đầy Viewport, hoàn toàn triệt tiêu viền đen
-            self.view.fitInView(rect, Qt.AspectRatioMode.IgnoreAspectRatio)
+            # Scale đúng bằng kích thước view để video trùng khít overlay crop.
+            # Không dùng fitInView vì Qt luôn chừa lề 2px, làm lệch toạ độ crop.
+            self.view.setTransform(QTransform.fromScale(
+                self.view.width() / rect.width(), self.view.height() / rect.height()
+            ))
 
     def _on_media_status_changed(self, status):
         # Đợi media load xong hoàn toàn (BufferedMedia hoặc LoadedMedia)

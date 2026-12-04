@@ -6,12 +6,14 @@ from PyQt6.QtCore import pyqtSignal, QUrl
 from PyQt6.QtGui import QFontDatabase
 
 from app.services.ai_process_worker import AIProcessWorker
+from app.services.text_overlay_renderer import render_text_overlay_image
 from app.ui.components.video_player_preview_widget import VideoPlayerPreviewWidget, DraggableTextItem
 from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.ai_filters_widget import AIFiltersWidget
 from app.ui.components.export_pipeline_widget import ExportPipelineWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
-from app.core.helpers import check_cuda_support, calculate_relative_text_overlays
+from app.core.constants import UI_LAYOUT
+from app.core.helpers import check_cuda_support
 from app.core.watermark_constants import (
     DEFAULT_FONT_PATH, DEFAULT_FONT_FAMILY, 
     DEFAULT_VIDEO_WIDTH, DEFAULT_VIDEO_HEIGHT
@@ -23,11 +25,12 @@ class AdvanceWatermarkTab(QWidget):
 
     def init_ui(self):
         main_layout = QHBoxLayout(self)
-        
-        # Left Panel (Video Source + Player Preview)
+
+        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
         left_layout = QVBoxLayout()
-        
-        self.video_source_widget = VideoSourceWidget(self)
+        main_layout.addLayout(left_layout, 1)
+
+        self.video_source_widget = VideoSourceWidget(self, compact=True, single_line=True)
         if hasattr(self.main_window, 'set_active_video'):
             self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
         left_layout.addWidget(self.video_source_widget)
@@ -35,20 +38,24 @@ class AdvanceWatermarkTab(QWidget):
         self.video_player_widget = VideoPlayerPreviewWidget(self)
         left_layout.addWidget(self.video_player_widget, 1)
 
-        main_layout.addLayout(left_layout, 3)
-        
-        # Right Panel
-        right_layout = QVBoxLayout()
-        main_layout.addLayout(right_layout, 2)
-        
+        right_column = QWidget()
+        right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
+        right_layout = QVBoxLayout(right_column)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.addWidget(right_column)
+
         self.text_editor_widget = TextOverlayEditorWidget(self)
         right_layout.addWidget(self.text_editor_widget)
-        
+
         self.ai_filters_widget = AIFiltersWidget(self)
         right_layout.addWidget(self.ai_filters_widget)
-        
+
         self.export_widget = ExportPipelineWidget(self)
         right_layout.addWidget(self.export_widget)
+
+        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        self.log_slot = QVBoxLayout()
+        right_layout.addLayout(self.log_slot, 1)
 
     def __init__(self, main_window=None, parent=None):
         super().__init__(parent)
@@ -220,7 +227,9 @@ class AdvanceWatermarkTab(QWidget):
         video_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         cap.release()
 
-        texts_to_backend = calculate_relative_text_overlays(self.text_items, self.video_player_widget.video_item)
+        overlay_image = render_text_overlay_image(
+            self.text_items, self.video_player_widget.video_item, video_w, video_h
+        )
 
         # ext = os.path.splitext(self.selected_video_path)[1]
         # output_path, _ = QFileDialog.getSaveFileName(
@@ -242,7 +251,7 @@ class AdvanceWatermarkTab(QWidget):
         self.worker = AIProcessWorker(
             input_path=self.selected_video_path,
             output_path=output_path,
-            texts=texts_to_backend,
+            overlay_image=overlay_image,
             use_cuda=ai_state["cuda"],
             face_blur=ai_state["face_blur"],
             face_blur_pct=ai_state["face_blur_pct"],

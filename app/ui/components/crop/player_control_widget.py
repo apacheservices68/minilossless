@@ -1,5 +1,7 @@
-from PyQt6.QtWidgets import QWidget, QHBoxLayout, QPushButton, QSlider, QLabel
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QSlider, QLabel
 from PyQt6.QtCore import Qt
+
+from app.ui.components.icon_button import IconButton
 
 class PlayerControlsWidget(QWidget):
     def __init__(self, parent=None):
@@ -8,19 +10,29 @@ class PlayerControlsWidget(QWidget):
 
     def init_ui(self):
         player_controls_layout = QHBoxLayout(self)
-        player_controls_layout.setContentsMargins(0, 5, 0, 0)
+        player_controls_layout.setContentsMargins(0, 0, 0, 0)
         
-        self.btn_play_pause = QPushButton("Play")
+        self.btn_play_pause = IconButton("Play", states={
+            "Play": ("▶️", "Play"),
+            "Pause": ("⏸️", "Pause"),
+        })
         self.slider_timeline = QSlider(Qt.Orientation.Horizontal)
         self.lbl_time = QLabel("00:00:00.000 / 00:00:00.000")
         
-        self.btn_mute = QPushButton("Mute")
+        self.btn_mute = IconButton("Mute", states={
+            "Mute": ("🔈", "Mute"),
+            "Unmute": ("🔇", "Unmute"),
+        })
         self.btn_mute.setCheckable(True)
+        self.btn_mute.toggled.connect(
+            lambda muted: self.btn_mute.setText("Unmute" if muted else "Mute")
+        )
         
         self.slider_volume = QSlider(Qt.Orientation.Horizontal)
         self.slider_volume.setRange(0, 100)
         self.slider_volume.setValue(100)
         self.slider_volume.setMaximumWidth(100)
+        self.slider_volume.setToolTip("Volume")
         
         player_controls_layout.addWidget(self.btn_play_pause)
         player_controls_layout.addWidget(self.slider_timeline)
@@ -43,7 +55,6 @@ class PlayerControlsWidget(QWidget):
         
         # Reset nút Mute & Volume
         self.btn_mute.setChecked(False)
-        self.btn_mute.setText("Mute")
         
         self.slider_volume.blockSignals(True)
         self.slider_volume.setValue(100)

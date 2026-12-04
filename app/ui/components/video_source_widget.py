@@ -8,9 +8,10 @@ class VideoSourceWidget(QWidget):
     # Signal phát ra đường dẫn file video khi người dùng chọn xong file
     file_selected = pyqtSignal(str)
 
-    def __init__(self, parent=None, compact=False):
+    def __init__(self, parent=None, compact=False, single_line=False):
         super().__init__(parent)
         self.compact = compact
+        self.single_line = single_line
         self.selected_file = ""
         self.init_ui()
 
@@ -22,11 +23,11 @@ class VideoSourceWidget(QWidget):
         file_layout = QHBoxLayout()
 
         self.lbl_video_path = QLabel("No video selected. Click 'Open Video' to select one.")
-        # Cố định chiều cao 2 dòng, phần tên/đường dẫn dư ra bị cắt (overflow hidden)
+        # Cố định chiều cao 1 hoặc 2 dòng, phần tên/đường dẫn dư ra bị cắt (overflow hidden)
         # để không đẩy video player xuống che mất control bar
         self.lbl_video_path.setTextFormat(Qt.TextFormat.PlainText)
         self.lbl_video_path.ensurePolished()
-        self.lbl_video_path.setFixedHeight(self.lbl_video_path.fontMetrics().lineSpacing() * 2 + 4)
+        self.lbl_video_path.setFixedHeight(self.lbl_video_path.fontMetrics().lineSpacing() * (1 if self.single_line else 2) + 4)
         # Ignored: độ dài text không làm giãn chiều ngang của layout
         self.lbl_video_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
 
@@ -40,6 +41,10 @@ class VideoSourceWidget(QWidget):
         file_layout.addWidget(self.lbl_video_path, 1)
         file_layout.addWidget(self.btn_open)
         file_group.setLayout(file_layout)
+
+        if self.single_line:
+            margins = file_layout.contentsMargins()
+            file_layout.setContentsMargins(margins.left(), 2, margins.right(), 2)
 
         main_layout.addWidget(file_group)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
@@ -59,7 +64,8 @@ class VideoSourceWidget(QWidget):
         self.selected_file = path
         if path:
             filename = os.path.basename(path)
-            self.lbl_video_path.setText(f"Selected: {filename}\nFull Path: {path}")
+            separator = "  —  " if self.single_line else "\n"
+            self.lbl_video_path.setText(f"Selected: {filename}{separator}Full Path: {path}")
             self.lbl_video_path.setToolTip(path)
         else:
             self.lbl_video_path.setText("No video selected. Click 'Open Video' to select one.")

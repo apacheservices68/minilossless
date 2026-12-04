@@ -29,6 +29,7 @@ class ResizeRotateTab(QWidget):
 
         main_layout.addWidget(self.left_layout, 1) # Add stretch factor
         main_layout.addWidget(self.right_layout)
+        self.log_slot = self.right_layout.log_slot
         
         self.setLayout(main_layout)
 

@@ -3,6 +3,8 @@ from .right_rotate_block_widget import RightRotateBlockWidget
 from .right_resize_block_widget import RightResizeBlockWidget
 from PyQt6.QtCore import Qt
 
+from app.core.constants import UI_LAYOUT
+
 class RightLayoutWidget(QWidget):
     """
     A widget that arranges the rotate and resize control blocks vertically.
@@ -16,8 +18,7 @@ class RightLayoutWidget(QWidget):
         Initializes the user interface by arranging child widgets.
         """
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(10, 0, 10, 10)
-        main_layout.setSpacing(15)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         self.rotate_block = RightRotateBlockWidget()
         self.resize_block = RightResizeBlockWidget()
@@ -28,10 +29,13 @@ class RightLayoutWidget(QWidget):
         self.lbl_progress_status.setText("Idle")
         self.lbl_progress_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_layout.addWidget(self.lbl_progress_status)
-        main_layout.addStretch()
+
+        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        self.log_slot = QVBoxLayout()
+        main_layout.addLayout(self.log_slot, 1)
 
         self.setLayout(main_layout)
-        self.setFixedWidth(350)
+        self.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
 
     def reset_ui(self):
         """

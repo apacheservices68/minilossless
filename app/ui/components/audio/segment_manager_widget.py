@@ -1,9 +1,10 @@
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QTableWidget, QLineEdit, 
-    QPushButton, QLabel, QAbstractItemView, QTableWidgetItem
+    QLabel, QAbstractItemView, QTableWidgetItem, QHeaderView
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from app.core.helpers import format_ms_to_timecode, timecode_to_ms
+from app.ui.components.icon_button import IconButton
 
 class SegmentManagerWidget(QWidget):
     state_changed = pyqtSignal()
@@ -24,6 +25,13 @@ class SegmentManagerWidget(QWidget):
         self.table_segments.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_segments.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table_segments.itemSelectionChanged.connect(self.on_segment_selected)
+        # Số thứ tự đã có ở cột Index; các cột còn lại chia đều để vừa cột hẹp
+        self.table_segments.verticalHeader().setVisible(False)
+        header = self.table_segments.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.table_segments.setMinimumHeight(100)
+        self.table_segments.setMaximumHeight(220)
         segments_layout.addWidget(self.table_segments)
 
         manual_layout = QHBoxLayout()
@@ -39,9 +47,9 @@ class SegmentManagerWidget(QWidget):
         segments_layout.addLayout(manual_layout)
 
         actions_layout = QHBoxLayout()
-        self.btn_add_seg = QPushButton("Add Segment")
-        self.btn_update_seg = QPushButton("Update Selected")
-        self.btn_delete_seg = QPushButton("Delete Selected")
+        self.btn_add_seg = IconButton("➕", "Add Segment")
+        self.btn_update_seg = IconButton("✏️", "Update Selected")
+        self.btn_delete_seg = IconButton("🗑️", "Delete Selected")
 
         actions_layout.addWidget(self.btn_add_seg)
         actions_layout.addWidget(self.btn_update_seg)
@@ -51,6 +59,7 @@ class SegmentManagerWidget(QWidget):
         segment_group.setLayout(segments_layout)
         
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.addWidget(segment_group)
         self.setLayout(main_layout)
         
@@ -168,7 +177,7 @@ class SegmentManagerWidget(QWidget):
         return None, None
 
     def select_prev_segment(self):
-        if self.table_segments.rowCount() == 0: return None
+        if self.table_segments.rowCount() == 0: return None, None
         current_row = self.table_segments.currentRow()
         if current_row <= 0:
             new_row = self.table_segments.rowCount() - 1
@@ -200,7 +209,7 @@ class SegmentManagerWidget(QWidget):
         self.state_changed.emit()
 
     def select_next_segment(self):
-        if self.table_segments.rowCount() == 0: return None
+        if self.table_segments.rowCount() == 0: return None, None
         current_row = self.table_segments.currentRow()
         if current_row >= self.table_segments.rowCount() - 1:
             new_row = 0

@@ -1,7 +1,9 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QPushButton, QProgressBar, QLabel, QGroupBox
+    QWidget, QVBoxLayout, QProgressBar, QLabel, QGroupBox
 )
 from PyQt6.QtCore import pyqtSignal, Qt
+
+from app.ui.components.icon_button import IconButton
 
 class ExportPipelineWidget(QWidget):
     start_export = pyqtSignal()
@@ -12,12 +14,17 @@ class ExportPipelineWidget(QWidget):
 
     def init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         
         process_group = QGroupBox("Export & Process Pipeline")
         process_layout = QVBoxLayout()
         
-        self.btn_start_process = QPushButton("🚀 Run AI Export Pipeline (Re-encode)")
-        self.btn_start_process.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 14px; padding: 10px;")
+        self.btn_start_process = IconButton("🚀 Export", states={
+            "Idle": ("🚀 Export", "Run AI Export Pipeline (Re-encode)"),
+            "Processing": ("⏳ Processing", "Processing AI Video..."),
+        })
+        self.btn_start_process.setText("Idle")
+        self.btn_start_process.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
         self.btn_start_process.clicked.connect(self.start_export.emit)
         process_layout.addWidget(self.btn_start_process)
         
@@ -41,13 +48,13 @@ class ExportPipelineWidget(QWidget):
         self.progress_bar.setValue(0)
         self.lbl_progress_status.setText("Idle")
         self.btn_start_process.setEnabled(True)
-        self.btn_start_process.setText("🚀 Run AI Export Pipeline (Re-encode)")
+        self.btn_start_process.setText("Idle")
 
     def set_processing_state(self, is_processing):
         self.btn_start_process.setEnabled(not is_processing)
         if is_processing:
-            self.btn_start_process.setText("⏳ Processing AI Video...")
+            self.btn_start_process.setText("Processing")
             self.lbl_progress_status.setText("Processing starting...")
         else:
-            self.btn_start_process.setText("🚀 Run AI Export Pipeline (Re-encode)")
+            self.btn_start_process.setText("Idle")
         

@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
 from app.ui.components.video_source_widget import VideoSourceWidget
+from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from .video_player_widget import VideoPlayerWidget
-from .player_control_widget import PlayerControlWidget
 
 class LeftLayoutWidget(QWidget):
     """
@@ -17,13 +17,12 @@ class LeftLayoutWidget(QWidget):
         Initializes the user interface by arranging child widgets.
         """
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(5, 5, 5, 5)
-        main_layout.setSpacing(10)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         
-        self.video_source_widget = VideoSourceWidget(self)
+        self.video_source_widget = VideoSourceWidget(self, compact=True, single_line=True)
         self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
         self.video_player_widget = VideoPlayerWidget()
-        self.player_controls_widget = PlayerControlWidget()
+        self.player_controls_widget = PlayerControlsWidget()
 
         main_layout.addWidget(self.video_source_widget)
         main_layout.addWidget(self.video_player_widget, 1) # Add stretch factor

@@ -3,7 +3,6 @@ import json
 import os
 import re
 import cv2
-import math
 import subprocess
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
@@ -210,30 +209,3 @@ def timecode_to_ms(timecode_str: str) -> int:
     except Exception:
         pass
     return 0
-
-def calculate_relative_text_overlays(text_items, video_item):
-    if not video_item:
-        return []
-        
-    item_rect = video_item.boundingRect()
-    v_w = max(1.0, item_rect.width())
-    v_h = max(1.0, item_rect.height())
-    v_diag = math.hypot(v_w, v_h)
-
-    texts_to_backend = []
-    for item in text_items:
-        scene_center = item.mapToItem(video_item, item.boundingRect().center())
-        rel_center_x = scene_center.x() / v_w
-        rel_center_y = scene_center.y() / v_h
-        
-        rel_font_size = item.font_size / v_diag
-
-        texts_to_backend.append({
-            "text": item.toPlainText(),
-            "rel_center_x": rel_center_x,
-            "rel_center_y": rel_center_y,
-            "rel_font_size": rel_font_size,
-            "rotation_angle": item.angle,
-            "opacity": item.opacity_val
-        })
-    return texts_to_backend
