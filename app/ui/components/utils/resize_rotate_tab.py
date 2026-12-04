@@ -3,7 +3,7 @@ import os
 from PyQt6.QtWidgets import QWidget, QHBoxLayout
 from PyQt6.QtCore import pyqtSignal, QUrl
 
-from app.core.helpers import get_media_info
+from app.core.helpers import get_media_info, get_display_size
 from app.services.util_worker import UtilWorker
 from app.ui.utils import get_formatted_time_str, toggle_play_pause, handle_player_position_changed, handle_player_duration_changed
 
@@ -156,8 +156,7 @@ class ResizeRotateTab(QWidget):
             info = get_media_info(file_path)
             video_stream = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
             if video_stream:
-                width = int(video_stream["width"])
-                height = int(video_stream["height"])
+                width, height = get_display_size(video_stream)
                 self.right_layout.resize_block.set_original_dimensions(width, height)
         except Exception as e:
             self.log_message.emit(f"Error getting media info: {e}")

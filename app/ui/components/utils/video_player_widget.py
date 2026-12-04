@@ -2,8 +2,11 @@
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QGraphicsView, QGraphicsScene
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
-from PyQt6.QtCore import QUrl, Qt
+from PyQt6.QtCore import QUrl, Qt, QEvent, QSizeF
 from PyQt6.QtGui import QTransform
+
+from app.core.control import KeyboardSeekController
+from app.ui.utils import show_first_frame
 
 class VideoPlayerWidget(QWidget):
     """
@@ -20,10 +23,17 @@ class VideoPlayerWidget(QWidget):
         self.scene = QGraphicsScene(self)
         self.view = QGraphicsView(self.scene)
         self.video_item = QGraphicsVideoItem()
+        # Item luôn được set đúng size hiển thị. Phải bỏ giữ tỷ lệ vì Qt tính tỷ lệ
+        # theo nativeSize chưa xoay, làm méo video có display matrix
+        self.video_item.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
         self.scene.addItem(self.video_item)
         
         self.player.setVideoOutput(self.video_item)
+        # Cập nhật khung scene theo kích thước video (Add on 08282026)
+        # Dùng videoSize của sink vì đã tính rotation; nativeSize của item thì không
+        self.video_item.videoSink().videoSizeChanged.connect(self._on_video_size_changed)
         self.init_ui()
+        self.seek_controller = KeyboardSeekController(self.player, self)
 
     def init_ui(self):
         layout = QVBoxLayout(self)
@@ -35,11 +45,15 @@ class VideoPlayerWidget(QWidget):
 
         layout.addWidget(self.view)
         self.setLayout(layout)
+        # Fit theo kích thước thật của viewport: resizeEvent của widget cha chạy
+        # trước khi layout đổi kích thước view, nên video bị fit theo kích thước cũ
+        self.view.viewport().installEventFilter(self)
 
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        self.fit_video_to_view()
+    def eventFilter(self, obj, event):
+        if obj is self.view.viewport() and event.type() == QEvent.Type.Resize:
+            self.fit_video_to_view()
+        return super().eventFilter(obj, event)
 
     def fit_video_to_view(self):
         if self.video_item and not self.video_item.boundingRect().isEmpty():
@@ -54,13 +68,13 @@ class VideoPlayerWidget(QWidget):
     def load_video(self, file_path):
         if file_path:
             self.player.setSource(QUrl.fromLocalFile(file_path))
-            # Cập nhật khung scene theo kích thước video gốc (Add on 08282026)
-            self.video_item.nativeSizeChanged.connect(self._on_native_size_changed)
-            self.player.play()
-            self.player.pause()
+            show_first_frame(self.player)
 
-    def _on_native_size_changed(self, size):
-        self.video_item.setSize(size)
+    def _on_video_size_changed(self):
+        size = self.video_item.videoSink().videoSize()
+        if size.isEmpty():
+            return
+        self.video_item.setSize(QSizeF(size))
         self.scene.setSceneRect(self.video_item.boundingRect())
         self.fit_video_to_view()
 

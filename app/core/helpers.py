@@ -167,6 +167,21 @@ def get_media_info(file_path):
         print(f"Error running ffprobe: {e}")
         return {"streams": []}
 
+def get_display_size(video_stream: dict) -> tuple[int, int]:
+    """Kích thước video như khi hiển thị, đã áp dụng rotation (display matrix).
+
+    ffprobe trả width/height thô; player và FFmpeg (autorotate) thì xoay frame.
+    """
+    width = int(video_stream["width"])
+    height = int(video_stream["height"])
+    rotation = next(
+        (d["rotation"] for d in video_stream.get("side_data_list", []) if "rotation" in d),
+        video_stream.get("tags", {}).get("rotate", 0),  # ffprobe cũ
+    )
+    if round(float(rotation)) % 180 == 90:
+        return height, width
+    return width, height
+
 def format_ms_to_timecode(ms: int) -> str:
     if ms is None or ms < 0:
         return "00:00:00.000"

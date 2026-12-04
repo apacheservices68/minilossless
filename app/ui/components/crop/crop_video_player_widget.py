@@ -5,6 +5,8 @@ from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtCore import Qt, QUrl, QSizeF
 
+from app.ui.utils import show_first_frame
+
 class CropVideoPlayerWidget(QWidget):
     def __init__(self, main_window=None, parent=None):
         super().__init__()
@@ -19,6 +21,9 @@ class CropVideoPlayerWidget(QWidget):
         # --- QGraphicsView setup ---
         self.scene = QGraphicsScene(self)
         self.video_item = QGraphicsVideoItem()
+        # Item luôn được set đúng size hiển thị. Phải bỏ giữ tỷ lệ vì Qt tính tỷ lệ
+        # theo nativeSize chưa xoay, làm méo video có display matrix
+        self.video_item.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
         self.scene.addItem(self.video_item)
 
         self.view = QGraphicsView(self.scene)
@@ -116,6 +121,7 @@ class CropVideoPlayerWidget(QWidget):
             self.player.setSource(QUrl.fromLocalFile(video_path))
             # The video item needs to be manually sized to the video's resolution
             self.player.mediaStatusChanged.connect(self._on_media_status_changed)
+            show_first_frame(self.player)
 
     def fit_in_view(self):
         if self.video_item and not self.video_item.boundingRect().isEmpty():

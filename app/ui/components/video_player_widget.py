@@ -6,6 +6,7 @@ from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtCore import Qt, QUrl
 
 from app.core.control import KeyboardSeekController
+from app.ui.utils import show_first_frame
 
 class VideoPlayerWidget(QWidget):
     def __init__(self, main_window=None, parent=None):
@@ -101,6 +102,7 @@ class VideoPlayerWidget(QWidget):
     def load_video(self, video_path):
         if video_path:
             self.player.setSource(QUrl.fromLocalFile(video_path))
+            show_first_frame(self.player)
 
     def reset_player(self):
         self.player.pause()

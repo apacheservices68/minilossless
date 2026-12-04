@@ -40,3 +40,12 @@ def show_close_video_help(parent):
         "Trợ giúp",
         "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
     )
+
+
+def show_first_frame(player):
+    """Decode the first frame of a newly set source, leaving the player paused.
+
+    setSource() alone renders nothing, so the video area stays black.
+    """
+    player.play()
+    player.pause()

@@ -35,7 +35,7 @@ from app.ui.components.utils.resize_rotate_tab import ResizeRotateTab
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
     handle_player_position_changed, handle_player_duration_changed,
-    show_close_video_help
+    show_close_video_help, show_first_frame
 )
 from app.ui.tracks_dialog import TracksDialog
 from app.ui.components.video_source_widget import VideoSourceWidget
@@ -159,6 +159,7 @@ class BasicCutTab(QWidget):
         # self.lbl_video_path.setText(f"Selected: {os.path.basename(file_path)}\nFull Path: {file_path}")
         self.video_source_widget.set_video_path(file_path)
         self.video_player_widget.player.setSource(QUrl.fromLocalFile(file_path))
+        show_first_frame(self.video_player_widget.player)
         self.segments = []
         self.update_segments_table_without_save()
 

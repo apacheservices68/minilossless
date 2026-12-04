@@ -10,10 +10,11 @@ from PyQt6.QtGui import QFont, QPen, QBrush, QColor, QPainter, QPainterPath, QFo
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 
+from app.core.control import KeyboardSeekController
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
     handle_player_position_changed, handle_player_duration_changed,
-    show_close_video_help
+    show_close_video_help, show_first_frame
 )
 
 class ResizableGraphicsView(QGraphicsView):
@@ -115,6 +116,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.video_w = 1280
         self.video_h = 720
         self.init_ui()
+        self.seek_controller = KeyboardSeekController(self.player, self)
 
     def init_ui(self):
         layout = QVBoxLayout(self)
@@ -182,6 +184,7 @@ class VideoPlayerPreviewWidget(QWidget):
 
         self.selected_video_path = path
         self.player.setSource(QUrl.fromLocalFile(path))
+        show_first_frame(self.player)
 
         # 1. Đọc đúng kích thước thực của Video bằng OpenCV
         cap = cv2.VideoCapture(path)

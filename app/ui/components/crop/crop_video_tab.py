@@ -5,7 +5,8 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QUrl, QRect
 
-from app.core.helpers import get_media_info
+from app.core.control import KeyboardSeekController
+from app.core.helpers import get_media_info, get_display_size
 from app.services.crop_worker import CropWorker
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
@@ -36,6 +37,8 @@ class CropVideoTab(QWidget):
         self.bitrate = None
         self.init_ui()
         self.connect_signals()
+        # Gắn vào tab vì CropVideoPlayerWidget không được hiển thị (chỉ dùng view của nó)
+        self.seek_controller = KeyboardSeekController(self.video_player_widget.player, self)
 
     def init_ui(self):
         main_layout = QHBoxLayout(self)
@@ -267,8 +270,7 @@ class CropVideoTab(QWidget):
             info = get_media_info(file_path)
             video_stream = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
             if video_stream:
-                video_width = int(video_stream["width"])
-                video_height = int(video_stream["height"])
+                video_width, video_height = get_display_size(video_stream)
                 aspect_ratio = video_width / float(video_height)
 
                 self.overlay_widget.set_video_resolution(video_width, video_height)
