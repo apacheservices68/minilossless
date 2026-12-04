@@ -9,7 +9,8 @@ from app.core.keyframes_helper import (
     get_video_keyframes,
     plan_smart_cut_segment,
     cut_copy_subpart,
-    encode_subpart
+    encode_subpart,
+    select_smart_cut_tracks
 )
 
 class SmartCutWorkerV2(QThread):
@@ -39,6 +40,14 @@ class SmartCutWorkerV2(QThread):
             fps_tbn = get_origin_tbn_fps(self.input_path)
             timescale = fps_tbn[1] if len(fps_tbn) > 1 else None
 
+            tracks = self.options.get("tracks") or None
+            output_tracks = select_smart_cut_tracks(tracks) if tracks else None
+            if tracks:
+                if not output_tracks:
+                    raise ValueError("Smart Cut cần ít nhất 1 track video hoặc audio được bật.")
+                kept = ", ".join(f"#{t['index']} {t['codec_type']}" for t in output_tracks)
+                self.log_signal.emit(f"[SmartCut] Output tracks: {kept}")
+
             processed_segment_files = []
 
             for seg_idx, segment in enumerate(self.segments):
@@ -62,17 +71,17 @@ class SmartCutWorkerV2(QThread):
 
                     if p_type == "copy":
                         self.log_signal.emit(f"  -> Part {part_idx+1}: LOSSLESS COPY ({p_start:.3f}s -> {p_end:.3f}s)")
-                        cut_copy_subpart(self.input_path, p_start, p_dur, part_file, timescale)
+                        cut_copy_subpart(self.input_path, p_start, p_dur, part_file, timescale, tracks)
                     else:
                         self.log_signal.emit(f"  -> Part {part_idx+1}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)")
-                        encode_subpart(self.input_path, p_start, p_dur, part_file)
+                        encode_subpart(self.input_path, p_start, p_dur, part_file, tracks)
 
                 # Ghép các part thành 1 segment hoàn chỉnh
                 if len(part_files) == 1:
                     seg_final_file = part_files[0]
                 else:
                     seg_final_file = os.path.join(self.dest_dir, f"tmp_seg_{seg_idx+1}_complete{ext}")
-                    ffmpeg_service.merge_videos_v2(part_files, seg_final_file)
+                    ffmpeg_service.merge_videos_v2(part_files, seg_final_file, output_tracks)
                     
                     for pf in part_files:
                         if os.path.exists(pf) and pf != seg_final_file:
@@ -96,7 +105,7 @@ class SmartCutWorkerV2(QThread):
             elif export_mode == "merge":
                 final_output = os.path.join(self.dest_dir, f"{base_name}_smartcut_merged{ext}")
                 self.log_signal.emit(f"\n[Merge] Final Output: {final_output}")
-                ffmpeg_service.merge_videos_v2(processed_segment_files, final_output)
+                ffmpeg_service.merge_videos_v2(processed_segment_files, final_output, output_tracks)
 
                 if do_cleanup:
                     for sf in processed_segment_files:

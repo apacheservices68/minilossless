@@ -122,11 +122,11 @@ class TestExportModes(unittest.TestCase):
         self.mock_merge_videos.assert_called_once()
 
         # Kiểm tra các file tạm được tạo ra
-        temp_file1 = os.path.join(self.mock_output_dir, 'temp_video_0.mp4')
-        temp_file2 = os.path.join(self.mock_output_dir, 'temp_video_1.mp4')
+        temp_file1 = os.path.join('/fake', 'temp_video_0.mp4')
+        temp_file2 = os.path.join('/fake', 'temp_video_1.mp4')
         
         # Kiểm tra merge được gọi với đúng danh sách file tạm
-        self.mock_merge_videos.assert_called_with([temp_file1, temp_file2], os.path.join(self.mock_output_dir, 'video_merged.mp4'))
+        self.mock_merge_videos.assert_called_with([temp_file1, temp_file2], os.path.join('/fake', 'video_merged.mp4'), tracks=unittest.mock.ANY)
         
         # Kiểm tra các file tạm đã bị xóa
         self.assertEqual(self.mock_os_remove.call_count, 2)

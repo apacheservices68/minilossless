@@ -3,6 +3,7 @@
 
 from typing import Dict
 import ffmpeg
+from app.core.ffmpeg_resolver import get_ffprobe_path
 
 def remove_audio(input_path: str, output_path: str):
     """Removes the audio track from a video.
@@ -87,7 +88,7 @@ def get_streams(input_path: str) -> Dict:
         Dict: A dictionary containing file format and stream information.
     """
     try:
-        probe = ffmpeg.probe(input_path)
+        probe = ffmpeg.probe(input_path, cmd=get_ffprobe_path())
         return probe
     except ffmpeg.Error as e:
         print(f"FFmpeg error probing file: {e.stderr.decode()}")

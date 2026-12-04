@@ -20,3 +20,8 @@ class TrackControlWidget(QWidget):
         layout.addWidget(self.btn_tracks_status)
         layout.addWidget(self.btn_toggle_audio)
         layout.addStretch()
+
+    def set_audio_discarded(self, discarded: bool):
+        self.is_audio_discarded = discarded
+        self.btn_toggle_audio.setChecked(discarded)
+        self.btn_toggle_audio.setText("Discard audio" if discarded else "Keep audio")

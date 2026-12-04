@@ -118,7 +118,7 @@ def cut_video(input_path: str, output_path: str, start_time: str, end_time: str,
         print(error_message)
         raise Exception(error_message)
 
-def merge_videos(video_paths: list[str], output_path: str) -> bool:
+def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, discard_audio: bool = False) -> bool:
     """Merge multiple videos of the same format without re-encoding using concat demuxer."""
     if not video_paths:
         raise ValueError("No video files provided for merging.")
@@ -131,7 +131,7 @@ def merge_videos(video_paths: list[str], output_path: str) -> bool:
                 safe_path = path.replace("'", "'\\''")
                 f.write(f"file '{safe_path}'\n")
         
-        cmd = get_ffmpeg_merge_cmd(temp_list, output_path)
+        cmd = get_ffmpeg_merge_cmd(temp_list, output_path, tracks, discard_audio)
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
         return True
     except subprocess.CalledProcessError as e:
@@ -141,7 +141,7 @@ def merge_videos(video_paths: list[str], output_path: str) -> bool:
         if temp_list and os.path.exists(temp_list):
             os.remove(temp_list)
 
-def merge_videos_v2(video_paths: list[str], output_path: str) -> bool:
+def merge_videos_v2(video_paths: list[str], output_path: str, tracks: list = None) -> bool:
     """Merge multiple subparts safely with explicit audio/video stream mapping."""
     if not video_paths:
         raise ValueError("No video files provided for merging.")
@@ -156,7 +156,7 @@ def merge_videos_v2(video_paths: list[str], output_path: str) -> bool:
         
         # Gọi cmd v2 từ ffmpeg_config
         from app.core.ffmpeg_config import get_ffmpeg_merge_cmd_v2
-        cmd = get_ffmpeg_merge_cmd_v2(temp_list, output_path)
+        cmd = get_ffmpeg_merge_cmd_v2(temp_list, output_path, tracks)
         subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
         return True
     except subprocess.CalledProcessError as e:

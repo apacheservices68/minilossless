@@ -90,7 +90,7 @@ class TestTrackMetadataService(unittest.TestCase):
 
         metadata = get_streams("input.mp4")
 
-        mock_ffmpeg_probe.assert_called_with("input.mp4")
+        mock_ffmpeg_probe.assert_called_with("input.mp4", cmd=unittest.mock.ANY)
         self.assertEqual(metadata, {"format": {"tags": {"title": "test"}}})
 
 if __name__ == '__main__':

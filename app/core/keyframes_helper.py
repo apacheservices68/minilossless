@@ -2,7 +2,7 @@ import subprocess
 import json
 import os
 from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS, FFPROBE_FLAGS, VIDEO_CODECS
-from app.core.ffmpeg_config import FFMPEG_CONFIGS
+from app.core.ffmpeg_config import FFMPEG_CONFIGS, build_track_args
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
 from app.core.helpers import get_origin_bitrate, get_origin_tbn_fps
 
@@ -104,7 +104,21 @@ def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], inp
 
     return parts
 
-def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, timescale: str = None):
+def select_smart_cut_tracks(tracks: list) -> list:
+    """Smart Cut chỉ ghép được video/audio; bỏ data, subtitle và ảnh bìa."""
+    return [
+        t for t in tracks
+        if t.get("enabled", True)
+        and t.get("codec_type") in ("video", "audio")
+        and not t.get("disposition", {}).get("attached_pic")
+    ]
+
+def _smart_cut_track_args(tracks: list) -> list[str]:
+    if not tracks:
+        return [FFMPEG_FLAGS.MAP, "0:v:0", FFMPEG_FLAGS.MAP, "0:a:0?"]
+    return build_track_args(select_smart_cut_tracks(tracks))
+
+def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, timescale: str = None, tracks: list = None):
     """Cắt đoạn video lossless copy chính xác chuẩn LosslessCut."""
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
     
@@ -115,11 +129,10 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
         FFMPEG_FLAGS.START_TIME, f"{start_sec:.5f}",
         "-i", input_path,
         FFMPEG_FLAGS.DURATION, f"{duration_sec:.5f}",
-        FFMPEG_FLAGS.MAP, "0:v:0",
         "-c:v", VIDEO_CODECS.COPY,
-        FFMPEG_FLAGS.MAP, "0:a:0?",
         "-c:a", VIDEO_CODECS.COPY,
         FFMPEG_FLAGS.MAP_METADATA, "0",
+        *_smart_cut_track_args(tracks),
         FFMPEG_FLAGS.MOVFLAGS, FFMPEG_FLAGS.FASTSTART,
         FFMPEG_FLAGS.DEFAULT_MODE, FFMPEG_FLAGS.INFER_NO_SUBS,
         FFMPEG_FLAGS.IGNORE_UNKNOWN
@@ -131,7 +144,7 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
     cmd.append(output_path)
     subprocess.run(cmd, capture_output=True, text=True, check=True)
 
-def encode_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str):
+def encode_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, tracks: list = None):
     """Re-encode đoạn ngắn sát keyframe, dùng hằng số chuẩn."""
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
     raw_bitrate = get_origin_bitrate(input_path)
@@ -146,8 +159,7 @@ def encode_subpart(input_path: str, start_sec: float, duration_sec: float, outpu
         "-i", input_path,
         FFMPEG_FLAGS.START_TIME, "0",
         FFMPEG_FLAGS.DURATION, f"{duration_sec:.5f}",
-        FFMPEG_FLAGS.MAP, "0:v:0",
-        FFMPEG_FLAGS.MAP, "0:a:0?",
+        *_smart_cut_track_args(tracks),
         FFMPEG_COMMANDS.VIDEO_CODEC, VIDEO_CODECS.CPU_H264,
         FFMPEG_COMMANDS.VIDEO_BITRATE, bitrate_str,
         FFMPEG_COMMANDS.AUDIO_CODEC, VIDEO_CODECS.COPY,

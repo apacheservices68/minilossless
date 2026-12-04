@@ -22,6 +22,8 @@ def reset_workspace(main_window):
     main_window.basic_tab.video_player_widget.btn_play_pause.setText("Play")
     main_window.basic_tab.segments = []
     main_window.basic_tab.update_segments_table_without_save()
+    main_window.basic_tab.track_control_widget.tracks = []
+    main_window.basic_tab.update_tracks_button()
     main_window.basic_tab.segments_widget.txt_manual_start.setText("")
     main_window.basic_tab.segments_widget.txt_manual_end.setText("")
     main_window.basic_tab.txt_watermark.setText("")

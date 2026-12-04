@@ -70,6 +70,27 @@ FFMPEG_CONFIGS = {
     "FPS_MODE_VAL" : "cfr",
 }
 
+def build_track_args(tracks: list) -> list[str]:
+    """Tạo cờ -map và metadata cho các track đang bật (theo thứ tự stream output)."""
+    map_args = []
+    metadata_args = []
+    enabled = [t for t in tracks if t.get("enabled", True)]
+    for output_index, track in enumerate(enabled):
+        map_args.extend([FFMPEG_COMMANDS.MAP, f"0:{track['index']}"])
+        tags = track.get("tags", {})
+        # Key bị người dùng xoá phải gán rỗng, nếu không FFmpeg vẫn copy từ file nguồn
+        removed = {k: "" for k in track.get("original_tags", {}) if k not in tags}
+        for key, value in {**tags, **removed}.items():
+            metadata_args.extend([f"{FFMPEG_COMMANDS.METADATA}:s:{output_index}", f"{key}={value}"])
+    return map_args + metadata_args
+
+
+def get_stream_metadata_args(tracks: list) -> list[str]:
+    """Chỉ lấy phần metadata của build_track_args (dùng khi ghép file đã cắt)."""
+    args = build_track_args(tracks or [])
+    return [a for flag, value in zip(args[::2], args[1::2]) if flag != FFMPEG_COMMANDS.MAP for a in (flag, value)]
+
+
 def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_time: str, tracks: list = None, audio_codec: str = "copy") -> list[str]:
     """
     Build command list for lossless video cutting.
@@ -84,31 +105,17 @@ def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_t
            FFMPEG_COMMANDS.TO, end_time]
 
     if tracks:
-        map_flags = []
-        metadata_flags = []
-        output_stream_index = 0
-        for track in tracks:
-            if track.get("enabled", True):
-                stream_index = track["index"]
-                map_flags.extend([FFMPEG_COMMANDS.MAP, f"0:{stream_index}"])
+        cmd.extend(build_track_args(tracks))
 
-                if "tags" in track:
-                    for key, value in track["tags"].items():
-                        metadata_flags.extend([f"{FFMPEG_COMMANDS.METADATA}:s:{output_stream_index}", f"{key}={value}"])
-                output_stream_index += 1
-        cmd.extend(map_flags)
-        cmd.extend(metadata_flags)
-
-    if audio_codec:
-        cmd.extend([FFMPEG_COMMANDS.COPY_CODEC, audio_codec])
-    else:
-        cmd.extend(["-vn"]) # No audio
+    cmd.extend([FFMPEG_COMMANDS.COPY_CODEC, audio_codec or VIDEO_CODECS.COPY])
+    if not audio_codec:
+        cmd.append("-an") # No audio
 
     cmd.extend([FFMPEG_FLAGS.AVOID_NEGATIVE_TS, FFMPEG_FLAGS.MAKE_ZERO, "-movflags", FFMPEG_FLAGS.FASTSTART])
     cmd.append(output_path)
     return cmd
 
-def get_ffmpeg_merge_cmd_v2(temp_list: str, output_path: str) -> list[str]:
+def get_ffmpeg_merge_cmd_v2(temp_list: str, output_path: str, tracks: list = None) -> list[str]:
     """Build command list for merging videos from a text file."""
     if not FFMPEG_PATH:
         raise FileNotFoundError("FFmpeg executable not found. Please install it and add to your PATH.")
@@ -117,14 +124,15 @@ def get_ffmpeg_merge_cmd_v2(temp_list: str, output_path: str) -> list[str]:
         "-f", FFMPEG_FLAGS.CONCAT,
         FFMPEG_FLAGS.SAFE, "0",
         FFMPEG_COMMANDS.INPUT, temp_list,
-        "-map", "0:v:0",
-        "-map", "0:a:0?",
+        "-map", "0:v?",
+        "-map", "0:a?",
         FFMPEG_COMMANDS.COPY_CODEC, "copy",
+        *get_stream_metadata_args(tracks),
         FFMPEG_COMMANDS.OVERWRITE_OUTPUT,
         output_path
     ]
 
-def get_ffmpeg_merge_cmd(temp_list: str, output_path: str) -> list[str]:
+def get_ffmpeg_merge_cmd(temp_list: str, output_path: str, tracks: list = None, discard_audio: bool = False) -> list[str]:
     """
     Build command list for merging videos from a text file.
     """
@@ -135,7 +143,12 @@ def get_ffmpeg_merge_cmd(temp_list: str, output_path: str) -> list[str]:
         "-f", FFMPEG_FLAGS.CONCAT,
         FFMPEG_FLAGS.SAFE, "0",
         FFMPEG_COMMANDS.INPUT, temp_list,
+        # Mặc định FFmpeg chỉ lấy 1 audio; map rõ để giữ mọi track đã chọn
+        "-map", "0:v?",
+        "-map", "0:s?",
+        *(["-an"] if discard_audio else ["-map", "0:a?"]),
         FFMPEG_COMMANDS.COPY_CODEC, "copy",
+        *get_stream_metadata_args(tracks),
         FFMPEG_COMMANDS.OVERWRITE_OUTPUT,
         output_path
     ]

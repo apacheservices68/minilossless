@@ -355,6 +355,14 @@ class BasicCutTab(QWidget):
         if not dest_dir:
             return
 
+        tracks = self.track_control_widget.tracks
+        if tracks and not any(t.get("enabled", True) for t in tracks):
+            QMessageBox.warning(self, "Warning", "All tracks are disabled. Enable at least one track.")
+            return
+        if not tracks and self.track_control_widget.is_audio_discarded:
+            QMessageBox.warning(self, "Warning", "Tracks could not be loaded, so audio cannot be discarded. Please reopen the video.")
+            return
+
         options = {
             "export_mode": self.segments_widget.cb_export_mode.currentData(),
             "do_cleanup": self.segments_widget.chk_cleanup.isChecked(),
@@ -433,7 +441,7 @@ class BasicCutTab(QWidget):
                 output_filename = f"{base_name}_merged{ext}"
                 output_path = os.path.join(dest_dir, output_filename)
                 self.log(f"Merging {len(temp_files)} segments into {output_path}...")
-                ffmpeg_service.merge_videos(temp_files, output_path)
+                ffmpeg_service.merge_videos(temp_files, output_path, tracks=options.get("tracks"))
 
                 if options.get("do_cleanup", False):
                     self.log("Cleaning up temporary files...")
@@ -529,7 +537,10 @@ class BasicCutTab(QWidget):
 
         self.log(f"Merging {len(file_paths)} videos...")
         try:
-            ffmpeg_service.merge_videos(file_paths, output_path)
+            ffmpeg_service.merge_videos(
+                file_paths, output_path,
+                discard_audio=self.track_control_widget.is_audio_discarded
+            )
             self.log(f"Successfully merged videos into: {output_path}")
         except Exception as e:
             self.log(f"Error merging videos: {str(e)}")
@@ -545,7 +556,9 @@ class BasicCutTab(QWidget):
             probe = track_service.get_streams(self.main_window.selected_video_path)
             streams = probe.get("streams", [])
             for stream in streams:
-                stream["enabled"] = True  # Default to enabled
+                is_audio = stream.get("codec_type") == "audio"
+                stream["enabled"] = not (is_audio and self.track_control_widget.is_audio_discarded)
+                stream["original_tags"] = dict(stream.get("tags", {}))
             self.track_control_widget.tracks = streams
             self.update_tracks_button()
             self.log(f"Found {len(self.track_control_widget.tracks)} streams.")
@@ -557,14 +570,7 @@ class BasicCutTab(QWidget):
     def update_tracks_button(self):
         total_tracks = len(self.track_control_widget.tracks)
         
-        enabled_tracks = 0
-        for t in self.track_control_widget.tracks:
-            is_enabled = t.get("enabled", True)
-            if self.track_control_widget.is_audio_discarded and t.get("codec_type") == "audio":
-                is_enabled = False
-            
-            if is_enabled:
-                enabled_tracks += 1
+        enabled_tracks = sum(1 for t in self.track_control_widget.tracks if t.get("enabled", True))
 
         self.track_control_widget.btn_tracks_status.setText(f"Tracks ({enabled_tracks}/{total_tracks})")
 
@@ -573,15 +579,22 @@ class BasicCutTab(QWidget):
             QMessageBox.information(self, "Info", "No tracks loaded. Please open a video.")
             return
         dialog = TracksDialog(self.track_control_widget.tracks, self)
-        dialog.changes_applied.connect(self.update_tracks_button)
+        dialog.changes_applied.connect(self.on_tracks_changed)
         dialog.exec()
     
     def toggle_discard_audio(self):
-        self.track_control_widget.is_audio_discarded = not self.track_control_widget.is_audio_discarded
-        if self.track_control_widget.is_audio_discarded:
-            self.track_control_widget.btn_toggle_audio.setText("Discard audio")
-        else:
-            self.track_control_widget.btn_toggle_audio.setText("Keep audio")
+        discard = not self.track_control_widget.is_audio_discarded
+        for track in self.track_control_widget.tracks:
+            if track.get("codec_type") == "audio":
+                track["enabled"] = not discard
+        self.track_control_widget.set_audio_discarded(discard)
+        self.update_tracks_button()
+
+    def on_tracks_changed(self):
+        """Đồng bộ nút audio theo lựa chọn trong hộp thoại Tracks."""
+        audio = [t for t in self.track_control_widget.tracks if t.get("codec_type") == "audio"]
+        if audio:
+            self.track_control_widget.set_audio_discarded(not any(t.get("enabled", True) for t in audio))
         self.update_tracks_button()
 
     def take_snapshot_action(self):
