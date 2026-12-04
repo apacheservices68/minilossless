@@ -7,11 +7,11 @@ class AIProcessWorker(QThread):
     progress = pyqtSignal(int, str)
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, input_path, output_path, texts, use_cuda, face_blur, face_blur_pct, face_blur_type, face_blur_image_path, bg_blur, bg_blur_strength, face_blur_style="Gaussian", face_blur_strength=15):
+    def __init__(self, input_path, output_path, overlay_image, use_cuda, face_blur, face_blur_pct, face_blur_type, face_blur_image_path, bg_blur, bg_blur_strength, face_blur_style="Gaussian", face_blur_strength=15):
         super().__init__()
         self.input_path = input_path
         self.output_path = output_path
-        self.texts = texts
+        self.overlay_image = overlay_image
         self.use_cuda = use_cuda
         self.face_blur = face_blur
         self.face_blur_pct = face_blur_pct
@@ -32,7 +32,7 @@ class AIProcessWorker(QThread):
             process_video_ai(
                 input_video_path=self.input_path,
                 output_video_path=self.output_path,
-                texts=self.texts,
+                overlay_image=self.overlay_image,
                 use_cuda=self.use_cuda,
                 face_blur_enabled=self.face_blur,
                 face_blur_pct=self.face_blur_pct,

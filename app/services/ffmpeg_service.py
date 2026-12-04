@@ -7,6 +7,7 @@ import cv2
 import numpy as np
 import ffmpeg
 from PIL import Image, ImageDraw, ImageFont
+from PyQt6.QtCore import Qt
 
 from app.core.helpers import get_origin_bitrate, my_round
 from app.core.watermark_constants import WATERMARK_POSITIONS
@@ -239,10 +240,23 @@ def watermark_video(input_path: str, output_path: str, text: str, position: str)
             except Exception as e:
                 print(f"Failed to remove temporary watermark file: {e}")
 
+def save_overlay_png(overlay_image, width: int, height: int, output_path: str) -> None:
+    """Lưu QImage overlay chữ ra PNG đúng kích thước frame; None thì ra ảnh trong suốt."""
+    if overlay_image is None:
+        Image.new("RGBA", (width, height), (0, 0, 0, 0)).save(output_path, "PNG")
+        return
+    if (overlay_image.width(), overlay_image.height()) != (width, height):
+        # Frame lẻ pixel được resize về chẵn, overlay phải co theo
+        overlay_image = overlay_image.scaled(
+            width, height, transformMode=Qt.TransformationMode.SmoothTransformation
+        )
+    if not overlay_image.save(output_path, "PNG"):
+        raise IOError(f"Cannot write text overlay: {output_path}")
+
 def process_video_ai(
     input_video_path: str = None,
     output_video_path: str = None,
-    texts: list = None,
+    overlay_image = None,
     use_cuda: bool = False,
     face_blur_enabled: bool = False,
     face_blur_pct: float = 0.0,
@@ -262,7 +276,6 @@ def process_video_ai(
     """Run the AI process pipeline using Subprocess Popen to push processed frames into FFmpeg."""
     input_video_path = input_video_path or kwargs.get("input_path")
     output_video_path = output_video_path or kwargs.get("output_path")
-    texts = texts if texts is not None else []
     
     def emit_progress(pct, msg):
         if signals:
@@ -317,12 +330,7 @@ def process_video_ai(
     
     try:
         # Luôn tạo overlay (trong suốt nếu không có text) vì lệnh FFmpeg luôn cần input này
-        from app.services.ai_processor import create_advanced_watermark_image
-        create_advanced_watermark_image(
-            width, height, texts, temp_watermark_path, 
-            preview_width=preview_width, 
-            preview_height=preview_height
-        )
+        save_overlay_png(overlay_image, width, height, temp_watermark_path)
 
         bitrate_origin = get_origin_bitrate(input_video_path)
         
