@@ -1,11 +1,11 @@
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
+    QWidget, QVBoxLayout, QLineEdit,
     QSlider, QSpinBox, QListWidget, QGroupBox,
     QFormLayout, QMessageBox
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
-from app.ui.components.icon_button import IconButton, icon_label
+from app.ui.components.icon_button import IconButton, action_row, icon_label
 
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
@@ -55,18 +55,13 @@ class TextOverlayEditorWidget(QWidget):
         self.list_overlays.setMaximumHeight(110)
         text_layout.addWidget(self.list_overlays)
         
-        buttons_layout = QHBoxLayout()
         btn_add_text = IconButton("➕", "Add New Text Overlay")
-        btn_add_text.setStyleSheet("background-color: #008CBA; color: white;")
         btn_add_text.clicked.connect(self.add_text_overlay.emit)
         
         btn_delete_text = IconButton("🗑️", "Delete Selected Text")
-        btn_delete_text.setStyleSheet("background-color: #f44336; color: white;")
         btn_delete_text.clicked.connect(self.delete_selected_text.emit)
         
-        buttons_layout.addWidget(btn_add_text)
-        buttons_layout.addWidget(btn_delete_text)
-        text_layout.addLayout(buttons_layout)
+        text_layout.addLayout(action_row(btn_add_text, btn_delete_text))
         
         text_group.setLayout(text_layout)
         layout.addWidget(text_group)

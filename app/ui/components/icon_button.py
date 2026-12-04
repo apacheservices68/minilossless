@@ -12,11 +12,10 @@ def icon_label(icon, tooltip, field):
 
 
 def action_row(*buttons):
-    """Hàng nút thao tác: cùng một cỡ, căn giữa."""
+    """Hàng nút thao tác, căn giữa."""
     row = QHBoxLayout()
     row.addStretch()
     for button in buttons:
-        button.setFixedSize(*UI_LAYOUT.ACTION_BUTTON_SIZE)
         row.addWidget(button)
     row.addStretch()
     return row
@@ -32,7 +31,7 @@ class IconButton(QPushButton):
     def __init__(self, text, tooltip="", states=None, parent=None):
         super().__init__(parent)
         self._states = states or {}
-        self.setMinimumWidth(44)
+        self.setFixedSize(*UI_LAYOUT.BUTTON_SIZE)
         self.setToolTip(tooltip)
         self.setText(text)
 

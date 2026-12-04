@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import pyqtSignal, Qt
 
-from app.ui.components.icon_button import IconButton
+from app.ui.components.icon_button import IconButton, action_row
 
 class ExportPipelineWidget(QWidget):
     start_export = pyqtSignal()
@@ -19,14 +19,13 @@ class ExportPipelineWidget(QWidget):
         process_group = QGroupBox("Export & Process Pipeline")
         process_layout = QVBoxLayout()
         
-        self.btn_start_process = IconButton("🚀 Export", states={
-            "Idle": ("🚀 Export", "Run AI Export Pipeline (Re-encode)"),
-            "Processing": ("⏳ Processing", "Processing AI Video..."),
+        self.btn_start_process = IconButton("🚀", states={
+            "Idle": ("🚀", "Run AI Export Pipeline (Re-encode)"),
+            "Processing": ("⏳", "Processing AI Video..."),
         })
         self.btn_start_process.setText("Idle")
-        self.btn_start_process.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
         self.btn_start_process.clicked.connect(self.start_export.emit)
-        process_layout.addWidget(self.btn_start_process)
+        process_layout.addLayout(action_row(self.btn_start_process))
         
         self.progress_bar = QProgressBar()
         self.progress_bar.setValue(0)

@@ -137,13 +137,13 @@ class AudioProcessingTab(QWidget):
         self.audio_worker.start()
 
     def on_export_progress(self, percent):
-            self.mute_controls.export_button.setText(f"Processing... {percent}%")
+            self.mute_controls.export_button.setText(f"{percent}%")
 
     def on_export_finished(self, success, result_message):
         self.log_message.emit("Export finished.")
         # Mở lại nút bấm
         self.mute_controls.export_button.setEnabled(True)
-        self.mute_controls.export_button.setText("🚀 Export")
+        self.mute_controls.export_button.setText("🚀")
 
         if success:
             self.log_message.emit(f"SUCCESS: Smart mute video saved to: {result_message}")

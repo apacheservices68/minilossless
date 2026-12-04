@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from app.core.helpers import format_ms_to_timecode, timecode_to_ms
-from app.ui.components.icon_button import IconButton
+from app.ui.components.icon_button import IconButton, action_row
 
 class SegmentManagerWidget(QWidget):
     state_changed = pyqtSignal()
@@ -46,15 +46,11 @@ class SegmentManagerWidget(QWidget):
         manual_layout.addWidget(self.txt_manual_end)
         segments_layout.addLayout(manual_layout)
 
-        actions_layout = QHBoxLayout()
         self.btn_add_seg = IconButton("➕", "Add Segment")
         self.btn_update_seg = IconButton("✏️", "Update Selected")
         self.btn_delete_seg = IconButton("🗑️", "Delete Selected")
 
-        actions_layout.addWidget(self.btn_add_seg)
-        actions_layout.addWidget(self.btn_update_seg)
-        actions_layout.addWidget(self.btn_delete_seg)
-        segments_layout.addLayout(actions_layout)
+        segments_layout.addLayout(action_row(self.btn_add_seg, self.btn_update_seg, self.btn_delete_seg))
 
         segment_group.setLayout(segments_layout)
         

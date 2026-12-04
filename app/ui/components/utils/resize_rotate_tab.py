@@ -34,9 +34,6 @@ class ResizeRotateTab(QWidget):
         self.setLayout(main_layout)
 
     def connect_signals(self):
-        # Video loading
-        self.left_layout.video_source_widget.file_selected.connect(self.set_video_path)
-
         # Player controls
         player = self.left_layout.video_player_widget.player
         controls = self.left_layout.player_controls_widget

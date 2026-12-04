@@ -43,7 +43,7 @@ from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.components.track_control_widget import TrackControlWidget
 from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
-from app.ui.components.icon_button import IconButton
+from app.ui.components.icon_button import IconButton, action_row
 
 from app.core.constants import UI_LAYOUT
 from app.core.config_manager import save_project_state
@@ -105,7 +105,7 @@ class BasicCutTab(QWidget):
         for name, value in WATERMARK_POSITIONS.items():
             # Added on 08132026: [VI] Them item vao combobox / [EN] Add item to combobox
             self.cb_position.addItem(value["label"], userData=name)
-        btn_watermark = IconButton("💧 Watermark", "Watermark Video")
+        btn_watermark = IconButton("💧", "Watermark Video")
         btn_watermark.clicked.connect(self.watermark_video_action)
         watermark_sub_layout.addRow("Text:", self.txt_watermark)
         watermark_sub_layout.addRow("Pos:", self.cb_position)
@@ -115,7 +115,7 @@ class BasicCutTab(QWidget):
         # Added on 08132026: [VI] Them vao layout / [EN] Add to the layout
         watermark_sub_layout.addRow(self.img_watermark_widget)
 
-        watermark_sub_layout.addRow(btn_watermark)
+        watermark_sub_layout.addRow(action_row(btn_watermark))
         watermark_sub.setLayout(watermark_sub_layout)
         adv_tools_layout.addWidget(watermark_sub, 1)
 
@@ -123,7 +123,7 @@ class BasicCutTab(QWidget):
         merge_sub_layout = QVBoxLayout()
         btn_merge = IconButton("🔗", "Merge Videos... (No Re-encode, same format)")
         btn_merge.clicked.connect(self.merge_videos_action)
-        merge_sub_layout.addWidget(btn_merge)
+        merge_sub_layout.addLayout(action_row(btn_merge))
         merge_sub.setLayout(merge_sub_layout)
         adv_tools_layout.addWidget(merge_sub)
 

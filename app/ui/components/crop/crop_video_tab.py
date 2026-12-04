@@ -146,7 +146,7 @@ class CropVideoTab(QWidget):
 
     def on_crop_progress(self, percent):
         # Cập nhật phần trăm lên nút bấm hoặc Log
-        self.right_layout.process_button.setText(f"⏳ {percent}%")
+        self.right_layout.process_button.setText(f"{percent}%")
 
     def on_crop_finished(self, success, result_message):
         # Mở lại nút bấm

@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import (
     QComboBox, QCheckBox, QLabel, QAbstractItemView, QHeaderView
 )
 
-from app.ui.components.icon_button import IconButton
+from app.ui.components.icon_button import IconButton, action_row
 
 class SegmentsWidget(QWidget):
     def __init__(self, main_window):
@@ -43,25 +43,20 @@ class SegmentsWidget(QWidget):
         manual_layout.addWidget(self.txt_manual_end)
         segments_layout.addLayout(manual_layout)
 
-        actions_layout = QHBoxLayout()
         self.btn_add_seg = IconButton("➕", "Add Segment")
         self.btn_update_seg = IconButton("✏️", "Update Selected")
         self.btn_delete_seg = IconButton("🗑️", "Delete Selected")
 
-        actions_layout.addWidget(self.btn_add_seg)
-        actions_layout.addWidget(self.btn_update_seg)
-        actions_layout.addWidget(self.btn_delete_seg)
-        segments_layout.addLayout(actions_layout)
+        segments_layout.addLayout(action_row(self.btn_add_seg, self.btn_update_seg, self.btn_delete_seg))
 
         export_layout = QHBoxLayout()
-        self.btn_export = IconButton("⚡ Export", "Export Segments (Lossless)")
-        self.btn_export.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
+        self.btn_export = IconButton("⚡", "Export Segments (Lossless)")
         self.cb_export_mode = QComboBox()
         self.cb_export_mode.addItem("Separate files", "separate")
         self.cb_export_mode.addItem("Merge & Separate", "merge")
 
-        export_layout.addWidget(self.btn_export, 1)
-        export_layout.addWidget(self.cb_export_mode)
+        export_layout.addWidget(self.btn_export)
+        export_layout.addWidget(self.cb_export_mode, 1)
         segments_layout.addLayout(export_layout)
 
         cleanup_layout = QHBoxLayout()

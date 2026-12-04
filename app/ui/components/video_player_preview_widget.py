@@ -2,7 +2,7 @@ import os
 
 import cv2
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QSlider, QGroupBox,
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QSlider, QGroupBox,
     QGraphicsView, QGraphicsScene, QGraphicsTextItem, QGraphicsItem
 )
 from PyQt6.QtCore import Qt, QUrl, pyqtSignal, QPointF, QSizeF
@@ -168,8 +168,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.lbl_time = QLabel("00:00:00.000 / 00:00:00.000")
         controls_layout.addWidget(self.lbl_time)
 
-        self.btn_help_close = QPushButton("?")
-        self.btn_help_close.setFixedWidth(28)
+        self.btn_help_close = IconButton("❓")
         self.btn_help_close.setToolTip("Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại.")
         self.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
         controls_layout.addWidget(self.btn_help_close)

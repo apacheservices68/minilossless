@@ -24,7 +24,7 @@ DEFAULT_BG_BLUR_STRENGTH = 101
 # Layout dùng chung giữa các tab
 class UI_LAYOUT:
     RIGHT_COLUMN_WIDTH = 440
-    ACTION_BUTTON_SIZE = (96, 32)  # nút thao tác chỉ có icon, mọi nút bằng nhau
+    BUTTON_SIZE = (64, 32)  # mọi nút icon trong app cùng một cỡ
 
 # Keyboard seeking
 class KEYBOARD_SEEK:

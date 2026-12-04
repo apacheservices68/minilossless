@@ -60,8 +60,7 @@ class VideoPlayerWidget(QWidget):
             self.btn_set_end = QPushButton("Set End ]")
             self.btn_prev_seg = QPushButton("< Prev Segment")
             self.btn_next_seg = QPushButton("Next Segment >")
-        self.btn_help_close = QPushButton("?")
-        self.btn_help_close.setFixedWidth(28)
+        self.btn_help_close = IconButton("❓")
 
         controls_layout.addWidget(self.btn_play_pause)
         controls_layout.addWidget(self.btn_set_start)
@@ -71,9 +70,8 @@ class VideoPlayerWidget(QWidget):
         controls_layout.addStretch()
 
         # Volume Controls
-        self.btn_mute = QPushButton("🔈")
+        self.btn_mute = IconButton("🔈")
         self.btn_mute.setCheckable(True)
-        self.btn_mute.setFixedWidth(30)
         self.slider_volume = QSlider(Qt.Orientation.Horizontal)
         self.slider_volume.setRange(0, 100)
         self.slider_volume.setValue(100)

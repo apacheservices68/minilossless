@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.core import audio_constants as const
-from app.ui.components.icon_button import IconButton, icon_label
+from app.ui.components.icon_button import IconButton, action_row, icon_label
 
 class MuteControlWidget(QWidget):
     state_changed = pyqtSignal()
@@ -72,9 +72,8 @@ class MuteControlWidget(QWidget):
         layout.addWidget(mute_group)
 
         # === Export Button ===
-        self.export_button = IconButton("🚀 Export", "Run Export Process")
-        self.export_button.setStyleSheet("background-color: #4CAF50; color: white; font-weight: bold; font-size: 13px; padding: 6px;")
-        layout.addWidget(self.export_button)
+        self.export_button = IconButton("🚀", "Run Export Process")
+        layout.addLayout(action_row(self.export_button))
 
         # === Connections ===
         self.mute_all_checkbox.toggled.connect(self._on_mute_all_toggled)
