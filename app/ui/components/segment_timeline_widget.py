@@ -11,8 +11,9 @@ from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_se
 class SegmentTimelineWidget(QWidget):
     """Timeline kiểu LosslessCut: mỗi segment là một khối màu có đánh số.
 
-    Bấm hoặc kéo để seek; bấm vào khối thì chọn segment và nhảy về đầu khối;
-    kéo mép khối để chỉnh Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
+    Bấm hoặc kéo để seek. Bấm vào khối chưa chọn thì chọn nó và nhảy về đầu khối;
+    bấm tiếp trong khối đang chọn thì seek đúng chỗ bấm. Kéo mép khối để chỉnh
+    Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
     """
     segment_clicked = pyqtSignal(int)
     segment_resized = pyqtSignal(int, float, float)  # index, start, end (giây)
@@ -228,7 +229,8 @@ class SegmentTimelineWidget(QWidget):
             self._drag = (*edge, x, self.segments[edge[0]])
             self._dragged = False
             return
-        if self.segment_at(x) >= 0:
+        index = self.segment_at(x)
+        if index >= 0 and index != self.selected_index:
             self._block_press_x = x
         self._click(x)
 
@@ -263,12 +265,13 @@ class SegmentTimelineWidget(QWidget):
 
     def _click(self, x):
         index = self.segment_at(x)
-        if index < 0:
-            self.seek_requested.emit(self.x_to_ms(x))
-            return
-        start_ms = int(round(self.segments[index][0] * 1000))
-        self.segment_clicked.emit(index)
-        self.seek_requested.emit(start_ms)
+        target_ms = self.x_to_ms(x)
+        if index >= 0:
+            # Xét trước khi emit: tab sẽ chọn khối này ngay trong signal
+            if index != self.selected_index:
+                target_ms = int(round(self.segments[index][0] * 1000))
+            self.segment_clicked.emit(index)
+        self.seek_requested.emit(target_ms)
 
     def paintEvent(self, _event):
         painter = QPainter(self)

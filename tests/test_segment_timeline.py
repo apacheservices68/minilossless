@@ -40,6 +40,13 @@ def test_click_segment_selects_and_jumps_to_its_start(timeline):
     assert click(timeline, 550) == ([1], [5000])
 
 
+def test_click_inside_selected_segment_seeks_to_that_point(timeline):
+    timeline.set_selected(1)
+    assert click(timeline, 550) == ([1], [5500])
+    # Khối khác chưa chọn thì vẫn về đầu khối
+    assert click(timeline, 200) == ([0], [1000])
+
+
 def test_click_gap_only_seeks(timeline):
     assert click(timeline, 400) == ([], [4000])
 
@@ -58,6 +65,13 @@ def test_basic_tab_keeps_timeline_and_table_in_sync(basic_window):
     tab.segment_timeline.segment_clicked.emit(1)
     assert tab.segments_widget.selected_segment_index == 1
     assert tab.segment_timeline.selected_index == 1
+
+    # Click thật: lần đầu về đầu khối, lần sau trong khối đang chọn thì đúng chỗ bấm
+    timeline = tab.segment_timeline
+    timeline.resize(1000, timeline.height())
+    timeline.set_duration(10_000)
+    assert click(timeline, 150) == ([0], [1000])
+    assert click(timeline, 150) == ([0], [1500])
 
     tab.reset_tab()
     assert tab.segment_timeline.segments == []
