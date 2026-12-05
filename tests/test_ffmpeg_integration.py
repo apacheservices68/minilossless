@@ -2,9 +2,11 @@
 import os
 import shutil
 import subprocess
+from unittest.mock import MagicMock
 
 import pytest
 
+from app.core.constants import FACE_MODEL_PATH, SELFIE_MODEL_PATH
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
 from app.core.helpers import get_media_info
 from app.core.keyframes_helper import get_video_keyframes
@@ -98,3 +100,25 @@ def test_lossless_cut_from_zero_keeps_first_gop(tmp_path, start):
     times = video_packets(output)
     assert min(times) < 0.5
     assert len(times) >= 50
+
+
+@pytest.mark.skipif(
+    not (os.path.isfile(FACE_MODEL_PATH) and os.path.isfile(SELFIE_MODEL_PATH)),
+    reason="chưa tải model AI",
+)
+def test_ai_export_with_unicode_model_and_video_paths(source, mocker):
+    for name, path in (("FACE_MODEL_PATH", FACE_MODEL_PATH), ("SELFIE_MODEL_PATH", SELFIE_MODEL_PATH)):
+        copy = sibling(source, "mô hình " + os.path.basename(path))
+        shutil.copyfile(path, copy)
+        mocker.patch(f"app.ai.detectors.{name}", copy)
+    output = sibling(source, "làm mờ.mp4")
+    signals = MagicMock()
+
+    ffmpeg_service.process_video_ai(
+        input_video_path=source, output_video_path=output,
+        face_blur_enabled=True, bg_blur_enabled=True, signals=signals,
+    )
+
+    success, message = signals.finished.emit.call_args[0]
+    assert success, message
+    assert os.path.getsize(output) > 0

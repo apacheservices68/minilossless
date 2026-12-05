@@ -1,7 +1,7 @@
 import os
 import numpy as np
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, mock_open
 from app.ai.detectors import (
     get_face_detector,
     get_selfie_segmenter,
@@ -21,6 +21,7 @@ def test_get_face_detector_exists_cpu_delegate(mocker):
     Test get_face_detector when the model file exists, verifying it uses CPU delegate.
     """
     mocker.patch("os.path.exists", return_value=True)
+    opened = mocker.patch("app.ai.detectors.open", mock_open(read_data=b"model"), create=True)
     
     # Mock python BaseOptions and vision.FaceDetector.create_from_options
     mock_base_options_cls = mocker.patch("app.ai.detectors.python.BaseOptions")
@@ -32,7 +33,8 @@ def test_get_face_detector_exists_cpu_delegate(mocker):
     # Assert that BaseOptions was initialized with the correct model path and CPU delegate
     mock_base_options_cls.assert_called_once()
     kwargs = mock_base_options_cls.call_args[1]
-    assert kwargs["model_asset_path"] == FACE_MODEL_PATH
+    opened.assert_called_once_with(FACE_MODEL_PATH, "rb")
+    assert kwargs["model_asset_buffer"] == b"model"
     
     # Check that delegate is CPU
     from mediapipe.tasks.python import BaseOptions
@@ -53,6 +55,7 @@ def test_get_selfie_segmenter_exists_cpu_delegate(mocker):
     Test get_selfie_segmenter when the model file exists, verifying CPU delegate.
     """
     mocker.patch("os.path.exists", return_value=True)
+    opened = mocker.patch("app.ai.detectors.open", mock_open(read_data=b"model"), create=True)
     
     # Mock base options, options, and create_from_options
     mock_base_options_cls = mocker.patch("app.ai.detectors.python.BaseOptions")
@@ -64,7 +67,8 @@ def test_get_selfie_segmenter_exists_cpu_delegate(mocker):
     # Assert BaseOptions configuration
     mock_base_options_cls.assert_called_once()
     kwargs = mock_base_options_cls.call_args[1]
-    assert kwargs["model_asset_path"] == SELFIE_MODEL_PATH
+    opened.assert_called_once_with(SELFIE_MODEL_PATH, "rb")
+    assert kwargs["model_asset_buffer"] == b"model"
     
     from mediapipe.tasks.python import BaseOptions
     assert kwargs["delegate"] == BaseOptions.Delegate.CPU

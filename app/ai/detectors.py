@@ -6,15 +6,21 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from app.core.constants import FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE
 
+def _cpu_base_options(model_path: str):
+    """Nạp model từ bộ nhớ: MediaPipe trên Windows không mở được đường dẫn có dấu."""
+    with open(model_path, "rb") as model_file:
+        model_data = model_file.read()
+    return python.BaseOptions(
+        model_asset_buffer=model_data,
+        delegate=python.BaseOptions.Delegate.CPU
+    )
+
 def get_face_detector():
     """
     Initialize and return MediaPipe FaceDetector using CPU delegate.
     """
     if os.path.exists(FACE_MODEL_PATH):
-        base_options = python.BaseOptions(
-            model_asset_path=FACE_MODEL_PATH,
-            delegate=python.BaseOptions.Delegate.CPU
-        )
+        base_options = _cpu_base_options(FACE_MODEL_PATH)
         options = vision.FaceDetectorOptions(base_options=base_options)
         return vision.FaceDetector.create_from_options(options)
     return None
@@ -24,10 +30,7 @@ def get_selfie_segmenter():
     Initialize and return MediaPipe ImageSegmenter (Selfie) using CPU delegate.
     """
     if os.path.exists(SELFIE_MODEL_PATH):
-        base_options = python.BaseOptions(
-            model_asset_path=SELFIE_MODEL_PATH,
-            delegate=python.BaseOptions.Delegate.CPU
-        )
+        base_options = _cpu_base_options(SELFIE_MODEL_PATH)
         options = vision.ImageSegmenterOptions(
             base_options=base_options,
             running_mode=vision.RunningMode.IMAGE,
