@@ -3,6 +3,7 @@
 from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout
 
 from app.ui.components.icon_button import IconButton
+from app.core.i18n import _
 
 class TrackControlWidget(QWidget):
     def __init__(self, main_window):
@@ -15,15 +16,15 @@ class TrackControlWidget(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
-        group = QGroupBox("Tracks")
+        group = QGroupBox(_("Tracks"))
         layout = QHBoxLayout(group)
         main_layout.addWidget(group)
 
         self.btn_tracks_status = IconButton("")
         self.set_track_count(0, 0)
         self.btn_toggle_audio = IconButton("Keep audio", states={
-            "Keep audio": ("🔊", "Keep audio (click to discard)"),
-            "Discard audio": ("🔇", "Discard audio (click to keep)"),
+            "Keep audio": ("🔊", _("Keep audio (click to discard)")),
+            "Discard audio": ("🔇", _("Discard audio (click to keep)")),
         })
         self.btn_toggle_audio.setCheckable(True)
         self.btn_toggle_audio.setChecked(False)
@@ -33,7 +34,7 @@ class TrackControlWidget(QWidget):
 
     def set_track_count(self, enabled: int, total: int):
         self.btn_tracks_status.setText(f"🎞️ {enabled}/{total}")
-        self.btn_tracks_status.setToolTip(f"Tracks ({enabled}/{total})")
+        self.btn_tracks_status.setToolTip(_("Tracks ({enabled}/{total})").format(enabled=enabled, total=total))
 
     def set_audio_discarded(self, discarded: bool):
         self.is_audio_discarded = discarded

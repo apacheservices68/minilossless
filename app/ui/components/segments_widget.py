@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import (
 )
 
 from app.ui.components.icon_button import IconButton, action_row
+from app.core.i18n import _
 
 class SegmentsWidget(QWidget):
     def __init__(self, main_window):
@@ -15,12 +16,12 @@ class SegmentsWidget(QWidget):
         self.init_ui()
 
     def init_ui(self):
-        segments_group = QGroupBox("Segments Manager")
+        segments_group = QGroupBox(_("Segments Manager"))
         segments_layout = QVBoxLayout()
 
         self.table_segments = QTableWidget()
         self.table_segments.setColumnCount(4)
-        self.table_segments.setHorizontalHeaderLabels(["Index", "Start", "End", "Duration"])
+        self.table_segments.setHorizontalHeaderLabels([_("Index"), _("Start"), _("End"), _("Duration")])
         self.table_segments.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_segments.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         # The number is already in the Index column; the other columns share the width to fit the narrow column
@@ -34,40 +35,40 @@ class SegmentsWidget(QWidget):
 
         manual_layout = QHBoxLayout()
         self.txt_manual_start = QLineEdit()
-        self.txt_manual_start.setPlaceholderText("Start (e.g. 00:01:15)")
+        self.txt_manual_start.setPlaceholderText(_("Start (e.g. 00:01:15)"))
         self.txt_manual_end = QLineEdit()
-        self.txt_manual_end.setPlaceholderText("End (e.g. 00:02:30)")
+        self.txt_manual_end.setPlaceholderText(_("End (e.g. 00:02:30)"))
         
-        manual_layout.addWidget(QLabel("Start:"))
+        manual_layout.addWidget(QLabel(_("Start:")))
         manual_layout.addWidget(self.txt_manual_start)
-        manual_layout.addWidget(QLabel("End:"))
+        manual_layout.addWidget(QLabel(_("End:")))
         manual_layout.addWidget(self.txt_manual_end)
         segments_layout.addLayout(manual_layout)
 
-        self.btn_add_seg = IconButton("➕", "Add Segment")
-        self.btn_update_seg = IconButton("✏️", "Update Selected")
-        self.btn_delete_seg = IconButton("🗑️", "Delete Selected")
+        self.btn_add_seg = IconButton("➕", _("Add Segment"))
+        self.btn_update_seg = IconButton("✏️", _("Update Selected"))
+        self.btn_delete_seg = IconButton("🗑️", _("Delete Selected"))
 
         segments_layout.addLayout(action_row(self.btn_add_seg, self.btn_update_seg, self.btn_delete_seg))
 
         export_layout = QHBoxLayout()
-        self.btn_export = IconButton("⚡", "Export Segments (Lossless)")
+        self.btn_export = IconButton("⚡", _("Export Segments (Lossless)"))
         self.cb_export_mode = QComboBox()
-        self.cb_export_mode.addItem("Separate files", "separate")
-        self.cb_export_mode.addItem("Merge & Separate", "merge")
+        self.cb_export_mode.addItem(_("Separate files"), "separate")
+        self.cb_export_mode.addItem(_("Merge & Separate"), "merge")
 
         export_layout.addWidget(self.btn_export)
         export_layout.addWidget(self.cb_export_mode, 1)
         segments_layout.addLayout(export_layout)
 
         cleanup_layout = QHBoxLayout()
-        self.chk_cleanup = QCheckBox("Delete separate files after merging")
+        self.chk_cleanup = QCheckBox(_("Delete separate files after merging"))
         self.chk_cleanup.setChecked(True)
         self.chk_cleanup.setEnabled(False)
         cleanup_layout.addWidget(self.chk_cleanup)
         segments_layout.addLayout(cleanup_layout)
 
-        self.smart_cut_checkbox = QCheckBox("Enable Smart Cut (Exact Cut)")
+        self.smart_cut_checkbox = QCheckBox(_("Enable Smart Cut (Exact Cut)"))
         segments_layout.addWidget(self.smart_cut_checkbox)
 
         segments_group.setLayout(segments_layout)

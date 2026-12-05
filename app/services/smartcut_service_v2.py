@@ -15,6 +15,7 @@ from app.core.keyframes_helper import (
     encode_subpart,
     select_smart_cut_tracks
 )
+from app.core.i18n import _
 
 class SmartCutWorkerV2(QThread):
     log_signal = pyqtSignal(str)
@@ -44,10 +45,10 @@ class SmartCutWorkerV2(QThread):
                 self._export(work_dir)
             except Exception as e:
                 if self.job.cancelled:
-                    self.log_signal.emit("[SmartCut] Cancelled.")
+                    self.log_signal.emit(_("[SmartCut] Cancelled."))
                 else:
                     self.log_signal.emit(f"\n[ERROR]\n{traceback.format_exc()}")
-                    self.error_signal.emit(f"SmartCut Failed: {str(e)}")
+                    self.error_signal.emit(_("SmartCut Failed: {error}").format(error=str(e)))
             finally:
                 if work_dir:
                     shutil.rmtree(work_dir, ignore_errors=True)
@@ -58,9 +59,9 @@ class SmartCutWorkerV2(QThread):
         do_cleanup = self.options.get("do_cleanup", True)
         base_name, ext = os.path.splitext(os.path.basename(self.input_path))
 
-        self.log_signal.emit("[SmartCut] Analyzing keyframes...")
+        self.log_signal.emit(_("[SmartCut] Analyzing keyframes..."))
         keyframes = get_video_keyframes(self.input_path)
-        self.log_signal.emit(f"[SmartCut] Found {len(keyframes)} keyframes.")
+        self.log_signal.emit(_("[SmartCut] Found {count} keyframes.").format(count=len(keyframes)))
 
         fps_tbn = get_origin_tbn_fps(self.input_path)
         timescale = fps_tbn[1] if len(fps_tbn) > 1 else None
@@ -69,9 +70,9 @@ class SmartCutWorkerV2(QThread):
         output_tracks = select_smart_cut_tracks(tracks) if tracks else None
         if tracks:
             if not output_tracks:
-                raise ValueError("Smart Cut cần ít nhất 1 track video hoặc audio được bật.")
+                raise ValueError(_("Smart Cut needs at least one enabled video or audio track."))
             kept = ", ".join(f"#{t['index']} {t['codec_type']}" for t in output_tracks)
-            self.log_signal.emit(f"[SmartCut] Output tracks: {kept}")
+            self.log_signal.emit(_("[SmartCut] Output tracks: {kept}").format(kept=kept))
 
         processed_segment_files = []
 
@@ -80,7 +81,7 @@ class SmartCutWorkerV2(QThread):
             self.segment_started.emit(seg_idx + 1, len(self.segments))
             start_sec = float(segment["start"])
             end_sec = float(segment["end"])
-            self.log_signal.emit(f"\n[Segment {seg_idx+1}] Range: {start_sec:.3f}s -> {end_sec:.3f}s")
+            self.log_signal.emit(_("\n[Segment {number}] Range: {start_sec:.3f}s -> {end_sec:.3f}s").format(number=seg_idx+1, start_sec=start_sec, end_sec=end_sec))
 
             # plan = plan_smart_cut_segment(start_sec, end_sec, keyframes, self.input_path) if is_smart_cut else [{"type": "copy", "start": start_sec, "end": end_sec}]
             plan = plan_smart_cut_segment(start_sec, end_sec, keyframes, input_path=self.input_path) if is_smart_cut else [{"type": "copy", "start": start_sec, "end": end_sec}]
@@ -97,10 +98,10 @@ class SmartCutWorkerV2(QThread):
                 part_files.append(part_file)
 
                 if p_type == "copy":
-                    self.log_signal.emit(f"  -> Part {part_idx+1}: LOSSLESS COPY ({p_start:.3f}s -> {p_end:.3f}s)")
+                    self.log_signal.emit(_("  -> Part {number}: LOSSLESS COPY ({p_start:.3f}s -> {p_end:.3f}s)").format(number=part_idx+1, p_start=p_start, p_end=p_end))
                     cut_copy_subpart(self.input_path, p_start, p_dur, part_file, timescale, tracks)
                 else:
-                    self.log_signal.emit(f"  -> Part {part_idx+1}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)")
+                    self.log_signal.emit(_("  -> Part {number}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)").format(number=part_idx+1, p_start=p_start, p_end=p_end))
                     encode_subpart(self.input_path, p_start, p_dur, part_file, tracks)
 
             # Join the parts into one complete segment
@@ -126,11 +127,11 @@ class SmartCutWorkerV2(QThread):
                 self.job.check()
                 os.replace(seg_file, out_name)
 
-            self.finished_signal.emit(f"Exported {len(self.segments)} SmartCut segments!")
+            self.finished_signal.emit(_("Exported {count} SmartCut segments!").format(count=len(self.segments)))
 
         elif export_mode == "merge":
             final_output = os.path.join(self.dest_dir, f"{base_name}_smartcut_merged{ext}")
-            self.log_signal.emit(f"\n[Merge] Final Output: {final_output}")
+            self.log_signal.emit(_("\n[Merge] Final Output: {final_output}").format(final_output=final_output))
             # 12052026 Merge privately first so a cancelled run never leaves a half-written result
             merged_file = os.path.join(work_dir, f"merged{ext}")
             ffmpeg_service.merge_videos_v2(processed_segment_files, merged_file, output_tracks)
@@ -142,4 +143,4 @@ class SmartCutWorkerV2(QThread):
                     os.replace(sf, os.path.join(self.dest_dir, os.path.basename(sf)))
 
             self.output_files.append(final_output)
-            self.finished_signal.emit(f"Merged video: {os.path.basename(final_output)}")
+            self.finished_signal.emit(_("Merged video: {name}").format(name=os.path.basename(final_output)))

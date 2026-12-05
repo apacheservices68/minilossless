@@ -108,10 +108,10 @@ class BasicCutTab(QWidget):
         self.segments_widget = SegmentsWidget(self)
         right_layout.addWidget(self.segments_widget)
 
-        adv_tools_group = QGroupBox("Advanced Tools")
+        adv_tools_group = QGroupBox(_("Advanced Tools"))
         adv_tools_layout = QHBoxLayout()
 
-        watermark_sub = QGroupBox("Watermark (Re-encode)")
+        watermark_sub = QGroupBox(_("Watermark (Re-encode)"))
         watermark_sub_layout = QFormLayout()
         self.txt_watermark = QLineEdit("Mini LosslessCut")
         self.cb_position = QComboBox()
@@ -120,11 +120,11 @@ class BasicCutTab(QWidget):
         # Added on 08132026: Load positions from constants
         for name, value in WATERMARK_POSITIONS.items():
             # Added on 08132026: Add item to combobox
-            self.cb_position.addItem(value["label"], userData=name)
-        self.btn_watermark = IconButton("💧", "Watermark Video")
+            self.cb_position.addItem(_(value["label"]), userData=name)
+        self.btn_watermark = IconButton("💧", _("Watermark Video"))
         self.btn_watermark.clicked.connect(self.watermark_video_action)
-        watermark_sub_layout.addRow("Text:", self.txt_watermark)
-        watermark_sub_layout.addRow("Pos:", self.cb_position)
+        watermark_sub_layout.addRow(_("Text:"), self.txt_watermark)
+        watermark_sub_layout.addRow(_("Pos:"), self.cb_position)
 
         # Added on 08132026: Initialize and add the image watermark widget
         self.img_watermark_widget = ImgWatermarkWidget(self)
@@ -135,9 +135,9 @@ class BasicCutTab(QWidget):
         watermark_sub.setLayout(watermark_sub_layout)
         adv_tools_layout.addWidget(watermark_sub, 1)
 
-        merge_sub = QGroupBox("Merge")
+        merge_sub = QGroupBox(_("Merge"))
         merge_sub_layout = QVBoxLayout()
-        btn_merge = IconButton("🔗", "Merge Videos... (No Re-encode, same format)")
+        btn_merge = IconButton("🔗", _("Merge Videos... (No Re-encode, same format)"))
         btn_merge.clicked.connect(self.merge_videos_action)
         merge_sub_layout.addLayout(action_row(btn_merge))
         merge_sub.setLayout(merge_sub_layout)
@@ -185,7 +185,7 @@ class BasicCutTab(QWidget):
 
     def open_video(self):
         file_path, _filter = QFileDialog.getOpenFileName(
-            self, "Select Video File", "", "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
+            self, _("Select Video File"), "", _("Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)")
         )
         if file_path:
             self.main_window.set_active_video(file_path)
@@ -264,7 +264,7 @@ class BasicCutTab(QWidget):
             end_str = ffmpeg_service.format_seconds_to_time(seg["end"])
             dur_str = ffmpeg_service.format_seconds_to_time(duration)
             
-            self.segments_widget.table_segments.setItem(i, 0, QTableWidgetItem(f"Segment {i+1}"))
+            self.segments_widget.table_segments.setItem(i, 0, QTableWidgetItem(_("Segment {number}").format(number=i+1)))
             self.segments_widget.table_segments.setItem(i, 1, QTableWidgetItem(start_str))
             self.segments_widget.table_segments.setItem(i, 2, QTableWidgetItem(end_str))
             self.segments_widget.table_segments.setItem(i, 3, QTableWidgetItem(dur_str))
@@ -293,44 +293,44 @@ class BasicCutTab(QWidget):
         end_str = self.segments_widget.txt_manual_end.text().strip()
         
         if not start_str or not end_str:
-            QMessageBox.warning(self, "Warning", "Please specify both Start and End times.")
+            QMessageBox.warning(self, _("Warning"), _("Please specify both Start and End times."))
             return
             
         start_sec = ffmpeg_service.parse_time_to_seconds(start_str)
         end_sec = ffmpeg_service.parse_time_to_seconds(end_str)
         
         if start_sec >= end_sec:
-            QMessageBox.warning(self, "Warning", "Start time must be less than End time.")
+            QMessageBox.warning(self, _("Warning"), _("Start time must be less than End time."))
             return
 
         self.segments.append({'start': start_sec, 'end': end_sec})
         self.segments.sort(key=lambda s: s['start'])
         self.update_segments_table()
-        self.log(f"Added segment: {start_str} - {end_str}")
+        self.log(_("Added segment: {start_str} - {end_str}").format(start_str=start_str, end_str=end_str))
 
     def update_segment_action(self):
         if self.segments_widget.selected_segment_index < 0:
-            QMessageBox.warning(self, "Warning", "Please select a segment from the table first.")
+            QMessageBox.warning(self, _("Warning"), _("Please select a segment from the table first."))
             return
             
         start_str = self.segments_widget.txt_manual_start.text().strip()
         end_str = self.segments_widget.txt_manual_end.text().strip()
         
         if not start_str or not end_str:
-            QMessageBox.warning(self, "Warning", "Please specify both Start and End times.")
+            QMessageBox.warning(self, _("Warning"), _("Please specify both Start and End times."))
             return
             
         start_sec = ffmpeg_service.parse_time_to_seconds(start_str)
         end_sec = ffmpeg_service.parse_time_to_seconds(end_str)
         
         if start_sec >= end_sec:
-            QMessageBox.warning(self, "Warning", "Start time must be less than End time.")
+            QMessageBox.warning(self, _("Warning"), _("Start time must be less than End time."))
             return
             
         self.segments[self.segments_widget.selected_segment_index] = {'start': start_sec, 'end': end_sec}
         self.segments.sort(key=lambda s: s['start'])
         self.update_segments_table()
-        self.log(f"Updated segment to: {start_str} - {end_str}")
+        self.log(_("Updated segment to: {start_str} - {end_str}").format(start_str=start_str, end_str=end_str))
 
     def resize_segment(self, index, start, end):
         """Apply the new Start/End after dragging a block edge on the timeline."""
@@ -346,12 +346,11 @@ class BasicCutTab(QWidget):
         # Selecting the row seeks to start; restore the edge that was just dragged
         moved = start if start != old['start'] else end
         self.video_player_widget.player.setPosition(int(round(moved * 1000)))
-        self.log(f"Resized segment: {ffmpeg_service.format_seconds_to_time(start)} - "
-                 f"{ffmpeg_service.format_seconds_to_time(end)}")
+        self.log(_("Resized segment: {time} - {time2}").format(time=ffmpeg_service.format_seconds_to_time(start), time2=ffmpeg_service.format_seconds_to_time(end)))
 
     def delete_segment_action(self):
         if self.segments_widget.selected_segment_index < 0:
-            QMessageBox.warning(self, "Warning", "Please select a segment from the table first.")
+            QMessageBox.warning(self, _("Warning"), _("Please select a segment from the table first."))
             return
             
         deleted = self.segments.pop(self.segments_widget.selected_segment_index)
@@ -359,7 +358,7 @@ class BasicCutTab(QWidget):
         # If kept, the deleted range would reappear on the timeline as a pending mark
         self.segments_widget.txt_manual_start.clear()
         self.segments_widget.txt_manual_end.clear()
-        self.log(f"Deleted segment: {ffmpeg_service.format_seconds_to_time(deleted['start'])} - {ffmpeg_service.format_seconds_to_time(deleted['end'])}")
+        self.log(_("Deleted segment: {time} - {time2}").format(time=ffmpeg_service.format_seconds_to_time(deleted['start']), time2=ffmpeg_service.format_seconds_to_time(deleted['end'])))
 
     def jump_to_prev_segment(self):
         if not self.segments:
@@ -376,7 +375,7 @@ class BasicCutTab(QWidget):
             target_seg = self.segments[-1]
             
         self.video_player_widget.player.setPosition(int(target_seg['start'] * 1000))
-        self.log(f"Jumped to segment start: {ffmpeg_service.format_seconds_to_time(target_seg['start'])}")
+        self.log(_("Jumped to segment start: {time}").format(time=ffmpeg_service.format_seconds_to_time(target_seg['start'])))
 
     def jump_to_next_segment(self):
         if not self.segments:
@@ -393,7 +392,7 @@ class BasicCutTab(QWidget):
             target_seg = self.segments[0]
             
         self.video_player_widget.player.setPosition(int(target_seg['start'] * 1000))
-        self.log(f"Jumped to segment start: {ffmpeg_service.format_seconds_to_time(target_seg['start'])}")
+        self.log(_("Jumped to segment start: {time}").format(time=ffmpeg_service.format_seconds_to_time(target_seg['start'])))
 
     def on_export_mode_changed(self, index):
         mode = self.segments_widget.cb_export_mode.currentData()
@@ -401,11 +400,11 @@ class BasicCutTab(QWidget):
 
     def export_segments_action(self):
         if not self.main_window.selected_video_path:
-            QMessageBox.warning(self, "Warning", "Please select an input video first!")
+            QMessageBox.warning(self, _("Warning"), _("Please select an input video first!"))
             return
 
         if not self.segments:
-            QMessageBox.warning(self, "Warning", "No segments defined to export.")
+            QMessageBox.warning(self, _("Warning"), _("No segments defined to export."))
             return
 
         """ dest_dir = QFileDialog.getExistingDirectory(
@@ -421,10 +420,10 @@ class BasicCutTab(QWidget):
 
         tracks = self.track_control_widget.tracks
         if tracks and not any(t.get("enabled", True) for t in tracks):
-            QMessageBox.warning(self, "Warning", "All tracks are disabled. Enable at least one track.")
+            QMessageBox.warning(self, _("Warning"), _("All tracks are disabled. Enable at least one track."))
             return
         if not tracks and self.track_control_widget.is_audio_discarded:
-            QMessageBox.warning(self, "Warning", "Tracks could not be loaded, so audio cannot be discarded. Please reopen the video.")
+            QMessageBox.warning(self, _("Warning"), _("Tracks could not be loaded, so audio cannot be discarded. Please reopen the video."))
             return
 
         options = {
@@ -440,7 +439,7 @@ class BasicCutTab(QWidget):
         if options.get("is_smart_cut", False):
             if self.smart_worker is not None and self.smart_worker.isRunning():
                 return
-            self.log("Initializing background Smartcut worker...")
+            self.log(_("Initializing background Smartcut worker..."))
             self.smart_worker = SmartCutWorkerV2(
                 self.main_window.selected_video_path,
                 dest_dir,
@@ -451,7 +450,7 @@ class BasicCutTab(QWidget):
             
             self.smart_worker.log_signal.connect(self.log)
             self.smart_worker.finished_signal.connect(self.on_smartcut_finished)
-            self.smart_worker.error_signal.connect(lambda err: QMessageBox.critical(self, "Export Error", err))
+            self.smart_worker.error_signal.connect(lambda err: QMessageBox.critical(self, _("Export Error"), err))
             self.smart_worker.segment_started.connect(self.on_smartcut_segment)
             self.smart_worker.finished.connect(self.restore_job_buttons)
             self.set_busy(self.segments_widget.btn_export, True, "⚡")
@@ -461,7 +460,7 @@ class BasicCutTab(QWidget):
         source_path = self.main_window.selected_video_path
         merged_path = ""
         try:
-            self.log(f"Starting export in '{export_mode}' mode...")
+            self.log(_("Starting export in '{export_mode}' mode...").format(export_mode=export_mode))
 
             if export_mode == "separate":
                 for i, segment in enumerate(self.segments):
@@ -472,7 +471,7 @@ class BasicCutTab(QWidget):
                     output_filename = f"{base_name}_{i+1}_{start_time.replace(':', '-')}_{end_time.replace(':', '-')}{ext}"
                     output_path = os.path.join(dest_dir, output_filename)
                     
-                    self.log(f"Exporting segment {i+1}/{len(self.segments)} to {output_path}...")
+                    self.log(_("Exporting segment {number}/{count} to {output_path}...").format(number=i+1, count=len(self.segments), output_path=output_path))
                     ffmpeg_service.cut_video(
                         self.main_window.selected_video_path, 
                         output_path, 
@@ -481,9 +480,9 @@ class BasicCutTab(QWidget):
                         duration,
                         is_smart_cut=options.get("is_smart_cut", False),
                         tracks=options.get("tracks"),
-                        progress_callback=lambda status, progress: self.log(f"[Cut] {status} at {progress}%")
+                        progress_callback=lambda status, progress: self.log(_("[Cut] {status} at {progress}%").format(status=status, progress=progress))
                     )
-                final_message = f"Successfully exported {len(self.segments)} separate files."
+                final_message = _("Successfully exported {count} separate files.").format(count=len(self.segments))
                 self.log(final_message)
 
             elif export_mode == "merge":
@@ -497,7 +496,7 @@ class BasicCutTab(QWidget):
                     temp_filename = os.path.join(dest_dir, f"temp_{base_name}_{i}{ext}")
                     temp_files.append(temp_filename)
                     
-                    self.log(f"Cutting segment {i+1}/{len(self.segments)} for merge...")
+                    self.log(_("Cutting segment {number}/{count} for merge...").format(number=i+1, count=len(self.segments)))
                     ffmpeg_service.cut_video(
                         self.main_window.selected_video_path, 
                         temp_filename, 
@@ -506,30 +505,30 @@ class BasicCutTab(QWidget):
                         duration,
                         is_smart_cut=options.get("is_smart_cut", False),
                         tracks=options.get("tracks"),
-                        progress_callback=lambda status, progress: self.log(f"[Cut] {status} at {progress}%")
+                        progress_callback=lambda status, progress: self.log(_("[Cut] {status} at {progress}%").format(status=status, progress=progress))
                     )
 
                 output_filename = f"{base_name}_merged{ext}"
                 output_path = os.path.join(dest_dir, output_filename)
-                self.log(f"Merging {len(temp_files)} segments into {output_path}...")
+                self.log(_("Merging {count} segments into {output_path}...").format(count=len(temp_files), output_path=output_path))
                 ffmpeg_service.merge_videos(temp_files, output_path, tracks=options.get("tracks"))
 
                 if options.get("do_cleanup", False):
-                    self.log("Cleaning up temporary files...")
+                    self.log(_("Cleaning up temporary files..."))
                     for f in temp_files:
                         try:
                             os.remove(f)
                         except OSError as e:
-                            self.log(f"Could not remove temp file {f}: {e}")
+                            self.log(_("Could not remove temp file {f}: {error}").format(f=f, error=e))
                 
                 merged_path = output_path
-                final_message = f"Successfully merged segments into {output_filename}."
+                final_message = _("Successfully merged segments into {output_filename}.").format(output_filename=output_filename)
                 self.log(final_message)
 
         except Exception as e:
-            error_message = f"An error occurred during export: {str(e)}"
+            error_message = _("An error occurred during export: {error}").format(error=str(e))
             self.log(error_message)
-            QMessageBox.critical(self, "Export Error", error_message)
+            QMessageBox.critical(self, _("Export Error"), error_message)
             return
 
         # 12052026 Only a merged export replaces the current video; separate cuts leave it open
@@ -576,7 +575,7 @@ class BasicCutTab(QWidget):
     # 08142026: Add image watermark feature
     def watermark_video_action(self):
         if not self.main_window.selected_video_path:
-            QMessageBox.warning(self, "Warning", "Please select an input video first!")
+            QMessageBox.warning(self, _("Warning"), _("Please select an input video first!"))
             return
         if self.watermark_worker is not None and self.watermark_worker.isRunning():
             return
@@ -602,13 +601,13 @@ class BasicCutTab(QWidget):
 
         # Validation
         if is_image and not image_path:
-            QMessageBox.warning(self, "Warning", "Please select a watermark image.")
+            QMessageBox.warning(self, _("Warning"), _("Please select a watermark image."))
             return
         if not is_image and not text:
-            QMessageBox.warning(self, "Warning", "Please enter watermark text.")
+            QMessageBox.warning(self, _("Warning"), _("Please enter watermark text."))
             return
 
-        self.log(f"Adding {wm_type} watermark at position '{self.cb_position.currentText()}'...")
+        self.log(_("Adding {wm_type} watermark at position '{position}'...").format(wm_type=wm_type, position=self.cb_position.currentText()))
 
         # 2. Create a single worker
         self.watermark_worker = UniversalWatermarkWorker(
@@ -625,7 +624,7 @@ class BasicCutTab(QWidget):
         self.watermark_worker.log_signal.connect(self.log)
         self.watermark_worker.finished_signal.connect(self.on_watermark_finished)
         self.watermark_worker.error_signal.connect(
-            lambda err: QMessageBox.critical(self, "Error", err)
+            lambda err: QMessageBox.critical(self, _("Error"), err)
         )
 
         # 4. Start the thread
@@ -635,32 +634,32 @@ class BasicCutTab(QWidget):
 
     def merge_videos_action(self):
         file_paths, _filter = QFileDialog.getOpenFileNames(
-            self, "Select Video Files to Merge", "", "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
+            self, _("Select Video Files to Merge"), "", _("Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)")
         )
         if not file_paths:
             return
         if len(file_paths) < 2:
-            QMessageBox.warning(self, "Warning", "Please select at least 2 video files to merge.")
+            QMessageBox.warning(self, _("Warning"), _("Please select at least 2 video files to merge."))
             return
 
         first_file = file_paths[0]
         ext = os.path.splitext(first_file)[1]
         output_path, _filter = QFileDialog.getSaveFileName(
-            self, "Save Merged Video As", f"merged_output{ext}", f"Video Files (*{ext});;All Files (*)"
+            self, _("Save Merged Video As"), f"merged_output{ext}", _("Video Files (*{ext});;All Files (*)").format(ext=ext)
         )
         if not output_path:
             return
 
-        self.log(f"Merging {len(file_paths)} videos...")
+        self.log(_("Merging {count} videos...").format(count=len(file_paths)))
         try:
             ffmpeg_service.merge_videos(
                 file_paths, output_path,
                 discard_audio=self.track_control_widget.is_audio_discarded
             )
-            self.log(f"Successfully merged videos into: {output_path}")
+            self.log(_("Successfully merged videos into: {output_path}").format(output_path=output_path))
         except Exception as e:
-            self.log(f"Error merging videos: {str(e)}")
-            QMessageBox.critical(self, "Error", f"Failed to merge videos:\n{str(e)}")
+            self.log(_("Error merging videos: {error}").format(error=str(e)))
+            QMessageBox.critical(self, _("Error"), _("Failed to merge videos:\n{error}").format(error=str(e)))
             return
 
         # 12052026 Several inputs, so there is no single original to offer for deletion
@@ -672,7 +671,7 @@ class BasicCutTab(QWidget):
             self.update_tracks_button()
             return
         try:
-            self.log("Loading video streams...")
+            self.log(_("Loading video streams..."))
             probe = track_service.get_streams(self.main_window.selected_video_path)
             streams = probe.get("streams", [])
             for stream in streams:
@@ -681,9 +680,9 @@ class BasicCutTab(QWidget):
                 stream["original_tags"] = dict(stream.get("tags", {}))
             self.track_control_widget.tracks = streams
             self.update_tracks_button()
-            self.log(f"Found {len(self.track_control_widget.tracks)} streams.")
+            self.log(_("Found {count} streams.").format(count=len(self.track_control_widget.tracks)))
         except Exception as e:
-            self.log(f"Error loading streams: {e}")
+            self.log(_("Error loading streams: {error}").format(error=e))
             self.track_control_widget.tracks = []
             self.update_tracks_button()
 
@@ -696,7 +695,7 @@ class BasicCutTab(QWidget):
 
     def show_tracks_dialog(self):
         if not self.track_control_widget.tracks:
-            QMessageBox.information(self, "Info", "No tracks loaded. Please open a video.")
+            QMessageBox.information(self, _("Info"), _("No tracks loaded. Please open a video."))
             return
         dialog = TracksDialog(self.track_control_widget.tracks, self)
         dialog.changes_applied.connect(self.on_tracks_changed)
@@ -719,7 +718,7 @@ class BasicCutTab(QWidget):
 
     def take_snapshot_action(self):
         if not self.main_window.selected_video_path:
-            QMessageBox.warning(self, "Warning", "Please open a video first.")
+            QMessageBox.warning(self, _("Warning"), _("Please open a video first."))
             return
 
         video_player = self.video_player_widget.player
@@ -740,7 +739,7 @@ class BasicCutTab(QWidget):
         output_path = os.path.join(output_dir, filename)
 
         try:
-            self.log(f"Taking snapshot: {filename} at {timestamp_sec:.3f}s")
+            self.log(_("Taking snapshot: {filename} at {timestamp_sec:.3f}s").format(filename=filename, timestamp_sec=timestamp_sec))
             snapshot_service.take_snapshot(
                 self.main_window.selected_video_path,
                 output_path,
@@ -748,11 +747,11 @@ class BasicCutTab(QWidget):
                 quality=90, 
                 use_png=use_png
             )
-            self.log(f"Successfully saved snapshot to {output_path}")
+            self.log(_("Successfully saved snapshot to {output_path}").format(output_path=output_path))
             # QMessageBox.information(self, "Success", f"Snapshot saved to:\n{output_path}")
         except Exception as e:
-            self.log(f"Error taking snapshot: {str(e)}")
-            QMessageBox.critical(self, "Error", f"Failed to take snapshot:\n{str(e)}")
+            self.log(_("Error taking snapshot: {error}").format(error=str(e)))
+            QMessageBox.critical(self, _("Error"), _("Failed to take snapshot:\n{error}").format(error=str(e)))
 
 
 class MainWindow(QMainWindow):

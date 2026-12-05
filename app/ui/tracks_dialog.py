@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import (
     QDialog, QVBoxLayout, QTableWidget, QHeaderView, QPushButton, QCheckBox, 
     QTableWidgetItem, QDialogButtonBox, QGroupBox, QHBoxLayout, QAbstractItemView
 )
+from app.core.i18n import _
 
 class TracksDialog(QDialog):
     """A dialog for managing video/audio tracks and their metadata."""
@@ -17,7 +18,7 @@ class TracksDialog(QDialog):
         self.temp_tracks = [track.copy() for track in tracks]
         self.selected_track_index = -1
         
-        self.setWindowTitle("Track Management")
+        self.setWindowTitle(_("Track Management"))
         self.setMinimumSize(800, 600)
         self.init_ui()
         self.connect_signals()
@@ -29,13 +30,13 @@ class TracksDialog(QDialog):
         main_layout = QVBoxLayout(self)
         
         # Main tracks table
-        tracks_group = QGroupBox("Available Tracks")
+        tracks_group = QGroupBox(_("Available Tracks"))
         tracks_layout = QVBoxLayout()
         self.tracks_table = QTableWidget()
         self.tracks_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.tracks_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.tracks_table.setColumnCount(5)
-        self.tracks_table.setHorizontalHeaderLabels(["Enabled", "ID", "Type", "Codec", "Metadata"])
+        self.tracks_table.setHorizontalHeaderLabels([_("Enabled"), "ID", _("Type"), _("Codec"), _("Metadata")])
         self.tracks_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.tracks_table.verticalHeader().setVisible(False)
         self.populate_tracks_table()
@@ -44,21 +45,23 @@ class TracksDialog(QDialog):
         main_layout.addWidget(tracks_group)
         
         # Metadata editor for selected track
-        metadata_group = QGroupBox("Metadata for selected track")
+        metadata_group = QGroupBox(_("Metadata for selected track"))
         metadata_layout = QVBoxLayout()
         self.metadata_table = QTableWidget()
         self.metadata_table.setColumnCount(2)
-        self.metadata_table.setHorizontalHeaderLabels(["Key", "Value"])
+        self.metadata_table.setHorizontalHeaderLabels([_("Key"), _("Value")])
         self.metadata_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         metadata_layout.addWidget(self.metadata_table)
         
-        self.btn_add_meta = QPushButton("Add Metadata Field")
+        self.btn_add_meta = QPushButton(_("Add Metadata Field"))
         metadata_layout.addWidget(self.btn_add_meta)
         metadata_group.setLayout(metadata_layout)
         main_layout.addWidget(metadata_group)
         
         # Dialog buttons
         self.button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
+        self.button_box.button(QDialogButtonBox.StandardButton.Save).setText(_("Save"))
+        self.button_box.button(QDialogButtonBox.StandardButton.Cancel).setText(_("Cancel"))
         main_layout.addWidget(self.button_box)
 
     def connect_signals(self):
