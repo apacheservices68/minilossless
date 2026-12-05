@@ -1,0 +1,53 @@
+# Author: Banh Vinh (@apacheservices68)
+import os
+
+from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout
+from PyQt6.QtCore import Qt
+
+
+class DeleteOriginalDialog(QDialog):
+    """Ask what to do with the source video before the processed one replaces it."""
+
+    def __init__(self, source_path: str, output_path: str, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Delete Original File?")
+        self.delete_original = False
+
+        layout = QVBoxLayout(self)
+        message = QLabel(
+            f"Processing finished. The new video will be loaded:\n{os.path.basename(output_path)}\n\n"
+            f"Do you want to delete the original file?\n{source_path}\n\n"
+            "Deleted files are moved to the system trash."
+        )
+        message.setTextFormat(Qt.TextFormat.PlainText)
+        message.setWordWrap(True)
+        message.setMinimumWidth(460)
+        layout.addWidget(message)
+
+        self.chk_delete_data = QCheckBox("Also delete its data (project .json file)")
+        self.chk_remember = QCheckBox("Remember my choice (do not ask again)")
+        layout.addWidget(self.chk_delete_data)
+        layout.addWidget(self.chk_remember)
+
+        buttons = QDialogButtonBox()
+        self.btn_delete = buttons.addButton("Delete Original", QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.btn_keep = buttons.addButton("Keep Original", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btn_delete.setAutoDefault(False)
+        # 12052026 Enter must never delete anything
+        self.btn_keep.setDefault(True)
+        self.btn_delete.clicked.connect(lambda: self._answer(True))
+        self.btn_keep.clicked.connect(lambda: self._answer(False))
+        layout.addWidget(buttons)
+
+    def _answer(self, delete_original: bool):
+        self.delete_original = delete_original
+        self.accept()
+
+    @property
+    def delete_data(self) -> bool:
+        return self.delete_original and self.chk_delete_data.isChecked()
+
+    @property
+    def remember(self) -> bool:
+        # 12052026 Closing the dialog (Esc) is not an answer worth remembering
+        return self.result() == QDialog.DialogCode.Accepted and self.chk_remember.isChecked()

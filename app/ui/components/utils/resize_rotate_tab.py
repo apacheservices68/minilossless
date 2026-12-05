@@ -14,6 +14,7 @@ from .right_layout_widget import RightLayoutWidget
 
 class ResizeRotateTab(QWidget):
     log_message = pyqtSignal(str)
+    video_processed = pyqtSignal(str, list)  # source path, output paths
 
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
@@ -145,8 +146,11 @@ class ResizeRotateTab(QWidget):
         if self.worker:
             # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
             self.worker.wait()
+            source_path = self.worker.input_path
             self.worker.deleteLater()
             self.worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_msg])
 
 
     def set_video_path(self, file_path):

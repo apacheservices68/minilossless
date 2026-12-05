@@ -20,6 +20,7 @@ from .right_layout_widget import RightLayoutWidget
 
 class CropVideoTab(QWidget):
     log_message = pyqtSignal(str)
+    video_processed = pyqtSignal(str, list)  # source path, output paths
 
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
@@ -165,7 +166,10 @@ class CropVideoTab(QWidget):
         # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
         if self.crop_worker is not None:
             self.crop_worker.wait()
+            source_path = self.crop_worker.input_path
             self.crop_worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_message])
 
     def reset_crop_to_default(self):
         # Get the actual video resolution from overlay_widget

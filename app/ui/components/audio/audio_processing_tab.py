@@ -22,6 +22,7 @@ from app.ui.components.audio.mute_control_widget import MuteControlWidget
 class AudioProcessingTab(QWidget):
     log_message = pyqtSignal(str)
     auto_save_needed = pyqtSignal()
+    video_processed = pyqtSignal(str, list)  # source path, output paths
     
     def __init__(self, main_window=None,  parent=None):
         super().__init__(parent)
@@ -183,6 +184,12 @@ class AudioProcessingTab(QWidget):
             self.log_message.emit(f"ERROR: Smart mute process failed: {result_message}")
         
         self.audio = None
+
+        worker = getattr(self, "audio_worker", None)
+        if success and worker is not None:
+            # 12052026 The signal is emitted from inside run(): let the thread clean up first
+            worker.wait()
+            self.video_processed.emit(worker.video_file, [result_message])
 
     def on_playback_state_changed(self, state):
         video_player = self.left_widget.video_player

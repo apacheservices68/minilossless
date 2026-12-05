@@ -72,3 +72,8 @@ class ImgWatermarkWidget(QWidget):
         if file_path:
             # Added on 08132026: Set the file path
             self.txt_image_path.setText(file_path)
+
+    def reset_ui(self):
+        # 12052026 Unchecking also hides the picker and clears the path
+        self.chk_use_image.setChecked(False)
+        self.txt_image_path.clear()
