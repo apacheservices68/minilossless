@@ -94,11 +94,17 @@ class AudioProcessingTab(QWidget):
         manager = self.segment_manager
         self.segment_timeline.segment_clicked.connect(manager.table_segments.selectRow)
         self.segment_timeline.segment_resized.connect(self.resize_segment)
+        # Chỉ khi user bấm vào bảng; thêm/nạp segment cũng chọn dòng nhưng không được tua
+        manager.table_segments.cellClicked.connect(self.seek_to_segment)
         self.segment_timeline.bind_mark_fields(manager.txt_manual_start, manager.txt_manual_end)
         manager.segments_changed.connect(self.refresh_timeline)
         manager.table_segments.itemSelectionChanged.connect(
             lambda: self.segment_timeline.set_selected(manager.selected_segment_index)
         )
+
+    def seek_to_segment(self, row, _column=0):
+        start = self.segment_manager.get_all_segments()[row]["start"]
+        self.left_widget.video_player.player.setPosition(int(round(start * 1000)))
 
     def refresh_timeline(self):
         self.segment_timeline.set_segments(self.segment_manager.get_all_segments())

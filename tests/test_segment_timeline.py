@@ -36,8 +36,8 @@ def click(widget, x):
     return clicked, seeks
 
 
-def test_click_segment_selects_and_seeks(timeline):
-    assert click(timeline, 550) == ([1], [5500])
+def test_click_segment_selects_and_jumps_to_its_start(timeline):
+    assert click(timeline, 550) == ([1], [5000])
 
 
 def test_click_gap_only_seeks(timeline):
@@ -132,6 +132,17 @@ def test_press_on_edge_without_moving_is_a_click(timeline):
     assert timeline.segments[0] == (1, 3)
 
 
+@pytest.mark.parametrize("to_x, expected", [
+    (551, [5000]),        # rung tay: vẫn ở đầu khối
+    (580, [5000, 5800]),  # rê hẳn đi thì tua theo chuột
+])
+def test_moving_after_pressing_a_block(timeline, to_x, expected):
+    seeks = []
+    timeline.seek_requested.connect(seeks.append)
+    drag(timeline, 550, to_x)
+    assert seeks == expected
+
+
 def test_selected_segment_wins_on_shared_edge(timeline):
     timeline.set_segments([{"start": 1, "end": 3}, {"start": 3, "end": 5}])
     assert timeline.edge_at(300) == (0, "end")
@@ -184,7 +195,7 @@ def test_shift_wheel_scrolls_within_video(timeline):
 def test_click_and_drag_use_zoomed_coordinates(timeline):
     timeline.zoom_at(5, 0)
     timeline.pan_by(5)  # đang xem 1.0s - 3.0s
-    assert click(timeline, 500) == ([0], [2000])
+    assert click(timeline, 500) == ([0], [1000])
     timeline.set_segments([{"start": 1.5, "end": 2.5}])
     resized, _ = drag(timeline, 750, 900)
     assert resized == [pytest.approx((0, 1.5, 2.8))]

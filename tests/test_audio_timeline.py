@@ -68,6 +68,17 @@ def test_timeline_click_and_resize_update_table(tab):
     assert saves
 
 
+def test_clicking_table_row_seeks_to_segment_start(tab, monkeypatch):
+    seeks = []
+    monkeypatch.setattr(tab.left_widget.video_player.player, "setPosition", seeks.append)
+    add(tab, "00:00:01.000", "00:00:02.000")
+    add(tab, "00:00:03.000", "00:00:04.000")
+    assert seeks == []  # thêm segment không tự tua
+
+    tab.segment_manager.table_segments.cellClicked.emit(0, 1)
+    assert seeks == [1000]
+
+
 def test_loaded_state_and_reset_refresh_timeline(tab):
     tab.set_state({"segments": [{"start": 1.0, "end": 2.0}]})
     assert tab.segment_timeline.segments == [(1.0, 2.0)]

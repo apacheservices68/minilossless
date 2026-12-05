@@ -11,8 +11,8 @@ from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_se
 class SegmentTimelineWidget(QWidget):
     """Timeline kiểu LosslessCut: mỗi segment là một khối màu có đánh số.
 
-    Bấm hoặc kéo để seek; bấm vào khối thì chọn segment đó; kéo mép khối để
-    chỉnh Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
+    Bấm hoặc kéo để seek; bấm vào khối thì chọn segment và nhảy về đầu khối;
+    kéo mép khối để chỉnh Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
     """
     segment_clicked = pyqtSignal(int)
     segment_resized = pyqtSignal(int, float, float)  # index, start, end (giây)
@@ -33,6 +33,7 @@ class SegmentTimelineWidget(QWidget):
         # Đang giữ một mép khối: (index, "start"/"end", x lúc bấm, khối ban đầu)
         self._drag = None
         self._dragged = False
+        self._block_press_x = None  # đang giữ chuột trên một khối, chưa rê đi
         self.setMouseTracking(True)
         self.setToolTip(SEGMENT_TIMELINE.TOOLTIP)
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
@@ -221,11 +222,14 @@ class SegmentTimelineWidget(QWidget):
         if event.button() != Qt.MouseButton.LeftButton or self.duration_ms <= 0:
             return
         x = event.position().x()
+        self._block_press_x = None
         edge = self.edge_at(x)
         if edge:
             self._drag = (*edge, x, self.segments[edge[0]])
             self._dragged = False
             return
+        if self.segment_at(x) >= 0:
+            self._block_press_x = x
         self._click(x)
 
     def mouseMoveEvent(self, event):
@@ -235,6 +239,11 @@ class SegmentTimelineWidget(QWidget):
                 self._dragged = True
                 self.seek_requested.emit(self.drag_edge_to(x))
         elif event.buttons() & Qt.MouseButton.LeftButton:
+            # Tay rung vài pixel khi bấm khối thì vẫn đứng ở đầu khối
+            if self._block_press_x is not None:
+                if abs(x - self._block_press_x) < SEGMENT_TIMELINE.DRAG_THRESHOLD_PX:
+                    return
+                self._block_press_x = None
             if self.duration_ms > 0:
                 self.seek_requested.emit(self.x_to_ms(x))
         elif self.edge_at(x):
@@ -254,9 +263,12 @@ class SegmentTimelineWidget(QWidget):
 
     def _click(self, x):
         index = self.segment_at(x)
-        if index >= 0:
-            self.segment_clicked.emit(index)
-        self.seek_requested.emit(self.x_to_ms(x))
+        if index < 0:
+            self.seek_requested.emit(self.x_to_ms(x))
+            return
+        start_ms = int(round(self.segments[index][0] * 1000))
+        self.segment_clicked.emit(index)
+        self.seek_requested.emit(start_ms)
 
     def paintEvent(self, _event):
         painter = QPainter(self)
