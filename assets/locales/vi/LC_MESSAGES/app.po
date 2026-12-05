@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:40+0700\n"
+"POT-Creation-Date: 2026-12-05 23:41+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -147,6 +147,122 @@ msgstr "FFmpeg kết thúc với mã {code}"
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
 
+#: app/services/exact_cut_service.py:24
+msgid "ffmpeg executable not found."
+msgstr "Không tìm thấy ffmpeg."
+
+#: app/services/exact_cut_service.py:88
+#, python-brace-format
+msgid ""
+"FFmpeg exact_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+"FFmpeg exact_cut thất bại với mã {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Lỗi:\n"
+"{stderr}"
+
+#: app/services/exact_cut_service.py:92 app/services/ffmpeg_service.py:116
+#, python-brace-format
+msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
+msgstr "Không tìm thấy lệnh ffmpeg: {error}. Hãy kiểm tra ffmpeg có trong PATH."
+
+#: app/services/exact_cut_service.py:96
+#, python-brace-format
+msgid "An unexpected error occurred during exact_cut: {error}"
+msgstr "Lỗi không mong đợi khi exact_cut: {error}"
+
+#: app/services/ffmpeg_service.py:42
+msgid "ffprobe executable not found."
+msgstr "Không tìm thấy ffprobe."
+
+#: app/services/ffmpeg_service.py:112
+#, python-brace-format
+msgid ""
+"FFmpeg lossless_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+"FFmpeg lossless_cut thất bại với mã {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Lỗi:\n"
+"{stderr}"
+
+#: app/services/ffmpeg_service.py:120
+#, python-brace-format
+msgid "An unexpected error occurred during lossless_cut: {error}"
+msgstr "Lỗi không mong đợi khi lossless_cut: {error}"
+
+#: app/services/ffmpeg_service.py:127 app/services/ffmpeg_service.py:150
+msgid "No video files provided for merging."
+msgstr "Không có file video nào để ghép."
+
+#: app/services/ffmpeg_service.py:256
+#, python-brace-format
+msgid "Cannot write text overlay: {output_path}"
+msgstr "Không ghi được lớp chữ: {output_path}"
+
+#: app/services/ffmpeg_service.py:306
+#, python-brace-format
+msgid "Cannot open input video: {input_video_path}"
+msgstr "Không mở được video đầu vào: {input_video_path}"
+
+#: app/services/ffmpeg_service.py:363
+msgid "Processing cancelled by user."
+msgstr "Người dùng đã hủy xử lý."
+
+#: app/services/ffmpeg_service.py:389
+#, python-brace-format
+msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
+msgstr "Lỗi ghi Pipe sang FFmpeg: {pipe_err}"
+
+#: app/services/ffmpeg_service.py:394
+#, python-brace-format
+msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
+msgstr "Đang render khung hình {frame_idx}/{total_frames} ({pct}%)"
+
+#: app/services/ffmpeg_service.py:414
+msgid "Process was cancelled by user."
+msgstr "Quá trình đã bị người dùng hủy."
+
+#: app/services/ffmpeg_service.py:426
+#, python-brace-format
+msgid "FFmpeg exited with code {return_code}"
+msgstr "FFmpeg kết thúc với mã {return_code}"
+
+#: app/services/ffmpeg_service.py:429
+#, python-brace-format
+msgid ""
+"FFmpeg Render Error (Exit Code {return_code}):\n"
+"{short_err}"
+msgstr ""
+"Lỗi render FFmpeg (mã {return_code}):\n"
+"{short_err}"
+
+#: app/services/ffmpeg_service.py:432
+msgid "Done!"
+msgstr "Xong!"
+
+#: app/services/ffmpeg_service.py:434
+msgid "Processing completed successfully!"
+msgstr "Xử lý thành công!"
+
+#: app/services/ffmpeg_service.py:441
+#, python-brace-format
+msgid ""
+"Processing Failed:\n"
+"{error}"
+msgstr ""
+"Xử lý thất bại:\n"
+"{error}"
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -261,6 +377,31 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
+#: app/services/track_metadata_service.py:25
+#, python-brace-format
+msgid "FFmpeg error removing audio: {stderr}"
+msgstr "Lỗi FFmpeg khi bỏ audio: {stderr}"
+
+#: app/services/track_metadata_service.py:43
+#, python-brace-format
+msgid "FFmpeg error removing video: {stderr}"
+msgstr "Lỗi FFmpeg khi bỏ video: {stderr}"
+
+#: app/services/track_metadata_service.py:62
+#, python-brace-format
+msgid "FFmpeg error setting metadata: {stderr}"
+msgstr "Lỗi FFmpeg khi ghi metadata: {stderr}"
+
+#: app/services/track_metadata_service.py:80
+#, python-brace-format
+msgid "FFmpeg error clearing metadata: {stderr}"
+msgstr "Lỗi FFmpeg khi xóa metadata: {stderr}"
+
+#: app/services/track_metadata_service.py:96
+#, python-brace-format
+msgid "FFmpeg error probing file: {stderr}"
+msgstr "Lỗi FFmpeg khi đọc thông tin file: {stderr}"
+
 #: app/services/watermark_service.py:41
 #, python-brace-format
 msgid "Starting {watermark_type} watermark process..."
@@ -279,6 +420,186 @@ msgstr "Đã hủy chèn watermark."
 #, python-brace-format
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr "Chèn watermark ({watermark_type}) thất bại: {error}"
+
+#: app/ui/advance_watermark_tab.py:95
+msgid "CUDA Not Available"
+msgstr "Không có CUDA"
+
+#: app/ui/advance_watermark_tab.py:96
+msgid ""
+"NVIDIA GPU with CUDA support was not detected on your system. Reverting "
+"to CPU mode."
+msgstr "Không phát hiện GPU NVIDIA hỗ trợ CUDA. Chuyển về chế độ CPU."
+
+#: app/ui/advance_watermark_tab.py:132
+#, python-brace-format
+msgid "Text {number}"
+msgstr "Chữ {number}"
+
+#: app/ui/advance_watermark_tab.py:145
+#, python-brace-format
+msgid "Added text overlay: '{text_val}'"
+msgstr "Đã thêm lớp chữ: '{text_val}'"
+
+#: app/ui/advance_watermark_tab.py:161
+msgid "Please select a text overlay to delete first."
+msgstr "Hãy chọn một lớp chữ để xóa."
+
+#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
+#: app/ui/main_window.py:296 app/ui/main_window.py:303
+#: app/ui/main_window.py:313 app/ui/main_window.py:320
+#: app/ui/main_window.py:327 app/ui/main_window.py:353
+#: app/ui/main_window.py:403 app/ui/main_window.py:407
+#: app/ui/main_window.py:423 app/ui/main_window.py:426
+#: app/ui/main_window.py:578 app/ui/main_window.py:604
+#: app/ui/main_window.py:607 app/ui/main_window.py:642
+#: app/ui/main_window.py:721
+msgid "Warning"
+msgstr "Cảnh báo"
+
+#: app/ui/advance_watermark_tab.py:177
+msgid "Deleted selected text overlay."
+msgstr "Đã xóa lớp chữ đang chọn."
+
+#: app/ui/advance_watermark_tab.py:236
+msgid "Please load a video from the main interface first."
+msgstr "Hãy mở một video trước."
+
+#: app/ui/advance_watermark_tab.py:241
+msgid "Cannot open loaded video."
+msgstr "Không mở được video đã nạp."
+
+#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
+#: app/ui/main_window.py:662 app/ui/main_window.py:754
+msgid "Error"
+msgstr "Lỗi"
+
+#: app/ui/advance_watermark_tab.py:266
+msgid "Starting AI processing thread..."
+msgstr "Đang bắt đầu xử lý AI..."
+
+#: app/ui/advance_watermark_tab.py:293
+msgid "Finished Successfully!"
+msgstr "Hoàn tất!"
+
+#: app/ui/advance_watermark_tab.py:294
+msgid "AI Processing thread completed successfully."
+msgstr "Xử lý AI đã hoàn tất."
+
+#: app/ui/advance_watermark_tab.py:301
+msgid "Error during process!"
+msgstr "Lỗi khi xử lý!"
+
+#: app/ui/advance_watermark_tab.py:302
+#, python-brace-format
+msgid "AI Process Error: {msg}"
+msgstr "Lỗi xử lý AI: {msg}"
+
+#: app/ui/advance_watermark_tab.py:408
+msgid "Advance Watermark Tab workspace reset."
+msgstr "Đã reset tab Watermark nâng cao."
+
+#: app/ui/components/ai_filters_widget.py:23
+msgid "AI Filters & Hardware Acceleration"
+msgstr "Bộ lọc AI & tăng tốc phần cứng"
+
+#: app/ui/components/ai_filters_widget.py:27
+msgid "Enable CUDA Hardware Acceleration"
+msgstr "Bật tăng tốc phần cứng CUDA"
+
+#: app/ui/components/ai_filters_widget.py:29
+msgid "🙂 Face"
+msgstr "🙂 Khuôn mặt"
+
+#: app/ui/components/ai_filters_widget.py:30
+msgid "Face Blur"
+msgstr "Làm mờ khuôn mặt"
+
+#: app/ui/components/ai_filters_widget.py:34
+msgid " % top portion"
+msgstr " % phần trên"
+
+#: app/ui/components/ai_filters_widget.py:37
+msgid "Square"
+msgstr "Hình vuông"
+
+#: app/ui/components/ai_filters_widget.py:38
+msgid "Circle/Ellipse"
+msgstr "Hình elip"
+
+#: app/ui/components/ai_filters_widget.py:39
+msgid "Replace with Image"
+msgstr "Thay bằng ảnh"
+
+#: app/ui/components/ai_filters_widget.py:43
+msgid "Gaussian (smooth)"
+msgstr "Gaussian (làm mờ mịn)"
+
+#: app/ui/components/ai_filters_widget.py:44
+msgid "Pixelate"
+msgstr "Mô-sắc (pixel)"
+
+#: app/ui/components/ai_filters_widget.py:45
+msgid "Box Blur"
+msgstr "Làm mờ hộp"
+
+#: app/ui/components/ai_filters_widget.py:46
+msgid "Blackout (solid)"
+msgstr "Màu đặc"
+
+#: app/ui/components/ai_filters_widget.py:56
+msgid "Select replacement image..."
+msgstr "Chọn ảnh thay thế..."
+
+#: app/ui/components/ai_filters_widget.py:57
+#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/img_watermark_widget.py:47
+msgid "Browse..."
+msgstr "Chọn file..."
+
+#: app/ui/components/ai_filters_widget.py:63
+msgid "🌫️ BG"
+msgstr "🌫️ Hậu cảnh"
+
+#: app/ui/components/ai_filters_widget.py:64
+msgid "Background Blur"
+msgstr "Làm mờ hậu cảnh (xóa phông)"
+
+#: app/ui/components/ai_filters_widget.py:69
+msgid " px kernel"
+msgstr " px (độ mờ)"
+
+#: app/ui/components/ai_filters_widget.py:72
+msgid "Face Blur: % top portion"
+msgstr "Làm mờ khuôn mặt: % phần trên"
+
+#: app/ui/components/ai_filters_widget.py:74
+msgid "Shape/Replace Type"
+msgstr "Hình dạng / kiểu thay thế"
+
+#: app/ui/components/ai_filters_widget.py:75
+msgid "Blur Style"
+msgstr "Kiểu làm mờ"
+
+#: app/ui/components/ai_filters_widget.py:76
+msgid "Blur Strength / Pixel Size"
+msgstr "Độ mạnh / cỡ pixel"
+
+#: app/ui/components/ai_filters_widget.py:77
+msgid "Replacement Image"
+msgstr "Ảnh thay thế"
+
+#: app/ui/components/ai_filters_widget.py:80
+msgid "Background Blur Strength"
+msgstr "Độ mờ hậu cảnh"
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Select Replacement Image"
+msgstr "Chọn ảnh thay thế"
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
+msgstr "File ảnh (*.png *.jpg *.jpeg);;Mọi file (*)"
 
 #: app/ui/components/audio/audio_processing_tab.py:149
 msgid "No video file loaded."
@@ -417,14 +738,34 @@ msgstr "Xóa file gốc"
 msgid "Keep Original"
 msgstr "Giữ file gốc"
 
+#: app/ui/components/export_pipeline_widget.py:21
+msgid "Export & Process Pipeline"
+msgstr "Xuất & xử lý"
+
+#: app/ui/components/export_pipeline_widget.py:25
+msgid "Run AI Export Pipeline (Re-encode)"
+msgstr "Xuất video bằng AI (mã hóa lại)"
+
+#: app/ui/components/export_pipeline_widget.py:26
+msgid "Processing AI Video..."
+msgstr "Đang xử lý video bằng AI..."
+
+#: app/ui/components/export_pipeline_widget.py:34
+msgid "Progress: %p%"
+msgstr "Tiến độ: %p%"
+
+#: app/ui/components/export_pipeline_widget.py:37
+#: app/ui/components/export_pipeline_widget.py:50
+msgid "Idle"
+msgstr "Đang chờ"
+
+#: app/ui/components/export_pipeline_widget.py:58
+msgid "Processing starting..."
+msgstr "Đang bắt đầu xử lý..."
+
 #: app/ui/components/img_watermark_widget.py:26
 msgid "Use Image Watermark"
 msgstr "Dùng ảnh làm watermark"
-
-#: app/ui/components/audio/mute_control_widget.py:65
-#: app/ui/components/img_watermark_widget.py:47
-msgid "Browse..."
-msgstr "Chọn file..."
 
 #: app/ui/components/img_watermark_widget.py:71
 msgid "Select Watermark Image"
@@ -528,6 +869,34 @@ msgstr "Định dạng ảnh chụp"
 msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
+#: app/ui/components/text_overlay_editor_widget.py:26
+msgid "Canva-Style Multi-Text Overlays"
+msgstr "Nhiều lớp chữ kiểu Canva"
+
+#: app/ui/components/text_overlay_editor_widget.py:48
+msgid "Text Content"
+msgstr "Nội dung chữ"
+
+#: app/ui/components/text_overlay_editor_widget.py:49
+msgid "Font Size (px)"
+msgstr "Cỡ chữ (px)"
+
+#: app/ui/components/text_overlay_editor_widget.py:50
+msgid "Rotation Angle (°)"
+msgstr "Góc xoay (°)"
+
+#: app/ui/components/text_overlay_editor_widget.py:51
+msgid "Opacity (%)"
+msgstr "Độ đậm (%)"
+
+#: app/ui/components/text_overlay_editor_widget.py:60
+msgid "Add New Text Overlay"
+msgstr "Thêm lớp chữ mới"
+
+#: app/ui/components/text_overlay_editor_widget.py:63
+msgid "Delete Selected Text"
+msgstr "Xóa lớp chữ đang chọn"
+
 #: app/ui/components/track_control_widget.py:19
 msgid "Tracks"
 msgstr "Track"
@@ -544,6 +913,18 @@ msgstr "Đang bỏ audio (bấm để giữ)"
 #, python-brace-format
 msgid "Tracks ({enabled}/{total})"
 msgstr "Track ({enabled}/{total})"
+
+#: app/ui/components/video_player_preview_widget.py:129
+msgid "Interactive Video Player Preview (QGraphicsScene)"
+msgstr "Xem trước video tương tác"
+
+#: app/ui/components/video_player_preview_widget.py:158
+msgid "Play"
+msgstr "Phát"
+
+#: app/ui/components/video_player_preview_widget.py:159
+msgid "Pause"
+msgstr "Tạm dừng"
 
 #: app/ui/components/video_player_widget.py:25
 msgid "Video Player"
@@ -655,17 +1036,6 @@ msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv);;Mọi file (*)"
 msgid "Segment {number}"
 msgstr "Đoạn {number}"
 
-#: app/ui/main_window.py:296 app/ui/main_window.py:303
-#: app/ui/main_window.py:313 app/ui/main_window.py:320
-#: app/ui/main_window.py:327 app/ui/main_window.py:353
-#: app/ui/main_window.py:403 app/ui/main_window.py:407
-#: app/ui/main_window.py:423 app/ui/main_window.py:426
-#: app/ui/main_window.py:578 app/ui/main_window.py:604
-#: app/ui/main_window.py:607 app/ui/main_window.py:642
-#: app/ui/main_window.py:721
-msgid "Warning"
-msgstr "Cảnh báo"
-
 #: app/ui/main_window.py:296 app/ui/main_window.py:320
 msgid "Please specify both Start and End times."
 msgstr "Hãy nhập cả thời điểm bắt đầu và kết thúc."
@@ -756,11 +1126,6 @@ msgstr "Hãy nhập chữ watermark."
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr "Đang chèn watermark ({wm_type}) tại vị trí '{position}'..."
-
-#: app/ui/main_window.py:627 app/ui/main_window.py:662
-#: app/ui/main_window.py:754
-msgid "Error"
-msgstr "Lỗi"
 
 #: app/ui/main_window.py:637
 msgid "Select Video Files to Merge"
@@ -1048,7 +1413,7 @@ msgstr "Hủy"
 msgid "Help"
 msgstr "Trợ giúp"
 
-#: app/ui/utils.py:43
+#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."

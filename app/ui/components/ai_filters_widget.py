@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.ui.components.icon_button import IconButton, icon_label
+from app.core.i18n import _
 
 class AIFiltersWidget(QWidget):
     state_changed = pyqtSignal()
@@ -19,30 +20,30 @@ class AIFiltersWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        ai_group = QGroupBox("AI Filters & Hardware Acceleration")
+        ai_group = QGroupBox(_("AI Filters & Hardware Acceleration"))
         ai_layout = QFormLayout()
         
         self.chk_cuda = QCheckBox("⚡ CUDA")
-        self.chk_cuda.setToolTip("Enable CUDA Hardware Acceleration")
+        self.chk_cuda.setToolTip(_("Enable CUDA Hardware Acceleration"))
         
-        self.chk_face_blur = QCheckBox("🙂 Face")
-        self.chk_face_blur.setToolTip("Face Blur (Blur mặt)")
+        self.chk_face_blur = QCheckBox(_("🙂 Face"))
+        self.chk_face_blur.setToolTip(_("Face Blur"))
         self.spin_face_blur_pct = QSpinBox()
         self.spin_face_blur_pct.setRange(0, 100)
         self.spin_face_blur_pct.setValue(0)
-        self.spin_face_blur_pct.setSuffix(" % top portion")
+        self.spin_face_blur_pct.setSuffix(_(" % top portion"))
         
         self.cb_face_blur_type = QComboBox()
-        self.cb_face_blur_type.addItem("Square (Hình vuông)", "Square")
-        self.cb_face_blur_type.addItem("Circle/Ellipse (Hình elip)", "Ellipse")
-        self.cb_face_blur_type.addItem("Replace with Image (Thay thế bằng ảnh)", "Image")
+        self.cb_face_blur_type.addItem(_("Square"), "Square")
+        self.cb_face_blur_type.addItem(_("Circle/Ellipse"), "Ellipse")
+        self.cb_face_blur_type.addItem(_("Replace with Image"), "Image")
         self.cb_face_blur_type.currentIndexChanged.connect(self.on_face_blur_type_changed)
         
         self.cb_face_blur_style = QComboBox()
-        self.cb_face_blur_style.addItem("Gaussian (Làm mờ mịn)", "Gaussian")
-        self.cb_face_blur_style.addItem("Pixelate (Mô-sắc/Pixel)", "Pixel")
-        self.cb_face_blur_style.addItem("Box Blur (Làm mờ hộp)", "Box")
-        self.cb_face_blur_style.addItem("Blackout (Màu đặc)", "Blackout")
+        self.cb_face_blur_style.addItem(_("Gaussian (smooth)"), "Gaussian")
+        self.cb_face_blur_style.addItem(_("Pixelate"), "Pixel")
+        self.cb_face_blur_style.addItem(_("Box Blur"), "Box")
+        self.cb_face_blur_style.addItem(_("Blackout (solid)"), "Blackout")
         
         self.spin_face_blur_strength = QSpinBox()
         self.spin_face_blur_strength.setRange(1, 100)
@@ -52,31 +53,31 @@ class AIFiltersWidget(QWidget):
         face_img_layout = QHBoxLayout(self.widget_face_image)
         face_img_layout.setContentsMargins(0, 0, 0, 0)
         self.txt_face_image_path = QLineEdit()
-        self.txt_face_image_path.setPlaceholderText("Select replacement image...")
-        self.btn_face_image_browse = IconButton("📂", "Browse...")
+        self.txt_face_image_path.setPlaceholderText(_("Select replacement image..."))
+        self.btn_face_image_browse = IconButton("📂", _("Browse..."))
         self.btn_face_image_browse.clicked.connect(self.browse_face_replacement_image)
         face_img_layout.addWidget(self.txt_face_image_path, 1)
         face_img_layout.addWidget(self.btn_face_image_browse)
         self.widget_face_image.setVisible(False)
         
-        self.chk_bg_blur = QCheckBox("🌫️ BG")
-        self.chk_bg_blur.setToolTip("Background Blur (Xóa phông)")
+        self.chk_bg_blur = QCheckBox(_("🌫️ BG"))
+        self.chk_bg_blur.setToolTip(_("Background Blur"))
         self.spin_bg_strength = QSpinBox()
         self.spin_bg_strength.setRange(1, 499)
         self.spin_bg_strength.setSingleStep(2)
         self.spin_bg_strength.setValue(101)
-        self.spin_bg_strength.setSuffix(" px kernel")
+        self.spin_bg_strength.setSuffix(_(" px kernel"))
         
         ai_layout.addRow(self.chk_cuda)
-        self.spin_face_blur_pct.setToolTip("Face Blur: % top portion")
+        self.spin_face_blur_pct.setToolTip(_("Face Blur: % top portion"))
         ai_layout.addRow(self.chk_face_blur, self.spin_face_blur_pct)
-        ai_layout.addRow(icon_label("🔷", "Shape/Replace Type", self.cb_face_blur_type), self.cb_face_blur_type)
-        ai_layout.addRow(icon_label("🎨", "Blur Style", self.cb_face_blur_style), self.cb_face_blur_style)
-        ai_layout.addRow(icon_label("💪", "Blur Strength / Pixel Size", self.spin_face_blur_strength), self.spin_face_blur_strength)
-        self.lbl_face_image = icon_label("🖼️", "Replacement Image", self.widget_face_image)
+        ai_layout.addRow(icon_label("🔷", _("Shape/Replace Type"), self.cb_face_blur_type), self.cb_face_blur_type)
+        ai_layout.addRow(icon_label("🎨", _("Blur Style"), self.cb_face_blur_style), self.cb_face_blur_style)
+        ai_layout.addRow(icon_label("💪", _("Blur Strength / Pixel Size"), self.spin_face_blur_strength), self.spin_face_blur_strength)
+        self.lbl_face_image = icon_label("🖼️", _("Replacement Image"), self.widget_face_image)
         self.lbl_face_image.setVisible(False)
         ai_layout.addRow(self.lbl_face_image, self.widget_face_image)
-        self.spin_bg_strength.setToolTip("Background Blur Strength")
+        self.spin_bg_strength.setToolTip(_("Background Blur Strength"))
         ai_layout.addRow(self.chk_bg_blur, self.spin_bg_strength)
         ai_group.setLayout(ai_layout)
         layout.addWidget(ai_group)
@@ -111,8 +112,8 @@ class AIFiltersWidget(QWidget):
         self.lbl_face_image.setVisible(is_image)
 
     def browse_face_replacement_image(self):
-        file_path, _ = QFileDialog.getOpenFileName(
-            self, "Select Replacement Image", "", "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
+        file_path, _unused = QFileDialog.getOpenFileName(
+            self, _("Select Replacement Image"), "", _("Image Files (*.png *.jpg *.jpeg);;All Files (*)")
         )
         if file_path:
             self.txt_face_image_path.setText(file_path)

@@ -125,6 +125,108 @@ msgstr ""
 msgid "FFmpeg export failed: {error}"
 msgstr ""
 
+#: app/services/exact_cut_service.py:24
+msgid "ffmpeg executable not found."
+msgstr ""
+
+#: app/services/exact_cut_service.py:88
+#, python-brace-format
+msgid ""
+"FFmpeg exact_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+
+#: app/services/exact_cut_service.py:92 app/services/ffmpeg_service.py:116
+#, python-brace-format
+msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
+msgstr ""
+
+#: app/services/exact_cut_service.py:96
+#, python-brace-format
+msgid "An unexpected error occurred during exact_cut: {error}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:42
+msgid "ffprobe executable not found."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:112
+#, python-brace-format
+msgid ""
+"FFmpeg lossless_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:120
+#, python-brace-format
+msgid "An unexpected error occurred during lossless_cut: {error}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:127 app/services/ffmpeg_service.py:150
+msgid "No video files provided for merging."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:256
+#, python-brace-format
+msgid "Cannot write text overlay: {output_path}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:306
+#, python-brace-format
+msgid "Cannot open input video: {input_video_path}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:363
+msgid "Processing cancelled by user."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:389
+#, python-brace-format
+msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:394
+#, python-brace-format
+msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:414
+msgid "Process was cancelled by user."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:426
+#, python-brace-format
+msgid "FFmpeg exited with code {return_code}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:429
+#, python-brace-format
+msgid ""
+"FFmpeg Render Error (Exit Code {return_code}):\n"
+"{short_err}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:432
+msgid "Done!"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:434
+msgid "Processing completed successfully!"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:441
+#, python-brace-format
+msgid ""
+"Processing Failed:\n"
+"{error}"
+msgstr ""
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -235,6 +337,31 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
+#: app/services/track_metadata_service.py:25
+#, python-brace-format
+msgid "FFmpeg error removing audio: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:43
+#, python-brace-format
+msgid "FFmpeg error removing video: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:62
+#, python-brace-format
+msgid "FFmpeg error setting metadata: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:80
+#, python-brace-format
+msgid "FFmpeg error clearing metadata: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:96
+#, python-brace-format
+msgid "FFmpeg error probing file: {stderr}"
+msgstr ""
+
 #: app/services/watermark_service.py:41
 #, python-brace-format
 msgid "Starting {watermark_type} watermark process..."
@@ -252,6 +379,186 @@ msgstr ""
 #: app/services/watermark_service.py:61
 #, python-brace-format
 msgid "Failed to apply {watermark_type} watermark: {error}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:95
+msgid "CUDA Not Available"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:96
+msgid ""
+"NVIDIA GPU with CUDA support was not detected on your system. Reverting "
+"to CPU mode."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:132
+#, python-brace-format
+msgid "Text {number}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:145
+#, python-brace-format
+msgid "Added text overlay: '{text_val}'"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:161
+msgid "Please select a text overlay to delete first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
+#: app/ui/main_window.py:296 app/ui/main_window.py:303
+#: app/ui/main_window.py:313 app/ui/main_window.py:320
+#: app/ui/main_window.py:327 app/ui/main_window.py:353
+#: app/ui/main_window.py:403 app/ui/main_window.py:407
+#: app/ui/main_window.py:423 app/ui/main_window.py:426
+#: app/ui/main_window.py:578 app/ui/main_window.py:604
+#: app/ui/main_window.py:607 app/ui/main_window.py:642
+#: app/ui/main_window.py:721
+msgid "Warning"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:177
+msgid "Deleted selected text overlay."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:236
+msgid "Please load a video from the main interface first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:241
+msgid "Cannot open loaded video."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
+#: app/ui/main_window.py:662 app/ui/main_window.py:754
+msgid "Error"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:266
+msgid "Starting AI processing thread..."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:293
+msgid "Finished Successfully!"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:294
+msgid "AI Processing thread completed successfully."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:301
+msgid "Error during process!"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:302
+#, python-brace-format
+msgid "AI Process Error: {msg}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:408
+msgid "Advance Watermark Tab workspace reset."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:23
+msgid "AI Filters & Hardware Acceleration"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:27
+msgid "Enable CUDA Hardware Acceleration"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:29
+msgid "🙂 Face"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:30
+msgid "Face Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:34
+msgid " % top portion"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:37
+msgid "Square"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:38
+msgid "Circle/Ellipse"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:39
+msgid "Replace with Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:43
+msgid "Gaussian (smooth)"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:44
+msgid "Pixelate"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:45
+msgid "Box Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:46
+msgid "Blackout (solid)"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:56
+msgid "Select replacement image..."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:57
+#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/img_watermark_widget.py:47
+msgid "Browse..."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:63
+msgid "🌫️ BG"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:64
+msgid "Background Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:69
+msgid " px kernel"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:72
+msgid "Face Blur: % top portion"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:74
+msgid "Shape/Replace Type"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:75
+msgid "Blur Style"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:76
+msgid "Blur Strength / Pixel Size"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:77
+msgid "Replacement Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:80
+msgid "Background Blur Strength"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Select Replacement Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr ""
 
 #: app/ui/components/audio/audio_processing_tab.py:149
@@ -384,13 +691,33 @@ msgstr ""
 msgid "Keep Original"
 msgstr ""
 
-#: app/ui/components/img_watermark_widget.py:26
-msgid "Use Image Watermark"
+#: app/ui/components/export_pipeline_widget.py:21
+msgid "Export & Process Pipeline"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:65
-#: app/ui/components/img_watermark_widget.py:47
-msgid "Browse..."
+#: app/ui/components/export_pipeline_widget.py:25
+msgid "Run AI Export Pipeline (Re-encode)"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:26
+msgid "Processing AI Video..."
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:34
+msgid "Progress: %p%"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:37
+#: app/ui/components/export_pipeline_widget.py:50
+msgid "Idle"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:58
+msgid "Processing starting..."
+msgstr ""
+
+#: app/ui/components/img_watermark_widget.py:26
+msgid "Use Image Watermark"
 msgstr ""
 
 #: app/ui/components/img_watermark_widget.py:71
@@ -495,6 +822,34 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
+#: app/ui/components/text_overlay_editor_widget.py:26
+msgid "Canva-Style Multi-Text Overlays"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:48
+msgid "Text Content"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:49
+msgid "Font Size (px)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:50
+msgid "Rotation Angle (°)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:51
+msgid "Opacity (%)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:60
+msgid "Add New Text Overlay"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:63
+msgid "Delete Selected Text"
+msgstr ""
+
 #: app/ui/components/track_control_widget.py:19
 msgid "Tracks"
 msgstr ""
@@ -510,6 +865,18 @@ msgstr ""
 #: app/ui/components/track_control_widget.py:37
 #, python-brace-format
 msgid "Tracks ({enabled}/{total})"
+msgstr ""
+
+#: app/ui/components/video_player_preview_widget.py:129
+msgid "Interactive Video Player Preview (QGraphicsScene)"
+msgstr ""
+
+#: app/ui/components/video_player_preview_widget.py:158
+msgid "Play"
+msgstr ""
+
+#: app/ui/components/video_player_preview_widget.py:159
+msgid "Pause"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:25
@@ -622,17 +989,6 @@ msgstr ""
 msgid "Segment {number}"
 msgstr ""
 
-#: app/ui/main_window.py:296 app/ui/main_window.py:303
-#: app/ui/main_window.py:313 app/ui/main_window.py:320
-#: app/ui/main_window.py:327 app/ui/main_window.py:353
-#: app/ui/main_window.py:403 app/ui/main_window.py:407
-#: app/ui/main_window.py:423 app/ui/main_window.py:426
-#: app/ui/main_window.py:578 app/ui/main_window.py:604
-#: app/ui/main_window.py:607 app/ui/main_window.py:642
-#: app/ui/main_window.py:721
-msgid "Warning"
-msgstr ""
-
 #: app/ui/main_window.py:296 app/ui/main_window.py:320
 msgid "Please specify both Start and End times."
 msgstr ""
@@ -722,11 +1078,6 @@ msgstr ""
 #: app/ui/main_window.py:610
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
-msgstr ""
-
-#: app/ui/main_window.py:627 app/ui/main_window.py:662
-#: app/ui/main_window.py:754
-msgid "Error"
 msgstr ""
 
 #: app/ui/main_window.py:637
@@ -1009,7 +1360,7 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: app/ui/utils.py:43
+#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."

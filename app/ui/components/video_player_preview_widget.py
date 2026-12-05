@@ -18,6 +18,7 @@ from app.ui.utils import (
     handle_player_position_changed, handle_player_duration_changed,
     show_close_video_help, show_first_frame
 )
+from app.core.i18n import _
 
 class ResizableGraphicsView(QGraphicsView):
     resized = pyqtSignal()
@@ -125,7 +126,7 @@ class VideoPlayerPreviewWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        player_group = QGroupBox("Interactive Video Player Preview (QGraphicsScene)")
+        player_group = QGroupBox(_("Interactive Video Player Preview (QGraphicsScene)"))
         player_layout = QVBoxLayout()
         
         self.scene = QGraphicsScene(self)
@@ -154,8 +155,8 @@ class VideoPlayerPreviewWidget(QWidget):
         controls_layout = QHBoxLayout()
 
         self.btn_play_pause = IconButton("Play", states={
-            "Play": ("▶️", "Play"),
-            "Pause": ("⏸️", "Pause"),
+            "Play": ("▶️", _("Play")),
+            "Pause": ("⏸️", _("Pause")),
         })
         self.btn_play_pause.clicked.connect(self.toggle_play_pause)
         controls_layout.addWidget(self.btn_play_pause)
@@ -171,7 +172,7 @@ class VideoPlayerPreviewWidget(QWidget):
         controls_layout.addWidget(self.lbl_time)
 
         self.btn_help_close = IconButton("❓")
-        self.btn_help_close.setToolTip("Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại.")
+        self.btn_help_close.setToolTip(_("Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current video."))
         self.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
         controls_layout.addWidget(self.btn_help_close)
 

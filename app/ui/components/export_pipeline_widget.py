@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSignal, Qt
 
 from app.ui.components.icon_button import IconButton, action_row
+from app.core.i18n import _
 
 class ExportPipelineWidget(QWidget):
     start_export = pyqtSignal()
@@ -17,12 +18,12 @@ class ExportPipelineWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        process_group = QGroupBox("Export & Process Pipeline")
+        process_group = QGroupBox(_("Export & Process Pipeline"))
         process_layout = QVBoxLayout()
         
         self.btn_start_process = IconButton("🚀", states={
-            "Idle": ("🚀", "Run AI Export Pipeline (Re-encode)"),
-            "Processing": ("⏳", "Processing AI Video..."),
+            "Idle": ("🚀", _("Run AI Export Pipeline (Re-encode)")),
+            "Processing": ("⏳", _("Processing AI Video...")),
         })
         self.btn_start_process.setText("Idle")
         self.btn_start_process.clicked.connect(self.start_export.emit)
@@ -30,10 +31,10 @@ class ExportPipelineWidget(QWidget):
         
         self.progress_bar = QProgressBar()
         self.progress_bar.setValue(0)
-        self.progress_bar.setFormat("Progress: %p%")
+        self.progress_bar.setFormat(_("Progress: %p%"))
         process_layout.addWidget(self.progress_bar)
         
-        self.lbl_progress_status = QLabel("Idle")
+        self.lbl_progress_status = QLabel(_("Idle"))
         self.lbl_progress_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         process_layout.addWidget(self.lbl_progress_status)
         
@@ -46,7 +47,7 @@ class ExportPipelineWidget(QWidget):
 
     def reset(self):
         self.progress_bar.setValue(0)
-        self.lbl_progress_status.setText("Idle")
+        self.lbl_progress_status.setText(_("Idle"))
         self.btn_start_process.setEnabled(True)
         self.btn_start_process.setText("Idle")
 
@@ -54,7 +55,7 @@ class ExportPipelineWidget(QWidget):
         self.btn_start_process.setEnabled(not is_processing)
         if is_processing:
             self.btn_start_process.setText("Processing")
-            self.lbl_progress_status.setText("Processing starting...")
+            self.lbl_progress_status.setText(_("Processing starting..."))
         else:
             self.btn_start_process.setText("Idle")
         

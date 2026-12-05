@@ -5,6 +5,7 @@
 from typing import Dict
 import ffmpeg
 from app.core.ffmpeg_resolver import get_ffprobe_path
+from app.core.i18n import _
 
 def remove_audio(input_path: str, output_path: str):
     """Removes the audio track from a video.
@@ -21,7 +22,7 @@ def remove_audio(input_path: str, output_path: str):
             .run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
-        print(f"FFmpeg error removing audio: {e.stderr.decode()}")
+        print(_("FFmpeg error removing audio: {stderr}").format(stderr=e.stderr.decode()))
         raise
 
 def remove_video(input_path: str, output_path: str):
@@ -39,7 +40,7 @@ def remove_video(input_path: str, output_path: str):
             .run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
-        print(f"FFmpeg error removing video: {e.stderr.decode()}")
+        print(_("FFmpeg error removing video: {stderr}").format(stderr=e.stderr.decode()))
         raise
 
 def set_metadata(input_path: str, output_path: str, metadata: Dict[str, str]):
@@ -58,7 +59,7 @@ def set_metadata(input_path: str, output_path: str, metadata: Dict[str, str]):
             .run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
-        print(f"FFmpeg error setting metadata: {e.stderr.decode()}")
+        print(_("FFmpeg error setting metadata: {stderr}").format(stderr=e.stderr.decode()))
         raise
 
 def clear_metadata(input_path: str, output_path: str):
@@ -76,7 +77,7 @@ def clear_metadata(input_path: str, output_path: str):
             .run(overwrite_output=True, capture_stdout=True, capture_stderr=True)
         )
     except ffmpeg.Error as e:
-        print(f"FFmpeg error clearing metadata: {e.stderr.decode()}")
+        print(_("FFmpeg error clearing metadata: {stderr}").format(stderr=e.stderr.decode()))
         raise
 
 def get_streams(input_path: str) -> Dict:
@@ -92,5 +93,5 @@ def get_streams(input_path: str) -> Dict:
         probe = ffmpeg.probe(input_path, cmd=get_ffprobe_path())
         return probe
     except ffmpeg.Error as e:
-        print(f"FFmpeg error probing file: {e.stderr.decode()}")
+        print(_("FFmpeg error probing file: {stderr}").format(stderr=e.stderr.decode()))
         raise

@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.ui.components.icon_button import IconButton, action_row, icon_label
+from app.core.i18n import _
 
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
@@ -22,7 +23,7 @@ class TextOverlayEditorWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         
-        text_group = QGroupBox("Canva-Style Multi-Text Overlays")
+        text_group = QGroupBox(_("Canva-Style Multi-Text Overlays"))
         text_layout = QVBoxLayout()
         
         edit_form = QFormLayout()
@@ -44,10 +45,10 @@ class TextOverlayEditorWidget(QWidget):
         self.slider_opacity.setValue(100)
         self.slider_opacity.valueChanged.connect(self.on_properties_changed)
         
-        edit_form.addRow(icon_label("🔤", "Text Content", self.txt_overlay_text), self.txt_overlay_text)
-        edit_form.addRow(icon_label("🔠", "Font Size (px)", self.spin_font_size), self.spin_font_size)
-        edit_form.addRow(icon_label("🔄", "Rotation Angle (°)", self.slider_rotation), self.slider_rotation)
-        edit_form.addRow(icon_label("💧", "Opacity (%)", self.slider_opacity), self.slider_opacity)
+        edit_form.addRow(icon_label("🔤", _("Text Content"), self.txt_overlay_text), self.txt_overlay_text)
+        edit_form.addRow(icon_label("🔠", _("Font Size (px)"), self.spin_font_size), self.spin_font_size)
+        edit_form.addRow(icon_label("🔄", _("Rotation Angle (°)"), self.slider_rotation), self.slider_rotation)
+        edit_form.addRow(icon_label("💧", _("Opacity (%)"), self.slider_opacity), self.slider_opacity)
         text_layout.addLayout(edit_form)
         
         self.list_overlays = QListWidget()
@@ -56,10 +57,10 @@ class TextOverlayEditorWidget(QWidget):
         self.list_overlays.setMaximumHeight(110)
         text_layout.addWidget(self.list_overlays)
         
-        btn_add_text = IconButton("➕", "Add New Text Overlay")
+        btn_add_text = IconButton("➕", _("Add New Text Overlay"))
         btn_add_text.clicked.connect(self.add_text_overlay.emit)
         
-        btn_delete_text = IconButton("🗑️", "Delete Selected Text")
+        btn_delete_text = IconButton("🗑️", _("Delete Selected Text"))
         btn_delete_text.clicked.connect(self.delete_selected_text.emit)
         
         text_layout.addLayout(action_row(btn_add_text, btn_delete_text))
