@@ -113,11 +113,22 @@ jobs:
           $report = Join-Path $env:RUNNER_TEMP "smoke.txt"
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $p = Start-Process -FilePath (Join-Path $target "minilossless.exe") -ArgumentList "--smoke-test", "`"$report`"" -WorkingDirectory $env:SystemRoot -PassThru
+          $null = $p.Handle  # thiếu dòng này thì ExitCode có thể rỗng
           if (-not $p.WaitForExit(300000)) { $p.Kill(); Write-Host "Smoke test timeout" }
-          if (Test-Path $report) { Get-Content -Encoding utf8 $report }
           $log = Join-Path $env:LOCALAPPDATA "minilossless/app.log"
-          if (Test-Path $log) { Get-Content -Encoding utf8 $log }
-          if ($p.ExitCode -ne 0) { exit 1 }
+          $text = "exit code: $($p.ExitCode)"
+          foreach ($file in $report, $log) {
+            if (Test-Path $file) {
+              $content = Get-Content -Encoding utf8 -Raw $file
+              Write-Host $content
+              if ($content.Length -gt 1800) { $content = $content.Substring($content.Length - 1800) }
+              $text += "`n--- $(Split-Path -Leaf $file)`n$content"
+            }
+          }
+          if ($p.ExitCode -ne 0) {
+            Write-Host ("::error::" + $text.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A'))
+            exit 1
+          }
 
       - name: Smoke Test Executable (Linux)
         if: runner.os == 'Linux'
