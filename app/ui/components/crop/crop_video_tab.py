@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QUrl, QRect
 
-from app.core.control import KeyboardSeekController
+from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.helpers import get_media_info, get_display_size
 from app.services.crop_worker import CropWorker
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
@@ -39,6 +39,9 @@ class CropVideoTab(QWidget):
         self.connect_signals()
         # Gắn vào tab vì CropVideoPlayerWidget không được hiển thị (chỉ dùng view của nó)
         self.seek_controller = KeyboardSeekController(self.video_player_widget.player, self)
+        self.volume_controller = KeyboardVolumeController(
+            self.video_player_widget.player, self, self.player_controls.slider_volume
+        )
 
     def init_ui(self):
         main_layout = QHBoxLayout(self)

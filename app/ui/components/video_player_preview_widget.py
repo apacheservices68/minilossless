@@ -10,7 +10,7 @@ from PyQt6.QtGui import QFont, QPen, QBrush, QColor, QPainter, QPainterPath, QFo
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 
-from app.core.control import KeyboardSeekController
+from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.ui.components.icon_button import IconButton
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
@@ -118,6 +118,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.video_h = 720
         self.init_ui()
         self.seek_controller = KeyboardSeekController(self.player, self)
+        self.volume_controller = KeyboardVolumeController(self.player, self)
 
     def init_ui(self):
         layout = QVBoxLayout(self)

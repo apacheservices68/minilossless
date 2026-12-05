@@ -32,6 +32,12 @@ class KEYBOARD_SEEK:
     KEY_BACKWARD = "Left"
     KEY_FORWARD = "Right"
 
+# Keyboard volume
+class KEYBOARD_VOLUME:
+    STEP_PERCENT = 5
+    KEY_UP = "Up"
+    KEY_DOWN = "Down"
+
 # FFmpeg constants
 class VIDEO_CODECS:
     CPU_H264 = "libx264"

@@ -1,7 +1,13 @@
 from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtGui import QKeySequence, QShortcut
+from PyQt6.QtWidgets import (
+    QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QPlainTextEdit, QTextEdit
+)
 
-from app.core.constants import KEYBOARD_SEEK
+from app.core.constants import KEYBOARD_SEEK, KEYBOARD_VOLUME
+
+# Các ô tự dùng phím Up/Down: đang focus vào đó thì không đổi âm lượng
+UP_DOWN_WIDGETS = (QAbstractItemView, QAbstractSpinBox, QComboBox, QPlainTextEdit, QTextEdit)
 
 
 class KeyboardSeekController(QObject):
@@ -39,3 +45,53 @@ class KeyboardSeekController(QObject):
             return
         target = self.player.position() + offset_ms
         self.player.setPosition(max(0, min(target, duration)))
+
+
+class KeyboardVolumeController(QObject):
+    """Change the volume of a QMediaPlayer with the Up/Down keys.
+
+    The shortcuts belong to `widget`, so only a visible player reacts.
+    When the player has a volume `slider`, it is moved so the UI stays in sync.
+    """
+
+    def __init__(self, player, widget, slider=None, step=KEYBOARD_VOLUME.STEP_PERCENT):
+        super().__init__(widget)
+        self.player = player
+        self.slider = slider
+        self.step = step
+        self.shortcuts = []
+        self._init_shortcuts(widget)
+        QApplication.instance().focusChanged.connect(self._on_focus_changed)
+
+    def _init_shortcuts(self, widget):
+        bindings = (
+            (KEYBOARD_VOLUME.KEY_UP, self.volume_up),
+            (KEYBOARD_VOLUME.KEY_DOWN, self.volume_down),
+        )
+        for key, handler in bindings:
+            shortcut = QShortcut(QKeySequence(key), widget)
+            shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
+            shortcut.activated.connect(handler)
+            self.shortcuts.append(shortcut)
+
+    def _on_focus_changed(self, _old, new):
+        for shortcut in self.shortcuts:
+            shortcut.setEnabled(not isinstance(new, UP_DOWN_WIDGETS))
+
+    def volume_up(self):
+        self.change_by(self.step)
+
+    def volume_down(self):
+        self.change_by(-self.step)
+
+    def change_by(self, offset):
+        """Change the volume by offset percent, clamped to 0-100. No-op without media."""
+        if self.player.duration() <= 0:
+            return
+        if self.slider is not None:
+            self.slider.setValue(self.slider.value() + offset)
+            return
+        output = self.player.audioOutput()
+        percent = round(output.volume() * 100) + offset
+        output.setVolume(max(0, min(percent, 100)) / 100.0)
+

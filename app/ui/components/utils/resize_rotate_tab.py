@@ -3,6 +3,7 @@ import os
 from PyQt6.QtWidgets import QWidget, QHBoxLayout
 from PyQt6.QtCore import pyqtSignal, QUrl
 
+from app.core.control import KeyboardVolumeController
 from app.core.helpers import get_media_info, get_display_size
 from app.services.util_worker import UtilWorker
 from app.ui.utils import get_formatted_time_str, toggle_play_pause, handle_player_position_changed, handle_player_duration_changed
@@ -20,6 +21,11 @@ class ResizeRotateTab(QWidget):
         self.worker = None # Placeholder for future backend worker
         self.init_ui()
         self.connect_signals()
+        # Slider âm lượng nằm ngoài player widget nên gắn phím ở mức tab
+        self.volume_controller = KeyboardVolumeController(
+            self.left_layout.video_player_widget.player, self,
+            self.left_layout.player_controls_widget.slider_volume
+        )
 
     def init_ui(self):
         main_layout = QHBoxLayout(self)

@@ -56,6 +56,5 @@ class PlayerControlsWidget(QWidget):
         # Reset nút Mute & Volume
         self.btn_mute.setChecked(False)
         
-        self.slider_volume.blockSignals(True)
+        # Không chặn signal: tab cần nhận valueChanged để đưa audio output về cùng mức
         self.slider_volume.setValue(100)
-        self.slider_volume.blockSignals(False)

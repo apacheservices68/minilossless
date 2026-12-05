@@ -5,7 +5,7 @@ from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtCore import Qt, QUrl
 
-from app.core.control import KeyboardSeekController
+from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.ui.utils import show_first_frame
 from app.ui.components.icon_button import IconButton
 
@@ -17,6 +17,7 @@ class VideoPlayerWidget(QWidget):
         self.is_slider_moving = False
         self.init_ui()
         self.seek_controller = KeyboardSeekController(self.player, self)
+        self.volume_controller = KeyboardVolumeController(self.player, self, self.slider_volume)
 
     def init_ui(self):
         player_group = QGroupBox("Video Player")
