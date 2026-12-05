@@ -11,6 +11,7 @@ faulthandler.enable()
 from PyQt6.QtWidgets import QApplication
 from app.ui.main_window import MainWindow
 from app.core.asset_manager import ensure_assets_exist
+from app.ui.components.language_dialog import init_language
 
 def main():
     if "--smoke-test" in sys.argv:
@@ -22,6 +23,8 @@ def main():
     ensure_assets_exist()
     
     app = QApplication(sys.argv)
+    # 12052026 Must come before the window: widgets read their text when created
+    init_language()
     window = MainWindow()
     window.show()
     sys.exit(app.exec())

@@ -1,0 +1,1597 @@
+#: app/core/config_manager.py:120
+#, python-brace-format
+msgid "Project state saved to {name}"
+msgstr ""
+
+#: app/core/config_manager.py:122
+#, python-brace-format
+msgid "Failed to save project state: {error}"
+msgstr ""
+
+#: app/core/config_manager.py:134
+#, python-brace-format
+msgid "No JSON project file found at {path}. Starting with a clean state."
+msgstr ""
+
+#: app/core/config_manager.py:141
+#, python-brace-format
+msgid "Failed to read project JSON: {error}"
+msgstr ""
+
+#: app/core/config_manager.py:144
+#, python-brace-format
+msgid "Loading project state from {name}"
+msgstr ""
+
+#: app/core/constants.py:53
+msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
+msgstr ""
+
+#: app/core/helpers.py:52
+#, python-brace-format
+msgid "Exporting: {pct}%"
+msgstr ""
+
+#: app/core/process_control.py:33
+msgid "Cancelled by user."
+msgstr ""
+
+#: app/core/watermark_constants.py:18
+msgid "Top Left"
+msgstr ""
+
+#: app/core/watermark_constants.py:22
+msgid "Top Right"
+msgstr ""
+
+#: app/core/watermark_constants.py:26
+msgid "Bottom Left"
+msgstr ""
+
+#: app/core/watermark_constants.py:30
+msgid "Bottom Right"
+msgstr ""
+
+#: app/core/watermark_constants.py:34
+msgid "Top Center"
+msgstr ""
+
+#: app/core/watermark_constants.py:38
+msgid "Bottom Center"
+msgstr ""
+
+#: app/core/watermark_constants.py:42
+msgid "Middle Left"
+msgstr ""
+
+#: app/core/watermark_constants.py:46
+msgid "Middle Right"
+msgstr ""
+
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+#: app/services/crop_worker.py:53 app/services/util_worker.py:75
+msgid "Process cancelled by user."
+msgstr ""
+
+#: app/services/audio_worker.py:58
+msgid "[INFO] Starting audio processing..."
+msgstr ""
+
+#: app/services/audio_worker.py:67
+#, python-brace-format
+msgid "[INFO] Found {count} manual segments to mute."
+msgstr ""
+
+#: app/services/audio_worker.py:72
+msgid "[INFO] Analyzing the audio track with AI..."
+msgstr ""
+
+#: app/services/audio_worker.py:75
+msgid "Audio extraction failed or was cancelled."
+msgstr ""
+
+#: app/services/audio_worker.py:86
+#, python-brace-format
+msgid "[INFO] Detected {count} speech segments..."
+msgstr ""
+
+#: app/services/audio_worker.py:108
+msgid "[INFO] Applying filters and rendering the video..."
+msgstr ""
+
+#: app/services/audio_worker.py:116
+#, python-brace-format
+msgid "[INFO] Video exported successfully: {path}"
+msgstr ""
+
+#: app/services/audio_worker.py:122
+#, python-brace-format
+msgid ""
+"[ERROR] Something went wrong:\n"
+"{details}"
+msgstr ""
+
+#: app/services/audio_worker.py:133
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary file {path}: {error}"
+msgstr ""
+
+#: app/services/audio_worker.py:140
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary script {path}: {error}"
+msgstr ""
+
+#: app/services/audio_worker.py:143
+msgid "[INFO] Temporary files cleaned up."
+msgstr ""
+
+#: app/services/audio_worker.py:199
+#, python-brace-format
+msgid "FFmpeg process exited with code {code}"
+msgstr ""
+
+#: app/services/audio_worker.py:203
+#, python-brace-format
+msgid "FFmpeg export failed: {error}"
+msgstr ""
+
+#: app/services/crop_worker.py:33
+#, python-brace-format
+msgid "Starting Crop process using: {mode}"
+msgstr ""
+
+#: app/services/crop_worker.py:66
+#, python-brace-format
+msgid "FFmpeg failed with exit code {code}"
+msgstr ""
+
+#: app/services/exact_cut_service.py:24
+msgid "ffmpeg executable not found."
+msgstr ""
+
+#: app/services/exact_cut_service.py:88
+#, python-brace-format
+msgid ""
+"FFmpeg exact_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+
+#: app/services/exact_cut_service.py:92 app/services/ffmpeg_service.py:116
+#, python-brace-format
+msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
+msgstr ""
+
+#: app/services/exact_cut_service.py:96
+#, python-brace-format
+msgid "An unexpected error occurred during exact_cut: {error}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:42
+msgid "ffprobe executable not found."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:112
+#, python-brace-format
+msgid ""
+"FFmpeg lossless_cut failed with return code {returncode}.\n"
+"Output:\n"
+"{stdout}\n"
+"Error:\n"
+"{stderr}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:120
+#, python-brace-format
+msgid "An unexpected error occurred during lossless_cut: {error}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:127 app/services/ffmpeg_service.py:150
+msgid "No video files provided for merging."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:256
+#, python-brace-format
+msgid "Cannot write text overlay: {output_path}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:306
+#, python-brace-format
+msgid "Cannot open input video: {input_video_path}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:363
+msgid "Processing cancelled by user."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:389
+#, python-brace-format
+msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:394
+#, python-brace-format
+msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:414
+msgid "Process was cancelled by user."
+msgstr ""
+
+#: app/services/ffmpeg_service.py:426
+#, python-brace-format
+msgid "FFmpeg exited with code {return_code}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:429
+#, python-brace-format
+msgid ""
+"FFmpeg Render Error (Exit Code {return_code}):\n"
+"{short_err}"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:432
+msgid "Done!"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:434
+msgid "Processing completed successfully!"
+msgstr ""
+
+#: app/services/ffmpeg_service.py:441
+#, python-brace-format
+msgid ""
+"Processing Failed:\n"
+"{error}"
+msgstr ""
+
+#: app/services/smartcut_service.py:25
+#, python-brace-format
+msgid "Starting Smartcut in '{export_mode}' mode..."
+msgstr ""
+
+#: app/services/smartcut_service.py:36 app/ui/main_window.py:474
+#, python-brace-format
+msgid "Exporting segment {number}/{count} to {output_path}..."
+msgstr ""
+
+#: app/services/smartcut_service.py:46 app/services/smartcut_service.py:74
+#, python-brace-format
+msgid "[Cut Segment {number}] {status} at {progress}%"
+msgstr ""
+
+#: app/services/smartcut_service.py:49 app/ui/main_window.py:485
+#, python-brace-format
+msgid "Successfully exported {count} separate files."
+msgstr ""
+
+#: app/services/smartcut_service.py:64 app/ui/main_window.py:499
+#, python-brace-format
+msgid "Cutting segment {number}/{count} for merge..."
+msgstr ""
+
+#: app/services/smartcut_service.py:79 app/ui/main_window.py:513
+#, python-brace-format
+msgid "Merging {count} segments into {output_path}..."
+msgstr ""
+
+#: app/services/smartcut_service.py:83 app/ui/main_window.py:517
+msgid "Cleaning up temporary files..."
+msgstr ""
+
+#: app/services/smartcut_service.py:89 app/ui/main_window.py:522
+#, python-brace-format
+msgid "Could not remove temp file {f}: {error}"
+msgstr ""
+
+#: app/services/smartcut_service.py:91 app/ui/main_window.py:525
+#, python-brace-format
+msgid "Successfully merged segments into {output_filename}."
+msgstr ""
+
+#: app/services/smartcut_service.py:96
+#, python-brace-format
+msgid "An error occurred during Smartcut: {error}"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:48
+msgid "[SmartCut] Cancelled."
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:51
+#, python-brace-format
+msgid "SmartCut Failed: {error}"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:62
+msgid "[SmartCut] Analyzing keyframes..."
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:64
+#, python-brace-format
+msgid "[SmartCut] Found {count} keyframes."
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:73
+msgid "Smart Cut needs at least one enabled video or audio track."
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:75
+#, python-brace-format
+msgid "[SmartCut] Output tracks: {kept}"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:84
+#, python-brace-format
+msgid ""
+"\n"
+"[Segment {number}] Range: {start_sec:.3f}s -> {end_sec:.3f}s"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:101
+#, python-brace-format
+msgid "  -> Part {number}: LOSSLESS COPY ({p_start:.3f}s -> {p_end:.3f}s)"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:104
+#, python-brace-format
+msgid "  -> Part {number}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:130
+#, python-brace-format
+msgid "Exported {count} SmartCut segments!"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:134
+#, python-brace-format
+msgid ""
+"\n"
+"[Merge] Final Output: {final_output}"
+msgstr ""
+
+#: app/services/smartcut_service_v2.py:146
+#, python-brace-format
+msgid "Merged video: {name}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:25
+#, python-brace-format
+msgid "FFmpeg error removing audio: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:43
+#, python-brace-format
+msgid "FFmpeg error removing video: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:62
+#, python-brace-format
+msgid "FFmpeg error setting metadata: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:80
+#, python-brace-format
+msgid "FFmpeg error clearing metadata: {stderr}"
+msgstr ""
+
+#: app/services/track_metadata_service.py:96
+#, python-brace-format
+msgid "FFmpeg error probing file: {stderr}"
+msgstr ""
+
+#: app/services/util_worker.py:40
+#, python-brace-format
+msgid "Starting resize & rotate process using: {mode_str}"
+msgstr ""
+
+#: app/services/util_worker.py:53
+#, python-brace-format
+msgid "Invalid mode: {mode}"
+msgstr ""
+
+#: app/services/util_worker.py:57
+msgid "Failed to build FFmpeg command."
+msgstr ""
+
+#: app/services/util_worker.py:60
+#, python-brace-format
+msgid "Executing Command: {command}"
+msgstr ""
+
+#: app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
+msgstr ""
+
+#: app/services/watermark_service.py:41
+#, python-brace-format
+msgid "Starting {watermark_type} watermark process..."
+msgstr ""
+
+#: app/services/watermark_service.py:53
+#, python-brace-format
+msgid "Successfully saved watermarked video to: {output_path}"
+msgstr ""
+
+#: app/services/watermark_service.py:59
+msgid "Watermark process cancelled."
+msgstr ""
+
+#: app/services/watermark_service.py:61
+#, python-brace-format
+msgid "Failed to apply {watermark_type} watermark: {error}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:95
+msgid "CUDA Not Available"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:96
+msgid ""
+"NVIDIA GPU with CUDA support was not detected on your system. Reverting "
+"to CPU mode."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:132
+#, python-brace-format
+msgid "Text {number}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:145
+#, python-brace-format
+msgid "Added text overlay: '{text_val}'"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:161
+msgid "Please select a text overlay to delete first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
+#: app/ui/main_window.py:296 app/ui/main_window.py:303
+#: app/ui/main_window.py:313 app/ui/main_window.py:320
+#: app/ui/main_window.py:327 app/ui/main_window.py:353
+#: app/ui/main_window.py:403 app/ui/main_window.py:407
+#: app/ui/main_window.py:423 app/ui/main_window.py:426
+#: app/ui/main_window.py:578 app/ui/main_window.py:604
+#: app/ui/main_window.py:607 app/ui/main_window.py:642
+#: app/ui/main_window.py:721
+msgid "Warning"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:177
+msgid "Deleted selected text overlay."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:236
+msgid "Please load a video from the main interface first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:241
+msgid "Cannot open loaded video."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
+#: app/ui/main_window.py:662 app/ui/main_window.py:754
+msgid "Error"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:266
+msgid "Starting AI processing thread..."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:293
+msgid "Finished Successfully!"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:294
+msgid "AI Processing thread completed successfully."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:301
+msgid "Error during process!"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:302
+#, python-brace-format
+msgid "AI Process Error: {msg}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:408
+msgid "Advance Watermark Tab workspace reset."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:23
+msgid "AI Filters & Hardware Acceleration"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:27
+msgid "Enable CUDA Hardware Acceleration"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:29
+msgid "🙂 Face"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:30
+msgid "Face Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:34
+msgid " % top portion"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:37
+msgid "Square"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:38
+msgid "Circle/Ellipse"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:39
+msgid "Replace with Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:43
+msgid "Gaussian (smooth)"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:44
+msgid "Pixelate"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:45
+msgid "Box Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:46
+msgid "Blackout (solid)"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:56
+msgid "Select replacement image..."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:57
+#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/img_watermark_widget.py:47
+msgid "Browse..."
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:63
+msgid "🌫️ BG"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:64
+msgid "Background Blur"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:69
+msgid " px kernel"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:72
+msgid "Face Blur: % top portion"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:74
+msgid "Shape/Replace Type"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:75
+msgid "Blur Style"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:76
+msgid "Blur Strength / Pixel Size"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:77
+msgid "Replacement Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:80
+msgid "Background Blur Strength"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Select Replacement Image"
+msgstr ""
+
+#: app/ui/components/ai_filters_widget.py:116
+msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:149
+msgid "No video file loaded."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:160
+#, python-brace-format
+msgid "Starting export with settings: {settings}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:175
+msgid "Export finished."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:181
+#, python-brace-format
+msgid "SUCCESS: Smart mute video saved to: {path}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:183
+#, python-brace-format
+msgid "ERROR: Smart mute process failed: {error}"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:23
+msgid "Mute / Audio Controls"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:27
+msgid "🔇 Mute All"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:28
+msgid "Mute Video Completely"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:29
+msgid "🤖 Smart Mute"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:30
+msgid "Enable Smart AI Mute"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:43
+msgid "Threshold"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:48
+msgid "Min Duration (s)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:53
+msgid "Padding (s)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:56
+msgid "🔔 Beep"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:57
+msgid "Replace Muted Audio with Beep Sound"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:63
+#: app/ui/components/audio/mute_control_widget.py:204
+#: app/ui/components/audio/mute_control_widget.py:230
+msgid "No file selected."
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:77
+msgid "Run Export Process"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:155
+msgid "Select Beep Audio File"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:157
+msgid "Audio Files (*.wav *.mp3)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:167
+msgid "File Too Large"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:168
+#, python-brace-format
+msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:42
+msgid "Start (e.g. 00:01:15.123)"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:44
+msgid "End (e.g. 00:02:30.456)"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:104
+msgid "Error: No valid video loaded to crop."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:114
+msgid "Error: Crop width and height must be greater than 0."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:161
+#, python-brace-format
+msgid "SUCCESS: Cropped video saved to: {result_message}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:163
+#, python-brace-format
+msgid "ERROR: Crop process failed: {result_message}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:189
+msgid "Crop rectangle reset to default."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:258
+#, python-brace-format
+msgid "Crop tab received video: {file_path}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:292
+#: app/ui/components/utils/resize_rotate_tab.py:172
+#, python-brace-format
+msgid "Error getting media info: {error}"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:25
+msgid "Mute"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:26
+msgid "Unmute"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:22
+msgid "Controls"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:26
+msgid "Position"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:30
+msgid "Pos X"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:33
+msgid "Pos Y"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:38
+msgid "Size"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:42
+#: app/ui/components/utils/right_resize_block_widget.py:30
+msgid "Width"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:45
+#: app/ui/components/utils/right_resize_block_widget.py:35
+msgid "Height"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:54
+msgid "Process Output"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:56
+msgid "Process Crop Video"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:57
+msgid "Reset"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:15
+msgid "Delete Original File?"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:20
+#, python-brace-format
+msgid ""
+"Processing finished. The new video will be loaded:\n"
+"{output}\n"
+"\n"
+"Do you want to delete the original file?\n"
+"{source}\n"
+"\n"
+"Deleted files are moved to the system trash."
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:29
+msgid "Also delete its data (project .json file)"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:30
+msgid "Remember my choice (do not ask again)"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:35
+msgid "Delete Original"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:36
+msgid "Keep Original"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:21
+msgid "Export & Process Pipeline"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:25
+msgid "Run AI Export Pipeline (Re-encode)"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:26
+msgid "Processing AI Video..."
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:34
+msgid "Progress: %p%"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:37
+#: app/ui/components/export_pipeline_widget.py:50
+#: app/ui/components/utils/resize_rotate_tab.py:141
+#: app/ui/components/utils/right_layout_widget.py:30
+#: app/ui/components/utils/right_layout_widget.py:31
+#: app/ui/components/utils/right_layout_widget.py:48
+msgid "Idle"
+msgstr ""
+
+#: app/ui/components/export_pipeline_widget.py:58
+msgid "Processing starting..."
+msgstr ""
+
+#: app/ui/components/img_watermark_widget.py:26
+msgid "Use Image Watermark"
+msgstr ""
+
+#: app/ui/components/img_watermark_widget.py:71
+msgid "Select Watermark Image"
+msgstr ""
+
+#: app/ui/components/img_watermark_widget.py:71
+msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:22
+#: app/ui/components/segments_widget.py:19
+msgid "Segments Manager"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+#: app/ui/components/segments_widget.py:24
+msgid "Index"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+#: app/ui/components/segments_widget.py:24
+msgid "Start"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+#: app/ui/components/segments_widget.py:24
+msgid "End"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+#: app/ui/components/segments_widget.py:24
+msgid "Duration"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:38
+msgid "Start (e.g. 00:01:15)"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:40
+msgid "End (e.g. 00:02:30)"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:46
+#: app/ui/components/segments_widget.py:42
+msgid "Start:"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:48
+#: app/ui/components/segments_widget.py:44
+msgid "End:"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:52
+#: app/ui/components/segments_widget.py:48
+msgid "Add Segment"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:53
+#: app/ui/components/segments_widget.py:49
+msgid "Update Selected"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:54
+#: app/ui/components/segments_widget.py:50
+msgid "Delete Selected"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:55
+msgid "Export Segments (Lossless)"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:57
+msgid "Separate files"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:58
+msgid "Merge & Separate"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:65
+msgid "Delete separate files after merging"
+msgstr ""
+
+#: app/ui/components/segments_widget.py:71
+msgid "Enable Smart Cut (Exact Cut)"
+msgstr ""
+
+#: app/ui/components/snapshot_widget.py:17
+msgid "Capture Frames"
+msgstr ""
+
+#: app/ui/components/snapshot_widget.py:22
+msgid "Capture frame"
+msgstr ""
+
+#: app/ui/components/snapshot_widget.py:27
+msgid "Snapshot format"
+msgstr ""
+
+#: app/ui/components/snapshot_widget.py:28
+msgid "Snapshot file name pattern"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:26
+msgid "Canva-Style Multi-Text Overlays"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:48
+msgid "Text Content"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:49
+msgid "Font Size (px)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:50
+msgid "Rotation Angle (°)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:51
+msgid "Opacity (%)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:60
+msgid "Add New Text Overlay"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:63
+msgid "Delete Selected Text"
+msgstr ""
+
+#: app/ui/components/track_control_widget.py:19
+msgid "Tracks"
+msgstr ""
+
+#: app/ui/components/track_control_widget.py:26
+msgid "Keep audio (click to discard)"
+msgstr ""
+
+#: app/ui/components/track_control_widget.py:27
+msgid "Discard audio (click to keep)"
+msgstr ""
+
+#: app/ui/components/track_control_widget.py:37
+#, python-brace-format
+msgid "Tracks ({enabled}/{total})"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:66
+#: app/ui/components/utils/resize_rotate_tab.py:98
+msgid "Please select a video file first."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:80
+#: app/ui/components/utils/resize_rotate_tab.py:112
+msgid "Processing..."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:136
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:143
+#, python-brace-format
+msgid "Process finished successfully! Output saved to: {result_msg}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:145
+#, python-brace-format
+msgid "Process failed: {result_msg}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:162
+#, python-brace-format
+msgid "Resize/Rotate tab received video: {file_path}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:196
+msgid "Terminating Resize/Rotate Tab..."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:208
+msgid "Resize/Rotate operation cancelled."
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:14
+msgid "Resize Video"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:40
+msgid "🔒 Keep Ratio"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:41
+msgid "Keep Aspect Ratio"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:45
+msgid "Apply Resize"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:18
+msgid "Rotate & Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "None"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 90°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 180°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 270°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Horizontal Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Vertical Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:35
+msgid "Preview Rotate"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:36
+msgid "Apply Rotate"
+msgstr ""
+
+#: app/ui/components/video_player_preview_widget.py:129
+msgid "Interactive Video Player Preview (QGraphicsScene)"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:18
+#: app/ui/components/video_player_preview_widget.py:158
+msgid "Play"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:19
+#: app/ui/components/video_player_preview_widget.py:159
+msgid "Pause"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_player_widget.py:21
+#: app/ui/components/video_player_widget.py:25
+msgid "Video Player"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:53
+msgid "Play (Space)"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:54
+msgid "Pause (Space)"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_player_widget.py:60
+#: app/ui/components/video_player_widget.py:56
+#: app/ui/components/video_player_widget.py:62
+msgid "Set Start ["
+msgstr ""
+
+#: app/ui/components/crop/crop_video_player_widget.py:61
+#: app/ui/components/video_player_widget.py:57
+#: app/ui/components/video_player_widget.py:63
+msgid "Set End ]"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:58
+msgid "Previous Segment"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:59
+msgid "Next Segment"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_player_widget.py:62
+#: app/ui/components/video_player_widget.py:64
+msgid "< Prev Segment"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_player_widget.py:63
+#: app/ui/components/video_player_widget.py:65
+msgid "Next Segment >"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:91
+msgid "Mute / Unmute"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:37
+#: app/ui/components/video_player_widget.py:92
+msgid "Volume"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:24
+msgid "Video Input Source"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:27
+#: app/ui/components/video_source_widget.py:74
+msgid "No video selected. Click 'Open Video' to select one."
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:37
+#: app/ui/components/video_source_widget.py:39
+msgid "Open Video"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:59
+msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;All Files (*)"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:70
+#, python-brace-format
+msgid "Selected: {name}{separator}Full Path: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:111
+msgid "Advanced Tools"
+msgstr ""
+
+#: app/ui/main_window.py:114
+msgid "Watermark (Re-encode)"
+msgstr ""
+
+#: app/ui/main_window.py:124
+msgid "Watermark Video"
+msgstr ""
+
+#: app/ui/main_window.py:126
+msgid "Text:"
+msgstr ""
+
+#: app/ui/main_window.py:127
+msgid "Pos:"
+msgstr ""
+
+#: app/ui/main_window.py:138
+msgid "Merge"
+msgstr ""
+
+#: app/ui/main_window.py:140
+msgid "Merge Videos... (No Re-encode, same format)"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:188
+msgid "Select Video File"
+msgstr ""
+
+#: app/ui/main_window.py:188 app/ui/main_window.py:637
+msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
+msgstr ""
+
+#: app/ui/main_window.py:267
+#, python-brace-format
+msgid "Segment {number}"
+msgstr ""
+
+#: app/ui/main_window.py:296 app/ui/main_window.py:320
+msgid "Please specify both Start and End times."
+msgstr ""
+
+#: app/ui/main_window.py:303 app/ui/main_window.py:327
+msgid "Start time must be less than End time."
+msgstr ""
+
+#: app/ui/main_window.py:309
+#, python-brace-format
+msgid "Added segment: {start_str} - {end_str}"
+msgstr ""
+
+#: app/ui/main_window.py:313 app/ui/main_window.py:353
+msgid "Please select a segment from the table first."
+msgstr ""
+
+#: app/ui/main_window.py:333
+#, python-brace-format
+msgid "Updated segment to: {start_str} - {end_str}"
+msgstr ""
+
+#: app/ui/main_window.py:349
+#, python-brace-format
+msgid "Resized segment: {time} - {time2}"
+msgstr ""
+
+#: app/ui/main_window.py:361
+#, python-brace-format
+msgid "Deleted segment: {time} - {time2}"
+msgstr ""
+
+#: app/ui/main_window.py:378 app/ui/main_window.py:395
+#, python-brace-format
+msgid "Jumped to segment start: {time}"
+msgstr ""
+
+#: app/ui/main_window.py:403 app/ui/main_window.py:578
+msgid "Please select an input video first!"
+msgstr ""
+
+#: app/ui/main_window.py:407
+msgid "No segments defined to export."
+msgstr ""
+
+#: app/ui/main_window.py:423
+msgid "All tracks are disabled. Enable at least one track."
+msgstr ""
+
+#: app/ui/main_window.py:426
+msgid ""
+"Tracks could not be loaded, so audio cannot be discarded. Please reopen "
+"the video."
+msgstr ""
+
+#: app/ui/main_window.py:442
+msgid "Initializing background Smartcut worker..."
+msgstr ""
+
+#: app/ui/main_window.py:453 app/ui/main_window.py:531
+msgid "Export Error"
+msgstr ""
+
+#: app/ui/main_window.py:463
+#, python-brace-format
+msgid "Starting export in '{export_mode}' mode..."
+msgstr ""
+
+#: app/ui/main_window.py:483 app/ui/main_window.py:508
+#, python-brace-format
+msgid "[Cut] {status} at {progress}%"
+msgstr ""
+
+#: app/ui/main_window.py:529
+#, python-brace-format
+msgid "An error occurred during export: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:604
+msgid "Please select a watermark image."
+msgstr ""
+
+#: app/ui/main_window.py:607
+msgid "Please enter watermark text."
+msgstr ""
+
+#: app/ui/main_window.py:610
+#, python-brace-format
+msgid "Adding {wm_type} watermark at position '{position}'..."
+msgstr ""
+
+#: app/ui/main_window.py:637
+msgid "Select Video Files to Merge"
+msgstr ""
+
+#: app/ui/main_window.py:642
+msgid "Please select at least 2 video files to merge."
+msgstr ""
+
+#: app/ui/main_window.py:648
+msgid "Save Merged Video As"
+msgstr ""
+
+#: app/ui/main_window.py:648
+#, python-brace-format
+msgid "Video Files (*{ext});;All Files (*)"
+msgstr ""
+
+#: app/ui/main_window.py:653
+#, python-brace-format
+msgid "Merging {count} videos..."
+msgstr ""
+
+#: app/ui/main_window.py:659
+#, python-brace-format
+msgid "Successfully merged videos into: {output_path}"
+msgstr ""
+
+#: app/ui/main_window.py:661
+#, python-brace-format
+msgid "Error merging videos: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:662
+#, python-brace-format
+msgid ""
+"Failed to merge videos:\n"
+"{error}"
+msgstr ""
+
+#: app/ui/main_window.py:674
+msgid "Loading video streams..."
+msgstr ""
+
+#: app/ui/main_window.py:683
+#, python-brace-format
+msgid "Found {count} streams."
+msgstr ""
+
+#: app/ui/main_window.py:685
+#, python-brace-format
+msgid "Error loading streams: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:698
+msgid "Info"
+msgstr ""
+
+#: app/ui/main_window.py:698
+msgid "No tracks loaded. Please open a video."
+msgstr ""
+
+#: app/ui/main_window.py:721
+msgid "Please open a video first."
+msgstr ""
+
+#: app/ui/main_window.py:742
+#, python-brace-format
+msgid "Taking snapshot: {filename} at {timestamp_sec:.3f}s"
+msgstr ""
+
+#: app/ui/main_window.py:750
+#, python-brace-format
+msgid "Successfully saved snapshot to {output_path}"
+msgstr ""
+
+#: app/ui/main_window.py:753
+#, python-brace-format
+msgid "Error taking snapshot: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:754
+#, python-brace-format
+msgid ""
+"Failed to take snapshot:\n"
+"{error}"
+msgstr ""
+
+#: app/ui/main_window.py:767
+msgid "Mini LosslessCut - Professional Edition with AI"
+msgstr ""
+
+#: app/ui/main_window.py:794
+msgid "Basic Cut / Main"
+msgstr ""
+
+#: app/ui/main_window.py:796
+msgid "Advance Watermark & AI"
+msgstr ""
+
+#: app/ui/main_window.py:797
+msgid "Audio Processing"
+msgstr ""
+
+#: app/ui/main_window.py:798
+msgid "Crop Video"
+msgstr ""
+
+#: app/ui/main_window.py:799
+msgid "Resize & Rotate"
+msgstr ""
+
+#: app/ui/main_window.py:802
+msgid "Clear Cache"
+msgstr ""
+
+#: app/ui/main_window.py:804
+msgid ""
+"Forget the remembered \"delete original file\" choice and reset the "
+"language to English"
+msgstr ""
+
+#: app/ui/main_window.py:807
+msgid "Language"
+msgstr ""
+
+#: app/ui/main_window.py:830
+msgid "Global Log Console"
+msgstr ""
+
+#: app/ui/main_window.py:854
+#, python-brace-format
+msgid "Loaded active video: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:875
+#, python-brace-format
+msgid "{count} files were created, so the current video stays open."
+msgstr ""
+
+#: app/ui/main_window.py:877
+msgid "No output file found, so the current video stays open."
+msgstr ""
+
+#: app/ui/main_window.py:882
+#, python-brace-format
+msgid "Another video is open now, not switching to: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:886
+#, python-brace-format
+msgid "Other jobs are still running, not switching to: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:920
+msgid "Yes"
+msgstr ""
+
+#: app/ui/main_window.py:921
+msgid "No"
+msgstr ""
+
+#: app/ui/main_window.py:926
+msgid "Processing in Progress"
+msgstr ""
+
+#: app/ui/main_window.py:927
+msgid ""
+"A video is still being processed.\n"
+"Cancel it and quit?"
+msgstr ""
+
+#: app/ui/main_window.py:954
+#, python-brace-format
+msgid "Could not remember the choice: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:960
+#, python-brace-format
+msgid "Moved to trash: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:962
+#, python-brace-format
+msgid "Could not move to trash, file kept: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:970
+#, python-brace-format
+msgid "Could not clear cache: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:973
+msgid "Cache cleared. The app will ask before deleting originals again."
+msgstr ""
+
+#: app/ui/main_window.py:975
+msgid "Language reset to English. It applies the next time the app starts."
+msgstr ""
+
+#: app/ui/main_window.py:977
+msgid "Cache is already empty."
+msgstr ""
+
+#: app/ui/main_window.py:989
+msgid "Change Language"
+msgstr ""
+
+#: app/ui/main_window.py:989
+msgid "Restart the app now to change the language?"
+msgstr ""
+
+#: app/ui/main_window.py:994
+#, python-brace-format
+msgid "Could not save the language: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:997
+msgid "Language saved."
+msgstr ""
+
+#: app/ui/main_window.py:999
+msgid "Language saved. It applies the next time the app starts."
+msgstr ""
+
+#: app/ui/main_window.py:1012
+msgid "Workspace reset. Closing player and clearing state."
+msgstr ""
+
+#: app/ui/tracks_dialog.py:21
+msgid "Track Management"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:33
+msgid "Available Tracks"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:39
+msgid "Enabled"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:39
+msgid "Type"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:39
+msgid "Codec"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:39
+msgid "Metadata"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:48
+msgid "Metadata for selected track"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:52
+msgid "Key"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:52
+msgid "Value"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:56
+msgid "Add Metadata Field"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:63
+msgid "Save"
+msgstr ""
+
+#: app/ui/tracks_dialog.py:64
+msgid "Cancel"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:93 app/ui/utils.py:42
+msgid "Help"
+msgstr ""
+
+#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
+msgid ""
+"Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
+"video."
+msgstr ""
+

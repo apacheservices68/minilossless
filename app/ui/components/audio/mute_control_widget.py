@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.core import audio_constants as const
+from app.core.i18n import _
 from app.ui.components.icon_button import IconButton, action_row, icon_label
 
 class MuteControlWidget(QWidget):
@@ -19,14 +20,14 @@ class MuteControlWidget(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        mute_group = QGroupBox("Mute / Audio Controls")
+        mute_group = QGroupBox(_("Mute / Audio Controls"))
         mute_layout = QVBoxLayout()
 
         # === Main Checkboxes ===
-        self.mute_all_checkbox = QCheckBox("🔇 Mute All")
-        self.mute_all_checkbox.setToolTip("Mute Video Completely")
-        self.smart_mute_checkbox = QCheckBox("🤖 Smart Mute")
-        self.smart_mute_checkbox.setToolTip("Enable Smart AI Mute")
+        self.mute_all_checkbox = QCheckBox(_("🔇 Mute All"))
+        self.mute_all_checkbox.setToolTip(_("Mute Video Completely"))
+        self.smart_mute_checkbox = QCheckBox(_("🤖 Smart Mute"))
+        self.smart_mute_checkbox.setToolTip(_("Enable Smart AI Mute"))
 
         mute_layout.addWidget(self.mute_all_checkbox)
         mute_layout.addWidget(self.smart_mute_checkbox)
@@ -39,29 +40,29 @@ class MuteControlWidget(QWidget):
         self.threshold_slider, self.threshold_spinbox = self._create_slider_spinbox(
             "Threshold", const.THRESHOLD_MIN, const.THRESHOLD_MAX, const.THRESHOLD_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("🎚️", "Threshold", self.threshold_slider, self.threshold_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("🎚️", _("Threshold"), self.threshold_slider, self.threshold_spinbox))
 
         self.duration_slider, self.duration_spinbox = self._create_slider_spinbox(
             "Duration", const.DURATION_MIN, const.DURATION_MAX, const.DURATION_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("⏱️", "Min Duration (s)", self.duration_slider, self.duration_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("⏱️", _("Min Duration (s)"), self.duration_slider, self.duration_spinbox))
 
         self.padding_slider, self.padding_spinbox = self._create_slider_spinbox(
             "Padding", const.PADDING_MIN, const.PADDING_MAX, const.PADDING_DEFAULT, 3
         )
-        ai_controls_layout.addLayout(self._create_labeled_control("↔️", "Padding (s)", self.padding_slider, self.padding_spinbox))
+        ai_controls_layout.addLayout(self._create_labeled_control("↔️", _("Padding (s)"), self.padding_slider, self.padding_spinbox))
 
         # === Beep Sound Replacement ===
-        self.beep_checkbox = QCheckBox("🔔 Beep")
-        self.beep_checkbox.setToolTip("Replace Muted Audio with Beep Sound")
+        self.beep_checkbox = QCheckBox(_("🔔 Beep"))
+        self.beep_checkbox.setToolTip(_("Replace Muted Audio with Beep Sound"))
         ai_controls_layout.addWidget(self.beep_checkbox)
 
         self.file_picker_widget = QWidget()
         file_picker_layout = QHBoxLayout(self.file_picker_widget)
         file_picker_layout.setContentsMargins(20, 0, 0, 0)
-        self.beep_file_label = QLabel("No file selected.")
+        self.beep_file_label = QLabel(_("No file selected."))
         self.beep_file_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.browse_button = IconButton("📂", "Browse...")
+        self.browse_button = IconButton("📂", _("Browse..."))
 
         file_picker_layout.addWidget(self.beep_file_label, 1)
         file_picker_layout.addWidget(self.browse_button)
@@ -73,7 +74,7 @@ class MuteControlWidget(QWidget):
         layout.addWidget(mute_group)
 
         # === Export Button ===
-        self.export_button = IconButton("🚀", "Run Export Process")
+        self.export_button = IconButton("🚀", _("Run Export Process"))
         layout.addLayout(action_row(self.export_button))
 
         # === Connections ===
@@ -149,11 +150,11 @@ class MuteControlWidget(QWidget):
         self.file_picker_widget.setVisible(is_smart_mute and is_beep_replace)
 
     def _browse_beep_file(self):
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, _filter = QFileDialog.getOpenFileName(
             self,
-            "Select Beep Audio File",
+            _("Select Beep Audio File"),
             "",
-            "Audio Files (*.wav *.mp3)"
+            _("Audio Files (*.wav *.mp3)")
         )
 
         if not file_path:
@@ -163,8 +164,8 @@ class MuteControlWidget(QWidget):
         file_size_mb = os.path.getsize(file_path) / (1024 * 1024)
         if file_size_mb > 1:
             QMessageBox.warning(
-                self, "File Too Large",
-                f"The selected file is {file_size_mb:.2f} MB. Please choose a file smaller than 1 MB."
+                self, _("File Too Large"),
+                _("The selected file is {size} MB. Please choose a file smaller than 1 MB.").format(size=f"{file_size_mb:.2f}")
             )
             return
 
@@ -200,7 +201,7 @@ class MuteControlWidget(QWidget):
         self.padding_slider.setValue(int(const.PADDING_DEFAULT * 1000))
 
         self.beep_file_path = None
-        self.beep_file_label.setText("No file selected.")
+        self.beep_file_label.setText(_("No file selected."))
         self.beep_file_label.setToolTip("")
 
         # 092826 Re-enable signals
@@ -226,7 +227,7 @@ class MuteControlWidget(QWidget):
             self.beep_file_label.setToolTip(beep_file)
         else:
             self.beep_file_path = None
-            self.beep_file_label.setText("No file selected.")
+            self.beep_file_label.setText(_("No file selected."))
             self.beep_file_label.setToolTip("")
             
         self._update_ui_states()

@@ -31,7 +31,7 @@ class CropService:
                 timescale = fps_tbn[1] if len(fps_tbn) > 1 else None
                 fps = fps_tbn[0] if len(fps_tbn) > 1 else None
         except Exception as e:
-            print(f"[CẢNH BÁO] Không lấy được bitrate gốc: {e}")
+            print(f"[WARNING] Could not read the original bitrate: {e}")
         template = get_ffmpeg_crop_cmd(
             is_gpu=self.use_gpu, 
             bitrate=target_bitrate,

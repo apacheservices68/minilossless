@@ -76,9 +76,15 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 - Xử lý xong, video kết quả thay video hiện tại ở mọi tab và các ô nhập liên quan được reset, để bạn làm tiếp ở tab khác
 - Ứng dụng hỏi có xoá file gốc không, kèm tuỳ chọn xoá dữ liệu dự án; có thể ghi nhớ câu trả lời
-- Nút **Clear Cache** (góc trên bên phải) xoá câu trả lời đã ghi nhớ
+- Nút **Xóa cache** (Clear Cache, góc trên bên phải) xoá câu trả lời đã ghi nhớ và đặt lại ngôn ngữ đã lưu
 - Tác vụ đang chạy hiển thị ngay trên nút và không bị khởi chạy hai lần
 - Đóng ứng dụng khi đang xử lý sẽ hỏi xác nhận, dừng FFmpeg và xoá file ghi dở; đóng video cũng huỷ tác vụ của nó
+
+### Ngôn ngữ
+
+- Tiếng Anh và tiếng Việt; chọn ở lần mở đầu tiên (đóng hộp thoại thì dùng tiếng Anh)
+- Nút 🌐 (góc trên bên phải) đổi ngôn ngữ: ứng dụng đề nghị khởi động lại, hoặc nếu đang xử lý thì áp dụng ở lần mở sau
+- **Xóa cache** cũng đưa ngôn ngữ đã lưu về tiếng Anh, có hiệu lực ở lần mở sau
 
 ### File dự án
 
@@ -133,12 +139,12 @@ Ghép các file chọn bằng **Merge Videos...** sẽ nạp kết quả mà kh�
 
 - File gốc bị xoá được chuyển vào **thùng rác hệ thống**, không xoá vĩnh viễn
 - Dữ liệu dự án là file `<tên_video>.json` cạnh video
-- Câu trả lời đã ghi nhớ được lưu tại:
+- Câu trả lời đã ghi nhớ (`delete_original.json`) và ngôn ngữ (`language.json`) được lưu tại:
 
-| Nền tảng | Vị trí                                              |
-| -------- | --------------------------------------------------- |
-| Windows  | `%LOCALAPPDATA%\minilossless\delete_original.json`  |
-| Linux    | `~/.cache/minilossless/delete_original.json`        |
+| Nền tảng | Thư mục                       |
+| -------- | ----------------------------- |
+| Windows  | `%LOCALAPPDATA%\minilossless\` |
+| Linux    | `~/.cache/minilossless/`      |
 
 ## Chạy từ mã nguồn
 
@@ -154,6 +160,10 @@ python main.py
 ```
 
 Gói phát hành cho Windows và Linux được GitHub Actions build khi push tag `v*`.
+
+### Bản dịch
+
+Chuỗi gốc viết bằng tiếng Anh, bọc trong `_()` (gettext). Sau khi thêm hoặc sửa chuỗi, chạy `./scripts/i18n.sh`, dịch các `msgstr` mới trong `assets/locales/vi/LC_MESSAGES/app.po`, chạy lại rồi commit file `.po` và `.mo`.
 
 ## Công nghệ sử dụng
 

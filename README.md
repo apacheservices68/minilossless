@@ -74,9 +74,15 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 
 - When processing finishes, the result replaces the current video in every tab and the related inputs are reset, so you can carry on in another tab
 - You are asked whether to delete the original file, optionally with its project data; your answer can be remembered
-- **Clear Cache** (top-right corner) forgets the remembered answer
+- **Clear Cache** (top-right corner) forgets the remembered answer and resets the saved language
 - Running jobs are shown on their buttons and cannot be started twice
 - Closing the app during processing asks for confirmation, stops FFmpeg and removes half-written files; closing the video also cancels its jobs
+
+### Languages
+
+- English and Vietnamese; you choose on first launch (closing the dialog selects English)
+- The 🌐 button (top-right corner) switches language: the app offers to restart, or, while a job is running, applies the choice the next time you open it
+- **Clear Cache** also resets the saved language to English, taking effect on the next launch
 
 ### Project Files
 
@@ -130,12 +136,12 @@ Merging files picked with **Merge Videos...** loads the result without asking to
 
 - Deleted originals are moved to the **system trash**, never erased permanently
 - Project data is the `<video_name>.json` file next to the video
-- The remembered answer is stored in:
+- The remembered answer (`delete_original.json`) and the language (`language.json`) are stored in:
 
-| Platform | Location                                            |
-| -------- | --------------------------------------------------- |
-| Windows  | `%LOCALAPPDATA%\minilossless\delete_original.json`  |
-| Linux    | `~/.cache/minilossless/delete_original.json`        |
+| Platform | Folder                        |
+| -------- | ----------------------------- |
+| Windows  | `%LOCALAPPDATA%\minilossless\` |
+| Linux    | `~/.cache/minilossless/`      |
 
 ## Build from Source
 
@@ -151,6 +157,10 @@ python main.py
 ```
 
 Release packages for Windows and Linux are built by GitHub Actions when a `v*` tag is pushed.
+
+### Translations
+
+Source strings are English, wrapped in `_()` (gettext). After adding or changing a string, run `./scripts/i18n.sh`, translate the new `msgstr` entries in `assets/locales/vi/LC_MESSAGES/app.po`, then run it again and commit the `.po` and `.mo` files.
 
 ## Built With
 

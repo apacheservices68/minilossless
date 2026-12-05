@@ -1,6 +1,11 @@
 # Author: Banh Vinh (@apacheservices68)
 import os
 
+
+def N_(message):
+    """12052026 Marks text for translation; i18n.py imports this module, so it cannot be imported here."""
+    return message
+
 # Base directory of the project
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_DIR = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
@@ -45,7 +50,7 @@ class SEGMENT_TIMELINE:
     KEYFRAME = "#ffd54f"
     KEYFRAME_HEIGHT = 8
     KEYFRAME_MIN_SPACING_PX = 4  # hidden when denser than this, zoom in to see them
-    TOOLTIP = "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
+    TOOLTIP = N_("Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust")
     TEXT = "#ffffff"
     COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
 

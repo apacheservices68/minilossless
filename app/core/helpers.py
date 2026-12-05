@@ -5,6 +5,7 @@ import re
 import subprocess
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
+from app.core.i18n import _
 
 def my_round(val: float) -> int:
     """Round half up:
@@ -48,7 +49,7 @@ def export_video_with_progress(cmd, duration_sec, progress_callback=None):
         if progress_callback:
             pct = parse_ffmpeg_progress(line, duration_sec)
             if pct is not None:
-                progress_callback(pct, f"Exporting: {pct}%")
+                progress_callback(pct, _("Exporting: {pct}%").format(pct=pct))
 
     process.wait()
     return process.returncode == 0

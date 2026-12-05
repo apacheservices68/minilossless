@@ -11,6 +11,7 @@ from app.ui.utils import get_formatted_time_str, toggle_play_pause, handle_playe
 
 from .left_layout_widget import LeftLayoutWidget
 from .right_layout_widget import RightLayoutWidget
+from app.core.i18n import _
 
 class ResizeRotateTab(QWidget):
     log_message = pyqtSignal(str)
@@ -62,7 +63,7 @@ class ResizeRotateTab(QWidget):
     def on_apply_rotate(self, rotate_option):
         """Start the worker with mode='rotate'"""
         if not self.current_video_path:
-            self.log_message.emit("Please select a video file first.")
+            self.log_message.emit(_("Please select a video file first."))
             return
 
         # 1. Pause the player to avoid a file reader conflict with FFmpeg
@@ -76,7 +77,7 @@ class ResizeRotateTab(QWidget):
 
         self.right_layout.rotate_block.apply_button.setEnabled(False)
         self.right_layout.resize_block.apply_button.setEnabled(False)
-        self.right_layout.lbl_progress_status.setText("Processing...")
+        self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
             self.worker.deleteLater()
@@ -94,7 +95,7 @@ class ResizeRotateTab(QWidget):
     def on_apply_resize(self):
         """Start the worker with mode='resize'"""
         if not self.current_video_path:
-            self.log_message.emit("Please select a video file first.")
+            self.log_message.emit(_("Please select a video file first."))
             return
 
         self.left_layout.video_player_widget.player.pause()
@@ -108,7 +109,7 @@ class ResizeRotateTab(QWidget):
 
         self.right_layout.rotate_block.apply_button.setEnabled(False)
         self.right_layout.resize_block.apply_button.setEnabled(False)
-        self.right_layout.lbl_progress_status.setText("Processing...")
+        self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
             self.worker.deleteLater()
@@ -132,16 +133,16 @@ class ResizeRotateTab(QWidget):
 
     def on_progress(self, percent):
             # Show the percentage on the button or in the log
-            self.right_layout.lbl_progress_status.setText(f"Processing... {percent}%")
+            self.right_layout.lbl_progress_status.setText(_("Processing... {percent}%").format(percent=percent))
 
     def on_worker_finished(self, success, result_msg):
         self.right_layout.resize_block.apply_button.setEnabled(True)
         self.right_layout.rotate_block.apply_button.setEnabled(True)
-        self.right_layout.lbl_progress_status.setText("Idle")
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
         if success:
-            self.log_message.emit(f"Process finished successfully! Output saved to: {result_msg}")
+            self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
         else:
-            self.log_message.emit(f"Process failed: {result_msg}")
+            self.log_message.emit(_("Process failed: {result_msg}").format(result_msg=result_msg))
         # Memory safety: schedule proper Qt C++ cleanup of the QThread
         if self.worker:
             # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
@@ -158,7 +159,7 @@ class ResizeRotateTab(QWidget):
         if hasattr(self.left_layout, 'video_source_widget'):
             self.left_layout.video_source_widget.set_video_path(file_path)
         
-        self.log_message.emit(f"Resize/Rotate tab received video: {file_path}")
+        self.log_message.emit(_("Resize/Rotate tab received video: {file_path}").format(file_path=file_path))
         self.left_layout.video_player_widget.load_video(file_path)
         
         try:
@@ -168,7 +169,7 @@ class ResizeRotateTab(QWidget):
                 width, height = get_display_size(video_stream)
                 self.right_layout.resize_block.set_original_dimensions(width, height)
         except Exception as e:
-            self.log_message.emit(f"Error getting media info: {e}")
+            self.log_message.emit(_("Error getting media info: {error}").format(error=e))
 
     def on_preview_rotate(self, option):
         self.left_layout.video_player_widget.apply_rotation_and_flip(option)
@@ -192,7 +193,7 @@ class ResizeRotateTab(QWidget):
         """
         Clean up resources, especially the running worker thread.
         """
-        self.log_message.emit("Terminating Resize/Rotate Tab...")
+        self.log_message.emit(_("Terminating Resize/Rotate Tab..."))
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
@@ -204,7 +205,7 @@ class ResizeRotateTab(QWidget):
         """
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
-            self.log_message.emit("Resize/Rotate operation cancelled.")
+            self.log_message.emit(_("Resize/Rotate operation cancelled."))
 
     def reset_ui(self):
         """

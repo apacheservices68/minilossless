@@ -7,6 +7,7 @@ from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtCore import Qt, QUrl
 
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
+from app.core.i18n import _
 from app.ui.utils import show_first_frame
 from app.ui.components.icon_button import IconButton
 
@@ -21,7 +22,7 @@ class VideoPlayerWidget(QWidget):
         self.volume_controller = KeyboardVolumeController(self.player, self, self.slider_volume)
 
     def init_ui(self):
-        player_group = QGroupBox("Video Player")
+        player_group = QGroupBox(_("Video Player"))
         player_layout = QVBoxLayout()
 
         self.video_widget = QVideoWidget()
@@ -49,19 +50,19 @@ class VideoPlayerWidget(QWidget):
         controls_layout = QHBoxLayout()
         if self.compact:
             self.btn_play_pause = IconButton("Play", states={
-                "Play": ("▶️", "Play (Space)"),
-                "Pause": ("⏸️", "Pause (Space)"),
+                "Play": ("▶️", _("Play (Space)")),
+                "Pause": ("⏸️", _("Pause (Space)")),
             })
-            self.btn_set_start = IconButton("🟢[", "Set Start [")
-            self.btn_set_end = IconButton("]🔴", "Set End ]")
-            self.btn_prev_seg = IconButton("⏮️", "Previous Segment")
-            self.btn_next_seg = IconButton("⏭️", "Next Segment")
+            self.btn_set_start = IconButton("🟢[", _("Set Start ["))
+            self.btn_set_end = IconButton("]🔴", _("Set End ]"))
+            self.btn_prev_seg = IconButton("⏮️", _("Previous Segment"))
+            self.btn_next_seg = IconButton("⏭️", _("Next Segment"))
         else:
             self.btn_play_pause = QPushButton("Play")
-            self.btn_set_start = QPushButton("Set Start [")
-            self.btn_set_end = QPushButton("Set End ]")
-            self.btn_prev_seg = QPushButton("< Prev Segment")
-            self.btn_next_seg = QPushButton("Next Segment >")
+            self.btn_set_start = QPushButton(_("Set Start ["))
+            self.btn_set_end = QPushButton(_("Set End ]"))
+            self.btn_prev_seg = QPushButton(_("< Prev Segment"))
+            self.btn_next_seg = QPushButton(_("Next Segment >"))
         self.btn_help_close = IconButton("❓")
 
         controls_layout.addWidget(self.btn_play_pause)
@@ -87,9 +88,9 @@ class VideoPlayerWidget(QWidget):
         player_group.setLayout(player_layout)
 
         if self.compact:
-            self.btn_mute.setToolTip("Mute / Unmute")
-            self.slider_volume.setToolTip("Volume")
-            self.btn_help_close.setToolTip("Help")
+            self.btn_mute.setToolTip(_("Mute / Unmute"))
+            self.slider_volume.setToolTip(_("Volume"))
+            self.btn_help_close.setToolTip(_("Help"))
 
         main_layout = QVBoxLayout(self)
         if self.compact:

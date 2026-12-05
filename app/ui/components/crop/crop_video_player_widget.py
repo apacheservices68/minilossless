@@ -8,6 +8,7 @@ from PyQt6.QtCore import Qt, QUrl, QSizeF
 from PyQt6.QtGui import QTransform
 
 from app.ui.utils import show_first_frame
+from app.core.i18n import _
 
 class CropVideoPlayerWidget(QWidget):
     def __init__(self, main_window=None, parent=None):
@@ -17,7 +18,7 @@ class CropVideoPlayerWidget(QWidget):
         self.init_ui()
 
     def init_ui(self):
-        player_group = QGroupBox("Video Player")
+        player_group = QGroupBox(_("Video Player"))
         player_layout = QVBoxLayout()
 
         # --- QGraphicsView setup ---
@@ -56,10 +57,10 @@ class CropVideoPlayerWidget(QWidget):
 
         controls_layout = QHBoxLayout()
         self.btn_play_pause = QPushButton("Play")
-        self.btn_set_start = QPushButton("Set Start [")
-        self.btn_set_end = QPushButton("Set End ]")
-        self.btn_prev_seg = QPushButton("< Prev Segment")
-        self.btn_next_seg = QPushButton("Next Segment >")
+        self.btn_set_start = QPushButton(_("Set Start ["))
+        self.btn_set_end = QPushButton(_("Set End ]"))
+        self.btn_prev_seg = QPushButton(_("< Prev Segment"))
+        self.btn_next_seg = QPushButton(_("Next Segment >"))
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setFixedWidth(28)
 

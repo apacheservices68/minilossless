@@ -4,6 +4,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import parse_ffmpeg_progress
 from app.core.process_control import Job
 from app.services.util_service import UtilService
+from app.core.i18n import _
 
 class UtilWorker(QThread):
     progress = pyqtSignal(int)          # % Tiến độ (0-100)
@@ -36,7 +37,7 @@ class UtilWorker(QThread):
 
     def _process(self):
         mode_str = self.service.get_execution_mode_str()
-        self.log_signal.emit(f"Starting resize & rotate process using: {mode_str}")
+        self.log_signal.emit(_("Starting resize & rotate process using: {mode_str}").format(mode_str=mode_str))
 
         # Kiểm tra MODE để gọi build_command tương ứng
         if self.mode == "rotate":
@@ -49,14 +50,14 @@ class UtilWorker(QThread):
                 self.input_path, self.output_path, width, height
             )
         else:
-            self.finished_signal.emit(False, f"Invalid mode: {self.mode}")
+            self.finished_signal.emit(False, _("Invalid mode: {mode}").format(mode=self.mode))
             return
 
         if not cmd:
-            self.finished_signal.emit(False, "Failed to build FFmpeg command.")
+            self.finished_signal.emit(False, _("Failed to build FFmpeg command."))
             return
 
-        self.log_signal.emit(f"Executing Command: {' '.join(cmd)}")
+        self.log_signal.emit(_("Executing Command: {command}").format(command=' '.join(cmd)))
 
         try:
             process = subprocess.Popen(
@@ -71,7 +72,7 @@ class UtilWorker(QThread):
             for line in process.stdout:
                 if self._is_cancelled:
                     process.kill()
-                    self.finished_signal.emit(False, "Process cancelled by user.")
+                    self.finished_signal.emit(False, _("Process cancelled by user."))
                     return
                 if (pct := parse_ffmpeg_progress(line, self.duration_sec)) is not None:
                     self.progress.emit(pct)
@@ -83,7 +84,7 @@ class UtilWorker(QThread):
                 self.progress.emit(100)
                 self.finished_signal.emit(True, self.output_path)
             else:
-                self.finished_signal.emit(False, f"FFmpeg failed with exit code {process.returncode}")
+                self.finished_signal.emit(False, _("FFmpeg failed with exit code {returncode}").format(returncode=process.returncode))
 
         except Exception as e:
             self.finished_signal.emit(False, str(e))

@@ -6,6 +6,7 @@ from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from app.core.constants import SEGMENT_TIMELINE
+from app.core.i18n import _
 from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_seconds
 
 
@@ -37,7 +38,7 @@ class SegmentTimelineWidget(QWidget):
         self._dragged = False
         self._block_press_x = None  # mouse held on a block, not dragged yet
         self.setMouseTracking(True)
-        self.setToolTip(SEGMENT_TIMELINE.TOOLTIP)
+        self.setToolTip(_(SEGMENT_TIMELINE.TOOLTIP))
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         # Clicking the timeline takes focus from tables/inputs, so Up/Down adjust the volume again
@@ -48,7 +49,7 @@ class SegmentTimelineWidget(QWidget):
         player.positionChanged.connect(self.set_position)
         self.seek_requested.connect(player.setPosition)
 
-        def sync(*_):
+        def sync(*_args):
             self.set_duration(player.duration())
             self.set_position(player.position())
 
@@ -81,7 +82,7 @@ class SegmentTimelineWidget(QWidget):
 
     def bind_mark_fields(self, start_edit, end_edit):
         """Show on the timeline the marks typed in the Start/End fields, before the segment is added."""
-        def update(*_):
+        def update(*_args):
             marks = []
             for edit in (start_edit, end_edit):
                 text = edit.text().strip()
@@ -207,7 +208,7 @@ class SegmentTimelineWidget(QWidget):
 
     def drag_edge_to(self, x):
         """Move the held edge to x; return the new edge position (ms)."""
-        index, edge, _, _ = self._drag
+        index, edge, _x, _segment = self._drag
         start, end = self.segments[index]
         seconds = self.x_to_ms(x) / 1000.0
         min_length = SEGMENT_TIMELINE.MIN_SEGMENT_SEC
@@ -257,7 +258,7 @@ class SegmentTimelineWidget(QWidget):
     def mouseReleaseEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton or not self._drag:
             return
-        index, _, press_x, original = self._drag
+        index, _edge, press_x, original = self._drag
         self._drag = None
         if not self._dragged:
             self._click(press_x)

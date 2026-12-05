@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import pyqtSignal
 
 from app.ui.components.icon_button import IconButton, action_row
+from app.core.i18n import N_, _
 
 class RightRotateBlockWidget(QGroupBox):
     """
@@ -14,7 +15,7 @@ class RightRotateBlockWidget(QGroupBox):
     apply_rotate_requested = pyqtSignal(str)
 
     def __init__(self, parent=None):
-        super().__init__("Rotate & Flip", parent)
+        super().__init__(_("Rotate & Flip"), parent)
         self.init_ui()
         self.connect_signals()
 
@@ -25,13 +26,14 @@ class RightRotateBlockWidget(QGroupBox):
         layout = QVBoxLayout(self)
 
         self.rotate_options_dropdown = QComboBox()
-        self.rotate_options_dropdown.addItems([
-            "None", "Rotate 90°", "Rotate 180°", "Rotate 270°", "Horizontal Flip", "Vertical Flip"
-        ])
+        # 12052026 The data stays English: the player and FFmpeg service match on it, only the label is translated
+        for option in (N_("None"), N_("Rotate 90°"), N_("Rotate 180°"), N_("Rotate 270°"),
+                       N_("Horizontal Flip"), N_("Vertical Flip")):
+            self.rotate_options_dropdown.addItem(_(option), option)
         layout.addWidget(self.rotate_options_dropdown)
 
-        self.preview_button = IconButton("👁️", "Preview Rotate")
-        self.apply_button = IconButton("🔄", "Apply Rotate")
+        self.preview_button = IconButton("👁️", _("Preview Rotate"))
+        self.apply_button = IconButton("🔄", _("Apply Rotate"))
 
         layout.addLayout(action_row(self.preview_button, self.apply_button))
         self.setLayout(layout)
@@ -62,7 +64,7 @@ class RightRotateBlockWidget(QGroupBox):
         Returns:
             str: The selected option text.
         """
-        return self.rotate_options_dropdown.currentText()
+        return self.rotate_options_dropdown.currentData()
 
     def reset_ui(self):
         """

@@ -19,6 +19,7 @@ from app.core.watermark_constants import (
     DEFAULT_FONT_PATH, DEFAULT_FONT_FAMILY, 
     DEFAULT_VIDEO_WIDTH, DEFAULT_VIDEO_HEIGHT
 )
+from app.core.i18n import _
 
 class AdvanceWatermarkTab(QWidget):
     log_message = pyqtSignal(str)
@@ -91,8 +92,8 @@ class AdvanceWatermarkTab(QWidget):
     def on_check_cuda_support(self, is_checked):
         if is_checked and not check_cuda_support():
             QMessageBox.warning(
-                self, "CUDA Not Available",
-                "NVIDIA GPU with CUDA support was not detected on your system. Reverting to CPU mode."
+                self, _("CUDA Not Available"),
+                _("NVIDIA GPU with CUDA support was not detected on your system. Reverting to CPU mode.")
             )
             self.ai_filters_widget.chk_cuda.setChecked(False)
 
@@ -128,7 +129,7 @@ class AdvanceWatermarkTab(QWidget):
         # Use the content and properties currently entered; assign an automatic name only if left empty
         props = self.text_editor_widget.get_properties()
         if not props["text"].strip():
-            props["text"] = f"Text {len(self.text_items) + 1}"
+            props["text"] = _("Text {number}").format(number=len(self.text_items) + 1)
         text_val = props["text"]
         item = DraggableTextItem(font_family=self.app_font_family, **props)
         
@@ -141,7 +142,7 @@ class AdvanceWatermarkTab(QWidget):
         self.text_editor_widget.add_overlay_item(text_val)
         # Do not select the new text: further typing composes a new text instead of overwriting the old one
         self.clear_text_selection()
-        self.log_message.emit(f"Added text overlay: \'{text_val}\'")
+        self.log_message.emit(_("Added text overlay: '{text_val}'").format(text_val=text_val))
         self.trigger_auto_save()
 
     def delete_selected_text(self):
@@ -157,7 +158,7 @@ class AdvanceWatermarkTab(QWidget):
             target_item = self.selected_item
 
         if not target_item or target_item not in self.text_items:
-            QMessageBox.warning(self, "Warning", "Please select a text overlay to delete first.")
+            QMessageBox.warning(self, _("Warning"), _("Please select a text overlay to delete first."))
             return
 
         idx = self.text_items.index(target_item)
@@ -173,7 +174,7 @@ class AdvanceWatermarkTab(QWidget):
             pass
 
         self.clear_text_selection()
-        self.log_message.emit("Deleted selected text overlay.")
+        self.log_message.emit(_("Deleted selected text overlay."))
         self.trigger_auto_save()
 
     def clear_text_selection(self):
@@ -232,12 +233,12 @@ class AdvanceWatermarkTab(QWidget):
 
     def start_ai_processing(self):
         if not self.selected_video_path:
-            QMessageBox.warning(self, "Warning", "Please load a video from the main interface first.")
+            QMessageBox.warning(self, _("Warning"), _("Please load a video from the main interface first."))
             return
             
         cap = cv2.VideoCapture(self.selected_video_path)
         if not cap.isOpened():
-            QMessageBox.critical(self, "Error", "Cannot open loaded video.")
+            QMessageBox.critical(self, _("Error"), _("Cannot open loaded video."))
             return
         video_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         video_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -248,7 +249,7 @@ class AdvanceWatermarkTab(QWidget):
         )
 
         # ext = os.path.splitext(self.selected_video_path)[1]
-        # output_path, _ = QFileDialog.getSaveFileName(
+        # output_path, _unused = QFileDialog.getSaveFileName(
         #     self, "Save AI Exported Video As", f"ai_output{ext}", f"Video Files (*{ext});;All Files (*)"
         # )
 
@@ -262,7 +263,7 @@ class AdvanceWatermarkTab(QWidget):
 
                     
         self.export_widget.set_processing_state(True)
-        self.log_message.emit("Starting AI processing thread...")
+        self.log_message.emit(_("Starting AI processing thread..."))
         
         self.worker = AIProcessWorker(
             input_path=self.selected_video_path,
@@ -289,16 +290,16 @@ class AdvanceWatermarkTab(QWidget):
     def on_worker_finished(self, success, msg):
         self.export_widget.set_processing_state(False)
         if success:
-            self.export_widget.set_progress(100, "Finished Successfully!")
-            self.log_message.emit("AI Processing thread completed successfully.")
+            self.export_widget.set_progress(100, _("Finished Successfully!"))
+            self.log_message.emit(_("AI Processing thread completed successfully."))
             worker = getattr(self, "worker", None)
             if worker is not None:
                 # 12052026 The signal is emitted from inside run(): let the thread clean up first
                 worker.wait()
                 self.video_processed.emit(worker.input_path, [worker.output_path])
         else:
-            self.export_widget.set_progress(0, "Error during process!")
-            self.log_message.emit(f"AI Process Error: {msg}")
+            self.export_widget.set_progress(0, _("Error during process!"))
+            self.log_message.emit(_("AI Process Error: {msg}").format(msg=msg))
 
     def get_state(self):
         text_states = []
@@ -404,4 +405,4 @@ class AdvanceWatermarkTab(QWidget):
 
         self.export_widget.reset()  # Also reset the progress bar and the Export button
 
-        self.log_message.emit("Advance Watermark Tab workspace reset.")
+        self.log_message.emit(_("Advance Watermark Tab workspace reset."))

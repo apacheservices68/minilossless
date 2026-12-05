@@ -1,5 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
-from app.core.constants import DEFAULT_FONT_PATH as _DEFAULT_FONT_PATH
+from app.core.constants import N_, DEFAULT_FONT_PATH as _DEFAULT_FONT_PATH
 
 # Added on 08132026: Define watermark positions for FFmpeg
 # WATERMARK_POSITIONS = {
@@ -15,35 +15,35 @@ from app.core.constants import DEFAULT_FONT_PATH as _DEFAULT_FONT_PATH
 
 WATERMARK_POSITIONS = {
     "top_left": {
-        "label": "Top Left",
+        "label": N_("Top Left"),
         "expr": "x=10:y=10"
     },
     "top_right": {
-        "label": "Top Right",
+        "label": N_("Top Right"),
         "expr": "x=W-w-10:y=10"
     },
     "bottom_left": {
-        "label": "Bottom Left",
+        "label": N_("Bottom Left"),
         "expr": "x=10:y=H-h-10"
     },
     "bottom_right": {
-        "label": "Bottom Right",
+        "label": N_("Bottom Right"),
         "expr": "x=W-w-10:y=H-h-10"
     },
     "top_center": {
-        "label": "Top Center",
+        "label": N_("Top Center"),
         "expr": "x=(W-w)/2:y=10"
     },
     "bottom_center": {
-        "label": "Bottom Center",
+        "label": N_("Bottom Center"),
         "expr": "x=(W-w)/2:y=H-h-10"
     },
     "middle_left": {
-        "label": "Middle Left",
+        "label": N_("Middle Left"),
         "expr": "x=10:y=(H-h)/2"
     },
     "middle_right": {
-        "label": "Middle Right",
+        "label": N_("Middle Right"),
         "expr": "x=W-w-10:y=(H-h)/2"
     }
 }

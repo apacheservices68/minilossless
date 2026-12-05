@@ -4,6 +4,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import parse_ffmpeg_progress
 from app.core.process_control import Job
 from app.services.crop_service import CropService
+from app.core.i18n import _
 
 class CropWorker(QThread):
     progress = pyqtSignal(int)          # % Tiến độ (0-100)
@@ -29,7 +30,7 @@ class CropWorker(QThread):
 
     def _process(self):
         mode_str = self.service.get_execution_mode_str()
-        self.log_signal.emit(f"Starting Crop process using: {mode_str}")
+        self.log_signal.emit(_("Starting Crop process using: {mode}").format(mode=mode_str))
 
         cmd = self.service.build_crop_command(
             self.input_path, self.output_path, self.x, self.y, self.w, self.h
@@ -49,7 +50,7 @@ class CropWorker(QThread):
             for line in process.stdout:
                 if self._is_cancelled:
                     process.kill()
-                    self.finished_signal.emit(False, "Process cancelled by user.")
+                    self.finished_signal.emit(False, _("Process cancelled by user."))
                     return
                 ## Add on 08252026 
                 if (pct := parse_ffmpeg_progress(line, self.duration_sec)) is not None:
@@ -62,7 +63,7 @@ class CropWorker(QThread):
                 self.progress.emit(100)
                 self.finished_signal.emit(True, self.output_path)
             else:
-                self.finished_signal.emit(False, f"FFmpeg failed with exit code {process.returncode}")
+                self.finished_signal.emit(False, _("FFmpeg failed with exit code {code}").format(code=process.returncode))
 
         except Exception as e:
             self.finished_signal.emit(False, str(e))

@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog
 from PyQt6.QtCore import pyqtSignal, QUrl
 
 from app.core.constants import UI_LAYOUT
+from app.core.i18n import _
 from app.services.audio_worker import AudioWorker
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
@@ -131,12 +132,12 @@ class AudioProcessingTab(QWidget):
         self.segment_manager.set_end_time(video_player.player.position())
         
     def prev_segment(self):
-        start_time, _ = self.segment_manager.select_prev_segment()
+        start_time, _end = self.segment_manager.select_prev_segment()
         if start_time is not None:
             self.left_widget.video_player.player.setPosition(start_time)
             
     def next_segment(self):
-        start_time, _ = self.segment_manager.select_next_segment()
+        start_time, _end = self.segment_manager.select_next_segment()
         if start_time is not None:
             self.left_widget.video_player.player.setPosition(start_time)
 
@@ -145,16 +146,9 @@ class AudioProcessingTab(QWidget):
         if worker is not None and worker.isRunning():
             return
         if not self.video_path:
-            self.log_message.emit("No video file loaded.")
+            self.log_message.emit(_("No video file loaded."))
             return
 
-        base_name = os.path.basename(self.video_path)
-        name, ext = os.path.splitext(base_name)
-        # Update 08242026 temporary off show dialog
-        """ default_filename = os.path.join(os.path.dirname(self.video_path), f"{name}_smart_mute.mp4")
-        output_path, _ = QFileDialog.getSaveFileName(self, "Save Muted Video", default_filename, "Video Files (*.mp4)")
-        if not output_path:
-            return """
         folder, filename = os.path.split(self.video_path)
         name, ext = os.path.splitext(filename)
         output_path = os.path.join(folder, f"{name}_smart_mute{ext}")
@@ -163,7 +157,7 @@ class AudioProcessingTab(QWidget):
         segments = self.segment_manager.get_all_segments()
         settings["segments"] = segments
         
-        self.log_message.emit(f"Starting export with settings: {settings}")
+        self.log_message.emit(_("Starting export with settings: {settings}").format(settings=settings))
 
         self.audio_worker = AudioWorker(self.video_path, output_path, settings)
 
@@ -178,15 +172,15 @@ class AudioProcessingTab(QWidget):
             self.mute_controls.export_button.setText(f"{percent}%")
 
     def on_export_finished(self, success, result_message):
-        self.log_message.emit("Export finished.")
+        self.log_message.emit(_("Export finished."))
         # Re-enable the button
         self.mute_controls.export_button.setEnabled(True)
         self.mute_controls.export_button.setText("🚀")
 
         if success:
-            self.log_message.emit(f"SUCCESS: Smart mute video saved to: {result_message}")
+            self.log_message.emit(_("SUCCESS: Smart mute video saved to: {path}").format(path=result_message))
         else:
-            self.log_message.emit(f"ERROR: Smart mute process failed: {result_message}")
+            self.log_message.emit(_("ERROR: Smart mute process failed: {error}").format(error=result_message))
         
         self.audio = None
 

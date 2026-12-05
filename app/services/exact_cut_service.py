@@ -5,6 +5,7 @@ import ffmpeg
 import subprocess
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS, PIXEL_FORMATS, VIDEO_CODECS
+from app.core.i18n import _
 
 def exact_cut(input_path: str, output_path: str, start_time: str, duration: float, tracks: list = None, progress_callback=None):
     """
@@ -20,7 +21,7 @@ def exact_cut(input_path: str, output_path: str, start_time: str, duration: floa
     """
     ffmpeg_path = get_ffmpeg_path()
     if not ffmpeg_path:
-        raise FileNotFoundError("ffmpeg executable not found.")
+        raise FileNotFoundError(_("ffmpeg executable not found."))
     
     if progress_callback:
         progress_callback("keyframe", 33)
@@ -84,14 +85,14 @@ def exact_cut(input_path: str, output_path: str, start_time: str, duration: floa
 
         return True
     except subprocess.CalledProcessError as e:
-        error_message = f"FFmpeg exact_cut failed with return code {e.returncode}.\nOutput:\n{e.stdout}\nError:\n{e.stderr}"
+        error_message = _("FFmpeg exact_cut failed with return code {returncode}.\nOutput:\n{stdout}\nError:\n{stderr}").format(returncode=e.returncode, stdout=e.stdout, stderr=e.stderr)
         print(error_message)
         raise Exception(error_message)
     except FileNotFoundError as e:
-        error_message = f"ffmpeg command not found: {e}. Ensure ffmpeg is in your system's PATH."
+        error_message = _("ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH.").format(error=e)
         print(error_message)
         raise Exception(error_message)
     except Exception as e:
-        error_message = f"An unexpected error occurred during exact_cut: {e}"
+        error_message = _("An unexpected error occurred during exact_cut: {error}").format(error=e)
         print(error_message)
         raise Exception(error_message)

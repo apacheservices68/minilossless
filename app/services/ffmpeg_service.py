@@ -25,6 +25,7 @@ from app.core.ffmpeg_config import (
 from app.services.exact_cut_service import exact_cut as exact_cut_video
 from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
+from app.core.i18n import _
 
 
 def _make_temp_png() -> str:
@@ -38,7 +39,7 @@ def get_video_info(input_path: str) -> dict:
     """Run ffprobe to get video info."""
     ffprobe_path = get_ffprobe_path()
     if not ffprobe_path:
-        raise FileNotFoundError("ffprobe executable not found.")
+        raise FileNotFoundError(_("ffprobe executable not found."))
     cmd = [
         ffprobe_path, "-v", "quiet", "-print_format", "json",
         "-show_format", "-show_streams", input_path
@@ -108,22 +109,22 @@ def cut_video(input_path: str, output_path: str, start_time: str, end_time: str,
             
         return True
     except subprocess.CalledProcessError as e:
-        error_message = f"FFmpeg lossless_cut failed with return code {e.returncode}.\nOutput:\n{e.stdout}\nError:\n{e.stderr}"
+        error_message = _("FFmpeg lossless_cut failed with return code {returncode}.\nOutput:\n{stdout}\nError:\n{stderr}").format(returncode=e.returncode, stdout=e.stdout, stderr=e.stderr)
         print(error_message)
         raise Exception(error_message)
     except FileNotFoundError as e:
-        error_message = f"ffmpeg command not found: {e}. Ensure ffmpeg is in your system's PATH."
+        error_message = _("ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH.").format(error=e)
         print(error_message)
         raise Exception(error_message)
     except Exception as e:
-        error_message = f"An unexpected error occurred during lossless_cut: {e}"
+        error_message = _("An unexpected error occurred during lossless_cut: {error}").format(error=e)
         print(error_message)
         raise Exception(error_message)
 
 def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, discard_audio: bool = False) -> bool:
     """Merge multiple videos of the same format without re-encoding using concat demuxer."""
     if not video_paths:
-        raise ValueError("No video files provided for merging.")
+        raise ValueError(_("No video files provided for merging."))
     
     temp_list = None
     try:
@@ -146,7 +147,7 @@ def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, 
 def merge_videos_v2(video_paths: list[str], output_path: str, tracks: list = None) -> bool:
     """Merge multiple subparts safely with explicit audio/video stream mapping."""
     if not video_paths:
-        raise ValueError("No video files provided for merging.")
+        raise ValueError(_("No video files provided for merging."))
     
     temp_list = None
     try:
@@ -252,7 +253,7 @@ def save_overlay_png(overlay_image, width: int, height: int, output_path: str) -
             width, height, transformMode=Qt.TransformationMode.SmoothTransformation
         )
     if not overlay_image.save(output_path, "PNG"):
-        raise IOError(f"Cannot write text overlay: {output_path}")
+        raise IOError(_("Cannot write text overlay: {output_path}").format(output_path=output_path))
 
 def process_video_ai(
     input_video_path: str = None,
@@ -302,7 +303,7 @@ def process_video_ai(
     cap = cv2.VideoCapture(input_video_path)
     if not cap.isOpened():
         os.remove(temp_watermark_path)
-        err_msg = f"Cannot open input video: {input_video_path}"
+        err_msg = _("Cannot open input video: {input_video_path}").format(input_video_path=input_video_path)
         if signals:
             signals.finished.emit(False, err_msg)
         return
@@ -359,7 +360,7 @@ def process_video_ai(
 
         while True:
             if worker and getattr(worker, '_is_cancelled', False):
-                print("Processing cancelled by user.")
+                print(_("Processing cancelled by user."))
                 is_cancelled = True
                 break
 
@@ -385,12 +386,12 @@ def process_video_ai(
             try:
                 process.stdin.write(processed_frame.tobytes())
             except Exception as pipe_err:
-                pipe_error_msg = f"Lỗi ghi Pipe sang FFmpeg: {str(pipe_err)}"
+                pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
                 break
                 
             frame_idx += 1
             pct = int((frame_idx / total_frames) * 100)
-            emit_progress(pct, f"Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)")
+            emit_progress(pct, _("Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)").format(frame_idx=frame_idx, total_frames=total_frames, pct=pct))
 
         # 3. Close stdin so FFmpeg starts finalizing the MP4 file
         if process and process.stdin:
@@ -410,7 +411,7 @@ def process_video_ai(
         # ROUTE THE FINISHED SIGNAL (without raising an exception)
         if is_cancelled:
             if signals:
-                signals.finished.emit(False, "Process was cancelled by user.")
+                signals.finished.emit(False, _("Process was cancelled by user."))
         elif pipe_error_msg:
             if signals:
                 signals.finished.emit(False, pipe_error_msg)
@@ -422,22 +423,22 @@ def process_video_ai(
                     err_details = f.read()
 
             log_lines = [line.strip() for line in err_details.splitlines() if line.strip()]
-            short_err = "\n".join(log_lines[-6:]) if log_lines else f"FFmpeg exited with code {return_code}"
+            short_err = "\n".join(log_lines[-6:]) if log_lines else _("FFmpeg exited with code {return_code}").format(return_code=return_code)
             
             if signals:
-                signals.finished.emit(False, f"FFmpeg Render Error (Exit Code {return_code}):\n{short_err}")
+                signals.finished.emit(False, _("FFmpeg Render Error (Exit Code {return_code}):\n{short_err}").format(return_code=return_code, short_err=short_err))
         else:
             # SUCCESS: emit True only here
-            emit_progress(100, "Done!")
+            emit_progress(100, _("Done!"))
             if signals:
-                signals.finished.emit(True, "Processing completed successfully!")
+                signals.finished.emit(True, _("Processing completed successfully!"))
 
     except Exception as e:
         # Catch any other Python exceptions and report them through the signals
         err_msg = str(e)
         print(f"[AI Process Exception]: {err_msg}")
         if signals:
-            signals.finished.emit(False, f"Processing Failed:\n{err_msg}")
+            signals.finished.emit(False, _("Processing Failed:\n{error}").format(error=err_msg))
 
     finally:
         if cap is not None and cap.isOpened():

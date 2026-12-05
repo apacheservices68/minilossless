@@ -4,13 +4,14 @@ from PyQt6.QtWidgets import (
 )
 
 from app.ui.components.icon_button import IconButton, action_row, icon_label
+from app.core.i18n import _
 
 class RightResizeBlockWidget(QGroupBox):
     """
     Widget block for video resizing controls.
     """
     def __init__(self, parent=None):
-        super().__init__("Resize Video", parent)
+        super().__init__(_("Resize Video"), parent)
         self.original_width = 0
         self.original_height = 0
         self.aspect_ratio = 1.0
@@ -26,22 +27,22 @@ class RightResizeBlockWidget(QGroupBox):
         # Width and Height sit side by side to save space
         self.width_spinbox = QSpinBox()
         self.width_spinbox.setRange(0, 9999)
-        layout.addWidget(icon_label("↔️", "Width", self.width_spinbox), 0, 0)
+        layout.addWidget(icon_label("↔️", _("Width"), self.width_spinbox), 0, 0)
         layout.addWidget(self.width_spinbox, 0, 1)
 
         self.height_spinbox = QSpinBox()
         self.height_spinbox.setRange(0, 9999)
-        layout.addWidget(icon_label("↕️", "Height", self.height_spinbox), 0, 2)
+        layout.addWidget(icon_label("↕️", _("Height"), self.height_spinbox), 0, 2)
         layout.addWidget(self.height_spinbox, 0, 3)
         layout.setColumnStretch(1, 1)
         layout.setColumnStretch(3, 1)
 
-        self.keep_aspect_ratio_checkbox = QCheckBox("🔒 Keep Ratio")
-        self.keep_aspect_ratio_checkbox.setToolTip("Keep Aspect Ratio")
+        self.keep_aspect_ratio_checkbox = QCheckBox(_("🔒 Keep Ratio"))
+        self.keep_aspect_ratio_checkbox.setToolTip(_("Keep Aspect Ratio"))
         self.keep_aspect_ratio_checkbox.setChecked(True)
         layout.addWidget(self.keep_aspect_ratio_checkbox, 1, 0, 1, 4)
 
-        self.apply_button = IconButton("📐", "Apply Resize")
+        self.apply_button = IconButton("📐", _("Apply Resize"))
         layout.addLayout(action_row(self.apply_button), 2, 0, 1, 4)
 
         self.setLayout(layout)

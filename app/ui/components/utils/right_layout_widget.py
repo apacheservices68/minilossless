@@ -5,6 +5,7 @@ from .right_resize_block_widget import RightResizeBlockWidget
 from PyQt6.QtCore import Qt
 
 from app.core.constants import UI_LAYOUT
+from app.core.i18n import _
 
 class RightLayoutWidget(QWidget):
     """
@@ -26,8 +27,8 @@ class RightLayoutWidget(QWidget):
 
         main_layout.addWidget(self.rotate_block)
         main_layout.addWidget(self.resize_block)
-        self.lbl_progress_status = QLabel("Idle")
-        self.lbl_progress_status.setText("Idle")
+        self.lbl_progress_status = QLabel(_("Idle"))
+        self.lbl_progress_status.setText(_("Idle"))
         self.lbl_progress_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_layout.addWidget(self.lbl_progress_status)
 
@@ -44,4 +45,4 @@ class RightLayoutWidget(QWidget):
         """
         self.rotate_block.reset_ui()
         self.resize_block.reset_ui()
-        self.lbl_progress_status.setText("Idle")
+        self.lbl_progress_status.setText(_("Idle"))

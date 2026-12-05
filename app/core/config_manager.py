@@ -6,6 +6,7 @@ from PyQt6.QtMultimedia import QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import QLineEdit,QApplication
 from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_seconds
+from app.core.i18n import _
 
 def reset_workspace(main_window):
     """
@@ -116,9 +117,9 @@ def save_project_state(main_window):
     try:
         with open(json_path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=4, ensure_ascii=False)
-        main_window.log(f"Project state saved to {os.path.basename(json_path)}")
+        main_window.log(_("Project state saved to {name}").format(name=os.path.basename(json_path)))
     except Exception as e:
-        main_window.log(f"Failed to save project state: {str(e)}")
+        main_window.log(_("Failed to save project state: {error}").format(error=e))
 
 def load_project_state(main_window, video_path):
     """
@@ -130,17 +131,17 @@ def load_project_state(main_window, video_path):
     json_path = os.path.splitext(video_path)[0] + ".json"
     
     if not os.path.exists(json_path):
-        main_window.log(f"No JSON project file found at {json_path}. Starting with a clean state.")
+        main_window.log(_("No JSON project file found at {path}. Starting with a clean state.").format(path=json_path))
         return
         
     try:
         with open(json_path, "r", encoding="utf-8") as f:
             data = json.load(f)
     except Exception as e:
-        main_window.log(f"Failed to read project JSON: {str(e)}")
+        main_window.log(_("Failed to read project JSON: {error}").format(error=e))
         return
         
-    main_window.log(f"Loading project state from {os.path.basename(json_path)}")
+    main_window.log(_("Loading project state from {name}").format(name=os.path.basename(json_path)))
     
     # 1. Restore basic_cut
     basic_cut = data.get("basic_cut")

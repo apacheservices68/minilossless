@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QLabel, QPushButton
 from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.ui.components.icon_button import IconButton
+from app.core.i18n import _
 
 class VideoSourceWidget(QWidget):
     # Signal carrying the video file path once the user has picked a file
@@ -20,10 +21,10 @@ class VideoSourceWidget(QWidget):
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
 
-        file_group = QGroupBox("Video Input Source")
+        file_group = QGroupBox(_("Video Input Source"))
         file_layout = QHBoxLayout()
 
-        self.lbl_video_path = QLabel("No video selected. Click 'Open Video' to select one.")
+        self.lbl_video_path = QLabel(_("No video selected. Click 'Open Video' to select one."))
         # Fixed height of 1 or 2 lines; excess name/path text is clipped (overflow hidden)
         # so the video player is not pushed down over the control bar
         self.lbl_video_path.setTextFormat(Qt.TextFormat.PlainText)
@@ -33,9 +34,9 @@ class VideoSourceWidget(QWidget):
         self.lbl_video_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
 
         if self.compact:
-            self.btn_open = IconButton("📂", "Open Video")
+            self.btn_open = IconButton("📂", _("Open Video"))
         else:
-            self.btn_open = QPushButton("Open Video")
+            self.btn_open = QPushButton(_("Open Video"))
         self.btn_open.setObjectName("btn_open")
         self.btn_open.clicked.connect(self.open_video_dialog)
 
@@ -51,11 +52,11 @@ class VideoSourceWidget(QWidget):
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
     def open_video_dialog(self):
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, _filter = QFileDialog.getOpenFileName(
             self,
-            "Select Video File",
+            _("Select Video File"),
             "",
-            "Video Files (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;All Files (*)"
+            _("Video Files (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;All Files (*)")
         )
         if file_path:
             self.file_selected.emit(file_path)
@@ -66,10 +67,11 @@ class VideoSourceWidget(QWidget):
         if path:
             filename = os.path.basename(path)
             separator = "  —  " if self.single_line else "\n"
-            self.lbl_video_path.setText(f"Selected: {filename}{separator}Full Path: {path}")
+            self.lbl_video_path.setText(_("Selected: {name}{separator}Full Path: {path}").format(
+                name=filename, separator=separator, path=path))
             self.lbl_video_path.setToolTip(path)
         else:
-            self.lbl_video_path.setText("No video selected. Click 'Open Video' to select one.")
+            self.lbl_video_path.setText(_("No video selected. Click 'Open Video' to select one."))
             self.lbl_video_path.setToolTip("")
 
     def get_video_path(self) -> str:
