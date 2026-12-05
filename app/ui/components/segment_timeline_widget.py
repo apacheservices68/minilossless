@@ -20,6 +20,9 @@ class SegmentTimelineWidget(QWidget):
         self.position_ms = 0
         self.segments = []
         self.selected_index = -1
+        # Mốc đang đánh dấu (giây hoặc None), chưa thành segment
+        self.pending_start = None
+        self.pending_end = None
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         # Bấm vào timeline thì lấy focus khỏi bảng/ô nhập, phím Up/Down lại chỉnh âm lượng
@@ -47,6 +50,25 @@ class SegmentTimelineWidget(QWidget):
     def set_selected(self, index):
         self.selected_index = index
         self.update()
+
+    def set_pending(self, start, end):
+        self.pending_start = start
+        self.pending_end = end
+        self.update()
+
+    def pending_marks(self):
+        """(start, end) cần vẽ; None là không có mốc.
+
+        End không lớn hơn start là giá trị cũ còn sót lại nên bỏ. Khoảng trùng với
+        segment đã có thì không vẽ lại.
+        """
+        start, end = self.pending_start, self.pending_end
+        if start is not None and end is not None:
+            if end <= start:
+                return start, None
+            if any(abs(start - s) < 0.001 and abs(end - e) < 0.001 for s, e in self.segments):
+                return None, None
+        return start, end
 
     def ms_to_x(self, ms):
         if self.duration_ms <= 0:
@@ -97,6 +119,7 @@ class SegmentTimelineWidget(QWidget):
 
         for index in range(len(self.segments)):
             self._paint_segment(painter, index)
+        self._paint_pending(painter)
 
         cursor_x = min(self.ms_to_x(self.position_ms), self.width() - 1.0)
         painter.setPen(QPen(QColor(SEGMENT_TIMELINE.CURSOR), 2))
@@ -116,6 +139,27 @@ class SegmentTimelineWidget(QWidget):
             rect.adjusted(3, 1, 0, 0),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, str(index + 1)
         )
+
+    def _paint_pending(self, painter):
+        start, end = self.pending_marks()
+        color = QColor(SEGMENT_TIMELINE.PENDING)
+        # Chỉ có start: tô đến vị trí đang phát để thấy trước đoạn sẽ cắt
+        fill_end = end
+        if end is None and start is not None and self.position_ms > start * 1000:
+            fill_end = self.position_ms / 1000.0
+        if start is not None and fill_end is not None:
+            left = self.ms_to_x(start * 1000)
+            rect = QRectF(left, 1, self.ms_to_x(fill_end * 1000) - left, self.height() - 2)
+            fill = QColor(color)
+            fill.setAlpha(SEGMENT_TIMELINE.PENDING_ALPHA)
+            painter.fillRect(rect, fill)
+            painter.setPen(QPen(color, 1, Qt.PenStyle.DashLine))
+            painter.drawRect(rect)
+        painter.setPen(QPen(color, 2))
+        for mark in (start, end):
+            if mark is not None:
+                x = int(self.ms_to_x(mark * 1000))
+                painter.drawLine(x, 0, x, self.height())
 
     def _paint_time(self, painter):
         text = format_seconds_to_time(self.position_ms / 1000.0)

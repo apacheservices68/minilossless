@@ -159,6 +159,8 @@ class BasicCutTab(QWidget):
         
         self.segments_widget.table_segments.itemSelectionChanged.connect(self.on_segment_selection_changed)
         self.segment_timeline.segment_clicked.connect(self.segments_widget.table_segments.selectRow)
+        self.segments_widget.txt_manual_start.textChanged.connect(self.update_pending_marks)
+        self.segments_widget.txt_manual_end.textChanged.connect(self.update_pending_marks)
         self.segments_widget.btn_export.clicked.connect(self.export_segments_action)
         self.segments_widget.cb_export_mode.currentIndexChanged.connect(self.on_export_mode_changed)
         self.segments_widget.chk_cleanup.setEnabled(False) #initially disabled
@@ -228,6 +230,15 @@ class BasicCutTab(QWidget):
         pos_sec = self.video_player_widget.player.position() / 1000.0
         time_str = ffmpeg_service.format_seconds_to_time(pos_sec)
         self.segments_widget.txt_manual_end.setText(time_str)
+
+    def update_pending_marks(self, *_):
+        """Hiện trên timeline mốc Start/End đang đặt, trước khi bấm thêm segment."""
+        marks = []
+        for field in (self.segments_widget.txt_manual_start, self.segments_widget.txt_manual_end):
+            text = field.text().strip()
+            valid = any(ch.isdigit() for ch in text)
+            marks.append(ffmpeg_service.parse_time_to_seconds(text) if valid else None)
+        self.segment_timeline.set_pending(*marks)
 
     def update_segments_table_without_save(self):
         self.segment_timeline.set_segments(self.segments)
@@ -315,6 +326,9 @@ class BasicCutTab(QWidget):
             
         deleted = self.segments.pop(self.segments_widget.selected_segment_index)
         self.update_segments_table()
+        # Nếu giữ lại, đoạn vừa xoá sẽ hiện lại trên timeline như đoạn đang đánh dấu
+        self.segments_widget.txt_manual_start.clear()
+        self.segments_widget.txt_manual_end.clear()
         self.log(f"Deleted segment: {ffmpeg_service.format_seconds_to_time(deleted['start'])} - {ffmpeg_service.format_seconds_to_time(deleted['end'])}")
 
     def jump_to_prev_segment(self):

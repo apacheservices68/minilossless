@@ -32,6 +32,8 @@ class SEGMENT_TIMELINE:
     BACKGROUND = "#1b1b1b"
     GAP_LINE = "#6a6a6a"
     CURSOR = "#ffffff"
+    PENDING = "#4fc3f7"
+    PENDING_ALPHA = 70
     TEXT = "#ffffff"
     COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
 
