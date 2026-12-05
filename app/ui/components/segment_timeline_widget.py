@@ -9,9 +9,11 @@ from app.services.ffmpeg_service import format_seconds_to_time
 class SegmentTimelineWidget(QWidget):
     """Timeline kiểu LosslessCut: mỗi segment là một khối màu có đánh số.
 
-    Bấm hoặc kéo để seek; bấm vào khối thì chọn segment đó.
+    Bấm hoặc kéo để seek; bấm vào khối thì chọn segment đó; kéo mép khối để
+    chỉnh Start/End.
     """
     segment_clicked = pyqtSignal(int)
+    segment_resized = pyqtSignal(int, float, float)  # index, start, end (giây)
     seek_requested = pyqtSignal(int)
 
     def __init__(self, parent=None):
@@ -23,6 +25,10 @@ class SegmentTimelineWidget(QWidget):
         # Mốc đang đánh dấu (giây hoặc None), chưa thành segment
         self.pending_start = None
         self.pending_end = None
+        # Đang giữ một mép khối: (index, "start"/"end", x lúc bấm, khối ban đầu)
+        self._drag = None
+        self._dragged = False
+        self.setMouseTracking(True)
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         # Bấm vào timeline thì lấy focus khỏi bảng/ô nhập, phím Up/Down lại chỉnh âm lượng
@@ -44,6 +50,7 @@ class SegmentTimelineWidget(QWidget):
     def set_segments(self, segments):
         """segments: list dict {'start': giây, 'end': giây}."""
         self.segments = [(s["start"], s["end"]) for s in segments]
+        self._drag = None
         self.selected_index = -1
         self.update()
 
@@ -95,18 +102,78 @@ class SegmentTimelineWidget(QWidget):
                 return index
         return -1
 
+    def edge_at(self, x):
+        """(index, "start"/"end") của mép khối gần x, None nếu không có.
+
+        Segment đang chọn được ưu tiên khi hai mép sát nhau.
+        """
+        if self.duration_ms <= 0:
+            return None
+        found = []
+        for index, segment in enumerate(self.segments):
+            for edge, seconds in zip(("start", "end"), segment):
+                distance = abs(self.ms_to_x(seconds * 1000) - x)
+                if distance <= SEGMENT_TIMELINE.EDGE_GRIP_PX:
+                    found.append((index != self.selected_index, distance, index, edge))
+        if not found:
+            return None
+        return min(found)[2:]
+
+    def drag_edge_to(self, x):
+        """Dời mép đang giữ tới x; trả về vị trí mới của mép (ms)."""
+        index, edge, _, _ = self._drag
+        start, end = self.segments[index]
+        seconds = self.x_to_ms(x) / 1000.0
+        min_length = SEGMENT_TIMELINE.MIN_SEGMENT_SEC
+        if edge == "start":
+            start = seconds = round(max(0.0, min(seconds, end - min_length)), 3)
+        else:
+            limit = self.duration_ms / 1000.0
+            end = seconds = round(min(limit, max(seconds, start + min_length)), 3)
+        self.segments[index] = (start, end)
+        self.update()
+        return int(round(seconds * 1000))
+
     def mousePressEvent(self, event):
         if event.button() != Qt.MouseButton.LeftButton or self.duration_ms <= 0:
             return
         x = event.position().x()
+        edge = self.edge_at(x)
+        if edge:
+            self._drag = (*edge, x, self.segments[edge[0]])
+            self._dragged = False
+            return
+        self._click(x)
+
+    def mouseMoveEvent(self, event):
+        x = event.position().x()
+        if self._drag:
+            if self._dragged or abs(x - self._drag[2]) >= SEGMENT_TIMELINE.DRAG_THRESHOLD_PX:
+                self._dragged = True
+                self.seek_requested.emit(self.drag_edge_to(x))
+        elif event.buttons() & Qt.MouseButton.LeftButton:
+            if self.duration_ms > 0:
+                self.seek_requested.emit(self.x_to_ms(x))
+        elif self.edge_at(x):
+            self.setCursor(Qt.CursorShape.SizeHorCursor)
+        else:
+            self.unsetCursor()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton or not self._drag:
+            return
+        index, _, press_x, original = self._drag
+        self._drag = None
+        if not self._dragged:
+            self._click(press_x)
+        elif self.segments[index] != original:
+            self.segment_resized.emit(index, *self.segments[index])
+
+    def _click(self, x):
         index = self.segment_at(x)
         if index >= 0:
             self.segment_clicked.emit(index)
         self.seek_requested.emit(self.x_to_ms(x))
-
-    def mouseMoveEvent(self, event):
-        if event.buttons() & Qt.MouseButton.LeftButton and self.duration_ms > 0:
-            self.seek_requested.emit(self.x_to_ms(event.position().x()))
 
     def paintEvent(self, _event):
         painter = QPainter(self)

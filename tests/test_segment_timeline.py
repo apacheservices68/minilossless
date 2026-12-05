@@ -1,5 +1,6 @@
 import pytest
-from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtGui import QMouseEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
@@ -99,4 +100,59 @@ def test_basic_tab_marks_pending_range_until_added_and_after_delete(basic_window
 
     fields.table_segments.selectRow(0)
     tab.delete_segment_action()
+    assert tab.segment_timeline.pending_marks() == (None, None)
+
+
+def drag(widget, from_x, to_x):
+    resized, clicked = [], []
+    widget.segment_resized.connect(lambda *args: resized.append(args))
+    widget.segment_clicked.connect(clicked.append)
+    left = Qt.MouseButton.LeftButton
+    none = Qt.KeyboardModifier.NoModifier
+    for kind, x, button, buttons in (
+        (QEvent.Type.MouseButtonPress, from_x, left, left),
+        (QEvent.Type.MouseMove, to_x, Qt.MouseButton.NoButton, left),
+        (QEvent.Type.MouseButtonRelease, to_x, left, Qt.MouseButton.NoButton),
+    ):
+        point = QPointF(x, 10)
+        QApplication.sendEvent(widget, QMouseEvent(kind, point, widget.mapToGlobal(point), button, buttons, none))
+    widget.segment_resized.disconnect()
+    widget.segment_clicked.disconnect()
+    return resized, clicked
+
+
+@pytest.mark.parametrize("from_x, to_x, expected", [
+    (100, 50, (0, 0.5, 3.0)),    # kéo start
+    (302, 420, (0, 1.0, 4.2)),   # kéo end, bấm lệch mép vài pixel
+    (100, 900, (0, 2.9, 3.0)),   # start không vượt qua end
+    (600, 5000, (1, 5.0, 10.0)), # end không vượt quá độ dài video
+])
+def test_drag_edge_resizes_segment(timeline, from_x, to_x, expected):
+    resized, _ = drag(timeline, from_x, to_x)
+    assert resized == [pytest.approx(expected)]
+
+
+def test_press_on_edge_without_moving_is_a_click(timeline):
+    assert drag(timeline, 300, 301) == ([], [0])
+    assert timeline.segments[0] == (1, 3)
+
+
+def test_selected_segment_wins_on_shared_edge(timeline):
+    timeline.set_segments([{"start": 1, "end": 3}, {"start": 3, "end": 5}])
+    assert timeline.edge_at(300) == (0, "end")
+    timeline.set_selected(1)
+    assert timeline.edge_at(300) == (1, "start")
+
+
+def test_basic_tab_applies_resize_and_keeps_segment_selected(basic_window):
+    tab = basic_window.basic_tab
+    tab.segments = [{"start": 1.0, "end": 2.0}, {"start": 3.0, "end": 4.0}]
+    tab.update_segments_table_without_save()
+
+    # Kéo start của segment sau ra trước segment đầu: danh sách được sắp lại
+    tab.segment_timeline.segment_resized.emit(1, 0.5, 4.0)
+
+    assert tab.segments == [{"start": 0.5, "end": 4.0}, {"start": 1.0, "end": 2.0}]
+    assert tab.segments_widget.selected_segment_index == 0
+    assert tab.segments_widget.txt_manual_start.text() == "00:00:00.500"
     assert tab.segment_timeline.pending_marks() == (None, None)

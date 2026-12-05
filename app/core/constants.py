@@ -34,6 +34,9 @@ class SEGMENT_TIMELINE:
     CURSOR = "#ffffff"
     PENDING = "#4fc3f7"
     PENDING_ALPHA = 70
+    EDGE_GRIP_PX = 5        # vùng bắt được mép khối
+    DRAG_THRESHOLD_PX = 2   # rê ít hơn thì coi là bấm
+    MIN_SEGMENT_SEC = 0.1
     TEXT = "#ffffff"
     COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
 

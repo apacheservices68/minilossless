@@ -159,6 +159,7 @@ class BasicCutTab(QWidget):
         
         self.segments_widget.table_segments.itemSelectionChanged.connect(self.on_segment_selection_changed)
         self.segment_timeline.segment_clicked.connect(self.segments_widget.table_segments.selectRow)
+        self.segment_timeline.segment_resized.connect(self.resize_segment)
         self.segments_widget.txt_manual_start.textChanged.connect(self.update_pending_marks)
         self.segments_widget.txt_manual_end.textChanged.connect(self.update_pending_marks)
         self.segments_widget.btn_export.clicked.connect(self.export_segments_action)
@@ -318,6 +319,23 @@ class BasicCutTab(QWidget):
         self.segments.sort(key=lambda s: s['start'])
         self.update_segments_table()
         self.log(f"Updated segment to: {start_str} - {end_str}")
+
+    def resize_segment(self, index, start, end):
+        """Áp dụng Start/End mới sau khi kéo mép khối trên timeline."""
+        if not 0 <= index < len(self.segments):
+            return
+        old = self.segments[index]
+        segment = dict(old, start=start, end=end)
+        self.segments[index] = segment
+        self.segments.sort(key=lambda s: s['start'])
+        self.update_segments_table()
+        row = next(i for i, s in enumerate(self.segments) if s is segment)
+        self.segments_widget.table_segments.selectRow(row)
+        # Chọn dòng sẽ seek về start; trả lại đúng mép vừa kéo
+        moved = start if start != old['start'] else end
+        self.video_player_widget.player.setPosition(int(round(moved * 1000)))
+        self.log(f"Resized segment: {ffmpeg_service.format_seconds_to_time(start)} - "
+                 f"{ffmpeg_service.format_seconds_to_time(end)}")
 
     def delete_segment_action(self):
         if self.segments_widget.selected_segment_index < 0:
