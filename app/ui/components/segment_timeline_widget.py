@@ -1,3 +1,5 @@
+from bisect import bisect_left, bisect_right
+
 from PyQt6.QtCore import QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
@@ -23,6 +25,7 @@ class SegmentTimelineWidget(QWidget):
         self.zoom = 1.0
         self.view_start_ms = 0.0
         self.segments = []
+        self.keyframes = []
         self.selected_index = -1
         # Mốc đang đánh dấu (giây hoặc None), chưa thành segment
         self.pending_start = None
@@ -65,6 +68,21 @@ class SegmentTimelineWidget(QWidget):
     def set_selected(self, index):
         self.selected_index = index
         self.update()
+
+    def set_keyframes(self, keyframes):
+        """keyframes: danh sách giây, đã sắp tăng dần."""
+        self.keyframes = list(keyframes)
+        self.update()
+
+    def visible_keyframes(self):
+        """Keyframe trong khung đang xem; rỗng nếu dày đến mức vạch dính vào nhau."""
+        if self.duration_ms <= 0:
+            return []
+        first = bisect_left(self.keyframes, self.view_start_ms / 1000.0)
+        last = bisect_right(self.keyframes, (self.view_start_ms + self.view_span_ms()) / 1000.0)
+        if (last - first) * SEGMENT_TIMELINE.KEYFRAME_MIN_SPACING_PX > self.width():
+            return []
+        return self.keyframes[first:last]
 
     def set_pending(self, start, end):
         self.pending_start = start
@@ -229,6 +247,7 @@ class SegmentTimelineWidget(QWidget):
         for index in range(len(self.segments)):
             self._paint_segment(painter, index)
         self._paint_pending(painter)
+        self._paint_keyframes(painter)
 
         cursor_x = self.ms_to_x(self.position_ms)
         if 0 <= cursor_x <= self.width():
@@ -274,6 +293,13 @@ class SegmentTimelineWidget(QWidget):
             if mark is not None:
                 x = int(self.ms_to_x(mark * 1000))
                 painter.drawLine(x, 0, x, self.height())
+
+    def _paint_keyframes(self, painter):
+        bottom = self.height() - SEGMENT_TIMELINE.OVERVIEW_HEIGHT - 1
+        painter.setPen(QPen(QColor(SEGMENT_TIMELINE.KEYFRAME), 1))
+        for seconds in self.visible_keyframes():
+            x = int(min(self.ms_to_x(seconds * 1000), self.width() - 1.0))
+            painter.drawLine(x, bottom - SEGMENT_TIMELINE.KEYFRAME_HEIGHT, x, bottom)
 
     def _paint_zoom(self, painter):
         painter.setPen(QColor(SEGMENT_TIMELINE.TEXT))

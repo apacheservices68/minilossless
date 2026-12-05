@@ -1,0 +1,70 @@
+import subprocess
+import threading
+
+from PyQt6.QtCore import QCoreApplication, QObject, QThread, pyqtSignal, pyqtSlot
+
+from app.core.keyframes_helper import build_keyframe_probe_cmd, parse_keyframes
+
+
+class KeyframeWorker(QThread):
+    """Đọc keyframe bằng ffprobe ở thread nền; cancel() dừng được ngay cả với file lớn."""
+    loaded = pyqtSignal(str, list)  # đường dẫn video, keyframe (giây tính từ đầu file)
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+        self._process = None
+        self._cancelled = False
+        self._lock = threading.Lock()
+
+    def run(self):
+        try:
+            with self._lock:
+                if self._cancelled:
+                    return
+                self._process = subprocess.Popen(
+                    build_keyframe_probe_cmd(self.path),
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                    text=True, encoding="utf-8", errors="replace"
+                )
+            output, _ = self._process.communicate()
+            if self._cancelled or self._process.returncode != 0:
+                return
+            self.loaded.emit(self.path, parse_keyframes(output, from_file_start=True))
+        except (OSError, ValueError) as e:
+            print(f"[Keyframe Error] Failed to read keyframes: {e}")
+
+    def cancel(self):
+        with self._lock:
+            self._cancelled = True
+            if self._process is not None and self._process.poll() is None:
+                self._process.kill()
+
+
+class KeyframeLoader(QObject):
+    """Giữ tối đa một KeyframeWorker: nạp video mới thì huỷ lượt đang chạy."""
+    loaded = pyqtSignal(list)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.worker = None
+        QCoreApplication.instance().aboutToQuit.connect(self.stop)
+
+    def load(self, path):
+        self.stop()
+        self.worker = KeyframeWorker(path)
+        self.worker.loaded.connect(self._on_loaded)
+        self.worker.start()
+
+    @pyqtSlot()
+    def stop(self):
+        if self.worker is not None:
+            self.worker.cancel()
+            self.worker.wait()
+            self.worker = None
+
+    @pyqtSlot(str, list)
+    def _on_loaded(self, path, keyframes):
+        # Kết quả của video cũ có thể còn nằm trong hàng đợi signal
+        if self.worker is not None and path == self.worker.path:
+            self.loaded.emit(keyframes)

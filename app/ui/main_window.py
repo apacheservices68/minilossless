@@ -44,6 +44,7 @@ from app.ui.components.track_control_widget import TrackControlWidget
 from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
+from app.services.keyframe_worker import KeyframeLoader
 from app.ui.components.icon_button import IconButton, action_row
 
 from app.core.constants import UI_LAYOUT
@@ -85,6 +86,8 @@ class BasicCutTab(QWidget):
         left_layout.addWidget(self.video_player_widget, 1)
         self.segment_timeline = SegmentTimelineWidget()
         self.video_player_widget.use_timeline(self.segment_timeline)
+        self.keyframe_loader = KeyframeLoader(self)
+        self.keyframe_loader.loaded.connect(self.segment_timeline.set_keyframes)
 
         right_column = QWidget()
         right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
@@ -183,6 +186,12 @@ class BasicCutTab(QWidget):
         show_first_frame(self.video_player_widget.player)
         self.segments = []
         self.update_segments_table_without_save()
+        self.clear_keyframes()
+        self.keyframe_loader.load(file_path)
+
+    def clear_keyframes(self):
+        self.keyframe_loader.stop()
+        self.segment_timeline.set_keyframes([])
 
     def reset_tab(self):
         # self.lbl_video_path.setText("No video selected. Click 'Open Video' to select one.")
@@ -198,6 +207,7 @@ class BasicCutTab(QWidget):
         self.segments_widget.txt_manual_end.clear()
         self.track_control_widget.tracks = []
         self.update_tracks_button()
+        self.clear_keyframes()
 
     def toggle_play_pause(self):
         toggle_play_pause(self.video_player_widget.player, self.video_player_widget.btn_play_pause)

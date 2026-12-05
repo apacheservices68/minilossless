@@ -203,3 +203,10 @@ def test_view_follows_playback_and_resets_for_new_video(timeline):
     assert timeline.view_start_ms == pytest.approx(6800)
     timeline.set_duration(20_000)
     assert (timeline.zoom, timeline.view_start_ms) == (1.0, 0.0)
+
+
+def test_dense_keyframes_appear_only_after_zoom(timeline):
+    timeline.set_keyframes([i / 50 for i in range(500)])  # 500 vạch trên 1000px
+    assert timeline.visible_keyframes() == []
+    timeline.zoom_at(5, 0)
+    assert len(timeline.visible_keyframes()) == 101

@@ -34,33 +34,42 @@ def is_iphone_or_hevc(input_path: str) -> bool:
 
     return False
 
-def get_video_keyframes(input_path: str) -> list[float]:
-    """Lấy danh sách PTS Timestamp của các Keyframe bằng ffprobe."""
+def build_keyframe_probe_cmd(input_path: str) -> list[str]:
     ffprobe_path = get_ffprobe_path() or "ffprobe"
-
-    cmd = [
+    return [
         ffprobe_path,
         "-v", "error",
         FFPROBE_FLAGS.SELECT_STREAMS_VIDEO, "v:0",
         FFPROBE_FLAGS.SHOW_PACKETS,
-        FFPROBE_FLAGS.SHOW_ENTRIES, "packet=pts_time,flags",
+        FFPROBE_FLAGS.SHOW_ENTRIES, "packet=pts_time,flags:format=start_time",
         FFPROBE_FLAGS.OF_JSON, "json",
         input_path
     ]
 
+def parse_keyframes(probe_json: str, from_file_start: bool = False) -> list[float]:
+    """PTS (giây) của các keyframe; from_file_start=True thì tính từ đầu file như player."""
+    data = json.loads(probe_json)
+    offset = 0.0
+    if from_file_start:
+        try:
+            offset = float(data.get("format", {}).get("start_time", 0))
+        except ValueError:
+            pass
+    keyframes = []
+    for pkt in data.get("packets", []):
+        if "K" in pkt.get("flags", "") and pkt.get("pts_time") is not None:
+            try:
+                keyframes.append(float(pkt["pts_time"]) - offset)
+            except ValueError:
+                continue
+    keyframes.sort()
+    return keyframes
+
+def get_video_keyframes(input_path: str) -> list[float]:
+    """Lấy danh sách PTS Timestamp của các Keyframe bằng ffprobe."""
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
-        data = json.loads(result.stdout)
-        keyframes = []
-        for pkt in data.get("packets", []):
-            flags = pkt.get("flags", "")
-            if "K" in flags and "pts_time" in pkt and pkt["pts_time"] is not None:
-                try:
-                    keyframes.append(float(pkt["pts_time"]))
-                except ValueError:
-                    continue
-        keyframes.sort()
-        return keyframes
+        result = subprocess.run(build_keyframe_probe_cmd(input_path), capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        return parse_keyframes(result.stdout)
     except Exception as e:
         print(f"[Keyframe Error] Failed to read keyframes: {e}")
         return []
