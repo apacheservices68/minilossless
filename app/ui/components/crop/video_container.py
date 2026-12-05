@@ -1,12 +1,13 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import QWidget
 from PyQt6.QtCore import QRect, Qt, pyqtSignal
 
 
 class VideoContainer(QWidget):
-    """Vùng preview: thước ngang/dọc + video + overlay crop, co giãn theo cửa sổ.
+    """Preview area: horizontal/vertical rulers + video + crop overlay, resizing with the window.
 
-    Video chiếm khung lớn nhất đúng tỷ lệ vừa với vùng trống. Overlay và thước luôn
-    trùng khít với khung video, nên toạ độ crop quy đổi được trực tiếp.
+    The video takes the largest frame with the correct aspect ratio that fits the free area. The overlay
+    and rulers always match the video frame, so crop coordinates convert directly.
     """
     video_resized = pyqtSignal()
 
@@ -24,7 +25,7 @@ class VideoContainer(QWidget):
         for child in (video_widget, overlay_widget, h_ruler, v_ruler):
             child.setParent(self)
 
-        # Bật cờ nền trong suốt bắt buộc của PyQt6 để vẽ đè lên video
+        # Enable the transparent background flags PyQt6 requires to draw over the video
         overlay_widget.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         overlay_widget.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         overlay_widget.raise_()
@@ -36,7 +37,7 @@ class VideoContainer(QWidget):
         self._update_player_layout()
 
     def video_rect(self) -> QRect:
-        """Khung video trong container, căn giữa phần còn lại sau khi trừ thước."""
+        """Video frame inside the container, centered in the space left after the rulers."""
         avail_w = max(1, self.width() - self.RULER_SIZE)
         avail_h = max(1, self.height() - self.RULER_SIZE)
 
@@ -57,7 +58,7 @@ class VideoContainer(QWidget):
         self.overlay_widget.setGeometry(rect)
         self.h_ruler.setGeometry(rect.x(), rect.y() - self.RULER_SIZE, rect.width(), self.RULER_SIZE)
         self.v_ruler.setGeometry(rect.x() - self.RULER_SIZE, rect.y(), self.RULER_SIZE, rect.height())
-        self.overlay_widget.raise_()  # Ép overlay luôn nằm trên cùng Z-order
+        self.overlay_widget.raise_()  # Force the overlay to stay on top of the Z-order
         self.overlay_widget.update()
         self.video_resized.emit()
 
@@ -66,7 +67,7 @@ class VideoContainer(QWidget):
         self._update_player_layout()
 
     def reset_ui(self):
-        """Đưa tỷ lệ về mặc định và xoá khung crop"""
+        """Reset the ratio to default and clear the crop box"""
         self.overlay_widget.set_video_resolution(0, 0)
         self.overlay_widget.set_crop_rect(QRect(0, 0, 0, 0))
         self.set_aspect_ratio(self.DEFAULT_ASPECT)

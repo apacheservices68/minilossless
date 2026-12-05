@@ -1,10 +1,11 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton
 
 from app.core.constants import UI_LAYOUT
 
 
 def icon_label(icon, tooltip, field):
-    """Nhãn emoji cho một dòng form; hover vào nhãn hoặc ô nhập đều hiện tên."""
+    """Emoji label for a form row; hovering the label or the input shows the name."""
     label = QLabel(icon)
     label.setToolTip(tooltip)
     field.setToolTip(tooltip)
@@ -12,7 +13,7 @@ def icon_label(icon, tooltip, field):
 
 
 def action_row(*buttons):
-    """Hàng nút thao tác, căn giữa."""
+    """Centered row of action buttons."""
     row = QHBoxLayout()
     row.addStretch()
     for button in buttons:
@@ -22,10 +23,10 @@ def action_row(*buttons):
 
 
 class IconButton(QPushButton):
-    """Nút chỉ hiện emoji, tên chức năng nằm trong tooltip.
+    """Button showing only an emoji, with the function name in the tooltip.
 
-    `states` ánh xạ text logic (vd "Play"/"Pause") sang (icon, tooltip), để code
-    đang gọi setText() bằng chữ vẫn hoạt động nguyên như cũ.
+    `states` maps a logical text (e.g. "Play"/"Pause") to (icon, tooltip), so existing code
+    that calls setText() with words keeps working as before.
     """
 
     def __init__(self, text, tooltip="", states=None, parent=None):

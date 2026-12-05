@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import shutil
 import traceback
@@ -76,7 +77,7 @@ class SmartCutWorkerV2(QThread):
                         self.log_signal.emit(f"  -> Part {part_idx+1}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)")
                         encode_subpart(self.input_path, p_start, p_dur, part_file, tracks)
 
-                # Ghép các part thành 1 segment hoàn chỉnh
+                # Join the parts into one complete segment
                 if len(part_files) == 1:
                     seg_final_file = part_files[0]
                 else:
@@ -90,7 +91,7 @@ class SmartCutWorkerV2(QThread):
 
                 processed_segment_files.append(seg_final_file)
 
-            # Xuất file đầu ra
+            # Write the output file
             if export_mode == "separate":
                 for i, seg_file in enumerate(processed_segment_files):
                     start_str = ffmpeg_service.format_seconds_to_time(self.segments[i]["start"]).replace(":", "-")

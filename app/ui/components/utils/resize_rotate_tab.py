@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 
 from PyQt6.QtWidgets import QWidget, QHBoxLayout
@@ -21,7 +22,7 @@ class ResizeRotateTab(QWidget):
         self.worker = None # Placeholder for future backend worker
         self.init_ui()
         self.connect_signals()
-        # Slider âm lượng nằm ngoài player widget nên gắn phím ở mức tab
+        # The volume slider is outside the player widget, so the keys are bound at tab level
         self.volume_controller = KeyboardVolumeController(
             self.left_layout.video_player_widget.player, self,
             self.left_layout.player_controls_widget.slider_volume
@@ -58,12 +59,12 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.clicked.connect(self.on_apply_resize)
 
     def on_apply_rotate(self, rotate_option):
-        """Kích hoạt worker với mode='rotate'"""
+        """Start the worker with mode='rotate'"""
         if not self.current_video_path:
             self.log_message.emit("Please select a video file first.")
             return
 
-        # 1. Tạm dừng player để tránh xung đột file reader với FFmpeg
+        # 1. Pause the player to avoid a file reader conflict with FFmpeg
         self.left_layout.video_player_widget.player.pause()
 
         folder, filename = os.path.split(self.current_video_path)
@@ -79,7 +80,7 @@ class ResizeRotateTab(QWidget):
         if self.worker is not None:
             self.worker.deleteLater()
 
-        # Khởi tạo Worker với mode="rotate"
+        # Create the worker with mode="rotate"
         self.worker = UtilWorker(
             input_path=self.current_video_path,
             output_path=output_path,
@@ -90,7 +91,7 @@ class ResizeRotateTab(QWidget):
         self._start_worker()
 
     def on_apply_resize(self):
-        """Kích hoạt worker với mode='resize'"""
+        """Start the worker with mode='resize'"""
         if not self.current_video_path:
             self.log_message.emit("Please select a video file first.")
             return
@@ -111,7 +112,7 @@ class ResizeRotateTab(QWidget):
         if self.worker is not None:
             self.worker.deleteLater()
 
-        # Khởi tạo Worker với mode="resize"
+        # Create the worker with mode="resize"
         self.worker = UtilWorker(
             input_path=self.current_video_path,
             output_path=output_path,
@@ -122,14 +123,14 @@ class ResizeRotateTab(QWidget):
         self._start_worker()
 
     def _start_worker(self):
-        """Hàm dùng chung để chạy worker thread và nối signal"""
+        """Shared method that runs the worker thread and connects its signals"""
         self.worker.log_signal.connect(self.log_message.emit)
-        self.worker.progress.connect(self.on_progress)  # Nối với progress bar nếu có
+        self.worker.progress.connect(self.on_progress)  # Connect to the progress bar if present
         self.worker.finished_signal.connect(self.on_worker_finished)
         self.worker.start()
 
     def on_progress(self, percent):
-            # Cập nhật phần trăm lên nút bấm hoặc Log
+            # Show the percentage on the button or in the log
             self.right_layout.lbl_progress_status.setText(f"Processing... {percent}%")
 
     def on_worker_finished(self, success, result_msg):
@@ -140,9 +141,9 @@ class ResizeRotateTab(QWidget):
             self.log_message.emit(f"Process finished successfully! Output saved to: {result_msg}")
         else:
             self.log_message.emit(f"Process failed: {result_msg}")
-        # An toàn bộ nhớ: Lịch dọn dẹp QThread đúng chuẩn C++ Qt
+        # Memory safety: schedule proper Qt C++ cleanup of the QThread
         if self.worker:
-            # Signal được phát từ trong run(): phải chờ thread thoát hẳn rồi mới bỏ tham chiếu
+            # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
             self.worker.wait()
             self.worker.deleteLater()
             self.worker = None
@@ -172,14 +173,14 @@ class ResizeRotateTab(QWidget):
         player = self.left_layout.video_player_widget.player
         controls = self.left_layout.player_controls_widget
 
-        # 1. Cập nhật range và position cho thanh slider timeline
+        # 1. Update the range and position of the timeline slider
         if player.duration() > 0:
             controls.slider_timeline.blockSignals(True)
             controls.slider_timeline.setRange(0, player.duration())
             controls.slider_timeline.setValue(player.position())
             controls.slider_timeline.blockSignals(False)
 
-        # 2. Cập nhật label thời gian (00:00:00 / 00:01:30)
+        # 2. Update the time label (00:00:00 / 00:01:30)
         time_str = get_formatted_time_str(player.position(), player.duration())
         controls.lbl_time.setText(time_str)
 

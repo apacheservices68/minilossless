@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import pyqtSignal, QThread
 
 from app.services.ai_processor import AIProcessorSignals
@@ -49,4 +50,4 @@ class AIProcessWorker(QThread):
             self.finished.emit(False, str(e))
 
     def cancel(self):
-        self._is_cancelled = True  # <--- BỔ SUNG
+        self._is_cancelled = True  # <--- ADDED

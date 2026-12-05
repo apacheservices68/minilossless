@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QLineEdit,
     QSlider, QSpinBox, QListWidget, QGroupBox,
@@ -109,7 +110,7 @@ class TextOverlayEditorWidget(QWidget):
         self.list_overlays.clear()
 
     def clear_selection(self):
-        """Bỏ chọn trong danh sách và xoá ô nhập để sẵn sàng cho text mới."""
+        """Clear the list selection and the input field, ready for a new text."""
         self.list_overlays.blockSignals(True)
         self.list_overlays.setCurrentRow(-1)
         self.list_overlays.clearSelection()

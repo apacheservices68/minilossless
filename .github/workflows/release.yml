@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 name: Build and Release Cross-Platform
 
 on:
@@ -67,7 +68,7 @@ jobs:
             
           fi
 
-      # Font DejaVuSans-Bold đã nằm trong repo, chỉ cần tải model
+      # The DejaVuSans-Bold font is already in the repo, only the models are downloaded
       - name: Download AI Models
         shell: bash
         run: python -c "from app.core.asset_manager import ensure_assets_exist; ensure_assets_exist()"
@@ -76,7 +77,7 @@ jobs:
 
       - name: Run Tests
         shell: bash
-        # Đưa phần cuối log vào annotation để xem được mà không cần mở log đầy đủ
+        # Put the end of the log into an annotation so it can be read without opening the full log
         run: |
           set -o pipefail
           if ! python -m pytest -v tests/ 2>&1 | tee pytest.log; then
@@ -103,7 +104,7 @@ jobs:
             --add-data "assets:assets" \
             main.py
 
-      # Chạy từ thư mục có dấu và khoảng trắng như trên máy người dùng
+      # Run from a folder with accented characters and spaces, as on users' machines
       - name: Smoke Test Executable (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -113,7 +114,7 @@ jobs:
           $report = Join-Path $env:RUNNER_TEMP "smoke.txt"
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $p = Start-Process -FilePath (Join-Path $target "minilossless.exe") -ArgumentList "--smoke-test", "`"$report`"" -WorkingDirectory $env:SystemRoot -PassThru
-          $null = $p.Handle  # thiếu dòng này thì ExitCode có thể rỗng
+          $null = $p.Handle  # without this line ExitCode may be empty
           if (-not $p.WaitForExit(300000)) { $p.Kill(); Write-Host "Smoke test timeout" }
           $log = Join-Path $env:LOCALAPPDATA "minilossless/app.log"
           $text = "exit code: $($p.ExitCode)"

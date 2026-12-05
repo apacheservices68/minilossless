@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QGroupBox, QGridLayout, QSpinBox
 )
@@ -58,7 +59,7 @@ class RightLayoutWidget(QWidget):
 
         self.main_layout.addWidget(self.controls_group)
         self.main_layout.addWidget(self.process_group)
-        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         self.main_layout.addLayout(self.log_slot, 1)
 

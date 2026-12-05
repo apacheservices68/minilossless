@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 # app/ui/components/snapshot_widget.py
 from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QComboBox, QLineEdit
 

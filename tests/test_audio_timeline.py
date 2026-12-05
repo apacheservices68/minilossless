@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import pytest
 
 from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
@@ -73,7 +74,7 @@ def test_clicking_table_row_seeks_to_segment_start(tab, monkeypatch):
     monkeypatch.setattr(tab.left_widget.video_player.player, "setPosition", seeks.append)
     add(tab, "00:00:01.000", "00:00:02.000")
     add(tab, "00:00:03.000", "00:00:04.000")
-    assert seeks == []  # thêm segment không tự tua
+    assert seeks == []  # adding a segment does not seek
 
     tab.segment_manager.table_segments.cellClicked.emit(0, 1)
     assert seeks == [1000]
@@ -100,7 +101,7 @@ def test_audio_timeline_shares_keyframes_and_clears_on_close(app, tmp_path):
     assert timeline.keyframes == []
     assert (timeline.duration_ms, window.basic_tab.segment_timeline.duration_ms) == (0, 0)
 
-    # Mở lại đúng video đó (cùng độ dài) thì timeline phải có lại
+    # Reopening the same video (same duration) must bring the timeline back
     for _ in range(2):
         window.set_active_video(path)
         wait_until(lambda: timeline.duration_ms == window.basic_tab.segment_timeline.duration_ms == 3000)

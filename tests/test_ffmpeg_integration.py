@@ -1,4 +1,5 @@
-"""Chạy FFmpeg thật với đường dẫn kiểu Windows: có dấu, khoảng trắng, nháy đơn."""
+# Author: Banh Vinh (@apacheservices68)
+"""Run real FFmpeg with Windows-style paths: accented characters, spaces, single quotes."""
 import os
 import shutil
 import subprocess

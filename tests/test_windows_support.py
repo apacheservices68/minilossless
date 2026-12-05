@@ -1,4 +1,5 @@
-"""Các hành vi riêng của Windows / bản đóng gói. Chạy được trên mọi hệ điều hành."""
+# Author: Banh Vinh (@apacheservices68)
+"""Behavior specific to Windows / the packaged build. Runs on every OS."""
 import ast
 import io
 import os
@@ -63,7 +64,7 @@ def test_windowed_build_without_std_streams_writes_to_log(monkeypatch, tmp_path)
     monkeypatch.setattr(sys, "stderr", None)
     platform_setup.ensure_std_streams(str(tmp_path))
     print("Đã xử lý xong")
-    assert sys.stderr.fileno() >= 0  # faulthandler cần file thật
+    assert sys.stderr.fileno() >= 0  # faulthandler needs a real file
     sys.stdout.close()
     assert "Đã xử lý xong" in (tmp_path / "app.log").read_text(encoding="utf-8")
 
@@ -105,7 +106,7 @@ def test_nvenc_support_false_without_ffmpeg(mocker):
 
 
 def test_text_mode_subprocesses_declare_encoding():
-    """Mặc định Windows giải mã output bằng codepage ANSI, vỡ với tên file/metadata có dấu."""
+    """By default Windows decodes output with the ANSI codepage, which breaks on accented file names/metadata."""
     missing = []
     for source in (ROOT / "app").rglob("*.py"):
         for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"))):

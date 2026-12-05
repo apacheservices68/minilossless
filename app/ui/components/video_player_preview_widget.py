@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 
 import cv2
@@ -59,7 +60,7 @@ class DraggableTextItem(QGraphicsTextItem):
             self.angle = angle
         if opacity is not None:
             self.opacity_val = opacity
-        # Độ mờ chỉ áp một lần ở mức item (kể cả item vừa khởi tạo / nạp từ project)
+        # Opacity is applied only once at item level (including newly created / project-loaded items)
         self.setOpacity(self.opacity_val)
 
         font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
@@ -82,7 +83,7 @@ class DraggableTextItem(QGraphicsTextItem):
         self.paint_text(painter)
 
     def paint_text(self, painter):
-        """Vẽ riêng phần chữ (không có khung chọn); export dùng lại hàm này."""
+        """Draw only the text (without the selection frame); export reuses this method."""
         path = QPainterPath()
         font = self.font()
         path.addText(0, font.pointSize(), font, self.toPlainText())
@@ -97,13 +98,13 @@ class DraggableTextItem(QGraphicsTextItem):
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
         
-        # Tìm widget cha (AdvanceWatermarkTab) để gọi tự động lưu
+        # Find the parent widget (AdvanceWatermarkTab) to call auto-save
         scene = self.scene()
         if scene and scene.views():
             view = scene.views()[0]
             parent_tab = view.parent()
             
-            # Duyệt ngược lên các parent widget để tìm đúng hàm trigger_auto_save
+            # Walk up the parent widgets to find trigger_auto_save
             while parent_tab and not hasattr(parent_tab, "trigger_auto_save"):
                 parent_tab = parent_tab.parent()
             
@@ -149,7 +150,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.player.positionChanged.connect(self.on_player_position_changed)
         self.player.durationChanged.connect(self.on_player_duration_changed)
         
-        # Một hàng điều khiển duy nhất để dành tối đa chiều cao cho video
+        # A single control row to leave as much height as possible for the video
         controls_layout = QHBoxLayout()
 
         self.btn_play_pause = IconButton("Play", states={
@@ -191,7 +192,7 @@ class VideoPlayerPreviewWidget(QWidget):
         self.player.setSource(QUrl.fromLocalFile(path))
         show_first_frame(self.player)
 
-        # 1. Đọc đúng kích thước thực của Video bằng OpenCV
+        # 1. Read the actual video size with OpenCV
         cap = cv2.VideoCapture(path)
         if cap.isOpened():
             self.video_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
@@ -200,12 +201,12 @@ class VideoPlayerPreviewWidget(QWidget):
         else:
             self.video_w, self.video_h = 1280, 720
 
-        # 2. Khóa cứng SceneRect và video_item đúng chuẩn Pixel của Video
+        # 2. Lock the SceneRect and video_item to the video's pixel size
         self.scene.setSceneRect(0, 0, self.video_w, self.video_h)
         self.video_item.setPos(0, 0)
         self.video_item.setSize(QSizeF(float(self.video_w), float(self.video_h)))
 
-        # 3. Fit khung hiển thị Viewport
+        # 3. Fit the viewport
         self.fit_video_in_view()
 
     def reset_video(self):

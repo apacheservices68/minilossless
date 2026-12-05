@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 """Module for precise video cutting services."""
 
 import ffmpeg

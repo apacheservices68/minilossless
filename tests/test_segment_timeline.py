@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
 from PyQt6.QtGui import QMouseEvent, QWheelEvent
@@ -43,7 +44,7 @@ def test_click_segment_selects_and_jumps_to_its_start(timeline):
 def test_click_inside_selected_segment_seeks_to_that_point(timeline):
     timeline.set_selected(1)
     assert click(timeline, 550) == ([1], [5500])
-    # Khối khác chưa chọn thì vẫn về đầu khối
+    # Another, unselected block still jumps to its start
     assert click(timeline, 200) == ([0], [1000])
 
 
@@ -66,7 +67,7 @@ def test_basic_tab_keeps_timeline_and_table_in_sync(basic_window):
     assert tab.segments_widget.selected_segment_index == 1
     assert tab.segment_timeline.selected_index == 1
 
-    # Click thật: lần đầu về đầu khối, lần sau trong khối đang chọn thì đúng chỗ bấm
+    # Real click: the first goes to the block start, later ones inside the selected block go to the clicked point
     timeline = tab.segment_timeline
     timeline.resize(1000, timeline.height())
     timeline.set_duration(10_000)
@@ -131,10 +132,10 @@ def drag(widget, from_x, to_x):
 
 
 @pytest.mark.parametrize("from_x, to_x, expected", [
-    (100, 50, (0, 0.5, 3.0)),    # kéo start
-    (302, 420, (0, 1.0, 4.2)),   # kéo end, bấm lệch mép vài pixel
-    (100, 900, (0, 2.9, 3.0)),   # start không vượt qua end
-    (600, 5000, (1, 5.0, 10.0)), # end không vượt quá độ dài video
+    (100, 50, (0, 0.5, 3.0)),    # drag start
+    (302, 420, (0, 1.0, 4.2)),   # drag end, pressing a few pixels off the edge
+    (100, 900, (0, 2.9, 3.0)),   # start cannot pass end
+    (600, 5000, (1, 5.0, 10.0)), # end cannot exceed the video duration
 ])
 def test_drag_edge_resizes_segment(timeline, from_x, to_x, expected):
     resized, _ = drag(timeline, from_x, to_x)
@@ -147,8 +148,8 @@ def test_press_on_edge_without_moving_is_a_click(timeline):
 
 
 @pytest.mark.parametrize("to_x, expected", [
-    (551, [5000]),        # rung tay: vẫn ở đầu khối
-    (580, [5000, 5800]),  # rê hẳn đi thì tua theo chuột
+    (551, [5000]),        # hand jitter: still at the block start
+    (580, [5000, 5800]),  # dragging away seeks with the mouse
 ])
 def test_moving_after_pressing_a_block(timeline, to_x, expected):
     seeks = []
@@ -169,7 +170,7 @@ def test_basic_tab_applies_resize_and_keeps_segment_selected(basic_window):
     tab.segments = [{"start": 1.0, "end": 2.0}, {"start": 3.0, "end": 4.0}]
     tab.update_segments_table_without_save()
 
-    # Kéo start của segment sau ra trước segment đầu: danh sách được sắp lại
+    # Drag the start of a later segment before the first one: the list is re-sorted
     tab.segment_timeline.segment_resized.emit(1, 0.5, 4.0)
 
     assert tab.segments == [{"start": 0.5, "end": 4.0}, {"start": 1.0, "end": 2.0}]
@@ -208,7 +209,7 @@ def test_shift_wheel_scrolls_within_video(timeline):
 
 def test_click_and_drag_use_zoomed_coordinates(timeline):
     timeline.zoom_at(5, 0)
-    timeline.pan_by(5)  # đang xem 1.0s - 3.0s
+    timeline.pan_by(5)  # visible range 1.0s - 3.0s
     assert click(timeline, 500) == ([0], [1000])
     timeline.set_segments([{"start": 1.5, "end": 2.5}])
     resized, _ = drag(timeline, 750, 900)
@@ -226,7 +227,7 @@ def test_view_follows_playback_and_resets_for_new_video(timeline):
 
 
 def test_dense_keyframes_appear_only_after_zoom(timeline):
-    timeline.set_keyframes([i / 50 for i in range(500)])  # 500 vạch trên 1000px
+    timeline.set_keyframes([i / 50 for i in range(500)])  # 500 marks on 1000px
     assert timeline.visible_keyframes() == []
     timeline.zoom_at(5, 0)
     assert len(timeline.visible_keyframes()) == 101

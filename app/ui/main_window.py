@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 
 import sys
 import os
@@ -16,11 +17,11 @@ from PyQt6.QtMultimediaWidgets import QVideoWidget, QGraphicsVideoItem
 import app.services.ffmpeg_service as ffmpeg_service
 from app.services.smartcut_service_v2 import SmartCutWorkerV2
 import app.services.snapshot_service as snapshot_service
-# Added on 08132026: [VI] Import cac module cho tinh nang watermark hinh anh / [EN] Import modules for image watermark feature
+# Added on 08132026: Import modules for image watermark feature
 import app.services.img_watermark_service as img_watermark_service
-# Added on 08132026: [VI] Import cac module cho tinh nang watermark hinh anh / [EN] Import modules for image watermark feature
+# Added on 08132026: Import modules for image watermark feature
 from app.core.watermark_constants import WATERMARK_POSITIONS
-# Added on 08132026: [VI] Import cac module cho tinh nang watermark hinh anh / [EN] Import modules for image watermark feature
+# Added on 08132026: Import modules for image watermark feature
 from app.services.text_watermark_service import WatermarkWorker
 from app.services.watermark_service import UniversalWatermarkWorker
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
@@ -64,11 +65,11 @@ class BasicCutTab(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
 
-        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        # The left column takes all the spare width so the player is as large as possible
         left_layout = QVBoxLayout()
         main_layout.addLayout(left_layout, 1)
 
-        # Hàng trên gồm 3 block: nguồn video | chụp frame | tracks
+        # The top row has 3 blocks: video source | frame capture | tracks
         top_layout = QHBoxLayout()
         left_layout.addLayout(top_layout)
 
@@ -105,20 +106,20 @@ class BasicCutTab(QWidget):
         watermark_sub_layout = QFormLayout()
         self.txt_watermark = QLineEdit("Mini LosslessCut")
         self.cb_position = QComboBox()
-        # Added on 08132026: [VI] Clear cac item mac dinh / [EN] Clear default items
+        # Added on 08132026: Clear default items
         self.cb_position.clear()
-        # Added on 08132026: [VI] Load cac vi tri tu constants / [EN] Load positions from constants
+        # Added on 08132026: Load positions from constants
         for name, value in WATERMARK_POSITIONS.items():
-            # Added on 08132026: [VI] Them item vao combobox / [EN] Add item to combobox
+            # Added on 08132026: Add item to combobox
             self.cb_position.addItem(value["label"], userData=name)
         btn_watermark = IconButton("💧", "Watermark Video")
         btn_watermark.clicked.connect(self.watermark_video_action)
         watermark_sub_layout.addRow("Text:", self.txt_watermark)
         watermark_sub_layout.addRow("Pos:", self.cb_position)
 
-        # Added on 08132026: [VI] Khoi tao va them widget watermark hinh anh / [EN] Initialize and add the image watermark widget
+        # Added on 08132026: Initialize and add the image watermark widget
         self.img_watermark_widget = ImgWatermarkWidget(self)
-        # Added on 08132026: [VI] Them vao layout / [EN] Add to the layout
+        # Added on 08132026: Add to the layout
         watermark_sub_layout.addRow(self.img_watermark_widget)
 
         watermark_sub_layout.addRow(action_row(btn_watermark))
@@ -136,7 +137,7 @@ class BasicCutTab(QWidget):
         adv_tools_group.setLayout(adv_tools_layout)
         right_layout.addWidget(adv_tools_group)
 
-        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         right_layout.addLayout(self.log_slot, 1)
 
@@ -323,7 +324,7 @@ class BasicCutTab(QWidget):
         self.log(f"Updated segment to: {start_str} - {end_str}")
 
     def resize_segment(self, index, start, end):
-        """Áp dụng Start/End mới sau khi kéo mép khối trên timeline."""
+        """Apply the new Start/End after dragging a block edge on the timeline."""
         if not 0 <= index < len(self.segments):
             return
         old = self.segments[index]
@@ -333,7 +334,7 @@ class BasicCutTab(QWidget):
         self.update_segments_table()
         row = next(i for i, s in enumerate(self.segments) if s is segment)
         self.segments_widget.table_segments.selectRow(row)
-        # Chọn dòng sẽ seek về start; trả lại đúng mép vừa kéo
+        # Selecting the row seeks to start; restore the edge that was just dragged
         moved = start if start != old['start'] else end
         self.video_player_widget.player.setPosition(int(round(moved * 1000)))
         self.log(f"Resized segment: {ffmpeg_service.format_seconds_to_time(start)} - "
@@ -346,7 +347,7 @@ class BasicCutTab(QWidget):
             
         deleted = self.segments.pop(self.segments_widget.selected_segment_index)
         self.update_segments_table()
-        # Nếu giữ lại, đoạn vừa xoá sẽ hiện lại trên timeline như đoạn đang đánh dấu
+        # If kept, the deleted range would reappear on the timeline as a pending mark
         self.segments_widget.txt_manual_start.clear()
         self.segments_widget.txt_manual_end.clear()
         self.log(f"Deleted segment: {ffmpeg_service.format_seconds_to_time(deleted['start'])} - {ffmpeg_service.format_seconds_to_time(deleted['end'])}")
@@ -513,7 +514,7 @@ class BasicCutTab(QWidget):
             self.log(error_message)
             QMessageBox.critical(self, "Export Error", error_message)
 
-    # 08142026: [VI] Them tinh nang watermark hinh anh / [EN] Add image watermark feature
+    # 08142026: Add image watermark feature
     def watermark_video_action(self):
         if not self.main_window.selected_video_path:
             QMessageBox.warning(self, "Warning", "Please select an input video first!")
@@ -531,7 +532,7 @@ class BasicCutTab(QWidget):
         if not output_path:
             return
 
-        # 1. Xác định Tham số & Kiểu Watermark
+        # 1. Determine the parameters and watermark type
         is_image = self.img_watermark_widget.chk_use_image.isChecked()
         wm_type = "image" if is_image else "text"
         
@@ -548,7 +549,7 @@ class BasicCutTab(QWidget):
 
         self.log(f"Adding {wm_type} watermark at position '{self.cb_position.currentText()}'...")
 
-        # 2. Khởi tạo 1 Worker duy nhất
+        # 2. Create a single worker
         self.watermark_worker = UniversalWatermarkWorker(
             watermark_type=wm_type,
             video_path=self.main_window.selected_video_path,
@@ -559,7 +560,7 @@ class BasicCutTab(QWidget):
             parent=self
         )
 
-        # 3. Kết nối Signal
+        # 3. Connect signals
         self.watermark_worker.log_signal.connect(self.log)
         """ self.watermark_worker.finished_signal.connect(
             lambda msg: QMessageBox.information(self, "Success", msg)
@@ -568,7 +569,7 @@ class BasicCutTab(QWidget):
             lambda err: QMessageBox.critical(self, "Error", err)
         )
 
-        # 4. Chạy Thread
+        # 4. Start the thread
         self.watermark_worker.start()
 
     def merge_videos_action(self):
@@ -645,7 +646,7 @@ class BasicCutTab(QWidget):
         self.update_tracks_button()
 
     def on_tracks_changed(self):
-        """Đồng bộ nút audio theo lựa chọn trong hộp thoại Tracks."""
+        """Sync the audio button with the choices made in the Tracks dialog."""
         audio = [t for t in self.track_control_widget.tracks if t.get("codec_type") == "audio"]
         if audio:
             self.track_control_widget.set_audio_discarded(not any(t.get("enabled", True) for t in audio))
@@ -715,7 +716,7 @@ class MainWindow(QMainWindow):
         self.crop_tab.log_message.connect(self.log)
         self.resize_tab.log_message.connect(self.log)
 
-        # Keyframe chỉ đọc một lần ở tab Basic Cut, tab Audio dùng chung kết quả
+        # Keyframes are read only once by the Basic Cut tab; the Audio tab shares the result
         self.basic_tab.keyframe_loader.loaded.connect(self.audio_tab.segment_timeline.set_keyframes)
 
         # Connect auto-save signals
@@ -744,7 +745,7 @@ class MainWindow(QMainWindow):
         self.place_log_console()
 
     def place_log_console(self, *_):
-        """Chuyển console vào cột phải của tab đang mở."""
+        """Move the console into the right column of the current tab."""
         self.tabs.currentWidget().log_slot.addWidget(self.log_group)
 
     def set_active_video(self, video_path):
@@ -773,8 +774,8 @@ class MainWindow(QMainWindow):
         self.log("Workspace reset. Closing player and clearing state.")
 
     def save_project_state(self):
-        # Đang nạp JSON lên UI: các widget phát signal auto-save, nhưng chưa có gì để lưu
-        # (lưu lúc này còn có thể ghi đè phần chưa kịp khôi phục)
+        # While loading JSON into the UI, widgets emit auto-save signals, but there is nothing to save yet
+        # (saving now could even overwrite the part not yet restored)
         if self._is_loading_project:
             return
         save_project_state(self)
@@ -796,7 +797,7 @@ class MainWindow(QMainWindow):
             self.close_video()
             return
 
-        # Phím tắt đặt điểm cắt / play cho các tab có segment
+        # Cut point / play shortcuts for the tabs that have segments
         segment_actions = {
             self.basic_tab: (self.basic_tab.set_start_to_current, self.basic_tab.set_end_to_current,
                              self.basic_tab.toggle_play_pause),

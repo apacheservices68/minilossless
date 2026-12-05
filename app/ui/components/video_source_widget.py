@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 from PyQt6.QtWidgets import QWidget, QGroupBox, QHBoxLayout, QLabel, QPushButton, QFileDialog, QSizePolicy
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -5,7 +6,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 from app.ui.components.icon_button import IconButton
 
 class VideoSourceWidget(QWidget):
-    # Signal phát ra đường dẫn file video khi người dùng chọn xong file
+    # Signal carrying the video file path once the user has picked a file
     file_selected = pyqtSignal(str)
 
     def __init__(self, parent=None, compact=False, single_line=False):
@@ -23,12 +24,12 @@ class VideoSourceWidget(QWidget):
         file_layout = QHBoxLayout()
 
         self.lbl_video_path = QLabel("No video selected. Click 'Open Video' to select one.")
-        # Cố định chiều cao 1 hoặc 2 dòng, phần tên/đường dẫn dư ra bị cắt (overflow hidden)
-        # để không đẩy video player xuống che mất control bar
+        # Fixed height of 1 or 2 lines; excess name/path text is clipped (overflow hidden)
+        # so the video player is not pushed down over the control bar
         self.lbl_video_path.setTextFormat(Qt.TextFormat.PlainText)
         self.lbl_video_path.ensurePolished()
         self.lbl_video_path.setFixedHeight(self.lbl_video_path.fontMetrics().lineSpacing() * (1 if self.single_line else 2) + 4)
-        # Ignored: độ dài text không làm giãn chiều ngang của layout
+        # Ignored: the text length does not stretch the layout horizontally
         self.lbl_video_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
 
         if self.compact:
@@ -60,7 +61,7 @@ class VideoSourceWidget(QWidget):
             self.file_selected.emit(file_path)
 
     def set_video_path(self, path: str):
-        """Cập nhật giao diện hiển thị đường dẫn video"""
+        """Update the video path display"""
         self.selected_file = path
         if path:
             filename = os.path.basename(path)
@@ -72,5 +73,5 @@ class VideoSourceWidget(QWidget):
             self.lbl_video_path.setToolTip("")
 
     def get_video_path(self) -> str:
-        """Lấy đường dẫn video hiện tại"""
+        """Get the current video path"""
         return self.selected_file

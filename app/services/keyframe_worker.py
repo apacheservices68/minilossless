@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import subprocess
 import threading
 
@@ -7,8 +8,8 @@ from app.core.keyframes_helper import build_keyframe_probe_cmd, parse_keyframes
 
 
 class KeyframeWorker(QThread):
-    """Đọc keyframe bằng ffprobe ở thread nền; cancel() dừng được ngay cả với file lớn."""
-    loaded = pyqtSignal(str, list)  # đường dẫn video, keyframe (giây tính từ đầu file)
+    """Read keyframes with ffprobe in a background thread; cancel() stops it immediately even for large files."""
+    loaded = pyqtSignal(str, list)  # video path, keyframes (seconds from the file start)
 
     def __init__(self, path):
         super().__init__()
@@ -42,7 +43,7 @@ class KeyframeWorker(QThread):
 
 
 class KeyframeLoader(QObject):
-    """Giữ tối đa một KeyframeWorker: nạp video mới thì huỷ lượt đang chạy."""
+    """Keep at most one KeyframeWorker: loading a new video cancels the running one."""
     loaded = pyqtSignal(list)
 
     def __init__(self, parent=None):
@@ -65,6 +66,6 @@ class KeyframeLoader(QObject):
 
     @pyqtSlot(str, list)
     def _on_loaded(self, path, keyframes):
-        # Kết quả của video cũ có thể còn nằm trong hàng đợi signal
+        # Results for the previous video may still be waiting in the signal queue
         if self.worker is not None and path == self.worker.path:
             self.loaded.emit(keyframes)

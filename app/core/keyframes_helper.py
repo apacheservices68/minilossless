@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import subprocess
 import json
 import os
@@ -7,7 +8,7 @@ from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
 from app.core.helpers import get_origin_bitrate, get_origin_tbn_fps
 
 def is_iphone_or_hevc(input_path: str) -> bool:
-    """Check xem file có phải .mov hoặc codec video là HEVC/H.265 hay không."""
+    """Check whether the file is .mov or its video codec is HEVC/H.265."""
     ext = os.path.splitext(input_path)[1].lower()
     if ext == ".mov":
         return True
@@ -47,7 +48,7 @@ def build_keyframe_probe_cmd(input_path: str) -> list[str]:
     ]
 
 def parse_keyframes(probe_json: str, from_file_start: bool = False) -> list[float]:
-    """PTS (giây) của các keyframe; from_file_start=True thì tính từ đầu file như player."""
+    """Keyframe PTS (seconds); with from_file_start=True they are relative to the file start, like the player."""
     data = json.loads(probe_json)
     offset = 0.0
     if from_file_start:
@@ -66,7 +67,7 @@ def parse_keyframes(probe_json: str, from_file_start: bool = False) -> list[floa
     return keyframes
 
 def get_video_keyframes(input_path: str) -> list[float]:
-    """Lấy danh sách PTS Timestamp của các Keyframe bằng ffprobe."""
+    """Get the keyframe PTS timestamps using ffprobe."""
     try:
         result = subprocess.run(build_keyframe_probe_cmd(input_path), capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
         return parse_keyframes(result.stdout)
@@ -76,26 +77,26 @@ def get_video_keyframes(input_path: str) -> list[float]:
 
 def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], input_path: str = None) -> list[dict]:
     """
-    Phân hoạch Smart Cut chuẩn LosslessCut:
-    - Head (Part 1): RE-ENCODE từ `start` đến Keyframe đầu tiên sau `start`.
-    - Tail (Part 2): LOSSLESS COPY từ Keyframe đó đến thẳng `end`.
+    LosslessCut-style Smart Cut partitioning:
+    - Head (Part 1): RE-ENCODE from `start` to the first keyframe after `start`.
+    - Tail (Part 2): LOSSLESS COPY from that keyframe straight to `end`.
     """
     if start >= end:
         return []
 
-    # Kiểm tra file đặc biệt (iPhone / MOV / HEVC)
+    # Check for special files (iPhone / MOV / HEVC)
     if input_path and is_iphone_or_hevc(input_path):
         return [{"type": "encode", "start": start, "end": end}]
 
     if not keyframes:
         return [{"type": "encode", "start": start, "end": end}]
 
-    # Tìm Keyframe đầu tiên NẰM SAU thời điểm start
+    # Find the first keyframe AFTER the start time
     first_kf_after_start = next((k for k in keyframes if k > start), None)
 
-    # Nếu start trùng đúng Keyframe hoặc không có Keyframe nào giữa start và end -> Copy hết hoặc Encode hết
+    # If start is exactly on a keyframe, or there is no keyframe between start and end -> copy all or encode all
     if first_kf_after_start is None or first_kf_after_start >= end:
-        # Nếu start đúng ngay điểm Keyframe thì copy 100%
+        # If start is exactly on a keyframe, copy 100%
         if start in keyframes:
             return [{"type": "copy", "start": start, "end": end}]
         else:
@@ -103,18 +104,18 @@ def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], inp
 
     parts = []
 
-    # Part 1: Head Re-encode (Từ start -> Keyframe kế tiếp)
+    # Part 1: head re-encode (from start -> next keyframe)
     if first_kf_after_start > start:
         parts.append({"type": "encode", "start": start, "end": first_kf_after_start})
 
-    # Part 2: Tail Lossless Copy (Từ Keyframe đó -> hết điểm end)
+    # Part 2: lossless tail copy (from that keyframe -> end)
     if end > first_kf_after_start:
         parts.append({"type": "copy", "start": first_kf_after_start, "end": end})
 
     return parts
 
 def select_smart_cut_tracks(tracks: list) -> list:
-    """Smart Cut chỉ ghép được video/audio; bỏ data, subtitle và ảnh bìa."""
+    """Smart Cut can only concatenate video/audio; data, subtitles and cover art are dropped."""
     return [
         t for t in tracks
         if t.get("enabled", True)
@@ -128,7 +129,7 @@ def _smart_cut_track_args(tracks: list) -> list[str]:
     return build_track_args(select_smart_cut_tracks(tracks))
 
 def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, timescale: str = None, tracks: list = None):
-    """Cắt đoạn video lossless copy chính xác chuẩn LosslessCut."""
+    """Cut a video segment with an accurate LosslessCut-style lossless copy."""
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
     
     cmd = [
@@ -154,7 +155,7 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
     subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 
 def encode_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, tracks: list = None):
-    """Re-encode đoạn ngắn sát keyframe, dùng hằng số chuẩn."""
+    """Re-encode the short part next to the keyframe, using the standard constants."""
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
     raw_bitrate = get_origin_bitrate(input_path)
     bitrate_str = raw_bitrate if raw_bitrate else FFMPEG_CONFIGS["VIDEO_BITRATE_DEFAULT"]

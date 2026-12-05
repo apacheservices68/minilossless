@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import QWidget, QHBoxLayout, QSlider, QLabel
 from PyQt6.QtCore import Qt
 
@@ -41,11 +42,11 @@ class PlayerControlsWidget(QWidget):
         player_controls_layout.addWidget(self.slider_volume)
 
     def reset_ui(self):
-        """Reset toàn bộ trạng thái thanh điều khiển player"""
-        # Reset nút Play/Pause
+        """Reset the whole state of the player control bar"""
+        # Reset the Play/Pause button
         self.btn_play_pause.setText("Play")
         
-        # Reset slider timeline và label thời gian
+        # Reset the timeline slider and the time label
         self.slider_timeline.blockSignals(True)
         self.slider_timeline.setRange(0, 0)
         self.slider_timeline.setValue(0)
@@ -53,8 +54,8 @@ class PlayerControlsWidget(QWidget):
         
         self.lbl_time.setText("00:00:00.000 / 00:00:00.000")
         
-        # Reset nút Mute & Volume
+        # Reset the Mute button and volume
         self.btn_mute.setChecked(False)
         
-        # Không chặn signal: tab cần nhận valueChanged để đưa audio output về cùng mức
+        # Signals are not blocked: the tab needs valueChanged to bring the audio output to the same level
         self.slider_volume.setValue(100)

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
@@ -57,13 +58,13 @@ def test_select_edit_then_click_blank_area(app):
     add_text(tab, "B")
     QApplication.processEvents()
 
-    # Chọn trong danh sách rồi sửa
+    # Select in the list, then edit
     editor.set_selected_row(0)
     assert editor.txt_overlay_text.text() == "A"
     editor.txt_overlay_text.setText("A2")
     assert tab.text_items[0].toPlainText() == "A2"
 
-    # Bấm vùng trống trên player thì bỏ chọn
+    # Clicking an empty area of the player clears the selection
     blank = view.mapFromScene(QPointF(1000, 600))
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=blank)
     assert tab.selected_item is None
@@ -71,7 +72,7 @@ def test_select_edit_then_click_blank_area(app):
     editor.txt_overlay_text.setText("C")
     assert [item.toPlainText() for item in tab.text_items] == ["A2", "B"]
 
-    # Bấm vào text trên player thì chọn lại để sửa
+    # Clicking a text on the player selects it again for editing
     center = view.mapFromScene(tab.text_items[1].sceneBoundingRect().center())
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=center)
     assert tab.selected_item is tab.text_items[1]

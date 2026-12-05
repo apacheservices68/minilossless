@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QGroupBox, QCheckBox, QDoubleSpinBox,
@@ -122,7 +123,7 @@ class MuteControlWidget(QWidget):
 
     def _on_mute_all_toggled(self, checked):
         if checked:
-            # Tắt tạm signal của smart_mute để không gây lặp/crash
+            # Temporarily block the smart_mute signal to avoid loops/crashes
             self.smart_mute_checkbox.blockSignals(True)
             self.smart_mute_checkbox.setChecked(False)
             self.smart_mute_checkbox.blockSignals(False)
@@ -130,14 +131,14 @@ class MuteControlWidget(QWidget):
 
     def _on_smart_mute_toggled(self, checked):
         if checked:
-            # Tắt tạm signal của mute_all để không gây lặp/crash
+            # Temporarily block the mute_all signal to avoid loops/crashes
             self.mute_all_checkbox.blockSignals(True)
             self.mute_all_checkbox.setChecked(False)
             self.mute_all_checkbox.blockSignals(False)
         self._update_ui_states()
 
     def _update_ui_states(self):
-        # KHÔNG DÙNG self.sender() Ở ĐÂY NỮA
+        # DO NOT USE self.sender() HERE ANYMORE
         is_mute_all = self.mute_all_checkbox.isChecked()
         is_smart_mute = self.smart_mute_checkbox.isChecked()
         is_beep_replace = self.beep_checkbox.isChecked()
@@ -185,7 +186,7 @@ class MuteControlWidget(QWidget):
         }
     
     def reset_ui(self):
-        # 092826 Chặn phát tín hiệu trong lúc reset để tránh crash PyQt event loop
+        # 092826 Block signals during reset to avoid crashing the PyQt event loop
         self.mute_all_checkbox.blockSignals(True)
         self.smart_mute_checkbox.blockSignals(True)
         self.beep_checkbox.blockSignals(True)
@@ -202,7 +203,7 @@ class MuteControlWidget(QWidget):
         self.beep_file_label.setText("No file selected.")
         self.beep_file_label.setToolTip("")
 
-        # 092826 Bật lại tín hiệu
+        # 092826 Re-enable signals
         self.mute_all_checkbox.blockSignals(False)
         self.smart_mute_checkbox.blockSignals(False)
         self.beep_checkbox.blockSignals(False)

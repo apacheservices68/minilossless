@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtMultimedia import QMediaPlayer

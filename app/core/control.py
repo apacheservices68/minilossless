@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
@@ -6,7 +7,7 @@ from PyQt6.QtWidgets import (
 
 from app.core.constants import KEYBOARD_SEEK, KEYBOARD_VOLUME
 
-# Các ô tự dùng phím Up/Down: đang focus vào đó thì không đổi âm lượng
+# Widgets that use Up/Down themselves: while one is focused, the volume is not changed
 UP_DOWN_WIDGETS = (QAbstractItemView, QAbstractSpinBox, QComboBox, QPlainTextEdit, QTextEdit)
 
 

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from bisect import bisect_left, bisect_right
 
 from PyQt6.QtCore import QRectF, Qt, pyqtSignal
@@ -9,14 +10,14 @@ from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_se
 
 
 class SegmentTimelineWidget(QWidget):
-    """Timeline kiểu LosslessCut: mỗi segment là một khối màu có đánh số.
+    """LosslessCut-style timeline: each segment is a numbered colored block.
 
-    Bấm hoặc kéo để seek. Bấm vào khối chưa chọn thì chọn nó và nhảy về đầu khối;
-    bấm tiếp trong khối đang chọn thì seek đúng chỗ bấm. Kéo mép khối để chỉnh
-    Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
+    Click or drag to seek. Clicking an unselected block selects it and jumps to its start;
+    clicking again inside the selected block seeks to that point. Drag block edges to adjust
+    Start/End. Mouse wheel zooms, Shift + wheel scrolls.
     """
     segment_clicked = pyqtSignal(int)
-    segment_resized = pyqtSignal(int, float, float)  # index, start, end (giây)
+    segment_resized = pyqtSignal(int, float, float)  # index, start, end (seconds)
     seek_requested = pyqtSignal(int)
 
     def __init__(self, parent=None):
@@ -28,18 +29,18 @@ class SegmentTimelineWidget(QWidget):
         self.segments = []
         self.keyframes = []
         self.selected_index = -1
-        # Mốc đang đánh dấu (giây hoặc None), chưa thành segment
+        # Marks being set (seconds or None), not yet a segment
         self.pending_start = None
         self.pending_end = None
-        # Đang giữ một mép khối: (index, "start"/"end", x lúc bấm, khối ban đầu)
+        # Holding a block edge: (index, "start"/"end", x at press, original block)
         self._drag = None
         self._dragged = False
-        self._block_press_x = None  # đang giữ chuột trên một khối, chưa rê đi
+        self._block_press_x = None  # mouse held on a block, not dragged yet
         self.setMouseTracking(True)
         self.setToolTip(SEGMENT_TIMELINE.TOOLTIP)
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        # Bấm vào timeline thì lấy focus khỏi bảng/ô nhập, phím Up/Down lại chỉnh âm lượng
+        # Clicking the timeline takes focus from tables/inputs, so Up/Down adjust the volume again
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
 
     def bind_player(self, player):
@@ -51,7 +52,7 @@ class SegmentTimelineWidget(QWidget):
             self.set_duration(player.duration())
             self.set_position(player.position())
 
-        # Đóng video: player về 0 nhưng không phát durationChanged
+        # Video closed: the player returns to 0 without emitting durationChanged
         player.sourceChanged.connect(sync)
 
     def set_duration(self, duration_ms):
@@ -62,13 +63,13 @@ class SegmentTimelineWidget(QWidget):
 
     def set_position(self, position_ms):
         self.position_ms = position_ms
-        # Vị trí phát chạy ra ngoài khung đang xem thì lật khung theo (sai số 1ms do làm tròn)
+        # When playback leaves the visible range, page the view along (1ms tolerance for rounding)
         if not self.view_start_ms - 1 <= position_ms <= self.view_start_ms + self.view_span_ms() + 1:
             self._set_view_start(position_ms - self.view_span_ms() * SEGMENT_TIMELINE.PAN_STEP)
         self.update()
 
     def set_segments(self, segments):
-        """segments: list dict {'start': giây, 'end': giây}."""
+        """segments: list of dicts {'start': seconds, 'end': seconds}."""
         self.segments = [(s["start"], s["end"]) for s in segments]
         self._drag = None
         self.selected_index = -1
@@ -79,7 +80,7 @@ class SegmentTimelineWidget(QWidget):
         self.update()
 
     def bind_mark_fields(self, start_edit, end_edit):
-        """Hiện trên timeline mốc đang nhập ở hai ô Start/End, trước khi thêm segment."""
+        """Show on the timeline the marks typed in the Start/End fields, before the segment is added."""
         def update(*_):
             marks = []
             for edit in (start_edit, end_edit):
@@ -92,12 +93,12 @@ class SegmentTimelineWidget(QWidget):
         end_edit.textChanged.connect(update)
 
     def set_keyframes(self, keyframes):
-        """keyframes: danh sách giây, đã sắp tăng dần."""
+        """keyframes: list of seconds, sorted ascending."""
         self.keyframes = list(keyframes)
         self.update()
 
     def visible_keyframes(self):
-        """Keyframe trong khung đang xem; rỗng nếu dày đến mức vạch dính vào nhau."""
+        """Keyframes within the visible range; empty if so dense that the marks would merge."""
         if self.duration_ms <= 0:
             return []
         first = bisect_left(self.keyframes, self.view_start_ms / 1000.0)
@@ -112,14 +113,14 @@ class SegmentTimelineWidget(QWidget):
         self.update()
 
     def pending_marks(self):
-        """(start, end) cần vẽ; None là không có mốc.
+        """(start, end) to draw; None means no mark.
 
-        End không lớn hơn start là giá trị cũ còn sót lại nên bỏ. Khoảng trùng với
-        segment đã có thì không vẽ lại.
+        An end not greater than start is a stale value, so it is dropped. A range identical to an
+        existing segment is not drawn again.
         """
         start, end = self.pending_start, self.pending_end
         if start == 0 and end == 0:
-            # Giá trị mặc định của hai ô khi chưa đánh dấu gì (tab Audio)
+            # Default value of both fields when nothing is marked (Audio tab)
             return None, None
         if start is not None and end is not None:
             if end <= start:
@@ -129,7 +130,7 @@ class SegmentTimelineWidget(QWidget):
         return start, end
 
     def view_span_ms(self):
-        """Độ dài đoạn video đang hiện trên timeline."""
+        """Length of the video range currently shown on the timeline."""
         return self.duration_ms / self.zoom
 
     def _set_view_start(self, start_ms):
@@ -137,7 +138,7 @@ class SegmentTimelineWidget(QWidget):
         self.update()
 
     def zoom_at(self, factor, x):
-        """Zoom thêm `factor` lần, giữ nguyên thời điểm đang nằm dưới toạ độ x."""
+        """Zoom by another `factor`, keeping the time under coordinate x fixed."""
         if self.duration_ms <= 0:
             return
         anchor_ms = self.x_to_ms(x)
@@ -162,7 +163,7 @@ class SegmentTimelineWidget(QWidget):
         return max(0.0, min(x / max(1, self.width()), 1.0))
 
     def ms_to_x(self, ms):
-        """Toạ độ của thời điểm ms; nằm ngoài [0, width] nếu ngoài khung đang xem."""
+        """Coordinate of time ms; outside [0, width] if outside the visible range."""
         if self.duration_ms <= 0:
             return 0.0
         ms = max(0.0, min(ms, self.duration_ms))
@@ -174,11 +175,11 @@ class SegmentTimelineWidget(QWidget):
     def segment_rect(self, index):
         start, end = self.segments[index]
         left = self.ms_to_x(start * 1000)
-        # Segment rất ngắn vẫn phải thấy được
+        # Very short segments must still be visible
         return QRectF(left, 0, max(2.0, self.ms_to_x(end * 1000) - left), self.height())
 
     def segment_at(self, x):
-        """Index của segment tại toạ độ x (khối vẽ sau nằm trên), -1 nếu là khoảng trống."""
+        """Index of the segment at coordinate x (later blocks are on top), -1 if it is a gap."""
         if self.duration_ms <= 0:
             return -1
         for index in reversed(range(len(self.segments))):
@@ -188,9 +189,9 @@ class SegmentTimelineWidget(QWidget):
         return -1
 
     def edge_at(self, x):
-        """(index, "start"/"end") của mép khối gần x, None nếu không có.
+        """(index, "start"/"end") of the block edge near x, None if there is none.
 
-        Segment đang chọn được ưu tiên khi hai mép sát nhau.
+        The selected segment takes priority when two edges are close together.
         """
         if self.duration_ms <= 0:
             return None
@@ -205,7 +206,7 @@ class SegmentTimelineWidget(QWidget):
         return min(found)[2:]
 
     def drag_edge_to(self, x):
-        """Dời mép đang giữ tới x; trả về vị trí mới của mép (ms)."""
+        """Move the held edge to x; return the new edge position (ms)."""
         index, edge, _, _ = self._drag
         start, end = self.segments[index]
         seconds = self.x_to_ms(x) / 1000.0
@@ -241,7 +242,7 @@ class SegmentTimelineWidget(QWidget):
                 self._dragged = True
                 self.seek_requested.emit(self.drag_edge_to(x))
         elif event.buttons() & Qt.MouseButton.LeftButton:
-            # Tay rung vài pixel khi bấm khối thì vẫn đứng ở đầu khối
+            # A few pixels of hand jitter while clicking a block still stays at the block start
             if self._block_press_x is not None:
                 if abs(x - self._block_press_x) < SEGMENT_TIMELINE.DRAG_THRESHOLD_PX:
                     return
@@ -267,7 +268,7 @@ class SegmentTimelineWidget(QWidget):
         index = self.segment_at(x)
         target_ms = self.x_to_ms(x)
         if index >= 0:
-            # Xét trước khi emit: tab sẽ chọn khối này ngay trong signal
+            # Check before emitting: the tab selects this block inside the signal
             if index != self.selected_index:
                 target_ms = int(round(self.segments[index][0] * 1000))
             self.segment_clicked.emit(index)
@@ -305,7 +306,7 @@ class SegmentTimelineWidget(QWidget):
             painter.setPen(QPen(QColor(SEGMENT_TIMELINE.CURSOR), 2))
             painter.drawRect(rect.adjusted(1, 1, -1, -1))
         painter.setPen(QColor(SEGMENT_TIMELINE.TEXT))
-        # Số thứ tự vẫn thấy được khi đầu khối đã cuộn ra ngoài
+        # The number stays visible when the block start is scrolled out of view
         painter.drawText(
             rect.intersected(QRectF(self.rect())).adjusted(3, 1, 0, 0),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, str(index + 1)
@@ -314,7 +315,7 @@ class SegmentTimelineWidget(QWidget):
     def _paint_pending(self, painter):
         start, end = self.pending_marks()
         color = QColor(SEGMENT_TIMELINE.PENDING)
-        # Chỉ có start: tô đến vị trí đang phát để thấy trước đoạn sẽ cắt
+        # Only a start mark: fill up to the playback position to preview the range to be cut
         fill_end = end
         if end is None and start is not None and self.position_ms > start * 1000:
             fill_end = self.position_ms / 1000.0

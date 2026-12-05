@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import traceback
 import subprocess
 import os
@@ -22,11 +23,11 @@ class AudioWorker(QThread):
         self.settings = settings
         self.audio_service = AudioService()
         self._is_running = True
-        self._is_cancelled = False  # <--- BỔ SUNG CỜ HỦY
-        self.process = None          # <--- LƯU TIẾN TRÌNH SUBPROCESS
+        self._is_cancelled = False  # <--- ADDED CANCEL FLAG
+        self.process = None          # <--- KEEP THE SUBPROCESS HANDLE
 
     def cancel(self):
-        """Hủy worker và kill ngay tiến trình FFmpeg đang chạy."""
+        """Cancel the worker and kill the running FFmpeg process immediately."""
         self._is_cancelled = True
         self._is_running = False
         if self.process and self.process.poll() is None:
@@ -165,7 +166,7 @@ class AudioWorker(QThread):
             command = [FFMPEG_PATH, "-y", "-i", self.video_file, FFMPEG_COMMANDS.VIDEO_CODEC, "copy", FFMPEG_COMMANDS.AUDIO_CODEC, "copy", self.output_path]
 
         try:
-            # Dùng Popen để theo dõi & hỗ trợ cancel
+            # Use Popen to monitor the process and support cancelling
             self.process = subprocess.Popen(
                 command,
                 stdout=subprocess.PIPE,

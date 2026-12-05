@@ -1,9 +1,10 @@
+# Author: Banh Vinh (@apacheservices68)
 import sys
 import faulthandler
 
 from app.core.platform_setup import setup_runtime
 
-# Phải chạy trước các import nặng: bản --windowed trên Windows không có stdout/stderr
+# Must run before the heavy imports: --windowed builds on Windows have no stdout/stderr
 setup_runtime()
 faulthandler.enable()
 

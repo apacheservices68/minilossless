@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QProgressBar, QLabel, QGroupBox
 )

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 
 import os
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QFileDialog
@@ -31,11 +32,11 @@ class AudioProcessingTab(QWidget):
         # Main layout
         main_layout = QHBoxLayout(self)
 
-        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        # The left column takes all the spare width so the player is as large as possible
         left_layout = QVBoxLayout()
         main_layout.addLayout(left_layout, 1)
 
-        # 1. Khởi tạo VideoSourceWidget
+        # 1. Create the VideoSourceWidget
         self.video_source_widget = VideoSourceWidget(self, compact=True, single_line=True)
         if hasattr(self.main_window, 'set_active_video'):
             self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
@@ -46,7 +47,7 @@ class AudioProcessingTab(QWidget):
         self.segment_timeline = SegmentTimelineWidget()
         self.left_widget.video_player.use_timeline(self.segment_timeline)
 
-        # Cột phải: segments | mute controls | log console
+        # Right column: segments | mute controls | log console
         right_column = QWidget()
         right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
         right_layout = QVBoxLayout(right_column)
@@ -59,7 +60,7 @@ class AudioProcessingTab(QWidget):
         self.mute_controls = MuteControlWidget()
         right_layout.addWidget(self.mute_controls)
 
-        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         right_layout.addLayout(self.log_slot, 1)
 
@@ -94,7 +95,7 @@ class AudioProcessingTab(QWidget):
         manager = self.segment_manager
         self.segment_timeline.segment_clicked.connect(manager.table_segments.selectRow)
         self.segment_timeline.segment_resized.connect(self.resize_segment)
-        # Chỉ khi user bấm vào bảng; thêm/nạp segment cũng chọn dòng nhưng không được tua
+        # Only when the user clicks the table; adding/loading segments also selects a row but must not seek
         manager.table_segments.cellClicked.connect(self.seek_to_segment)
         self.segment_timeline.bind_mark_fields(manager.txt_manual_start, manager.txt_manual_end)
         manager.segments_changed.connect(self.refresh_timeline)
@@ -111,7 +112,7 @@ class AudioProcessingTab(QWidget):
         self.segment_timeline.set_selected(self.segment_manager.selected_segment_index)
 
     def resize_segment(self, index, start, end):
-        """Áp dụng Start/End mới sau khi kéo mép khối trên timeline."""
+        """Apply the new Start/End after dragging a block edge on the timeline."""
         old = self.segment_manager.get_all_segments()[index]
         self.segment_manager.resize_segment(index, start, end)
         moved = start if abs(start - old["start"]) >= 0.001 else end
@@ -172,7 +173,7 @@ class AudioProcessingTab(QWidget):
 
     def on_export_finished(self, success, result_message):
         self.log_message.emit("Export finished.")
-        # Mở lại nút bấm
+        # Re-enable the button
         self.mute_controls.export_button.setEnabled(True)
         self.mute_controls.export_button.setText("🚀")
 

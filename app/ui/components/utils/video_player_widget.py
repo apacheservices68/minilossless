@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 # Add on 08282026
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QGraphicsView, QGraphicsScene
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -19,18 +20,18 @@ class VideoPlayerWidget(QWidget):
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
         
-        # Dùng QGraphicsScene & QGraphicsVideoItem để hỗ trợ Rotate/Flip preview
+        # Use QGraphicsScene & QGraphicsVideoItem to support rotate/flip preview
         self.scene = QGraphicsScene(self)
         self.view = QGraphicsView(self.scene)
         self.video_item = QGraphicsVideoItem()
-        # Item luôn được set đúng size hiển thị. Phải bỏ giữ tỷ lệ vì Qt tính tỷ lệ
-        # theo nativeSize chưa xoay, làm méo video có display matrix
+        # The item is always set to the exact display size. Aspect ratio keeping must be off because Qt computes
+        # it from the unrotated nativeSize, which distorts videos with a display matrix
         self.video_item.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
         self.scene.addItem(self.video_item)
         
         self.player.setVideoOutput(self.video_item)
-        # Cập nhật khung scene theo kích thước video (Add on 08282026)
-        # Dùng videoSize của sink vì đã tính rotation; nativeSize của item thì không
+        # Update the scene rect to the video size (Add on 08282026)
+        # Use the sink's videoSize because it accounts for rotation; the item's nativeSize does not
         self.video_item.videoSink().videoSizeChanged.connect(self._on_video_size_changed)
         self.init_ui()
         self.seek_controller = KeyboardSeekController(self.player, self)
@@ -39,14 +40,14 @@ class VideoPlayerWidget(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
-        # Ẩn thanh cuộn slider dọc/ngang của GraphicsView (Add on 08282026)
+        # Hide the vertical/horizontal scrollbars of the GraphicsView (Add on 08282026)
         self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         layout.addWidget(self.view)
         self.setLayout(layout)
-        # Fit theo kích thước thật của viewport: resizeEvent của widget cha chạy
-        # trước khi layout đổi kích thước view, nên video bị fit theo kích thước cũ
+        # Fit to the actual viewport size: the parent widget's resizeEvent runs
+        # before the layout resizes the view, so the video would be fitted to the old size
         self.view.viewport().installEventFilter(self)
 
 
@@ -108,6 +109,6 @@ class VideoPlayerWidget(QWidget):
         transform.translate(-center_x, -center_y)
         self.video_item.setTransform(transform)
         
-        # Cập nhật lại vùng hiển thị sau khi xoay/lật (Add on 08282026)
+        # Refresh the visible area after rotating/flipping (Add on 08282026)
         self.scene.setSceneRect(self.video_item.mapToScene(rect).boundingRect())
         self.fit_video_to_view()

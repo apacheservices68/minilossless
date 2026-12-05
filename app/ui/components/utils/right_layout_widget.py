@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import QLabel, QWidget, QVBoxLayout
 from .right_rotate_block_widget import RightRotateBlockWidget
 from .right_resize_block_widget import RightResizeBlockWidget
@@ -30,7 +31,7 @@ class RightLayoutWidget(QWidget):
         self.lbl_progress_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         main_layout.addWidget(self.lbl_progress_status)
 
-        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         main_layout.addLayout(self.log_slot, 1)
 

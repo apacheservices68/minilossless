@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import cv2
 import numpy as np
@@ -7,7 +8,7 @@ from mediapipe.tasks.python import vision
 from app.core.constants import FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE
 
 def _cpu_base_options(model_path: str):
-    """Nạp model từ bộ nhớ: MediaPipe trên Windows không mở được đường dẫn có dấu."""
+    """Load the model from memory: MediaPipe on Windows cannot open paths with non-ASCII characters."""
     with open(model_path, "rb") as model_file:
         model_data = model_file.read()
     return python.BaseOptions(

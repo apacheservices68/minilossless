@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QGroupBox, QGridLayout, QSpinBox, QCheckBox
 )
@@ -22,7 +23,7 @@ class RightResizeBlockWidget(QGroupBox):
         """
         layout = QGridLayout(self)
 
-        # Width và Height nằm cạnh nhau cho gọn
+        # Width and Height sit side by side to save space
         self.width_spinbox = QSpinBox()
         self.width_spinbox.setRange(0, 9999)
         layout.addWidget(icon_label("↔️", "Width", self.width_spinbox), 0, 0)

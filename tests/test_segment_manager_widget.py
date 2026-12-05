@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 
 

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 '''Manages configuration constants for the Audio Processing Tab.'''
 import os
 

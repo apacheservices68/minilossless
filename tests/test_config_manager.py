@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import json
 import pytest
@@ -36,11 +37,11 @@ class MockMainWindow:
         
         self.advance_tab.cb_face_blur_type = MagicMock()
         self.advance_tab.cb_face_blur_type.currentData.return_value = "Square"
-        self.advance_tab.cb_face_blur_type.findData.return_value = 0  # Trả về int thay vì MagicMock
+        self.advance_tab.cb_face_blur_type.findData.return_value = 0  # Return an int instead of a MagicMock
         
         self.advance_tab.cb_face_blur_style = MagicMock()
         self.advance_tab.cb_face_blur_style.currentData.return_value = "Gaussian"
-        self.advance_tab.cb_face_blur_style.findData.return_value = 0  # Trả về int thay vì MagicMock
+        self.advance_tab.cb_face_blur_style.findData.return_value = 0  # Return an int instead of a MagicMock
         
         self.advance_tab.spin_face_blur_strength = MagicMock()
         self.advance_tab.spin_face_blur_strength.value.return_value = 10

@@ -1,13 +1,14 @@
-"""Dựng ảnh overlay chữ cho export bằng chính hàm vẽ của preview (WYSIWYG)."""
+# Author: Banh Vinh (@apacheservices68)
+"""Render the text overlay image for export with the same drawing function as the preview (WYSIWYG)."""
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QImage, QPainter
 
 
 def render_text_overlay_image(text_items, video_item, width: int, height: int) -> QImage:
-    """Vẽ các DraggableTextItem lên ảnh trong suốt có kích thước bằng frame video.
+    """Draw the DraggableTextItems onto a transparent image the size of the video frame.
 
-    Dùng cùng font, đường chữ, viền và transform với preview nên vị trí khớp từng pixel.
-    Phải gọi trên UI thread (đọc trực tiếp các item của QGraphicsScene).
+    Uses the same font, text path, outline and transform as the preview, so positions match to the pixel.
+    Must be called on the UI thread (reads the QGraphicsScene items directly).
     """
     image = QImage(width, height, QImage.Format.Format_ARGB32_Premultiplied)
     image.fill(Qt.GlobalColor.transparent)
@@ -15,7 +16,7 @@ def render_text_overlay_image(text_items, video_item, width: int, height: int) -
     video_rect = video_item.boundingRect()
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    # Toạ độ video trong scene -> pixel của frame
+    # Video coordinates in the scene -> frame pixels
     painter.scale(width / max(1.0, video_rect.width()), height / max(1.0, video_rect.height()))
     painter.translate(-video_rect.topLeft())
 

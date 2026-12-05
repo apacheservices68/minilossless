@@ -1,4 +1,5 @@
-"""Tự kiểm tra bản đóng gói: `minilossless --smoke-test report.txt` (exit code 0 là đạt)."""
+# Author: Banh Vinh (@apacheservices68)
+"""Self-test of the packaged build: `minilossless --smoke-test report.txt` (exit code 0 means pass)."""
 import os
 import subprocess
 import tempfile
@@ -34,7 +35,7 @@ def _check_cut_and_probe():
         )
         ffmpeg_service.cut_video(source, output, "00:00:00", "00:00:02", 2.0)
         assert ffmpeg_service.get_video_fps(output) > 0
-        assert fps_service.get_fps(output) > 0  # gọi "ffprobe" trần
+        assert fps_service.get_fps(output) > 0  # bare "ffprobe" call
 
 
 def _check_models():
@@ -80,7 +81,7 @@ def run_smoke_test(report_path: str = None) -> int:
         except Exception:
             failed = True
             lines.append(f"FAIL {name}\n{traceback.format_exc()}")
-        # Ghi sau mỗi bước để còn dấu vết nếu tiến trình bị crash giữa chừng
+        # Write after every step so there is a trace if the process crashes midway
         if report_path:
             with open(report_path, "w", encoding="utf-8") as f:
                 f.write("\n".join(lines) + "\n")

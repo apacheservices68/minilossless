@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import cv2
 import numpy as np

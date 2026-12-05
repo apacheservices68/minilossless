@@ -1,6 +1,7 @@
+# Author: Banh Vinh (@apacheservices68)
 from app.core.constants import DEFAULT_FONT_PATH as _DEFAULT_FONT_PATH
 
-# Added on 08132026: [VI] Dinh nghia cac vi tri watermark cho FFMPEG / [EN] Define watermark positions for FFmpeg
+# Added on 08132026: Define watermark positions for FFmpeg
 # WATERMARK_POSITIONS = {
 #     "Top Left": "x=10:y=10",
 #     "Top Right": "x=W-w-10:y=10",

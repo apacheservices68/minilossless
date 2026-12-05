@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import pytest
 
 from app.core.helpers import get_display_size

@@ -1,4 +1,5 @@
-"""Phần dùng chung giữa các file test."""
+# Author: Banh Vinh (@apacheservices68)
+"""Helpers shared between test files."""
 import os
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ needs_ffmpeg = pytest.mark.skipif(
 
 
 def make_keyframe_video(path):
-    """Video 3 giây, 10 fps, keyframe mỗi giây."""
+    """3-second video, 10 fps, one keyframe per second."""
     subprocess.run(
         [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=128x72:rate=10:duration=3",
          "-pix_fmt", "yuv420p", "-c:v", "libx264", "-g", "10", "-sc_threshold", "0", str(path)],
@@ -26,7 +27,7 @@ def make_keyframe_video(path):
 
 
 def wait_until(condition, timeout=10):
-    """Chạy event loop của Qt đến khi condition() đúng."""
+    """Run the Qt event loop until condition() is true."""
     end = time.time() + timeout
     while not condition() and time.time() < end:
         QApplication.processEvents()

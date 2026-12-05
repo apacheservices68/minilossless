@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from fractions import Fraction
 import math
 
@@ -71,14 +72,14 @@ FFMPEG_CONFIGS = {
 }
 
 def build_track_args(tracks: list) -> list[str]:
-    """Tạo cờ -map và metadata cho các track đang bật (theo thứ tự stream output)."""
+    """Build the -map and metadata flags for the enabled tracks (in output stream order)."""
     map_args = []
     metadata_args = []
     enabled = [t for t in tracks if t.get("enabled", True)]
     for output_index, track in enumerate(enabled):
         map_args.extend([FFMPEG_COMMANDS.MAP, f"0:{track['index']}"])
         tags = track.get("tags", {})
-        # Key bị người dùng xoá phải gán rỗng, nếu không FFmpeg vẫn copy từ file nguồn
+        # A key removed by the user must be set to empty, otherwise FFmpeg still copies it from the source
         removed = {k: "" for k in track.get("original_tags", {}) if k not in tags}
         for key, value in {**tags, **removed}.items():
             metadata_args.extend([f"{FFMPEG_COMMANDS.METADATA}:s:{output_index}", f"{key}={value}"])
@@ -86,13 +87,13 @@ def build_track_args(tracks: list) -> list[str]:
 
 
 def get_stream_metadata_args(tracks: list) -> list[str]:
-    """Chỉ lấy phần metadata của build_track_args (dùng khi ghép file đã cắt)."""
+    """Return only the metadata part of build_track_args (used when merging cut files)."""
     args = build_track_args(tracks or [])
     return [a for flag, value in zip(args[::2], args[1::2]) if flag != FFMPEG_COMMANDS.MAP for a in (flag, value)]
 
 
 def _is_zero_time(time_str: str) -> bool:
-    """True với "0", "00:00:00", "00:00:00.000"..."""
+    """True for "0", "00:00:00", "00:00:00.000"..."""
     return not time_str.strip().strip("0:.")
 
 
@@ -105,7 +106,7 @@ def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_t
 
     cmd = [FFMPEG_PATH, FFMPEG_COMMANDS.OVERWRITE_OUTPUT, FFMPEG_COMMANDS.INPUT, input_path]
 
-    # "-ss 0" sau "-i" khi stream copy bỏ keyframe đầu (DTS âm do B-frame), mất cả GOP đầu
+    # "-ss 0" after "-i" with stream copy drops the first keyframe (negative DTS due to B-frames), losing the whole first GOP
     if not _is_zero_time(start_time):
         cmd.extend([FFMPEG_COMMANDS.SEEK, start_time])
     cmd.extend([FFMPEG_COMMANDS.TO, end_time])
@@ -149,7 +150,7 @@ def get_ffmpeg_merge_cmd(temp_list: str, output_path: str, tracks: list = None, 
         "-f", FFMPEG_FLAGS.CONCAT,
         FFMPEG_FLAGS.SAFE, "0",
         FFMPEG_COMMANDS.INPUT, temp_list,
-        # Mặc định FFmpeg chỉ lấy 1 audio; map rõ để giữ mọi track đã chọn
+        # By default FFmpeg picks only one audio stream; map explicitly to keep every selected track
         "-map", "0:v?",
         "-map", "0:s?",
         *(["-an"] if discard_audio else ["-map", "0:a?"]),
@@ -190,7 +191,7 @@ def get_ffmpeg_pipe_cmd(
     bitrate: str = None
 ) -> list[str]:
 
-    # 1. Khai báo danh sách các cờ CQ/CRF cần loại bỏ nếu có bitrate
+    # 1. Declare the CQ/CRF flags to remove when a bitrate is given
     remove_flags = set()
     if bitrate is not None:
         remove_flags = {
@@ -301,7 +302,7 @@ def get_ffmpeg_snapshot_cmd(input_path: str, output_path: str, time: str, qualit
     return cmd
 
 def get_ffmpeg_crop_cmd(is_gpu = True, bitrate: str = None, filter_str: str = None, timescale: str = None, fps: str = None) -> list[str]:
-    # 1. Khai báo danh sách các cờ CQ/CRF cần loại bỏ nếu có bitrate
+    # 1. Declare the CQ/CRF flags to remove when a bitrate is given
     remove_flags = set()
     if bitrate:
         remove_flags = {
@@ -316,7 +317,7 @@ def get_ffmpeg_crop_cmd(is_gpu = True, bitrate: str = None, filter_str: str = No
     
     fps_rounded = my_round(float(Fraction(fps)))
 
-    # Sửa lại thành:
+    # Changed to:
     filter = filter_str if filter_str is not None else "crop={w}:{h}:{x}:{y}"
     if fps != None:
         filter += f",fps={fps_rounded}"
@@ -356,11 +357,11 @@ def get_ffmpeg_crop_cmd(is_gpu = True, bitrate: str = None, filter_str: str = No
         "{output_path}"
     ]
 
-    # 4. Chọn template & Lọc bỏ cờ xung đột
+    # 4. Pick the template and filter out conflicting flags
     raw_cmd = FFMPEG_CROP_GPU_CMD if is_gpu else FFMPEG_CROP_CPU_CMD
     cmd = [item for item in raw_cmd if item not in remove_flags]
 
-    # 5. Chèn "-b:v <bitrate>" vào trước "{output_path}"
+    # 5. Insert "-b:v <bitrate>" before "{output_path}"
     if bitrate:
         out_idx = cmd.index("{output_path}") if "{output_path}" in cmd else len(cmd) - 1
         cmd.insert(out_idx, "-b:v")

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 
 from PyQt6.QtWidgets import (
@@ -37,7 +38,7 @@ class CropVideoTab(QWidget):
         self.bitrate = None
         self.init_ui()
         self.connect_signals()
-        # Gắn vào tab vì CropVideoPlayerWidget không được hiển thị (chỉ dùng view của nó)
+        # Attached to the tab because CropVideoPlayerWidget is not shown (only its view is used)
         self.seek_controller = KeyboardSeekController(self.video_player_widget.player, self)
         self.volume_controller = KeyboardVolumeController(
             self.video_player_widget.player, self, self.player_controls.slider_volume
@@ -46,7 +47,7 @@ class CropVideoTab(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
 
-        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        # The left column takes all the spare width so the player is as large as possible
         left_layout = QVBoxLayout()
         main_layout.addLayout(left_layout, 1)
 
@@ -69,7 +70,7 @@ class CropVideoTab(QWidget):
         self.player_controls = PlayerControlsWidget()
         left_layout.addWidget(self.player_controls)
 
-        # Cột phải: thông số crop | xuất file | log console
+        # Right column: crop parameters | export | log console
         self.right_layout = RightLayoutWidget()
         main_layout.addWidget(self.right_layout)
         self.log_slot = self.right_layout.log_slot
@@ -101,7 +102,7 @@ class CropVideoTab(QWidget):
             self.log_message.emit("Error: No valid video loaded to crop.")
             return
 
-        # 1. Lấy thông số crop từ các SpinBox
+        # 1. Get the crop parameters from the spin boxes
         x = self.right_layout.pos_x_spinbox.value()
         y = self.right_layout.pos_y_spinbox.value()
         w = self.right_layout.width_spinbox.value()
@@ -111,15 +112,15 @@ class CropVideoTab(QWidget):
             self.log_message.emit("Error: Crop width and height must be greater than 0.")
             return
 
-        # 2. Tạo đường dẫn file đầu ra (Thêm hậu tố _cropped)
+        # 2. Build the output path (add the _cropped suffix)
         folder, filename = os.path.split(self.current_video_path)
         name, ext = os.path.splitext(filename)
         output_path = os.path.join(folder, f"{name}_cropped{ext}")
 
-        # 3. Lấy thời lượng video (để tính %)
+        # 3. Get the video duration (for the percentage)
         duration_sec = self.video_player_widget.player.duration() / 1000.0
 
-        # 4. Khóa nút để tránh bấm dồn dập
+        # 4. Lock the button to prevent repeated clicks
         self.right_layout.process_button.setEnabled(False)
         self.right_layout.process_button.setText("⏳")
 
@@ -132,7 +133,7 @@ class CropVideoTab(QWidget):
                     self.crop_worker.wait()
             self.crop_worker = None
 
-        # 5. Khởi tạo và chạy Worker
+        # 5. Create and run the worker
         self.crop_worker = CropWorker(
             input_path=self.current_video_path,
             output_path=output_path,
@@ -140,7 +141,7 @@ class CropVideoTab(QWidget):
             duration_sec=duration_sec
         )
 
-        # Nối các tín hiệu từ Worker
+        # Connect the worker signals
         self.crop_worker.log_signal.connect(self.log_message.emit)
         self.crop_worker.progress.connect(self.on_crop_progress)
         self.crop_worker.finished_signal.connect(self.on_crop_finished)
@@ -148,11 +149,11 @@ class CropVideoTab(QWidget):
         self.crop_worker.start()
 
     def on_crop_progress(self, percent):
-        # Cập nhật phần trăm lên nút bấm hoặc Log
+        # Show the percentage on the button or in the log
         self.right_layout.process_button.setText(f"{percent}%")
 
     def on_crop_finished(self, success, result_message):
-        # Mở lại nút bấm
+        # Re-enable the button
         self.right_layout.process_button.setEnabled(True)
         self.right_layout.process_button.setText("✂️")
 
@@ -161,25 +162,25 @@ class CropVideoTab(QWidget):
         else:
             self.log_message.emit(f"ERROR: Crop process failed: {result_message}")
         
-        # Signal được phát từ trong run(): phải chờ thread thoát hẳn rồi mới bỏ tham chiếu
+        # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
         if self.crop_worker is not None:
             self.crop_worker.wait()
             self.crop_worker = None
 
     def reset_crop_to_default(self):
-        # Lấy độ phân giải video thực tế từ overlay_widget
+        # Get the actual video resolution from overlay_widget
         video_width = self.overlay_widget.video_width
         video_height = self.overlay_widget.video_height
 
         if video_width > 1 and video_height > 1:
-            # Tính toán lại khung Crop mặc định = 60% kích thước video ở chính giữa
+            # Recompute the default crop box = 60% of the video size, centered
             crop_w = int(video_width * 0.6)
             crop_h = int(video_height * 0.6)
             crop_x = int((video_width - crop_w) / 2)
             crop_y = int((video_height - crop_h) / 2)
             default_rect = QRect(crop_x, crop_y, crop_w, crop_h)
 
-            # Đặt lại vị trí overlay và đồng bộ 4 ô SpinBox nhập liệu
+            # Reposition the overlay and sync the 4 spin boxes
             self.overlay_widget.set_crop_rect(default_rect)
             self.update_spinboxes_from_rect(default_rect)
             self.log_message.emit("Crop rectangle reset to default.")
@@ -274,7 +275,7 @@ class CropVideoTab(QWidget):
 
                 # Set initial crop rectangle to the full video size
                 # self.overlay_widget.set_crop_rect(QRect(0, 0, video_width, video_height))
-                # Mặc định tạo khung crop bằng 60% kích thước video ở chính giữa
+                # By default create a centered crop box of 60% of the video size
                 crop_w = int(video_width * 0.6)
                 crop_h = int(video_height * 0.6)
                 crop_x = int((video_width - crop_w) / 2)

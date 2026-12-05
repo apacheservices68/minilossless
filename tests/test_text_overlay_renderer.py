@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import pytest
 from PyQt6.QtCore import QRectF, QSizeF
 from PyQt6.QtGui import QImage, QPainter
@@ -27,7 +28,7 @@ def test_export_overlay_matches_preview(app, angle, opacity):
     video_item.setSize(QSizeF(WIDTH, HEIGHT))
     item = DraggableTextItem(text="Text 3 gy", font_size=48, angle=angle, opacity=opacity)
     item.setPos(120, 200)
-    scene.addItem(item)  # video_item để ngoài scene: preview chỉ có chữ
+    scene.addItem(item)  # video_item is left out of the scene: the preview only has text
 
     preview = QImage(WIDTH, HEIGHT, QImage.Format.Format_ARGB32_Premultiplied)
     preview.fill(0)

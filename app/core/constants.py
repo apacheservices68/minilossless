@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 
 # Base directory of the project
@@ -21,12 +22,12 @@ DEFAULT_ROTATION = 0
 DEFAULT_FACE_BLUR_STRENGTH = 15
 DEFAULT_BG_BLUR_STRENGTH = 101
 
-# Layout dùng chung giữa các tab
+# Layout shared between tabs
 class UI_LAYOUT:
     RIGHT_COLUMN_WIDTH = 440
-    BUTTON_SIZE = (64, 32)  # mọi nút icon trong app cùng một cỡ
+    BUTTON_SIZE = (64, 32)  # every icon button in the app has the same size
 
-# Timeline hiển thị segment
+# Timeline showing the segments
 class SEGMENT_TIMELINE:
     HEIGHT = 36
     BACKGROUND = "#1b1b1b"
@@ -34,16 +35,16 @@ class SEGMENT_TIMELINE:
     CURSOR = "#ffffff"
     PENDING = "#4fc3f7"
     PENDING_ALPHA = 70
-    EDGE_GRIP_PX = 5        # vùng bắt được mép khối
-    DRAG_THRESHOLD_PX = 2   # rê ít hơn thì coi là bấm
+    EDGE_GRIP_PX = 5        # area where a block edge can be grabbed
+    DRAG_THRESHOLD_PX = 2   # dragging less than this counts as a click
     MIN_SEGMENT_SEC = 0.1
-    ZOOM_STEP = 1.25        # mỗi nấc lăn chuột
-    MIN_VIEW_MS = 1000      # zoom tối đa: cả chiều ngang là 1 giây
-    PAN_STEP = 0.1          # mỗi nấc cuộn, theo phần của khung đang xem
-    OVERVIEW_HEIGHT = 4     # thanh nhỏ báo đang xem đoạn nào khi zoom
+    ZOOM_STEP = 1.25        # per mouse wheel notch
+    MIN_VIEW_MS = 1000      # maximum zoom: the full width is 1 second
+    PAN_STEP = 0.1          # per scroll notch, as a fraction of the visible range
+    OVERVIEW_HEIGHT = 4     # small bar showing which part is visible when zoomed
     KEYFRAME = "#ffd54f"
     KEYFRAME_HEIGHT = 8
-    KEYFRAME_MIN_SPACING_PX = 4  # dày hơn thì ẩn, zoom vào mới hiện
+    KEYFRAME_MIN_SPACING_PX = 4  # hidden when denser than this, zoom in to see them
     TOOLTIP = "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
     TEXT = "#ffffff"
     COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
@@ -140,7 +141,7 @@ class FFMPEG_FLAGS:
     FASTSTART = "+faststart"
     INFER_NO_SUBS = "infer_no_subs"
     
-    # Flags cho SmartCut đồng bộ Timestamp/Stream
+    # SmartCut flags for timestamp/stream synchronization
     START_TIME = "-ss"
     DURATION = "-t"
     VIDEO_TIMESCALE = "-video_track_timescale"

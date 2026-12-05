@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QTableWidget, QLineEdit, 
     QLabel, QAbstractItemView, QTableWidgetItem, QHeaderView
@@ -8,7 +9,7 @@ from app.ui.components.icon_button import IconButton, action_row
 
 class SegmentManagerWidget(QWidget):
     state_changed = pyqtSignal()
-    segments_changed = pyqtSignal()  # nội dung bảng đổi, kể cả khi reset (không cần lưu)
+    segments_changed = pyqtSignal()  # the table content changed, including on reset (nothing to save)
 
     def __init__(self, main_window=None, parent=None):
         super().__init__(parent)
@@ -26,7 +27,7 @@ class SegmentManagerWidget(QWidget):
         self.table_segments.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_segments.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table_segments.itemSelectionChanged.connect(self.on_segment_selected)
-        # Số thứ tự đã có ở cột Index; các cột còn lại chia đều để vừa cột hẹp
+        # The number is already in the Index column; the other columns share the width to fit the narrow column
         self.table_segments.verticalHeader().setVisible(False)
         header = self.table_segments.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -168,7 +169,7 @@ class SegmentManagerWidget(QWidget):
         self.state_changed.emit()
 
     def resize_segment(self, index, start, end):
-        """Đặt Start/End mới (giây) cho một dòng rồi chọn dòng đó."""
+        """Set a new Start/End (seconds) for a row, then select that row."""
         if not 0 <= index < self.table_segments.rowCount():
             return
         start_ms, end_ms = int(round(start * 1000)), int(round(end * 1000))
@@ -176,7 +177,7 @@ class SegmentManagerWidget(QWidget):
         for column, text in enumerate(texts, start=1):
             self.table_segments.item(index, column).setText(text)
         self.table_segments.selectRow(index)
-        # Dòng đã chọn sẵn thì không có signal chọn: cập nhật ô nhập tại đây
+        # An already selected row emits no selection signal: update the input fields here
         self.txt_manual_start.setText(texts[0])
         self.txt_manual_end.setText(texts[1])
         self.segments_changed.emit()

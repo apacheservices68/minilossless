@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import cv2
 import numpy as np
 import os
@@ -47,7 +48,7 @@ def apply_replace_image(roi: np.ndarray, image_path: str) -> np.ndarray:
     if not image_path or not os.path.exists(image_path):
         return roi
         
-    # cv2.imread không mở được đường dẫn có dấu trên Windows
+    # cv2.imread cannot open paths with non-ASCII characters on Windows
     replacement_img = cv2.imdecode(np.fromfile(image_path, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
     if replacement_img is None:
         return roi

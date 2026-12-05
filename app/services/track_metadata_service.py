@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 
 """Module for handling video/audio tracks and metadata."""
 

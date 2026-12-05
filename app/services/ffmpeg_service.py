@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import math
 import os
 import json
@@ -27,7 +28,7 @@ from app.ai.pipeline import AIPipeline
 
 
 def _make_temp_png() -> str:
-    """Tạo file PNG tạm riêng cho mỗi task, để nhiều app chạy song song không ghi đè nhau."""
+    """Create a separate temporary PNG per task so that parallel app instances do not overwrite each other."""
     fd, path = tempfile.mkstemp(prefix="lossless_wm_", suffix=".png")
     os.close(fd)
     return path
@@ -155,7 +156,7 @@ def merge_videos_v2(video_paths: list[str], output_path: str, tracks: list = Non
                 safe_path = path.replace("'", "'\\''")
                 f.write(f"file '{safe_path}'\n")
         
-        # Gọi cmd v2 từ ffmpeg_config
+        # Call the v2 command from ffmpeg_config
         from app.core.ffmpeg_config import get_ffmpeg_merge_cmd_v2
         cmd = get_ffmpeg_merge_cmd_v2(temp_list, output_path, tracks)
         subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
@@ -241,12 +242,12 @@ def watermark_video(input_path: str, output_path: str, text: str, position: str)
                 print(f"Failed to remove temporary watermark file: {e}")
 
 def save_overlay_png(overlay_image, width: int, height: int, output_path: str) -> None:
-    """Lưu QImage overlay chữ ra PNG đúng kích thước frame; None thì ra ảnh trong suốt."""
+    """Save the text overlay QImage to a PNG matching the frame size; None produces a transparent image."""
     if overlay_image is None:
         Image.new("RGBA", (width, height), (0, 0, 0, 0)).save(output_path, "PNG")
         return
     if (overlay_image.width(), overlay_image.height()) != (width, height):
-        # Frame lẻ pixel được resize về chẵn, overlay phải co theo
+        # Frames with odd dimensions are resized to even ones, so the overlay must be resized too
         overlay_image = overlay_image.scaled(
             width, height, transformMode=Qt.TransformationMode.SmoothTransformation
         )
@@ -321,7 +322,7 @@ def process_video_ai(
     fps_rounded = my_round(fps)
         
     process = None
-    # 1. Tạo file log tạm chuẩn Cross-Platform (Windows & Linux)
+    # 1. Create a cross-platform temporary log file (Windows & Linux)
     temp_log_file = tempfile.NamedTemporaryFile(mode="w+", delete=False, encoding="utf-8", suffix=".log")
     log_path = temp_log_file.name
 
@@ -329,7 +330,7 @@ def process_video_ai(
     pipe_error_msg = None
     
     try:
-        # Luôn tạo overlay (trong suốt nếu không có text) vì lệnh FFmpeg luôn cần input này
+        # Always create an overlay (transparent if there is no text) because the FFmpeg command always needs this input
         save_overlay_png(overlay_image, width, height, temp_watermark_path)
 
         bitrate_origin = get_origin_bitrate(input_video_path)
@@ -345,7 +346,7 @@ def process_video_ai(
             bitrate=bitrate_origin
         )
         
-        # 2. stdout=None để giữ luồng video nguyên bản, stderr ghi ra file tạm
+        # 2. stdout=None keeps the video stream untouched, stderr goes to the temporary file
         process = subprocess.Popen(
             ffmpeg_cmd,
             stdin=subprocess.PIPE,
@@ -391,7 +392,7 @@ def process_video_ai(
             pct = int((frame_idx / total_frames) * 100)
             emit_progress(pct, f"Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)")
 
-        # 3. Đóng stdin để FFmpeg bắt đầu kết thúc đóng gói file MP4
+        # 3. Close stdin so FFmpeg starts finalizing the MP4 file
         if process and process.stdin:
             try:
                 process.stdin.close()
@@ -399,14 +400,14 @@ def process_video_ai(
                 pass
             process.stdin = None
 
-        # 4. Đóng file log tạm để xả toàn bộ dữ liệu log xuống đĩa
+        # 4. Close the temporary log file to flush all log data to disk
         if temp_log_file and not temp_log_file.closed:
             temp_log_file.close()
 
-        # 5. Kiểm tra trạng thái thoát của FFmpeg
+        # 5. Check the FFmpeg exit status
         return_code = process.wait() if process else 0
 
-        # PHÂN LUỒNG PHÁT TÍN HIỆU FINISHED (Không Raise Exception)
+        # ROUTE THE FINISHED SIGNAL (without raising an exception)
         if is_cancelled:
             if signals:
                 signals.finished.emit(False, "Process was cancelled by user.")
@@ -414,7 +415,7 @@ def process_video_ai(
             if signals:
                 signals.finished.emit(False, pipe_error_msg)
         elif return_code != 0:
-            # Đọc vài dòng log cuối cùng từ file tạm để tìm nguyên nhân chính xác
+            # Read the last few log lines from the temporary file to find the exact cause
             err_details = ""
             if os.path.exists(log_path):
                 with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
@@ -426,13 +427,13 @@ def process_video_ai(
             if signals:
                 signals.finished.emit(False, f"FFmpeg Render Error (Exit Code {return_code}):\n{short_err}")
         else:
-            # THÀNH CÔNG RỰC RỠ: Phát tín hiệu True duy nhất ở đây!
+            # SUCCESS: emit True only here
             emit_progress(100, "Done!")
             if signals:
                 signals.finished.emit(True, "Processing completed successfully!")
 
     except Exception as e:
-        # Bắt các lỗi Python ngoại lệ khác (nếu có) và đẩy trực tiếp qua signals
+        # Catch any other Python exceptions and report them through the signals
         err_msg = str(e)
         print(f"[AI Process Exception]: {err_msg}")
         if signals:
@@ -455,7 +456,7 @@ def process_video_ai(
                 except Exception:
                     pass
 
-        # Giải phóng bộ nhớ C++ của MediaPipe bắt buộc
+        # Releasing the MediaPipe C++ memory is mandatory
         if detector is not None:
             try:
                 detector.close()
@@ -478,10 +479,10 @@ def process_video_ai(
             except OSError:
                 pass
 
-        # Thu gom rác Python ngay lập tức
+        # Run Python garbage collection immediately
         import gc
         gc.collect()
-        # 6. KHỐI DỌN DẸP TÀI NGUYÊN THẦN THÁNH (Sạch sẽ, không `pass` vô tội vạ)
+        # 6. RESOURCE CLEANUP BLOCK (clean, no careless `pass`)
         # if cap and cap.isOpened():
         #     cap.release()
 

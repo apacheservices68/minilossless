@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from datetime import datetime
 import os
 import cv2
@@ -26,7 +27,7 @@ class AdvanceWatermarkTab(QWidget):
     def init_ui(self):
         main_layout = QHBoxLayout(self)
 
-        # Cột trái nhận toàn bộ chiều ngang dư để player to nhất có thể
+        # The left column takes all the spare width so the player is as large as possible
         left_layout = QVBoxLayout()
         main_layout.addLayout(left_layout, 1)
 
@@ -53,7 +54,7 @@ class AdvanceWatermarkTab(QWidget):
         self.export_widget = ExportPipelineWidget(self)
         right_layout.addWidget(self.export_widget)
 
-        # Chỗ đặt Global Log Console (MainWindow chuyển vào khi tab này đang mở)
+        # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         right_layout.addLayout(self.log_slot, 1)
 
@@ -123,7 +124,7 @@ class AdvanceWatermarkTab(QWidget):
         self.selected_item = None
 
     def add_new_text_overlay(self):
-        # Lấy đúng nội dung và thuộc tính đang nhập; để trống thì mới đặt tên tự động
+        # Use the content and properties currently entered; assign an automatic name only if left empty
         props = self.text_editor_widget.get_properties()
         if not props["text"].strip():
             props["text"] = f"Text {len(self.text_items) + 1}"
@@ -137,13 +138,13 @@ class AdvanceWatermarkTab(QWidget):
         self.text_items.append(item)
         
         self.text_editor_widget.add_overlay_item(text_val)
-        # Không chọn text vừa thêm: gõ tiếp là soạn text mới, không đè lên text cũ
+        # Do not select the new text: further typing composes a new text instead of overwriting the old one
         self.clear_text_selection()
         self.log_message.emit(f"Added text overlay: \'{text_val}\'")
         self.trigger_auto_save()
 
     def delete_selected_text(self):
-        # Ưu tiên lấy item từ dòng đang chọn ở list_widget
+        # Prefer the item of the row selected in list_widget
         current_row = -1
         if hasattr(self.text_editor_widget, "list_widget"):
             current_row = self.text_editor_widget.list_widget.currentRow()
@@ -160,11 +161,11 @@ class AdvanceWatermarkTab(QWidget):
 
         idx = self.text_items.index(target_item)
         
-        # Xóa khỏi danh sách & UI list
+        # Remove from the list and the UI list
         self.text_items.pop(idx)
         self.text_editor_widget.take_item(idx)
 
-        # Xóa khỏi QGraphicsScene
+        # Remove from the QGraphicsScene
         try:
             self.video_player_widget.scene.removeItem(target_item)
         except Exception:
@@ -195,12 +196,12 @@ class AdvanceWatermarkTab(QWidget):
 
             if item in self.text_items:
                 idx = self.text_items.index(item)
-                # Chặn bẫy loop signal khi đồng bộ lại dòng chọn
+                # Guard against a signal loop when re-syncing the selected row
                 self.text_editor_widget.blockSignals(True)
                 self.text_editor_widget.set_selected_row(idx)
                 self.text_editor_widget.blockSignals(False)
         elif self.selected_item:
-            # Bấm vào vùng trống trên player
+            # Click on an empty area of the player
             self.clear_text_selection()
 
     def on_list_selection_changed(self, row):
@@ -208,7 +209,7 @@ class AdvanceWatermarkTab(QWidget):
             item = self.text_items[row]
             self.selected_item = item
 
-            # Chặn signal của Scene để tránh trigger ngược làm đè selected_item
+            # Block the scene signals so a reverse trigger does not overwrite selected_item
             self.video_player_widget.scene.blockSignals(True)
             self.video_player_widget.scene.clearSelection()
             item.setSelected(True)
@@ -296,17 +297,17 @@ class AdvanceWatermarkTab(QWidget):
     def get_state(self):
         text_states = []
         for item in self.text_items:
-            # Lấy vị trí thực tế của item trên QGraphicsScene
+            # Get the actual position of the item on the QGraphicsScene
             # pos = item.scenePos()
-            pos = item.pos() # Sử dụng .pos() để lấy vị trí tương đối trong QGraphicsScene
+            pos = item.pos() # Use .pos() to get the relative position within the QGraphicsScene
             
             text_states.append({
                 'text': item.toPlainText(),
                 'font_size': item.font_size,
                 'angle': item.angle,
                 'opacity': item.opacity_val,
-                'pos_x': float(pos.x()),  # Gọi hàm .x() từ QPointF
-                'pos_y': float(pos.y()),  # Gọi hàm .y() từ QPointF
+                'pos_x': float(pos.x()),  # Call .x() of the QPointF
+                'pos_y': float(pos.y()),  # Call .y() of the QPointF
             })
         
         state = {
@@ -317,16 +318,16 @@ class AdvanceWatermarkTab(QWidget):
         return state
 
     def set_state(self, state):
-        # 1. Kiểm tra an toàn dữ liệu đầu vào
+        # 1. Validate the input data
         if not state or not isinstance(state, dict):
             return
 
-        # 2. Khôi phục Video Path bằng đúng tên hàm trong file (set_video_path_only)
+        # 2. Restore the video path using the method in this file (set_video_path_only)
         video_path = state.get("video_path")
         if video_path and os.path.exists(video_path):
             self.set_video_path_only(video_path)
 
-        # 3. Xóa các text item cũ đang hiển thị trên QGraphicsScene
+        # 3. Remove the old text items shown on the QGraphicsScene
         for item in self.text_items:
             try:
                 self.video_player_widget.scene.removeItem(item)
@@ -335,7 +336,7 @@ class AdvanceWatermarkTab(QWidget):
         self.text_items.clear()
         self.text_editor_widget.clear_overlays()
 
-        # 4. Nạp danh sách Text Overlays từ state
+        # 4. Load the text overlay list from the state
         text_states = state.get("texts", [])
         for t_state in text_states:
             if not isinstance(t_state, dict):
@@ -356,28 +357,28 @@ class AdvanceWatermarkTab(QWidget):
             self.text_items.append(item)
             self.text_editor_widget.add_overlay_item(t_state.get("text", "Text"))
 
-        # 5. Chuyển cấu hình AI Filters (CUDA, Face Blur, BG Blur) xuống AIFiltersWidget
+        # 5. Pass the AI filter settings (CUDA, face blur, BG blur) to AIFiltersWidget
         if state.get("ai_filters"):
             self.ai_filters_widget.set_state(state["ai_filters"])
 
     # Add on 08172026 @apacheservice68 | editor encapsulating all reset actions
     def reset_tab(self):
-        # # 1. Hủy worker nếu AI đang chạy ngầm
+        # 1. Cancel the worker if AI is running in the background
         # if hasattr(self, 'worker') and self.worker and self.worker.isRunning():
-        #     self.worker.cancel()  # <--- Đổi terminate() thành cancel()
+        #     self.worker.cancel()  # <--- Changed terminate() to cancel()
         #     self.worker.quit()
         #     self.worker.wait(2000) 
         #     self.worker = None
-        # 1. Hủy worker an toàn nếu AI đang chạy ngầm
+        # 1. Safely cancel the worker if AI is running in the background
         if hasattr(self, 'worker') and self.worker is not None:
             if self.worker.isRunning():
                 self.worker.cancel()
                 self.worker.quit()
-                # Chờ tối đa 3 giây cho thread C++ kết thúc hẳn
+                # Wait up to 3 seconds for the C++ thread to finish completely
                 if not self.worker.wait(3000): 
                     self.worker.terminate()
                     self.worker.wait()
-            # Đảm bảo disconnect signals để tránh gọi callback trên object đã bị huỷ
+            # Disconnect signals to avoid callbacks on a destroyed object
             try:
                 self.worker.progress.disconnect()
                 self.worker.finished.disconnect()
@@ -385,18 +386,18 @@ class AdvanceWatermarkTab(QWidget):
                 pass
             self.worker = None
 
-        # 2. Reset các biến dữ liệu
+        # 2. Reset the data variables
         self.selected_video_path = ""
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path("")
         self.text_items.clear()
         self.selected_item = None
         
-        # 3. Gọi hàm reset của từng widget con
+        # 3. Call the reset method of each child widget
         self.video_player_widget.reset_video()
         self.text_editor_widget.reset_ui()
         self.ai_filters_widget.reset_ui()
 
-        self.export_widget.reset()  # Reset luôn thanh tiến trình & nút Export
+        self.export_widget.reset()  # Also reset the progress bar and the Export button
 
         self.log_message.emit("Advance Watermark Tab workspace reset.")

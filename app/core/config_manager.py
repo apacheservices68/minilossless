@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import json
 from PyQt6.QtCore import QUrl, QSizeF, Qt
@@ -61,7 +62,7 @@ def reset_workspace(main_window):
 def save_project_state(main_window):
     """
     Save the current project state of the MainWindow to a JSON file.
-    Giữ NGUYÊN 100% cấu trúc JSON 6 key gốc.
+    Keeps the original 6-key JSON structure exactly as it is.
     """
     video_path = main_window.selected_video_path
     if not video_path:
@@ -81,11 +82,11 @@ def save_project_state(main_window):
         "cuts": cuts
     }
     
-    # 2. Lấy dữ liệu an toàn từ advance_tab (KHÔNG gọi trực tiếp widget UI)
+    # 2. Safely get the data from advance_tab (do NOT access UI widgets directly)
     adv_state = main_window.advance_tab.get_state()
     ai_filters = adv_state.get("ai_filters", {})
     
-    # 3. Ghép thành đúng cấu trúc 6 key gốc
+    # 3. Assemble the original 6-key structure
     data = {
         "video_path": video_path,
         "hardware_acceleration": ai_filters.get("cuda", False),
@@ -119,7 +120,7 @@ def save_project_state(main_window):
 
 def load_project_state(main_window, video_path):
     """
-    Load project state từ file JSON 6 key gốc vào giao diện an toàn.
+    Safely load the project state from the original 6-key JSON file into the UI.
     """
     if not video_path:
         return
@@ -153,7 +154,7 @@ def load_project_state(main_window, video_path):
                 main_window.basic_tab.segments.append({"start": start_sec, "end": end_sec})
         main_window.basic_tab.update_segments_table_without_save()
         
-    # 2. Convert từ 6 key gốc sang dict adapter để nạp vào advance_tab qua set_state
+    # 2. Convert the original 6 keys into an adapter dict to load into advance_tab via set_state
     watermarks = data.get("watermarks", {})
     face_blur = data.get("face_blur", {})
     bg_blur = data.get("bg_blur", {})
@@ -174,7 +175,7 @@ def load_project_state(main_window, video_path):
         }
     }
     
-    # 3. Khôi phục toàn bộ UI advance_tab bằng 1 hàm duy nhất
+    # 3. Restore the whole advance_tab UI with a single function
     main_window.advance_tab.set_state(adv_adapter_state)
 
     # 4. Restore AudioProcessingTab

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from app.core.ffmpeg_config import build_track_args, get_ffmpeg_cut_cmd, get_ffmpeg_merge_cmd
 from app.core.keyframes_helper import select_smart_cut_tracks
 

@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from decimal import ROUND_HALF_UP, Decimal
 import json
 import re
@@ -6,10 +7,10 @@ import subprocess
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
 
 def my_round(val: float) -> int:
-    """Làm tròn (Half Up):
+    """Round half up:
 
-    - < 0.5  -> làm tròn XUỐNG (VD: 31.001 -> 31, 30.2 -> 30)
-    - >= 0.5 -> làm tròn LÊN (VD: 31.501 -> 32, 30.51 -> 31)
+    - < 0.5  -> round DOWN (e.g. 31.001 -> 31, 30.2 -> 30)
+    - >= 0.5 -> round UP (e.g. 31.501 -> 32, 30.51 -> 31)
     """
     return int(
         Decimal(str(val)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
@@ -17,7 +18,7 @@ def my_round(val: float) -> int:
 
 def parse_ffmpeg_progress(line: str, duration_sec: float) -> int | None:
     """
-    Parse log FFmpeg và trả về % tiến độ (0 - 100).
+    Parse the FFmpeg log and return the progress percentage (0 - 100).
     """
     if duration_sec <= 0:
         return None
@@ -53,9 +54,9 @@ def export_video_with_progress(cmd, duration_sec, progress_callback=None):
     return process.returncode == 0
 
 def check_cuda_support() -> bool:
-    """Encode thử 1 frame bằng NVENC.
+    """Try encoding one frame with NVENC.
 
-    Bản FFmpeg đi kèm luôn liệt kê h264_nvenc, kể cả máy không có GPU Nvidia.
+    The bundled FFmpeg always lists h264_nvenc, even on machines without an Nvidia GPU.
     """
     cmd = [
         get_ffmpeg_path(), "-hide_banner", "-loglevel", "error",
@@ -76,8 +77,8 @@ def check_cuda_support() -> bool:
 
 def calculate_cropped_bitrate(orig_w: int, orig_h: int, crop_w: int, crop_h: int, orig_bitrate_bps: int) -> str:
     """
-    Tính bitrate mới dựa trên tỉ lệ diện tích crop.
-    Trả về chuỗi dạng "4166k" dùng cho cờ -b:v của FFmpeg.
+    Compute a new bitrate based on the crop area ratio.
+    Returns a string like "4166k" for FFmpeg's -b:v flag.
     """
     if orig_w <= 0 or orig_h <= 0 or orig_bitrate_bps <= 0:
         return None
@@ -85,13 +86,13 @@ def calculate_cropped_bitrate(orig_w: int, orig_h: int, crop_w: int, crop_h: int
     orig_area = orig_w * orig_h
     crop_area = crop_w * crop_h
 
-    # Tỉ lệ diện tích giữ lại
+    # Fraction of the area that is kept
     ratio = crop_area / float(orig_area)
     
-    # Tính bitrate mới (bps -> kbps)
+    # Compute the new bitrate (bps -> kbps)
     new_bitrate_kbps = int((orig_bitrate_bps * ratio) / 1000)
     
-    # Đảm bảo bitrate không bị tụt quá thấp gây mờ hình (tối thiểu 800k)
+    # Keep the bitrate from dropping so low that the picture blurs (minimum 800k)
     new_bitrate_kbps = max(new_bitrate_kbps, 800)
 
     return f"{new_bitrate_kbps}k"
@@ -101,12 +102,12 @@ def get_video_codec(input_path):
     if not info or "streams" not in info:
         return "unknown"
 
-    # Lấy stream video đầu tiên
+    # Get the first video stream
     video_stream = next((s for s in info["streams"] if s.get("codec_type") == "video"), None)
     if not video_stream:
         return "unknown"
 
-    # Lấy tên codec (ví dụ: "h264", "hevc", "mpeg4")
+    # Get the codec name (e.g. "h264", "hevc", "mpeg4")
     return video_stream.get("codec_name", "unknown")
 
 
@@ -126,23 +127,23 @@ def get_origin_tbn_fps(input_path):
     if not info or "streams" not in info:
         return ["60/1", "0"]
 
-    # Lấy video stream đầu tiên
+    # Get the first video stream
     video_stream = next((s for s in info["streams"] if s.get("codec_type") == "video"), None)
     if not video_stream:
         return ["60/1", "0"]
 
-    # 1. Giữ nguyên chuỗi phân số gốc của FPS (ví dụ: "60000/1001" hoặc "60/1")
-    # Ưu tiên avg_frame_rate để lấy đúng tốc độ khung hình trung bình thực tế
+    # 1. Keep the original FPS fraction string (e.g. "60000/1001" or "60/1")
+    # Prefer avg_frame_rate to get the actual average frame rate
     fps_str = video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate", "60/1")
 
-    # 2. Lấy TBN num (Tách mẫu số từ "1/60000" thành string "60000")
+    # 2. Get the TBN number (extract the denominator of "1/60000" as the string "60000")
     tbn_str = video_stream.get("time_base", "1/0")
     tbn_num = tbn_str.split("/")[-1].replace("k", "000") if "/" in tbn_str else "0"
 
     return [fps_str, tbn_num]
 
 def get_media_info(file_path):
-    """Lấy thông tin video resolution dùng ffprobe trực tiếp"""
+    """Get the video resolution by calling ffprobe directly"""
     cmd = [
         get_ffprobe_path(),
         "-v", "quiet",
@@ -158,15 +159,15 @@ def get_media_info(file_path):
         return {"streams": []}
 
 def get_display_size(video_stream: dict) -> tuple[int, int]:
-    """Kích thước video như khi hiển thị, đã áp dụng rotation (display matrix).
+    """Video size as displayed, with rotation (display matrix) applied.
 
-    ffprobe trả width/height thô; player và FFmpeg (autorotate) thì xoay frame.
+    ffprobe returns the raw width/height, while the player and FFmpeg (autorotate) rotate the frame.
     """
     width = int(video_stream["width"])
     height = int(video_stream["height"])
     rotation = next(
         (d["rotation"] for d in video_stream.get("side_data_list", []) if "rotation" in d),
-        video_stream.get("tags", {}).get("rotate", 0),  # ffprobe cũ
+        video_stream.get("tags", {}).get("rotate", 0),  # older ffprobe
     )
     if round(float(rotation)) % 180 == 90:
         return height, width
@@ -186,7 +187,7 @@ def timecode_to_ms(timecode_str: str) -> int:
     if not timecode_str or timecode_str == "00:00:00.000":
         return 0
     try:
-        # Tách phần giờ:phút:giây và miligiây
+        # Split the hours:minutes:seconds part and the milliseconds
         parts = timecode_str.strip().split(":")
         if len(parts) == 3:
             hrs = int(parts[0])

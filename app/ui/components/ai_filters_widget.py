@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
     QCheckBox, QSpinBox, QComboBox, QGroupBox, QFormLayout, QFileDialog

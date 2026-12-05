@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import QWidget, QVBoxLayout
 from app.ui.components.video_source_widget import VideoSourceWidget
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget

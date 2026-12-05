@@ -1,4 +1,5 @@
-"""Chuẩn bị môi trường chạy, chủ yếu cho bản đóng gói trên Windows."""
+# Author: Banh Vinh (@apacheservices68)
+"""Prepare the runtime environment, mainly for the packaged build on Windows."""
 import os
 import subprocess
 import sys
@@ -24,7 +25,7 @@ def _open_log(log_dir: str):
 
 
 def ensure_std_streams(log_dir: str = None) -> None:
-    """Bản --windowed có sys.stdout/stderr = None; console Windows thì không phải UTF-8."""
+    """--windowed builds have sys.stdout/stderr = None; the Windows console is not UTF-8."""
     log = None
     for name in ("stdout", "stderr"):
         stream = getattr(sys, name)
@@ -36,7 +37,7 @@ def ensure_std_streams(log_dir: str = None) -> None:
 
 
 def hide_console_windows(module=subprocess) -> None:
-    """Không cho mỗi lần gọi ffmpeg/ffprobe (kể cả qua ffmpeg-python) bật cửa sổ console."""
+    """Keep ffmpeg/ffprobe calls (including via ffmpeg-python) from opening a console window."""
     base = module.Popen
     if getattr(base, "hides_console", False):
         return
@@ -55,5 +56,5 @@ def setup_runtime() -> None:
     ensure_std_streams()
     if sys.platform == "win32" and getattr(sys, "frozen", False):
         hide_console_windows()
-    # Đưa assets/bin vào PATH cho các lệnh gọi "ffmpeg"/"ffprobe" trần
+    # Add assets/bin to PATH for bare "ffmpeg"/"ffprobe" calls
     get_ffmpeg_path()

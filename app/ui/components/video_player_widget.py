@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QSlider, QLabel, QPushButton
 )
@@ -24,7 +25,7 @@ class VideoPlayerWidget(QWidget):
         player_layout = QVBoxLayout()
 
         self.video_widget = QVideoWidget()
-        # Thêm 2 dòng này để ép QVideoWidget render chung lớp với Overlay
+        # These 2 lines force QVideoWidget to render on the same layer as the overlay
         self.video_widget.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
         self.video_widget.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, False)
         
@@ -101,7 +102,7 @@ class VideoPlayerWidget(QWidget):
         self.slider_volume.valueChanged.connect(self.on_volume_changed)
 
     def use_timeline(self, timeline):
-        """Hiện `timeline` thay cho slider mặc định (slider vẫn nhận giá trị nhưng bị ẩn)."""
+        """Show `timeline` instead of the default slider (the slider still receives values but is hidden)."""
         self.timeline_layout.replaceWidget(self.slider_timeline, timeline)
         self.timeline_layout.setStretchFactor(timeline, 1)
         self.slider_timeline.hide()

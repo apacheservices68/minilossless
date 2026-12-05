@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import pytest
 from PyQt6.QtWidgets import QApplication
 
@@ -13,7 +14,7 @@ def test_parse_keyframes_relative_to_file_start():
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize("name", ["clip.mp4", "clip.ts"])  # .ts có start_time khác 0
+@pytest.mark.parametrize("name", ["clip.mp4", "clip.ts"])  # .ts has a non-zero start_time
 def test_loader_returns_keyframes_from_file_start(app, tmp_path, name):
     path = make_keyframe_video(tmp_path / name)
     results = []

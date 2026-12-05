@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QSlider, QLabel, QPushButton, QGraphicsView, QGraphicsScene, QFrame
 )
@@ -22,17 +23,17 @@ class CropVideoPlayerWidget(QWidget):
         # --- QGraphicsView setup ---
         self.scene = QGraphicsScene(self)
         self.video_item = QGraphicsVideoItem()
-        # Item luôn được set đúng size hiển thị. Phải bỏ giữ tỷ lệ vì Qt tính tỷ lệ
-        # theo nativeSize chưa xoay, làm méo video có display matrix
+        # The item is always set to the exact display size. Aspect ratio keeping must be off because Qt computes
+        # it from the unrotated nativeSize, which distorts videos with a display matrix
         self.video_item.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
         self.scene.addItem(self.video_item)
 
         self.view = QGraphicsView(self.scene)
         self.view.setFrameShape(QFrame.Shape.NoFrame)
-        # Sửa StyleSheet để xóa hẳn viền và nền của View
+        # StyleSheet change that removes the border and background of the view
         self.view.setStyleSheet("QGraphicsView { background: transparent; border: none; padding: 0px; margin: 0px; }")
         
-        # Tắt Scrollbar
+        # Turn off the scrollbars
         self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.view.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -128,21 +129,21 @@ class CropVideoPlayerWidget(QWidget):
         if self.video_item and not self.video_item.boundingRect().isEmpty():
             rect = self.video_item.boundingRect()
             self.scene.setSceneRect(rect)
-            # Scale đúng bằng kích thước view để video trùng khít overlay crop.
-            # Không dùng fitInView vì Qt luôn chừa lề 2px, làm lệch toạ độ crop.
+            # Scale exactly to the view size so the video lines up with the crop overlay.
+            # fitInView is not used because Qt always leaves a 2px margin, which offsets the crop coordinates.
             self.view.setTransform(QTransform.fromScale(
                 self.view.width() / rect.width(), self.view.height() / rect.height()
             ))
 
     def _on_media_status_changed(self, status):
-        # Đợi media load xong hoàn toàn (BufferedMedia hoặc LoadedMedia)
+        # Wait until the media is fully loaded (BufferedMedia or LoadedMedia)
         if status in (QMediaPlayer.MediaStatus.LoadedMedia, QMediaPlayer.MediaStatus.BufferedMedia):
             size = self.player.videoSink().videoSize()
             if not size.isEmpty():
                 self.video_item.setPos(0, 0)
                 self.video_item.setSize(QSizeF(size))
                 self.scene.setSceneRect(0, 0, size.width(), size.height())
-                # Delay nhẹ 50ms cho GraphicsEngine cập nhật geometry rồi fit view
+                # Short 50ms delay so the graphics engine updates the geometry before fitting the view
                 from PyQt6.QtCore import QTimer
                 QTimer.singleShot(50, self.fit_in_view)
 

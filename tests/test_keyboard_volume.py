@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from types import SimpleNamespace
 
 import pytest
@@ -35,7 +36,7 @@ def test_basic_player_up_down_changes_volume(app, tmp_path):
     window, spinbox = show_with_spinbox(app, widget)
     widget.btn_play_pause.setFocus()
 
-    # Chưa có video: không đổi gì
+    # No video yet: nothing changes
     press(window, Qt.Key.Key_Down)
     assert widget.slider_volume.value() == 100
 
@@ -55,7 +56,7 @@ def test_basic_player_up_down_changes_volume(app, tmp_path):
     press(window, Qt.Key.Key_Down)
     assert widget.audio_output.volume() == pytest.approx(0.0)
 
-    # Ô số đang focus thì giữ nguyên phím Up/Down của nó
+    # While the spin box is focused it keeps its own Up/Down keys
     spinbox.setFocus()
     press(window, Qt.Key.Key_Up)
     assert spinbox.value() == 11

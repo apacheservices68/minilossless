@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 import os
 import urllib.request
 from app.core.audio_constants import VAD_MODEL_PATH, VAD_MODEL_URL

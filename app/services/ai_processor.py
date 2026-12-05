@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import QObject, pyqtSignal
 
 class AIProcessorSignals(QObject):

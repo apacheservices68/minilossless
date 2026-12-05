@@ -1,3 +1,4 @@
+# Author: Banh Vinh (@apacheservices68)
 # app/ui/components/segments_widget.py
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QTableWidget, QLineEdit, 
@@ -22,7 +23,7 @@ class SegmentsWidget(QWidget):
         self.table_segments.setHorizontalHeaderLabels(["Index", "Start", "End", "Duration"])
         self.table_segments.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table_segments.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        # Số thứ tự đã có ở cột Index; các cột còn lại chia đều để vừa cột hẹp
+        # The number is already in the Index column; the other columns share the width to fit the narrow column
         self.table_segments.verticalHeader().setVisible(False)
         header = self.table_segments.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
