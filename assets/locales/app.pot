@@ -27,6 +27,15 @@ msgstr ""
 msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
 msgstr ""
 
+#: app/core/helpers.py:52
+#, python-brace-format
+msgid "Exporting: {pct}%"
+msgstr ""
+
+#: app/core/process_control.py:33
+msgid "Cancelled by user."
+msgstr ""
+
 #: app/core/watermark_constants.py:18
 msgid "Top Left"
 msgstr ""
@@ -60,6 +69,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+#: app/services/crop_worker.py:53 app/services/util_worker.py:75
 msgid "Process cancelled by user."
 msgstr ""
 
@@ -123,6 +133,16 @@ msgstr ""
 #: app/services/audio_worker.py:203
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
+msgstr ""
+
+#: app/services/crop_worker.py:33
+#, python-brace-format
+msgid "Starting Crop process using: {mode}"
+msgstr ""
+
+#: app/services/crop_worker.py:66
+#, python-brace-format
+msgid "FFmpeg failed with exit code {code}"
 msgstr ""
 
 #: app/services/exact_cut_service.py:24
@@ -360,6 +380,30 @@ msgstr ""
 #: app/services/track_metadata_service.py:96
 #, python-brace-format
 msgid "FFmpeg error probing file: {stderr}"
+msgstr ""
+
+#: app/services/util_worker.py:40
+#, python-brace-format
+msgid "Starting resize & rotate process using: {mode_str}"
+msgstr ""
+
+#: app/services/util_worker.py:53
+#, python-brace-format
+msgid "Invalid mode: {mode}"
+msgstr ""
+
+#: app/services/util_worker.py:57
+msgid "Failed to build FFmpeg command."
+msgstr ""
+
+#: app/services/util_worker.py:60
+#, python-brace-format
+msgid "Executing Command: {command}"
+msgstr ""
+
+#: app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
 #: app/services/watermark_service.py:41
@@ -659,6 +703,89 @@ msgstr ""
 msgid "End (e.g. 00:02:30.456)"
 msgstr ""
 
+#: app/ui/components/crop/crop_video_tab.py:104
+msgid "Error: No valid video loaded to crop."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:114
+msgid "Error: Crop width and height must be greater than 0."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:161
+#, python-brace-format
+msgid "SUCCESS: Cropped video saved to: {result_message}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:163
+#, python-brace-format
+msgid "ERROR: Crop process failed: {result_message}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:189
+msgid "Crop rectangle reset to default."
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:258
+#, python-brace-format
+msgid "Crop tab received video: {file_path}"
+msgstr ""
+
+#: app/ui/components/crop/crop_video_tab.py:292
+#: app/ui/components/utils/resize_rotate_tab.py:172
+#, python-brace-format
+msgid "Error getting media info: {error}"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:25
+msgid "Mute"
+msgstr ""
+
+#: app/ui/components/crop/player_control_widget.py:26
+msgid "Unmute"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:22
+msgid "Controls"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:26
+msgid "Position"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:30
+msgid "Pos X"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:33
+msgid "Pos Y"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:38
+msgid "Size"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:42
+#: app/ui/components/utils/right_resize_block_widget.py:30
+msgid "Width"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:45
+#: app/ui/components/utils/right_resize_block_widget.py:35
+msgid "Height"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:54
+msgid "Process Output"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:56
+msgid "Process Crop Video"
+msgstr ""
+
+#: app/ui/components/crop/right_layout_widget.py:57
+msgid "Reset"
+msgstr ""
+
 #: app/ui/components/delete_original_dialog.py:15
 msgid "Delete Original File?"
 msgstr ""
@@ -709,6 +836,10 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
+#: app/ui/components/utils/resize_rotate_tab.py:141
+#: app/ui/components/utils/right_layout_widget.py:30
+#: app/ui/components/utils/right_layout_widget.py:31
+#: app/ui/components/utils/right_layout_widget.py:48
 msgid "Idle"
 msgstr ""
 
@@ -867,18 +998,111 @@ msgstr ""
 msgid "Tracks ({enabled}/{total})"
 msgstr ""
 
+#: app/ui/components/utils/resize_rotate_tab.py:66
+#: app/ui/components/utils/resize_rotate_tab.py:98
+msgid "Please select a video file first."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:80
+#: app/ui/components/utils/resize_rotate_tab.py:112
+msgid "Processing..."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:136
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:143
+#, python-brace-format
+msgid "Process finished successfully! Output saved to: {result_msg}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:145
+#, python-brace-format
+msgid "Process failed: {result_msg}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:162
+#, python-brace-format
+msgid "Resize/Rotate tab received video: {file_path}"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:196
+msgid "Terminating Resize/Rotate Tab..."
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:208
+msgid "Resize/Rotate operation cancelled."
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:14
+msgid "Resize Video"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:40
+msgid "🔒 Keep Ratio"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:41
+msgid "Keep Aspect Ratio"
+msgstr ""
+
+#: app/ui/components/utils/right_resize_block_widget.py:45
+msgid "Apply Resize"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:18
+msgid "Rotate & Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "None"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 90°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 180°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 270°"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Horizontal Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Vertical Flip"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:35
+msgid "Preview Rotate"
+msgstr ""
+
+#: app/ui/components/utils/right_rotate_block_widget.py:36
+msgid "Apply Rotate"
+msgstr ""
+
 #: app/ui/components/video_player_preview_widget.py:129
 msgid "Interactive Video Player Preview (QGraphicsScene)"
 msgstr ""
 
+#: app/ui/components/crop/player_control_widget.py:18
 #: app/ui/components/video_player_preview_widget.py:158
 msgid "Play"
 msgstr ""
 
+#: app/ui/components/crop/player_control_widget.py:19
 #: app/ui/components/video_player_preview_widget.py:159
 msgid "Pause"
 msgstr ""
 
+#: app/ui/components/crop/crop_video_player_widget.py:21
 #: app/ui/components/video_player_widget.py:25
 msgid "Video Player"
 msgstr ""
@@ -891,11 +1115,13 @@ msgstr ""
 msgid "Pause (Space)"
 msgstr ""
 
+#: app/ui/components/crop/crop_video_player_widget.py:60
 #: app/ui/components/video_player_widget.py:56
 #: app/ui/components/video_player_widget.py:62
 msgid "Set Start ["
 msgstr ""
 
+#: app/ui/components/crop/crop_video_player_widget.py:61
 #: app/ui/components/video_player_widget.py:57
 #: app/ui/components/video_player_widget.py:63
 msgid "Set End ]"
@@ -909,10 +1135,12 @@ msgstr ""
 msgid "Next Segment"
 msgstr ""
 
+#: app/ui/components/crop/crop_video_player_widget.py:62
 #: app/ui/components/video_player_widget.py:64
 msgid "< Prev Segment"
 msgstr ""
 
+#: app/ui/components/crop/crop_video_player_widget.py:63
 #: app/ui/components/video_player_widget.py:65
 msgid "Next Segment >"
 msgstr ""
@@ -921,6 +1149,7 @@ msgstr ""
 msgid "Mute / Unmute"
 msgstr ""
 
+#: app/ui/components/crop/player_control_widget.py:37
 #: app/ui/components/video_player_widget.py:92
 msgid "Volume"
 msgstr ""

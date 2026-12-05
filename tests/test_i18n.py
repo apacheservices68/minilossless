@@ -9,13 +9,15 @@ from babel.messages.extract import extract_from_dir
 from babel.messages.mofile import read_mo
 from babel.messages.pofile import read_po
 from PyQt6.QtMultimedia import QMediaPlayer
-from PyQt6.QtWidgets import QAbstractButton, QGroupBox, QLabel, QLineEdit
+from PyQt6.QtWidgets import (
+    QAbstractButton, QComboBox, QGroupBox, QLabel, QLineEdit, QProgressBar, QSpinBox, QTableWidget, QWidget
+)
 
 from app.core import i18n, user_cache
 from app.core.i18n import _
 from app.ui import main_window as main_window_module
 from app.ui.components import language_dialog
-from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
+from app.ui.tracks_dialog import TracksDialog
 from app.ui.main_window import MainWindow
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -116,34 +118,72 @@ def make_window(app, monkeypatch):
         window.reset_workspace()
 
 
+# 12052026 Names, formats and codes that read the same in every language
+SAME_IN_ALL = re.compile(r"^(⚡ CUDA|CUDA|JPG|PNG|Codec|Metadata|ID|\[filename\].*|[0-9:. /]+|My Watermark|Mini LosslessCut)$")
+
+
 def visible_texts(widget):
     texts = []
-    for child in widget.findChildren((QAbstractButton, QGroupBox, QLabel, QLineEdit)):
+    for child in widget.findChildren(QWidget):
+        texts.append(child.toolTip())
         if isinstance(child, QGroupBox):
             texts.append(child.title())
         elif isinstance(child, QLineEdit):
             texts.append(child.placeholderText())
-        else:
+        elif isinstance(child, (QAbstractButton, QLabel)):
             texts.append(child.text())
-        texts.append(child.toolTip())
-    table = widget.segment_manager.table_segments
-    texts += [table.horizontalHeaderItem(i).text() for i in range(table.columnCount())]
-    return [text for text in texts if re.search(r"[A-Za-zÀ-ỹ]{2}", text)]
+        elif isinstance(child, QComboBox):
+            texts += [child.itemText(i) for i in range(child.count())]
+        elif isinstance(child, QTableWidget):
+            texts += [child.horizontalHeaderItem(i).text() for i in range(child.columnCount())]
+        elif isinstance(child, QSpinBox):
+            texts.append(child.suffix())
+        elif isinstance(child, QProgressBar):
+            texts.append(child.format())
+    return {t for t in texts if re.search(r"[A-Za-zÀ-ỹ]{2}", t) and not SAME_IN_ALL.match(t)}
+
+
+TABS = ["basic_tab", "advance_tab", "audio_tab", "crop_tab", "resize_tab"]
 
 
 @pytest.mark.parametrize("code", TRANSLATED)
-def test_audio_tab_has_no_english_left(make_window, code):
-    english = set(visible_texts(make_window("en").audio_tab))
-    window = make_window(code)
-    translated = set(visible_texts(window.audio_tab))
+@pytest.mark.parametrize("name", TABS)
+def test_tab_has_no_english_left(make_window, name, code):
+    english = visible_texts(getattr(make_window("en"), name))
+    translated = visible_texts(getattr(make_window(code), name))
     assert english and translated
     assert not english & translated, english & translated
-    assert window.tabs.tabText(2) == "Xử lý âm thanh"
 
 
-def test_english_audio_tab_has_no_vietnamese(make_window):
-    texts = visible_texts(make_window("en").audio_tab)
-    assert not [t for t in texts if re.search(r"[ăâđêôơư]|Nhấn", t)]
+@pytest.mark.parametrize("name", TABS)
+def test_english_tab_has_no_vietnamese(make_window, name):
+    texts = visible_texts(getattr(make_window("en"), name))
+    assert not [t for t in texts if re.search(r"[ăâđêôơưạảấầậắằặẹẻếềệịỉọỏốồộớờợụủứừựỳỵ]", t, re.I)]
+
+
+@pytest.mark.parametrize("code", ["en", "vi"])
+def test_tracks_dialog_follows_the_language(make_window, code):
+    window = make_window(code)
+    dialog = TracksDialog([{"index": 0, "codec_type": "video", "codec_name": "h264", "tags": {}}], window)
+    assert dialog.windowTitle() == ("Quản lý track" if code == "vi" else "Track Management")
+
+
+@pytest.mark.parametrize("code", ["en", "vi"])
+def test_choices_keep_their_internal_values_in_every_language(make_window, code):
+    window = make_window(code)
+    rotate = window.resize_tab.right_layout.rotate_block
+    values = []
+    for index in range(rotate.rotate_options_dropdown.count()):
+        rotate.rotate_options_dropdown.setCurrentIndex(index)
+        values.append(rotate.get_values())
+    assert values == ["None", "Rotate 90°", "Rotate 180°", "Rotate 270°", "Horizontal Flip", "Vertical Flip"]
+    filters = window.advance_tab.ai_filters_widget
+    filters.set_state({"face_blur_type": "Ellipse", "face_blur_style": "Pixel"})
+    state = filters.get_state()
+    assert (state["face_blur_type"], state["face_blur_style"]) == ("Ellipse", "Pixel")
+    export = window.basic_tab.segments_widget.cb_export_mode
+    assert [export.itemData(i) for i in range(export.count())] == ["separate", "merge"]
+    assert window.basic_tab.cb_position.itemData(0) == "top_left"
 
 
 @pytest.fixture

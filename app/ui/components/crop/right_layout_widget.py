@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (
 
 from app.core.constants import UI_LAYOUT
 from app.ui.components.icon_button import IconButton, action_row, icon_label
+from app.core.i18n import _
 
 
 class RightLayoutWidget(QWidget):
@@ -18,30 +19,30 @@ class RightLayoutWidget(QWidget):
         self.main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Controls Group
-        self.controls_group = QGroupBox("Controls")
+        self.controls_group = QGroupBox(_("Controls"))
         self.controls_layout = QGridLayout(self.controls_group)
 
         # Position
-        self.pos_group = QGroupBox("Position")
+        self.pos_group = QGroupBox(_("Position"))
         self.pos_layout = QGridLayout()
         self.pos_layout.setColumnStretch(1, 1)
         self.pos_x_spinbox = QSpinBox()
-        self.pos_layout.addWidget(icon_label("➡️", "Pos X", self.pos_x_spinbox), 0, 0)
+        self.pos_layout.addWidget(icon_label("➡️", _("Pos X"), self.pos_x_spinbox), 0, 0)
         self.pos_layout.addWidget(self.pos_x_spinbox, 0, 1)
         self.pos_y_spinbox = QSpinBox()
-        self.pos_layout.addWidget(icon_label("⬇️", "Pos Y", self.pos_y_spinbox), 1, 0)
+        self.pos_layout.addWidget(icon_label("⬇️", _("Pos Y"), self.pos_y_spinbox), 1, 0)
         self.pos_layout.addWidget(self.pos_y_spinbox, 1, 1)
         self.pos_group.setLayout(self.pos_layout)
 
         # Size
-        size_group = QGroupBox("Size")
+        size_group = QGroupBox(_("Size"))
         self.size_layout = QGridLayout()
         self.size_layout.setColumnStretch(1, 1)
         self.width_spinbox = QSpinBox()
-        self.size_layout.addWidget(icon_label("↔️", "Width", self.width_spinbox), 0, 0)
+        self.size_layout.addWidget(icon_label("↔️", _("Width"), self.width_spinbox), 0, 0)
         self.size_layout.addWidget(self.width_spinbox, 0, 1)
         self.height_spinbox = QSpinBox()
-        self.size_layout.addWidget(icon_label("↕️", "Height", self.height_spinbox), 1, 0)
+        self.size_layout.addWidget(icon_label("↕️", _("Height"), self.height_spinbox), 1, 0)
         self.size_layout.addWidget(self.height_spinbox, 1, 1)
         size_group.setLayout(self.size_layout)
 
@@ -50,10 +51,10 @@ class RightLayoutWidget(QWidget):
         self.controls_group.setLayout(self.controls_layout)
 
         # Process Output Group
-        self.process_group = QGroupBox("Process Output")
+        self.process_group = QGroupBox(_("Process Output"))
         self.process_layout = QVBoxLayout()
-        self.process_button = IconButton("✂️", "Process Crop Video")
-        self.reset_button = IconButton("↩️", "Reset")
+        self.process_button = IconButton("✂️", _("Process Crop Video"))
+        self.reset_button = IconButton("↩️", _("Reset"))
         self.process_layout.addLayout(action_row(self.process_button, self.reset_button))
         self.process_group.setLayout(self.process_layout)
 

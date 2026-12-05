@@ -17,6 +17,7 @@ from .crop_overlay_widget import CropOverlayWidget
 from .ruler_widget import RulerWidget
 from .video_container import VideoContainer
 from .right_layout_widget import RightLayoutWidget
+from app.core.i18n import _
 
 class CropVideoTab(QWidget):
     log_message = pyqtSignal(str)
@@ -100,7 +101,7 @@ class CropVideoTab(QWidget):
 
     def start_crop_process(self):
         if not self.current_video_path or not os.path.exists(self.current_video_path):
-            self.log_message.emit("Error: No valid video loaded to crop.")
+            self.log_message.emit(_("Error: No valid video loaded to crop."))
             return
 
         # 1. Get the crop parameters from the spin boxes
@@ -110,7 +111,7 @@ class CropVideoTab(QWidget):
         h = self.right_layout.height_spinbox.value()
 
         if w <= 0 or h <= 0:
-            self.log_message.emit("Error: Crop width and height must be greater than 0.")
+            self.log_message.emit(_("Error: Crop width and height must be greater than 0."))
             return
 
         # 2. Build the output path (add the _cropped suffix)
@@ -157,9 +158,9 @@ class CropVideoTab(QWidget):
         self.right_layout.process_button.setText("✂️")
 
         if success:
-            self.log_message.emit(f"SUCCESS: Cropped video saved to: {result_message}")
+            self.log_message.emit(_("SUCCESS: Cropped video saved to: {result_message}").format(result_message=result_message))
         else:
-            self.log_message.emit(f"ERROR: Crop process failed: {result_message}")
+            self.log_message.emit(_("ERROR: Crop process failed: {result_message}").format(result_message=result_message))
         
         # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
         if self.crop_worker is not None:
@@ -185,7 +186,7 @@ class CropVideoTab(QWidget):
             # Reposition the overlay and sync the 4 spin boxes
             self.overlay_widget.set_crop_rect(default_rect)
             self.update_spinboxes_from_rect(default_rect)
-            self.log_message.emit("Crop rectangle reset to default.")
+            self.log_message.emit(_("Crop rectangle reset to default."))
 
     def update_spinboxes_from_rect(self, rect):
         self.right_layout.pos_x_spinbox.blockSignals(True)
@@ -254,7 +255,7 @@ class CropVideoTab(QWidget):
         self.current_video_path = file_path
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path(file_path)
-        self.log_message.emit(f"Crop tab received video: {file_path}")
+        self.log_message.emit(_("Crop tab received video: {file_path}").format(file_path=file_path))
         self.video_player_widget.load_video(file_path)
         try:
             info = get_media_info(file_path)
@@ -288,7 +289,7 @@ class CropVideoTab(QWidget):
                 self.update_spinboxes_from_rect(initial_rect)
 
         except Exception as e:
-            self.log_message.emit(f"Error getting media info: {e}")
+            self.log_message.emit(_("Error getting media info: {error}").format(error=e))
 
     def reset_ui(self):
         if self.crop_worker and self.crop_worker.isRunning():

@@ -4,6 +4,7 @@ import os
 import subprocess
 import threading
 from contextlib import contextmanager
+from app.core.i18n import _
 
 _current = threading.local()
 
@@ -29,7 +30,7 @@ class Job:
 
     def check(self):
         if self.cancelled:
-            raise JobCancelled("Cancelled by user.")
+            raise JobCancelled(_("Cancelled by user."))
 
     def add(self, process):
         with self._lock:

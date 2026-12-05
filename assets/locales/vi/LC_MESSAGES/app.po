@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:41+0700\n"
+"POT-Creation-Date: 2026-12-05 23:42+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -47,6 +47,15 @@ msgstr "Đang nạp trạng thái dự án từ {name}"
 msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
 msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉnh"
 
+#: app/core/helpers.py:52
+#, python-brace-format
+msgid "Exporting: {pct}%"
+msgstr "Đang xuất: {pct}%"
+
+#: app/core/process_control.py:33
+msgid "Cancelled by user."
+msgstr "Người dùng đã hủy."
+
 #: app/core/watermark_constants.py:18
 msgid "Top Left"
 msgstr "Trên trái"
@@ -80,6 +89,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+#: app/services/crop_worker.py:53 app/services/util_worker.py:75
 msgid "Process cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
 
@@ -146,6 +156,16 @@ msgstr "FFmpeg kết thúc với mã {code}"
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
+
+#: app/services/crop_worker.py:33
+#, python-brace-format
+msgid "Starting Crop process using: {mode}"
+msgstr "Bắt đầu crop bằng: {mode}"
+
+#: app/services/crop_worker.py:66
+#, python-brace-format
+msgid "FFmpeg failed with exit code {code}"
+msgstr "FFmpeg thất bại với mã {code}"
 
 #: app/services/exact_cut_service.py:24
 msgid "ffmpeg executable not found."
@@ -401,6 +421,30 @@ msgstr "Lỗi FFmpeg khi xóa metadata: {stderr}"
 #, python-brace-format
 msgid "FFmpeg error probing file: {stderr}"
 msgstr "Lỗi FFmpeg khi đọc thông tin file: {stderr}"
+
+#: app/services/util_worker.py:40
+#, python-brace-format
+msgid "Starting resize & rotate process using: {mode_str}"
+msgstr "Bắt đầu đổi cỡ / xoay bằng: {mode_str}"
+
+#: app/services/util_worker.py:53
+#, python-brace-format
+msgid "Invalid mode: {mode}"
+msgstr "Chế độ không hợp lệ: {mode}"
+
+#: app/services/util_worker.py:57
+msgid "Failed to build FFmpeg command."
+msgstr "Không tạo được lệnh FFmpeg."
+
+#: app/services/util_worker.py:60
+#, python-brace-format
+msgid "Executing Command: {command}"
+msgstr "Đang chạy lệnh: {command}"
+
+#: app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
+msgstr "FFmpeg thất bại với mã {returncode}"
 
 #: app/services/watermark_service.py:41
 #, python-brace-format
@@ -699,6 +743,89 @@ msgstr "Bắt đầu (vd 00:01:15.123)"
 msgid "End (e.g. 00:02:30.456)"
 msgstr "Kết thúc (vd 00:02:30.456)"
 
+#: app/ui/components/crop/crop_video_tab.py:104
+msgid "Error: No valid video loaded to crop."
+msgstr "Lỗi: chưa mở video hợp lệ để crop."
+
+#: app/ui/components/crop/crop_video_tab.py:114
+msgid "Error: Crop width and height must be greater than 0."
+msgstr "Lỗi: chiều rộng và cao của vùng crop phải lớn hơn 0."
+
+#: app/ui/components/crop/crop_video_tab.py:161
+#, python-brace-format
+msgid "SUCCESS: Cropped video saved to: {result_message}"
+msgstr "THÀNH CÔNG: Video đã crop được lưu tại: {result_message}"
+
+#: app/ui/components/crop/crop_video_tab.py:163
+#, python-brace-format
+msgid "ERROR: Crop process failed: {result_message}"
+msgstr "LỖI: Crop thất bại: {result_message}"
+
+#: app/ui/components/crop/crop_video_tab.py:189
+msgid "Crop rectangle reset to default."
+msgstr "Đã đặt lại vùng crop về mặc định."
+
+#: app/ui/components/crop/crop_video_tab.py:258
+#, python-brace-format
+msgid "Crop tab received video: {file_path}"
+msgstr "Tab Crop đã nhận video: {file_path}"
+
+#: app/ui/components/crop/crop_video_tab.py:292
+#: app/ui/components/utils/resize_rotate_tab.py:172
+#, python-brace-format
+msgid "Error getting media info: {error}"
+msgstr "Lỗi đọc thông tin video: {error}"
+
+#: app/ui/components/crop/player_control_widget.py:25
+msgid "Mute"
+msgstr "Tắt tiếng"
+
+#: app/ui/components/crop/player_control_widget.py:26
+msgid "Unmute"
+msgstr "Bật tiếng"
+
+#: app/ui/components/crop/right_layout_widget.py:22
+msgid "Controls"
+msgstr "Điều khiển"
+
+#: app/ui/components/crop/right_layout_widget.py:26
+msgid "Position"
+msgstr "Vị trí"
+
+#: app/ui/components/crop/right_layout_widget.py:30
+msgid "Pos X"
+msgstr "Vị trí X"
+
+#: app/ui/components/crop/right_layout_widget.py:33
+msgid "Pos Y"
+msgstr "Vị trí Y"
+
+#: app/ui/components/crop/right_layout_widget.py:38
+msgid "Size"
+msgstr "Kích thước"
+
+#: app/ui/components/crop/right_layout_widget.py:42
+#: app/ui/components/utils/right_resize_block_widget.py:30
+msgid "Width"
+msgstr "Chiều rộng"
+
+#: app/ui/components/crop/right_layout_widget.py:45
+#: app/ui/components/utils/right_resize_block_widget.py:35
+msgid "Height"
+msgstr "Chiều cao"
+
+#: app/ui/components/crop/right_layout_widget.py:54
+msgid "Process Output"
+msgstr "Xuất kết quả"
+
+#: app/ui/components/crop/right_layout_widget.py:56
+msgid "Process Crop Video"
+msgstr "Crop video"
+
+#: app/ui/components/crop/right_layout_widget.py:57
+msgid "Reset"
+msgstr "Đặt lại"
+
 #: app/ui/components/delete_original_dialog.py:15
 msgid "Delete Original File?"
 msgstr "Xóa file gốc?"
@@ -756,6 +883,10 @@ msgstr "Tiến độ: %p%"
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
+#: app/ui/components/utils/resize_rotate_tab.py:141
+#: app/ui/components/utils/right_layout_widget.py:30
+#: app/ui/components/utils/right_layout_widget.py:31
+#: app/ui/components/utils/right_layout_widget.py:48
 msgid "Idle"
 msgstr "Đang chờ"
 
@@ -914,18 +1045,111 @@ msgstr "Đang bỏ audio (bấm để giữ)"
 msgid "Tracks ({enabled}/{total})"
 msgstr "Track ({enabled}/{total})"
 
+#: app/ui/components/utils/resize_rotate_tab.py:66
+#: app/ui/components/utils/resize_rotate_tab.py:98
+msgid "Please select a video file first."
+msgstr "Hãy chọn file video trước."
+
+#: app/ui/components/utils/resize_rotate_tab.py:80
+#: app/ui/components/utils/resize_rotate_tab.py:112
+msgid "Processing..."
+msgstr "Đang xử lý..."
+
+#: app/ui/components/utils/resize_rotate_tab.py:136
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr "Đang xử lý... {percent}%"
+
+#: app/ui/components/utils/resize_rotate_tab.py:143
+#, python-brace-format
+msgid "Process finished successfully! Output saved to: {result_msg}"
+msgstr "Xử lý thành công! File kết quả: {result_msg}"
+
+#: app/ui/components/utils/resize_rotate_tab.py:145
+#, python-brace-format
+msgid "Process failed: {result_msg}"
+msgstr "Xử lý thất bại: {result_msg}"
+
+#: app/ui/components/utils/resize_rotate_tab.py:162
+#, python-brace-format
+msgid "Resize/Rotate tab received video: {file_path}"
+msgstr "Tab Đổi cỡ & Xoay đã nhận video: {file_path}"
+
+#: app/ui/components/utils/resize_rotate_tab.py:196
+msgid "Terminating Resize/Rotate Tab..."
+msgstr "Đang đóng tab Đổi cỡ & Xoay..."
+
+#: app/ui/components/utils/resize_rotate_tab.py:208
+msgid "Resize/Rotate operation cancelled."
+msgstr "Đã hủy đổi cỡ / xoay."
+
+#: app/ui/components/utils/right_resize_block_widget.py:14
+msgid "Resize Video"
+msgstr "Đổi kích thước video"
+
+#: app/ui/components/utils/right_resize_block_widget.py:40
+msgid "🔒 Keep Ratio"
+msgstr "🔒 Giữ tỷ lệ"
+
+#: app/ui/components/utils/right_resize_block_widget.py:41
+msgid "Keep Aspect Ratio"
+msgstr "Giữ tỷ lệ khung hình"
+
+#: app/ui/components/utils/right_resize_block_widget.py:45
+msgid "Apply Resize"
+msgstr "Áp dụng đổi cỡ"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:18
+msgid "Rotate & Flip"
+msgstr "Xoay & Lật"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "None"
+msgstr "Không"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 90°"
+msgstr "Xoay 90°"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 180°"
+msgstr "Xoay 180°"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:30
+msgid "Rotate 270°"
+msgstr "Xoay 270°"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Horizontal Flip"
+msgstr "Lật ngang"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:31
+msgid "Vertical Flip"
+msgstr "Lật dọc"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:35
+msgid "Preview Rotate"
+msgstr "Xem trước"
+
+#: app/ui/components/utils/right_rotate_block_widget.py:36
+msgid "Apply Rotate"
+msgstr "Áp dụng xoay"
+
 #: app/ui/components/video_player_preview_widget.py:129
 msgid "Interactive Video Player Preview (QGraphicsScene)"
 msgstr "Xem trước video tương tác"
 
+#: app/ui/components/crop/player_control_widget.py:18
 #: app/ui/components/video_player_preview_widget.py:158
 msgid "Play"
 msgstr "Phát"
 
+#: app/ui/components/crop/player_control_widget.py:19
 #: app/ui/components/video_player_preview_widget.py:159
 msgid "Pause"
 msgstr "Tạm dừng"
 
+#: app/ui/components/crop/crop_video_player_widget.py:21
 #: app/ui/components/video_player_widget.py:25
 msgid "Video Player"
 msgstr "Trình phát video"
@@ -938,11 +1162,13 @@ msgstr "Phát (Space)"
 msgid "Pause (Space)"
 msgstr "Tạm dừng (Space)"
 
+#: app/ui/components/crop/crop_video_player_widget.py:60
 #: app/ui/components/video_player_widget.py:56
 #: app/ui/components/video_player_widget.py:62
 msgid "Set Start ["
 msgstr "Đặt điểm đầu ["
 
+#: app/ui/components/crop/crop_video_player_widget.py:61
 #: app/ui/components/video_player_widget.py:57
 #: app/ui/components/video_player_widget.py:63
 msgid "Set End ]"
@@ -956,10 +1182,12 @@ msgstr "Đoạn trước"
 msgid "Next Segment"
 msgstr "Đoạn sau"
 
+#: app/ui/components/crop/crop_video_player_widget.py:62
 #: app/ui/components/video_player_widget.py:64
 msgid "< Prev Segment"
 msgstr "< Đoạn trước"
 
+#: app/ui/components/crop/crop_video_player_widget.py:63
 #: app/ui/components/video_player_widget.py:65
 msgid "Next Segment >"
 msgstr "Đoạn sau >"
@@ -968,6 +1196,7 @@ msgstr "Đoạn sau >"
 msgid "Mute / Unmute"
 msgstr "Tắt / bật tiếng"
 
+#: app/ui/components/crop/player_control_widget.py:37
 #: app/ui/components/video_player_widget.py:92
 msgid "Volume"
 msgstr "Âm lượng"

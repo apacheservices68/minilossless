@@ -3,7 +3,7 @@
 import gettext
 import os
 
-from app.core.constants import BASE_DIR
+from app.core.constants import BASE_DIR, N_  # noqa: F401  (N_ is re-exported)
 
 LANGUAGES = {"en": "English", "vi": "Tiếng Việt"}
 DEFAULT_LANGUAGE = "en"
