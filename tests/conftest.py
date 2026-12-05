@@ -19,3 +19,11 @@ get_ffmpeg_path()
 @pytest.fixture(scope="session")
 def app():
     return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(autouse=True)
+def isolated_user_cache(tmp_path_factory, monkeypatch):
+    """12052026 Tests must never read or delete the real remembered choice."""
+    folder = str(tmp_path_factory.mktemp("user_cache"))
+    monkeypatch.setattr("app.core.user_cache.cache_dir", lambda: folder)
+    return folder
