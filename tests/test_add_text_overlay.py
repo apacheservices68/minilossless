@@ -1,14 +1,8 @@
-import pytest
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 from app.ui.advance_watermark_tab import AdvanceWatermarkTab
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 def test_add_text_uses_typed_content_and_properties(app):

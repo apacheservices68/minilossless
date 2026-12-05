@@ -7,11 +7,6 @@ from PyQt6.QtWidgets import QApplication
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
 def timeline(app):
     widget = SegmentTimelineWidget()

@@ -1,18 +1,7 @@
-import os
-import shutil
-import subprocess
-import time
-
 import pytest
-from PyQt6.QtWidgets import QApplication
 
-from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
+from tests.helpers import make_keyframe_video, needs_ffmpeg, wait_until
 
 
 @pytest.fixture
@@ -87,26 +76,14 @@ def test_loaded_state_and_reset_refresh_timeline(tab):
     assert tab.segment_timeline.pending_marks() == (None, None)
 
 
-@pytest.mark.skipif(
-    not (os.path.isfile(get_ffmpeg_path()) or shutil.which(get_ffmpeg_path())),
-    reason="không có FFmpeg",
-)
+@needs_ffmpeg
 def test_audio_timeline_shares_keyframes_and_clears_on_close(app, tmp_path):
     from app.ui.main_window import MainWindow
-    path = tmp_path / "clip.mp4"
-    subprocess.run(
-        [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=128x72:rate=10:duration=3",
-         "-pix_fmt", "yuv420p", "-c:v", "libx264", "-g", "10", "-sc_threshold", "0", str(path)],
-        capture_output=True, check=True,
-    )
+    path = make_keyframe_video(tmp_path / "clip.mp4")
     window = MainWindow()
     timeline = window.audio_tab.segment_timeline
-    window.set_active_video(str(path))
-    end = time.time() + 10
-    while not (len(timeline.keyframes) == 3 and timeline.duration_ms > 0) and time.time() < end:
-        QApplication.processEvents()
-        time.sleep(0.01)
-    assert len(timeline.keyframes) == 3 and timeline.duration_ms > 0
+    window.set_active_video(path)
+    wait_until(lambda: len(timeline.keyframes) == 3 and timeline.duration_ms > 0)
 
     window.close_video()
     assert timeline.keyframes == []
@@ -114,10 +91,6 @@ def test_audio_timeline_shares_keyframes_and_clears_on_close(app, tmp_path):
 
     # Mở lại đúng video đó (cùng độ dài) thì timeline phải có lại
     for _ in range(2):
-        window.set_active_video(str(path))
-        end = time.time() + 10
-        while timeline.duration_ms <= 0 and time.time() < end:
-            QApplication.processEvents()
-            time.sleep(0.01)
-        assert timeline.duration_ms == window.basic_tab.segment_timeline.duration_ms == 3000
+        window.set_active_video(path)
+        wait_until(lambda: timeline.duration_ms == window.basic_tab.segment_timeline.duration_ms == 3000)
     window.close()

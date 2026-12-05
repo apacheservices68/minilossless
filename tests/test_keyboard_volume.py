@@ -1,5 +1,4 @@
 import os
-import time
 from types import SimpleNamespace
 
 import pytest
@@ -9,21 +8,9 @@ from PyQt6.QtWidgets import QApplication, QSpinBox, QVBoxLayout, QWidget
 
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.video_player_widget import VideoPlayerWidget
+from tests.helpers import wait_until
 
 VIDEO = os.path.join(os.path.dirname(__file__), "test_video.mp4")
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-def wait_for_media(player, timeout=10):
-    end = time.time() + timeout
-    while player.duration() <= 0 and time.time() < end:
-        QApplication.processEvents()
-        time.sleep(0.01)
-    assert player.duration() > 0
 
 
 def show_with_spinbox(app, player_widget):
@@ -54,7 +41,7 @@ def test_basic_player_up_down_changes_volume(app):
     assert widget.slider_volume.value() == 100
 
     widget.load_video(VIDEO)
-    wait_for_media(widget.player)
+    wait_until(lambda: widget.player.duration() > 0)
 
     press(window, Qt.Key.Key_Down)
     press(window, Qt.Key.Key_Down)

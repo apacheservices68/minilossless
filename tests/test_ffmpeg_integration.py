@@ -12,11 +12,9 @@ from app.core.helpers import get_media_info
 from app.core.keyframes_helper import get_video_keyframes
 from app.services import ffmpeg_service
 from app.services.audio_worker import AudioWorker
+from tests.helpers import needs_ffmpeg
 
-pytestmark = pytest.mark.skipif(
-    not (os.path.isfile(get_ffmpeg_path()) or shutil.which(get_ffmpeg_path())),
-    reason="không có FFmpeg",
-)
+pytestmark = needs_ffmpeg
 
 TITLE = "Tiêu đề tiếng Việt – Ảnh"
 
