@@ -1,0 +1,524 @@
+# Vietnamese translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-05 23:35+0700\n"
+"PO-Revision-Date: 2026-12-05 23:33+0700\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: vi\n"
+"Language-Team: vi <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: app/core/config_manager.py:120
+#, python-brace-format
+msgid "Project state saved to {name}"
+msgstr "Đã lưu trạng thái dự án vào {name}"
+
+#: app/core/config_manager.py:122
+#, python-brace-format
+msgid "Failed to save project state: {error}"
+msgstr "Không lưu được trạng thái dự án: {error}"
+
+#: app/core/config_manager.py:134
+#, python-brace-format
+msgid "No JSON project file found at {path}. Starting with a clean state."
+msgstr "Không có file dự án JSON tại {path}. Bắt đầu với trạng thái trống."
+
+#: app/core/config_manager.py:141
+#, python-brace-format
+msgid "Failed to read project JSON: {error}"
+msgstr "Không đọc được file dự án JSON: {error}"
+
+#: app/core/config_manager.py:144
+#, python-brace-format
+msgid "Loading project state from {name}"
+msgstr "Đang nạp trạng thái dự án từ {name}"
+
+#: app/core/constants.py:53
+msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
+msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉnh"
+
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+msgid "Process cancelled by user."
+msgstr "Người dùng đã hủy xử lý."
+
+#: app/services/audio_worker.py:58
+msgid "[INFO] Starting audio processing..."
+msgstr "[INFO] Bắt đầu xử lý âm thanh..."
+
+#: app/services/audio_worker.py:67
+#, python-brace-format
+msgid "[INFO] Found {count} manual segments to mute."
+msgstr "[INFO] Có {count} đoạn chọn thủ công cần tắt tiếng."
+
+#: app/services/audio_worker.py:72
+msgid "[INFO] Analyzing the audio track with AI..."
+msgstr "[INFO] Đang phân tích luồng âm thanh trong video bằng AI..."
+
+#: app/services/audio_worker.py:75
+msgid "Audio extraction failed or was cancelled."
+msgstr "Trích xuất âm thanh thất bại hoặc đã bị hủy."
+
+#: app/services/audio_worker.py:86
+#, python-brace-format
+msgid "[INFO] Detected {count} speech segments..."
+msgstr "[INFO] Đã phát hiện {count} đoạn giọng nói..."
+
+#: app/services/audio_worker.py:108
+msgid "[INFO] Applying filters and rendering the video..."
+msgstr "[INFO] Đang áp dụng bộ lọc và render video..."
+
+#: app/services/audio_worker.py:116
+#, python-brace-format
+msgid "[INFO] Video exported successfully: {path}"
+msgstr "[INFO] Đã xuất video thành công: {path}"
+
+#: app/services/audio_worker.py:122
+#, python-brace-format
+msgid ""
+"[ERROR] Something went wrong:\n"
+"{details}"
+msgstr ""
+"[LỖI] Đã xảy ra lỗi:\n"
+"{details}"
+
+#: app/services/audio_worker.py:133
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary file {path}: {error}"
+msgstr "[CẢNH BÁO] Không thể xóa file tạm {path}: {error}"
+
+#: app/services/audio_worker.py:140
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary script {path}: {error}"
+msgstr "[CẢNH BÁO] Không thể xóa file script tạm {path}: {error}"
+
+#: app/services/audio_worker.py:143
+msgid "[INFO] Temporary files cleaned up."
+msgstr "[INFO] Đã dọn dẹp các file tạm."
+
+#: app/services/audio_worker.py:199
+#, python-brace-format
+msgid "FFmpeg process exited with code {code}"
+msgstr "FFmpeg kết thúc với mã {code}"
+
+#: app/services/audio_worker.py:203
+#, python-brace-format
+msgid "FFmpeg export failed: {error}"
+msgstr "FFmpeg xuất video thất bại: {error}"
+
+#: app/ui/components/audio/audio_processing_tab.py:149
+msgid "No video file loaded."
+msgstr "Chưa mở video nào."
+
+#: app/ui/components/audio/audio_processing_tab.py:160
+#, python-brace-format
+msgid "Starting export with settings: {settings}"
+msgstr "Bắt đầu xuất với thiết lập: {settings}"
+
+#: app/ui/components/audio/audio_processing_tab.py:175
+msgid "Export finished."
+msgstr "Đã kết thúc xuất."
+
+#: app/ui/components/audio/audio_processing_tab.py:181
+#, python-brace-format
+msgid "SUCCESS: Smart mute video saved to: {path}"
+msgstr "THÀNH CÔNG: Video đã tắt tiếng được lưu tại: {path}"
+
+#: app/ui/components/audio/audio_processing_tab.py:183
+#, python-brace-format
+msgid "ERROR: Smart mute process failed: {error}"
+msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
+
+#: app/ui/components/audio/mute_control_widget.py:23
+msgid "Mute / Audio Controls"
+msgstr "Tắt tiếng / Âm thanh"
+
+#: app/ui/components/audio/mute_control_widget.py:27
+msgid "🔇 Mute All"
+msgstr "🔇 Tắt toàn bộ"
+
+#: app/ui/components/audio/mute_control_widget.py:28
+msgid "Mute Video Completely"
+msgstr "Tắt toàn bộ tiếng của video"
+
+#: app/ui/components/audio/mute_control_widget.py:29
+msgid "🤖 Smart Mute"
+msgstr "🤖 Tắt tiếng thông minh"
+
+#: app/ui/components/audio/mute_control_widget.py:30
+msgid "Enable Smart AI Mute"
+msgstr "Bật tắt tiếng thông minh bằng AI"
+
+#: app/ui/components/audio/mute_control_widget.py:43
+msgid "Threshold"
+msgstr "Ngưỡng"
+
+#: app/ui/components/audio/mute_control_widget.py:48
+msgid "Min Duration (s)"
+msgstr "Thời lượng tối thiểu (giây)"
+
+#: app/ui/components/audio/mute_control_widget.py:53
+msgid "Padding (s)"
+msgstr "Khoảng đệm (giây)"
+
+#: app/ui/components/audio/mute_control_widget.py:56
+msgid "🔔 Beep"
+msgstr "🔔 Tiếng bíp"
+
+#: app/ui/components/audio/mute_control_widget.py:57
+msgid "Replace Muted Audio with Beep Sound"
+msgstr "Thay đoạn tắt tiếng bằng tiếng bíp"
+
+#: app/ui/components/audio/mute_control_widget.py:63
+#: app/ui/components/audio/mute_control_widget.py:204
+#: app/ui/components/audio/mute_control_widget.py:230
+msgid "No file selected."
+msgstr "Chưa chọn file."
+
+#: app/ui/components/audio/mute_control_widget.py:65
+msgid "Browse..."
+msgstr "Chọn file..."
+
+#: app/ui/components/audio/mute_control_widget.py:77
+msgid "Run Export Process"
+msgstr "Bắt đầu xuất video"
+
+#: app/ui/components/audio/mute_control_widget.py:155
+msgid "Select Beep Audio File"
+msgstr "Chọn file tiếng bíp"
+
+#: app/ui/components/audio/mute_control_widget.py:157
+msgid "Audio Files (*.wav *.mp3)"
+msgstr "File âm thanh (*.wav *.mp3)"
+
+#: app/ui/components/audio/mute_control_widget.py:167
+msgid "File Too Large"
+msgstr "File quá lớn"
+
+#: app/ui/components/audio/mute_control_widget.py:168
+#, python-brace-format
+msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
+msgstr "File đã chọn nặng {size} MB. Hãy chọn file nhỏ hơn 1 MB."
+
+#: app/ui/components/audio/segment_manager_widget.py:22
+msgid "Segments Manager"
+msgstr "Quản lý đoạn"
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Index"
+msgstr "STT"
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Start"
+msgstr "Bắt đầu"
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "End"
+msgstr "Kết thúc"
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Duration"
+msgstr "Thời lượng"
+
+#: app/ui/components/audio/segment_manager_widget.py:42
+msgid "Start (e.g. 00:01:15.123)"
+msgstr "Bắt đầu (vd 00:01:15.123)"
+
+#: app/ui/components/audio/segment_manager_widget.py:44
+msgid "End (e.g. 00:02:30.456)"
+msgstr "Kết thúc (vd 00:02:30.456)"
+
+#: app/ui/components/audio/segment_manager_widget.py:46
+msgid "Start:"
+msgstr "Đầu:"
+
+#: app/ui/components/audio/segment_manager_widget.py:48
+msgid "End:"
+msgstr "Cuối:"
+
+#: app/ui/components/audio/segment_manager_widget.py:52
+msgid "Add Segment"
+msgstr "Thêm đoạn"
+
+#: app/ui/components/audio/segment_manager_widget.py:53
+msgid "Update Selected"
+msgstr "Cập nhật đoạn đang chọn"
+
+#: app/ui/components/audio/segment_manager_widget.py:54
+msgid "Delete Selected"
+msgstr "Xóa đoạn đang chọn"
+
+#: app/ui/components/delete_original_dialog.py:15
+msgid "Delete Original File?"
+msgstr "Xóa file gốc?"
+
+#: app/ui/components/delete_original_dialog.py:20
+#, python-brace-format
+msgid ""
+"Processing finished. The new video will be loaded:\n"
+"{output}\n"
+"\n"
+"Do you want to delete the original file?\n"
+"{source}\n"
+"\n"
+"Deleted files are moved to the system trash."
+msgstr ""
+"Đã xử lý xong. Video mới sẽ được nạp:\n"
+"{output}\n"
+"\n"
+"Bạn có muốn xóa file gốc không?\n"
+"{source}\n"
+"\n"
+"File bị xóa được chuyển vào thùng rác hệ thống."
+
+#: app/ui/components/delete_original_dialog.py:29
+msgid "Also delete its data (project .json file)"
+msgstr "Xóa luôn dữ liệu (file dự án .json)"
+
+#: app/ui/components/delete_original_dialog.py:30
+msgid "Remember my choice (do not ask again)"
+msgstr "Ghi nhớ lựa chọn (không hỏi lại)"
+
+#: app/ui/components/delete_original_dialog.py:35
+msgid "Delete Original"
+msgstr "Xóa file gốc"
+
+#: app/ui/components/delete_original_dialog.py:36
+msgid "Keep Original"
+msgstr "Giữ file gốc"
+
+#: app/ui/components/video_player_widget.py:25
+msgid "Video Player"
+msgstr "Trình phát video"
+
+#: app/ui/components/video_player_widget.py:53
+msgid "Play (Space)"
+msgstr "Phát (Space)"
+
+#: app/ui/components/video_player_widget.py:54
+msgid "Pause (Space)"
+msgstr "Tạm dừng (Space)"
+
+#: app/ui/components/video_player_widget.py:56
+#: app/ui/components/video_player_widget.py:62
+msgid "Set Start ["
+msgstr "Đặt điểm đầu ["
+
+#: app/ui/components/video_player_widget.py:57
+#: app/ui/components/video_player_widget.py:63
+msgid "Set End ]"
+msgstr "Đặt điểm cuối ]"
+
+#: app/ui/components/video_player_widget.py:58
+msgid "Previous Segment"
+msgstr "Đoạn trước"
+
+#: app/ui/components/video_player_widget.py:59
+msgid "Next Segment"
+msgstr "Đoạn sau"
+
+#: app/ui/components/video_player_widget.py:64
+msgid "< Prev Segment"
+msgstr "< Đoạn trước"
+
+#: app/ui/components/video_player_widget.py:65
+msgid "Next Segment >"
+msgstr "Đoạn sau >"
+
+#: app/ui/components/video_player_widget.py:91
+msgid "Mute / Unmute"
+msgstr "Tắt / bật tiếng"
+
+#: app/ui/components/video_player_widget.py:92
+msgid "Volume"
+msgstr "Âm lượng"
+
+#: app/ui/components/video_source_widget.py:24
+msgid "Video Input Source"
+msgstr "Video nguồn"
+
+#: app/ui/components/video_source_widget.py:27
+#: app/ui/components/video_source_widget.py:74
+msgid "No video selected. Click 'Open Video' to select one."
+msgstr "Chưa chọn video. Bấm 'Mở video' để chọn."
+
+#: app/ui/components/video_source_widget.py:37
+#: app/ui/components/video_source_widget.py:39
+msgid "Open Video"
+msgstr "Mở video"
+
+#: app/ui/components/video_source_widget.py:57
+msgid "Select Video File"
+msgstr "Chọn file video"
+
+#: app/ui/components/video_source_widget.py:59
+msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;All Files (*)"
+msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;Mọi file (*)"
+
+#: app/ui/components/video_source_widget.py:70
+#, python-brace-format
+msgid "Selected: {name}{separator}Full Path: {path}"
+msgstr "Đã chọn: {name}{separator}Đường dẫn: {path}"
+
+#: app/ui/main_window.py:768
+msgid "Mini LosslessCut - Professional Edition with AI"
+msgstr "Mini LosslessCut - Bản chuyên nghiệp có AI"
+
+#: app/ui/main_window.py:795
+msgid "Basic Cut / Main"
+msgstr "Cắt cơ bản / Chính"
+
+#: app/ui/main_window.py:797
+msgid "Advance Watermark & AI"
+msgstr "Watermark nâng cao & AI"
+
+#: app/ui/main_window.py:798
+msgid "Audio Processing"
+msgstr "Xử lý âm thanh"
+
+#: app/ui/main_window.py:799
+msgid "Crop Video"
+msgstr "Crop video"
+
+#: app/ui/main_window.py:800
+msgid "Resize & Rotate"
+msgstr "Đổi cỡ & Xoay"
+
+#: app/ui/main_window.py:803
+msgid "Clear Cache"
+msgstr "Xóa cache"
+
+#: app/ui/main_window.py:805
+msgid ""
+"Forget the remembered \"delete original file\" choice and reset the "
+"language to English"
+msgstr "Quên lựa chọn \"xóa file gốc\" đã nhớ và đặt lại ngôn ngữ về tiếng Anh"
+
+#: app/ui/main_window.py:808
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: app/ui/main_window.py:831
+msgid "Global Log Console"
+msgstr "Nhật ký chung"
+
+#: app/ui/main_window.py:855
+#, python-brace-format
+msgid "Loaded active video: {path}"
+msgstr "Đã nạp video: {path}"
+
+#: app/ui/main_window.py:876
+#, python-brace-format
+msgid "{count} files were created, so the current video stays open."
+msgstr "Đã tạo {count} file nên giữ nguyên video hiện tại."
+
+#: app/ui/main_window.py:878
+msgid "No output file found, so the current video stays open."
+msgstr "Không thấy file kết quả nên giữ nguyên video hiện tại."
+
+#: app/ui/main_window.py:883
+#, python-brace-format
+msgid "Another video is open now, not switching to: {path}"
+msgstr "Bạn đang mở video khác, không chuyển sang: {path}"
+
+#: app/ui/main_window.py:887
+#, python-brace-format
+msgid "Other jobs are still running, not switching to: {path}"
+msgstr "Còn tác vụ khác đang chạy, không chuyển sang: {path}"
+
+#: app/ui/main_window.py:921
+msgid "Yes"
+msgstr "Có"
+
+#: app/ui/main_window.py:922
+msgid "No"
+msgstr "Không"
+
+#: app/ui/main_window.py:927
+msgid "Processing in Progress"
+msgstr "Đang xử lý"
+
+#: app/ui/main_window.py:928
+msgid ""
+"A video is still being processed.\n"
+"Cancel it and quit?"
+msgstr ""
+"Video vẫn đang được xử lý.\n"
+"Hủy và thoát?"
+
+#: app/ui/main_window.py:955
+#, python-brace-format
+msgid "Could not remember the choice: {error}"
+msgstr "Không ghi nhớ được lựa chọn: {error}"
+
+#: app/ui/main_window.py:961
+#, python-brace-format
+msgid "Moved to trash: {path}"
+msgstr "Đã chuyển vào thùng rác: {path}"
+
+#: app/ui/main_window.py:963
+#, python-brace-format
+msgid "Could not move to trash, file kept: {path}"
+msgstr "Không chuyển được vào thùng rác, giữ nguyên file: {path}"
+
+#: app/ui/main_window.py:971
+#, python-brace-format
+msgid "Could not clear cache: {error}"
+msgstr "Không xóa được cache: {error}"
+
+#: app/ui/main_window.py:974
+msgid "Cache cleared. The app will ask before deleting originals again."
+msgstr "Đã xóa cache. Ứng dụng sẽ hỏi lại trước khi xóa file gốc."
+
+#: app/ui/main_window.py:976
+msgid "Language reset to English. It applies the next time the app starts."
+msgstr "Ngôn ngữ đã đặt lại về tiếng Anh, áp dụng khi mở lại ứng dụng."
+
+#: app/ui/main_window.py:978
+msgid "Cache is already empty."
+msgstr "Cache đang trống."
+
+#: app/ui/main_window.py:990
+msgid "Change Language"
+msgstr "Đổi ngôn ngữ"
+
+#: app/ui/main_window.py:990
+msgid "Restart the app now to change the language?"
+msgstr "Khởi động lại ứng dụng ngay để đổi ngôn ngữ?"
+
+#: app/ui/main_window.py:995
+#, python-brace-format
+msgid "Could not save the language: {error}"
+msgstr "Không lưu được ngôn ngữ: {error}"
+
+#: app/ui/main_window.py:998
+msgid "Language saved."
+msgstr "Đã lưu ngôn ngữ."
+
+#: app/ui/main_window.py:1000
+msgid "Language saved. It applies the next time the app starts."
+msgstr "Đã lưu ngôn ngữ, áp dụng khi mở lại ứng dụng."
+
+#: app/ui/main_window.py:1013
+msgid "Workspace reset. Closing player and clearing state."
+msgstr "Đã reset: đóng video và xóa trạng thái."
+
+#: app/ui/components/video_player_widget.py:93 app/ui/utils.py:42
+msgid "Help"
+msgstr "Trợ giúp"
+
+#: app/ui/utils.py:43
+msgid ""
+"Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
+"video."
+msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
+

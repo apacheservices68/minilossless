@@ -4,34 +4,36 @@ import os
 from PyQt6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout
 from PyQt6.QtCore import Qt
 
+from app.core.i18n import _
+
 
 class DeleteOriginalDialog(QDialog):
     """Ask what to do with the source video before the processed one replaces it."""
 
     def __init__(self, source_path: str, output_path: str, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Delete Original File?")
+        self.setWindowTitle(_("Delete Original File?"))
         self.delete_original = False
 
         layout = QVBoxLayout(self)
-        message = QLabel(
-            f"Processing finished. The new video will be loaded:\n{os.path.basename(output_path)}\n\n"
-            f"Do you want to delete the original file?\n{source_path}\n\n"
+        message = QLabel(_(
+            "Processing finished. The new video will be loaded:\n{output}\n\n"
+            "Do you want to delete the original file?\n{source}\n\n"
             "Deleted files are moved to the system trash."
-        )
+        ).format(output=os.path.basename(output_path), source=source_path))
         message.setTextFormat(Qt.TextFormat.PlainText)
         message.setWordWrap(True)
         message.setMinimumWidth(460)
         layout.addWidget(message)
 
-        self.chk_delete_data = QCheckBox("Also delete its data (project .json file)")
-        self.chk_remember = QCheckBox("Remember my choice (do not ask again)")
+        self.chk_delete_data = QCheckBox(_("Also delete its data (project .json file)"))
+        self.chk_remember = QCheckBox(_("Remember my choice (do not ask again)"))
         layout.addWidget(self.chk_delete_data)
         layout.addWidget(self.chk_remember)
 
         buttons = QDialogButtonBox()
-        self.btn_delete = buttons.addButton("Delete Original", QDialogButtonBox.ButtonRole.DestructiveRole)
-        self.btn_keep = buttons.addButton("Keep Original", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.btn_delete = buttons.addButton(_("Delete Original"), QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.btn_keep = buttons.addButton(_("Keep Original"), QDialogButtonBox.ButtonRole.AcceptRole)
         self.btn_delete.setAutoDefault(False)
         # 12052026 Enter must never delete anything
         self.btn_keep.setDefault(True)

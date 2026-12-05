@@ -31,6 +31,9 @@ Pillow >=10, onnxruntime, numpy, scipy, soundfile. FFmpeg 6.0, hỗ trợ NVENC 
 - Code Python sạch, modular. UI dùng PyQt6, xử lý media ưu tiên ffmpeg-python.
 - Tách lớp: UI không tự dựng lệnh FFmpeg mới, đặt trong `app/services/`.
 - Tác vụ nặng chạy trong worker, không block UI thread.
+- I18N dùng gettext: chuỗi gốc tiếng Anh bọc `_()` (từ `app.core.i18n`), tham số dùng `.format()`.
+  Sau khi thêm/sửa chuỗi chạy `./scripts/i18n.sh`, dịch msgstr trong `assets/locales/vi/LC_MESSAGES/app.po`, chạy lại.
+  Không gán biến tên `_` trong file có import `_`.
 - Code phải chạy được trên Linux, Windows, macOS và khi đóng gói PyInstaller.
 - Comment mới viết bằng tiếng Anh, mỗi dòng mở đầu bằng ngày mmddYYYY, ví dụ `# 12052026 Reset the player`.
 - File mới tạo có dòng đầu `# Author: Banh Vinh (@apacheservices68)` (đổi ký hiệu comment theo loại file).

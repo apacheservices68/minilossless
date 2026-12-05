@@ -1,0 +1,493 @@
+#: app/core/config_manager.py:120
+#, python-brace-format
+msgid "Project state saved to {name}"
+msgstr ""
+
+#: app/core/config_manager.py:122
+#, python-brace-format
+msgid "Failed to save project state: {error}"
+msgstr ""
+
+#: app/core/config_manager.py:134
+#, python-brace-format
+msgid "No JSON project file found at {path}. Starting with a clean state."
+msgstr ""
+
+#: app/core/config_manager.py:141
+#, python-brace-format
+msgid "Failed to read project JSON: {error}"
+msgstr ""
+
+#: app/core/config_manager.py:144
+#, python-brace-format
+msgid "Loading project state from {name}"
+msgstr ""
+
+#: app/core/constants.py:53
+msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
+msgstr ""
+
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+msgid "Process cancelled by user."
+msgstr ""
+
+#: app/services/audio_worker.py:58
+msgid "[INFO] Starting audio processing..."
+msgstr ""
+
+#: app/services/audio_worker.py:67
+#, python-brace-format
+msgid "[INFO] Found {count} manual segments to mute."
+msgstr ""
+
+#: app/services/audio_worker.py:72
+msgid "[INFO] Analyzing the audio track with AI..."
+msgstr ""
+
+#: app/services/audio_worker.py:75
+msgid "Audio extraction failed or was cancelled."
+msgstr ""
+
+#: app/services/audio_worker.py:86
+#, python-brace-format
+msgid "[INFO] Detected {count} speech segments..."
+msgstr ""
+
+#: app/services/audio_worker.py:108
+msgid "[INFO] Applying filters and rendering the video..."
+msgstr ""
+
+#: app/services/audio_worker.py:116
+#, python-brace-format
+msgid "[INFO] Video exported successfully: {path}"
+msgstr ""
+
+#: app/services/audio_worker.py:122
+#, python-brace-format
+msgid ""
+"[ERROR] Something went wrong:\n"
+"{details}"
+msgstr ""
+
+#: app/services/audio_worker.py:133
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary file {path}: {error}"
+msgstr ""
+
+#: app/services/audio_worker.py:140
+#, python-brace-format
+msgid "[WARNING] Could not delete temporary script {path}: {error}"
+msgstr ""
+
+#: app/services/audio_worker.py:143
+msgid "[INFO] Temporary files cleaned up."
+msgstr ""
+
+#: app/services/audio_worker.py:199
+#, python-brace-format
+msgid "FFmpeg process exited with code {code}"
+msgstr ""
+
+#: app/services/audio_worker.py:203
+#, python-brace-format
+msgid "FFmpeg export failed: {error}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:149
+msgid "No video file loaded."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:160
+#, python-brace-format
+msgid "Starting export with settings: {settings}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:175
+msgid "Export finished."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:181
+#, python-brace-format
+msgid "SUCCESS: Smart mute video saved to: {path}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:183
+#, python-brace-format
+msgid "ERROR: Smart mute process failed: {error}"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:23
+msgid "Mute / Audio Controls"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:27
+msgid "🔇 Mute All"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:28
+msgid "Mute Video Completely"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:29
+msgid "🤖 Smart Mute"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:30
+msgid "Enable Smart AI Mute"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:43
+msgid "Threshold"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:48
+msgid "Min Duration (s)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:53
+msgid "Padding (s)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:56
+msgid "🔔 Beep"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:57
+msgid "Replace Muted Audio with Beep Sound"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:63
+#: app/ui/components/audio/mute_control_widget.py:204
+#: app/ui/components/audio/mute_control_widget.py:230
+msgid "No file selected."
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:65
+msgid "Browse..."
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:77
+msgid "Run Export Process"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:155
+msgid "Select Beep Audio File"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:157
+msgid "Audio Files (*.wav *.mp3)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:167
+msgid "File Too Large"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:168
+#, python-brace-format
+msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:22
+msgid "Segments Manager"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Index"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Start"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "End"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+msgid "Duration"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:42
+msgid "Start (e.g. 00:01:15.123)"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:44
+msgid "End (e.g. 00:02:30.456)"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:46
+msgid "Start:"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:48
+msgid "End:"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:52
+msgid "Add Segment"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:53
+msgid "Update Selected"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:54
+msgid "Delete Selected"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:15
+msgid "Delete Original File?"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:20
+#, python-brace-format
+msgid ""
+"Processing finished. The new video will be loaded:\n"
+"{output}\n"
+"\n"
+"Do you want to delete the original file?\n"
+"{source}\n"
+"\n"
+"Deleted files are moved to the system trash."
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:29
+msgid "Also delete its data (project .json file)"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:30
+msgid "Remember my choice (do not ask again)"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:35
+msgid "Delete Original"
+msgstr ""
+
+#: app/ui/components/delete_original_dialog.py:36
+msgid "Keep Original"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:25
+msgid "Video Player"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:53
+msgid "Play (Space)"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:54
+msgid "Pause (Space)"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:56
+#: app/ui/components/video_player_widget.py:62
+msgid "Set Start ["
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:57
+#: app/ui/components/video_player_widget.py:63
+msgid "Set End ]"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:58
+msgid "Previous Segment"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:59
+msgid "Next Segment"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:64
+msgid "< Prev Segment"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:65
+msgid "Next Segment >"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:91
+msgid "Mute / Unmute"
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:92
+msgid "Volume"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:24
+msgid "Video Input Source"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:27
+#: app/ui/components/video_source_widget.py:74
+msgid "No video selected. Click 'Open Video' to select one."
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:37
+#: app/ui/components/video_source_widget.py:39
+msgid "Open Video"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:57
+msgid "Select Video File"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:59
+msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;All Files (*)"
+msgstr ""
+
+#: app/ui/components/video_source_widget.py:70
+#, python-brace-format
+msgid "Selected: {name}{separator}Full Path: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:768
+msgid "Mini LosslessCut - Professional Edition with AI"
+msgstr ""
+
+#: app/ui/main_window.py:795
+msgid "Basic Cut / Main"
+msgstr ""
+
+#: app/ui/main_window.py:797
+msgid "Advance Watermark & AI"
+msgstr ""
+
+#: app/ui/main_window.py:798
+msgid "Audio Processing"
+msgstr ""
+
+#: app/ui/main_window.py:799
+msgid "Crop Video"
+msgstr ""
+
+#: app/ui/main_window.py:800
+msgid "Resize & Rotate"
+msgstr ""
+
+#: app/ui/main_window.py:803
+msgid "Clear Cache"
+msgstr ""
+
+#: app/ui/main_window.py:805
+msgid ""
+"Forget the remembered \"delete original file\" choice and reset the "
+"language to English"
+msgstr ""
+
+#: app/ui/main_window.py:808
+msgid "Language"
+msgstr ""
+
+#: app/ui/main_window.py:831
+msgid "Global Log Console"
+msgstr ""
+
+#: app/ui/main_window.py:855
+#, python-brace-format
+msgid "Loaded active video: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:876
+#, python-brace-format
+msgid "{count} files were created, so the current video stays open."
+msgstr ""
+
+#: app/ui/main_window.py:878
+msgid "No output file found, so the current video stays open."
+msgstr ""
+
+#: app/ui/main_window.py:883
+#, python-brace-format
+msgid "Another video is open now, not switching to: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:887
+#, python-brace-format
+msgid "Other jobs are still running, not switching to: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:921
+msgid "Yes"
+msgstr ""
+
+#: app/ui/main_window.py:922
+msgid "No"
+msgstr ""
+
+#: app/ui/main_window.py:927
+msgid "Processing in Progress"
+msgstr ""
+
+#: app/ui/main_window.py:928
+msgid ""
+"A video is still being processed.\n"
+"Cancel it and quit?"
+msgstr ""
+
+#: app/ui/main_window.py:955
+#, python-brace-format
+msgid "Could not remember the choice: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:961
+#, python-brace-format
+msgid "Moved to trash: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:963
+#, python-brace-format
+msgid "Could not move to trash, file kept: {path}"
+msgstr ""
+
+#: app/ui/main_window.py:971
+#, python-brace-format
+msgid "Could not clear cache: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:974
+msgid "Cache cleared. The app will ask before deleting originals again."
+msgstr ""
+
+#: app/ui/main_window.py:976
+msgid "Language reset to English. It applies the next time the app starts."
+msgstr ""
+
+#: app/ui/main_window.py:978
+msgid "Cache is already empty."
+msgstr ""
+
+#: app/ui/main_window.py:990
+msgid "Change Language"
+msgstr ""
+
+#: app/ui/main_window.py:990
+msgid "Restart the app now to change the language?"
+msgstr ""
+
+#: app/ui/main_window.py:995
+#, python-brace-format
+msgid "Could not save the language: {error}"
+msgstr ""
+
+#: app/ui/main_window.py:998
+msgid "Language saved."
+msgstr ""
+
+#: app/ui/main_window.py:1000
+msgid "Language saved. It applies the next time the app starts."
+msgstr ""
+
+#: app/ui/main_window.py:1013
+msgid "Workspace reset. Closing player and clearing state."
+msgstr ""
+
+#: app/ui/components/video_player_widget.py:93 app/ui/utils.py:42
+msgid "Help"
+msgstr ""
+
+#: app/ui/utils.py:43
+msgid ""
+"Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
+"video."
+msgstr ""
+

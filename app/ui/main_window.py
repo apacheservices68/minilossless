@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QLabel, QLineEdit, QComboBox, QFileDialog,
     QTextEdit, QMessageBox, QGroupBox, QFormLayout, QSlider,
     QTableWidget, QTableWidgetItem, QAbstractItemView, QCheckBox, QDialog, QHeaderView,
-    QProgressDialog
+    QProgressDialog, QMenu
 )
 from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -49,6 +49,8 @@ from app.services.keyframe_worker import KeyframeLoader
 from app.ui.components.icon_button import IconButton, action_row
 from app.ui.components.delete_original_dialog import DeleteOriginalDialog
 from app.core import user_cache
+from app.core import i18n, restart
+from app.core.i18n import _
 from app.services import original_file_service
 
 from app.core.constants import UI_LAYOUT
@@ -182,7 +184,7 @@ class BasicCutTab(QWidget):
         self.main_window.log(message)
 
     def open_video(self):
-        file_path, _ = QFileDialog.getOpenFileName(
+        file_path, _filter = QFileDialog.getOpenFileName(
             self, "Select Video File", "", "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
         )
         if file_path:
@@ -581,7 +583,7 @@ class BasicCutTab(QWidget):
 
         position = self.cb_position.currentData()
         """ ext = os.path.splitext(self.main_window.selected_video_path)[1]
-        output_path, _ = QFileDialog.getSaveFileName(
+        output_path, _filter = QFileDialog.getSaveFileName(
             self, "Save Watermarked Video As", f"watermark_output{ext}", f"Video Files (*{ext});;All Files (*)"
         ) """
 
@@ -632,7 +634,7 @@ class BasicCutTab(QWidget):
         self.watermark_worker.start()
 
     def merge_videos_action(self):
-        file_paths, _ = QFileDialog.getOpenFileNames(
+        file_paths, _filter = QFileDialog.getOpenFileNames(
             self, "Select Video Files to Merge", "", "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
         )
         if not file_paths:
@@ -643,7 +645,7 @@ class BasicCutTab(QWidget):
 
         first_file = file_paths[0]
         ext = os.path.splitext(first_file)[1]
-        output_path, _ = QFileDialog.getSaveFileName(
+        output_path, _filter = QFileDialog.getSaveFileName(
             self, "Save Merged Video As", f"merged_output{ext}", f"Video Files (*{ext});;All Files (*)"
         )
         if not output_path:
@@ -727,7 +729,7 @@ class BasicCutTab(QWidget):
         pattern = self.snapshot_widget.txt_snapshot_pattern.text()
         use_png = (file_format == "png")
 
-        base_name, _ = os.path.splitext(os.path.basename(self.main_window.selected_video_path))
+        base_name, _ext = os.path.splitext(os.path.basename(self.main_window.selected_video_path))
         ts_formatted = ffmpeg_service.format_seconds_to_time(timestamp_sec, include_ms=True).replace(":", "-").replace(".", "-")
 
         filename = pattern.replace("[filename]", base_name)\
@@ -763,7 +765,7 @@ class MainWindow(QMainWindow):
         self.init_ui()
 
     def init_ui(self):
-        self.setWindowTitle("Mini LosslessCut - Professional Edition with AI")
+        self.setWindowTitle(_("Mini LosslessCut - Professional Edition with AI"))
         self.resize(1200, 850)
 
         central_widget = QWidget()
@@ -790,24 +792,43 @@ class MainWindow(QMainWindow):
         if hasattr(self.audio_tab, 'auto_save_needed'):
             self.audio_tab.auto_save_needed.connect(self.save_project_state)
 
-        self.tabs.addTab(self.basic_tab, "Basic Cut / Main")
-        self.tabs.addTab(self.advance_tab, "Advance Watermark & AI")
-        self.tabs.addTab(self.audio_tab, "Audio Processing")
-        self.tabs.addTab(self.crop_tab, "Crop Video")
-        self.tabs.addTab(self.resize_tab, "Resize & Rotate")
+        self.tabs.addTab(self.basic_tab, _("Basic Cut / Main"))
+        # 12052026 "&&" shows a literal ampersand instead of a keyboard mnemonic
+        self.tabs.addTab(self.advance_tab, _("Advance Watermark & AI").replace("&", "&&"))
+        self.tabs.addTab(self.audio_tab, _("Audio Processing"))
+        self.tabs.addTab(self.crop_tab, _("Crop Video"))
+        self.tabs.addTab(self.resize_tab, _("Resize & Rotate").replace("&", "&&"))
 
         # 12052026 A corner widget stays visible whichever tab is open
-        self.btn_clear_cache = QPushButton("🧹 Clear Cache")
-        self.btn_clear_cache.setToolTip("Forget the remembered \"delete original file\" choice and ask again")
+        self.btn_clear_cache = QPushButton("🧹 " + _("Clear Cache"))
+        self.btn_clear_cache.setToolTip(
+            _("Forget the remembered \"delete original file\" choice and reset the language to English"))
         self.btn_clear_cache.clicked.connect(self.clear_cache)
-        self.tabs.setCornerWidget(self.btn_clear_cache, Qt.Corner.TopRightCorner)
+
+        self.btn_language = QPushButton("🌐 " + _("Language"))
+        self.language_menu = QMenu(self.btn_language)
+        self.language_actions = {}
+        for code, name in i18n.LANGUAGES.items():
+            action = self.language_menu.addAction(name)
+            action.setCheckable(True)
+            action.triggered.connect(lambda _checked, value=code: self.change_language(value))
+            self.language_actions[code] = action
+        self.language_menu.aboutToShow.connect(self.check_saved_language)
+        self.btn_language.setMenu(self.language_menu)
+
+        corner = QWidget()
+        corner_layout = QHBoxLayout(corner)
+        corner_layout.setContentsMargins(0, 0, 0, 0)
+        corner_layout.addWidget(self.btn_language)
+        corner_layout.addWidget(self.btn_clear_cache)
+        self.tabs.setCornerWidget(corner, Qt.Corner.TopRightCorner)
 
         # 12052026 Queued: the reload resets the tabs, so their own finished handler must return first
         for tab in (self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab, self.resize_tab):
             tab.video_processed.connect(self.handle_processed_video, Qt.ConnectionType.QueuedConnection)
         main_layout.addWidget(self.tabs, 1)
 
-        log_group = QGroupBox("Global Log Console")
+        log_group = QGroupBox(_("Global Log Console"))
         log_layout = QVBoxLayout()
         self.log_output = QTextEdit()
         self.log_output.setReadOnly(True)
@@ -819,7 +840,7 @@ class MainWindow(QMainWindow):
         self.tabs.currentChanged.connect(self.place_log_console)
         self.place_log_console()
 
-    def place_log_console(self, *_):
+    def place_log_console(self, *_args):
         """Move the console into the right column of the current tab."""
         self.tabs.currentWidget().log_slot.addWidget(self.log_group)
 
@@ -831,7 +852,7 @@ class MainWindow(QMainWindow):
     def _load_video(self, video_path, restore_project=True):
         # Step 2: Set the new video path and load it into the player.
         self.selected_video_path = video_path
-        self.log(f"Loaded active video: {video_path}")
+        self.log(_("Loaded active video: {path}").format(path=video_path))
         self.basic_tab.set_video_path_only(video_path)
         self.advance_tab.set_video_path_only(video_path)
         # add on 08192026 dong bo video player / sync video player
@@ -852,18 +873,18 @@ class MainWindow(QMainWindow):
         outputs = [p for p in output_paths if original_file_service.is_usable_output(source_path, p)]
         if len(outputs) != 1:
             if outputs:
-                self.log(f"{len(outputs)} files were created, so the current video stays open.")
+                self.log(_("{count} files were created, so the current video stays open.").format(count=len(outputs)))
             else:
-                self.log("No output file found, so the current video stays open.")
+                self.log(_("No output file found, so the current video stays open."))
             return
         output_path = outputs[0]
 
         if source_path and not original_file_service.is_same_file(source_path, self.selected_video_path):
-            self.log(f"Another video is open now, not switching to: {output_path}")
+            self.log(_("Another video is open now, not switching to: {path}").format(path=output_path))
             return
         # 12052026 Reloading cancels the jobs of the other tabs, so leave the workspace alone
         if self.has_running_jobs():
-            self.log(f"Other jobs are still running, not switching to: {output_path}")
+            self.log(_("Other jobs are still running, not switching to: {path}").format(path=output_path))
             return
 
         delete_original, delete_data = False, False
@@ -894,14 +915,17 @@ class MainWindow(QMainWindow):
         for worker in jobs:
             worker.wait()
 
+    def ask_yes_no(self, title, text):
+        box = QMessageBox(QMessageBox.Icon.Question, title, text,
+                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, self)
+        box.button(QMessageBox.StandardButton.Yes).setText(_("Yes"))
+        box.button(QMessageBox.StandardButton.No).setText(_("No"))
+        box.setDefaultButton(QMessageBox.StandardButton.No)
+        return box.exec() == QMessageBox.StandardButton.Yes
+
     def confirm_quit(self):
-        answer = QMessageBox.question(
-            self, "Processing in Progress",
-            "A video is still being processed.\nCancel it and quit?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No
-        )
-        return answer == QMessageBox.StandardButton.Yes
+        return self.ask_yes_no(_("Processing in Progress"),
+                               _("A video is still being processed.\nCancel it and quit?"))
 
     def closeEvent(self, event):
         if self.has_running_jobs():
@@ -928,31 +952,65 @@ class MainWindow(QMainWindow):
             try:
                 user_cache.save_delete_choice(dialog.delete_original, dialog.delete_data)
             except OSError as e:
-                self.log(f"Could not remember the choice: {e}")
+                self.log(_("Could not remember the choice: {error}").format(error=e))
         return dialog.delete_original, dialog.delete_data
 
     def delete_original_file(self, source_path, delete_data):
         moved, failed = original_file_service.delete_original(source_path, delete_data)
         for path in moved:
-            self.log(f"Moved to trash: {path}")
+            self.log(_("Moved to trash: {path}").format(path=path))
         for path in failed:
-            self.log(f"Could not move to trash, file kept: {path}")
+            self.log(_("Could not move to trash, file kept: {path}").format(path=path))
 
     def clear_cache(self):
         try:
             cleared = user_cache.clear_delete_choice()
+            # 12052026 Only the saved language is reset; the running app is left as it is
+            user_cache.save_language(i18n.DEFAULT_LANGUAGE)
         except OSError as e:
-            self.log(f"Could not clear cache: {e}")
+            self.log(_("Could not clear cache: {error}").format(error=e))
             return
-        self.log("Cache cleared. The app will ask before deleting originals again."
-                 if cleared else "Cache is already empty.")
+        if cleared:
+            self.log(_("Cache cleared. The app will ask before deleting originals again."))
+        if i18n.current_language() != i18n.DEFAULT_LANGUAGE:
+            self.log(_("Language reset to English. It applies the next time the app starts."))
+        elif not cleared:
+            self.log(_("Cache is already empty."))
+
+    def check_saved_language(self):
+        saved = user_cache.load_language() or i18n.current_language()
+        for code, action in self.language_actions.items():
+            action.setChecked(code == saved)
+
+    def change_language(self, code):
+        """Save the choice. A restart is offered only when no video is being processed."""
+        busy = self.has_running_jobs()
+        needs_restart = code != i18n.current_language()
+        if needs_restart and not busy and not self.ask_yes_no(
+                _("Change Language"), _("Restart the app now to change the language?")):
+            return
+        try:
+            user_cache.save_language(code)
+        except OSError as e:
+            self.log(_("Could not save the language: {error}").format(error=e))
+            return
+        if not needs_restart:
+            self.log(_("Language saved."))
+        elif busy:
+            self.log(_("Language saved. It applies the next time the app starts."))
+        else:
+            self.restart_app()
+
+    def restart_app(self):
+        if self.close() and not restart.start_new_instance():
+            print("Could not restart the app. Please open it again.")
 
     def close_video(self):
         self.reset_workspace()
 
     def reset_workspace(self):
         reset_workspace(self)
-        self.log("Workspace reset. Closing player and clearing state.")
+        self.log(_("Workspace reset. Closing player and clearing state."))
 
     def save_project_state(self):
         # While loading JSON into the UI, widgets emit auto-save signals, but there is nothing to save yet

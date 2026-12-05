@@ -3,6 +3,7 @@ import os
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtMultimedia import QMediaPlayer
 import app.services.ffmpeg_service as ffmpeg_service
+from app.core.i18n import _
 
 def toggle_play_pause(player: QMediaPlayer, btn_play_pause) -> str:
     """Toggles play/pause state of QMediaPlayer and updates the button text."""
@@ -38,8 +39,8 @@ def show_close_video_help(parent):
     """Displays a standard messagebox explaining how to close the video."""
     QMessageBox.information(
         parent,
-        "Trợ giúp",
-        "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
+        _("Help"),
+        _("Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current video.")
     )
 
 

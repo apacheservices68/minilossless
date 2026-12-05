@@ -48,3 +48,11 @@ def isolated_user_cache(tmp_path_factory, monkeypatch):
     folder = str(tmp_path_factory.mktemp("user_cache"))
     monkeypatch.setattr("app.core.user_cache.cache_dir", lambda: folder)
     return folder
+
+
+@pytest.fixture(autouse=True)
+def english_ui():
+    """12052026 A test that switches language must not leak into the next one."""
+    yield
+    from app.core import i18n
+    i18n.set_language(i18n.DEFAULT_LANGUAGE)

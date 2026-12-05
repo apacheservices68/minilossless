@@ -6,6 +6,7 @@ import sys
 
 APP_DIR_NAME = "minilossless"
 CHOICE_FILE_NAME = "delete_original.json"
+LANGUAGE_FILE_NAME = "language.json"
 
 
 def cache_dir() -> str:
@@ -49,3 +50,23 @@ def clear_delete_choice() -> bool:
     except FileNotFoundError:
         return False
     return True
+
+
+def language_path() -> str:
+    return os.path.join(cache_dir(), LANGUAGE_FILE_NAME)
+
+
+def load_language():
+    """Return the saved language code, or None when nothing valid is saved."""
+    try:
+        with open(language_path(), "r", encoding="utf-8") as f:
+            code = json.load(f)["language"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return code if isinstance(code, str) else None
+
+
+def save_language(code: str) -> None:
+    os.makedirs(cache_dir(), exist_ok=True)
+    with open(language_path(), "w", encoding="utf-8") as f:
+        json.dump({"language": code}, f)
