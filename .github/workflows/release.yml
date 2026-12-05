@@ -76,7 +76,13 @@ jobs:
 
       - name: Run Tests
         shell: bash
-        run: python -m pytest -v tests/
+        # Đưa phần cuối log vào annotation để xem được mà không cần mở log đầy đủ
+        run: |
+          set -o pipefail
+          if ! python -m pytest -v tests/ 2>&1 | tee pytest.log; then
+            echo "::error::$(tail -n 40 pytest.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
         env:
           PYTHONPATH: '.'
           QT_QPA_PLATFORM: offscreen
