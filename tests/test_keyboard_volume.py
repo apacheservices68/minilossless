@@ -1,4 +1,3 @@
-import os
 from types import SimpleNamespace
 
 import pytest
@@ -8,9 +7,7 @@ from PyQt6.QtWidgets import QApplication, QSpinBox, QVBoxLayout, QWidget
 
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.video_player_widget import VideoPlayerWidget
-from tests.helpers import wait_until
-
-VIDEO = os.path.join(os.path.dirname(__file__), "test_video.mp4")
+from tests.helpers import make_keyframe_video, needs_ffmpeg, wait_until
 
 
 def show_with_spinbox(app, player_widget):
@@ -31,7 +28,9 @@ def press(window, key):
     QApplication.processEvents()
 
 
-def test_basic_player_up_down_changes_volume(app):
+@needs_ffmpeg
+def test_basic_player_up_down_changes_volume(app, tmp_path):
+    video = make_keyframe_video(tmp_path / "video.mp4")
     widget = VideoPlayerWidget(compact=True)
     window, spinbox = show_with_spinbox(app, widget)
     widget.btn_play_pause.setFocus()
@@ -40,7 +39,7 @@ def test_basic_player_up_down_changes_volume(app):
     press(window, Qt.Key.Key_Down)
     assert widget.slider_volume.value() == 100
 
-    widget.load_video(VIDEO)
+    widget.load_video(video)
     wait_until(lambda: widget.player.duration() > 0)
 
     press(window, Qt.Key.Key_Down)
