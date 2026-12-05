@@ -13,7 +13,7 @@ from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
-from app.services import ffmpeg_service
+from app.services import ffmpeg_service, fps_service
 from app.ui.main_window import MainWindow
 
 
@@ -34,6 +34,7 @@ def _check_cut_and_probe():
         )
         ffmpeg_service.cut_video(source, output, "00:00:00", "00:00:02", 2.0)
         assert ffmpeg_service.get_video_fps(output) > 0
+        assert fps_service.get_fps(output) > 0  # gọi "ffprobe" trần
 
 
 def _check_models():

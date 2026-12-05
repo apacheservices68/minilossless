@@ -123,3 +123,15 @@ def test_replacement_image_with_unicode_path(tmp_path):
     data.tofile(str(image_path))
     result = apply_replace_image(np.zeros((16, 16, 3), dtype=np.uint8), str(image_path))
     assert (result == 200).all()
+
+
+def test_linux_falls_back_to_bundled_ffmpeg_after_system_one(mocker, tmp_path, monkeypatch):
+    mocker.patch("platform.system", return_value="Linux")
+    system_path = os.pathsep.join(["/usr/local/bin", "/usr/bin"])
+    monkeypatch.setenv("PATH", system_path)
+    monkeypatch.setenv("LD_LIBRARY_PATH", "")
+
+    ffmpeg_resolver._setup_library_paths(tmp_path)
+    ffmpeg_resolver._setup_library_paths(tmp_path)
+
+    assert os.environ["PATH"] == os.pathsep.join([system_path, str(tmp_path.resolve())])

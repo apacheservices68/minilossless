@@ -19,6 +19,13 @@ def _setup_library_paths(bin_dir: Path):
     bin_str = str(bin_dir.resolve())
     current_os = platform.system()
 
+    if current_os != "Windows":
+        # Dự phòng cho lệnh gọi "ffmpeg" trần khi máy không cài FFmpeg.
+        # Thêm vào CUỐI PATH để FFmpeg hệ thống (nếu có) vẫn được ưu tiên.
+        paths = os.environ.get("PATH", "").split(os.pathsep)
+        if bin_str not in paths:
+            os.environ["PATH"] = os.pathsep.join([p for p in paths if p] + [bin_str])
+
     if current_os == "Linux":
         # Nạp thư viện .so trên Linux
         current_ld = os.environ.get("LD_LIBRARY_PATH", "")
