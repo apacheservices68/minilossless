@@ -248,3 +248,32 @@ def test_source_run_restarts_the_same_script():
     from app.core import restart
     program, arguments = restart.restart_command()
     assert program and pathlib.Path(arguments[0]).is_absolute()
+
+
+def test_posix_restart_replaces_the_process_after_the_event_loop(monkeypatch):
+    from app.core import restart
+    calls = []
+    monkeypatch.setattr(restart.sys, "platform", "linux")
+    monkeypatch.setattr(restart.os, "execv", lambda program, args: calls.append((program, args)))
+    monkeypatch.setattr(restart.QProcess, "startDetached", lambda *a: pytest.fail("must not detach"))
+
+    assert restart.start_new_instance()
+    assert calls == []
+    restart.run_pending_restart()
+    program, arguments = restart.restart_command()
+    assert calls == [(program, [program, *arguments])]
+    # 12052026 A request is used only once
+    restart.run_pending_restart()
+    assert len(calls) == 1
+
+
+def test_windows_restart_starts_a_detached_copy(monkeypatch):
+    from app.core import restart
+    started = []
+    monkeypatch.setattr(restart.sys, "platform", "win32")
+    monkeypatch.setattr(restart.QProcess, "startDetached", lambda *a: started.append(a) or (True, 1))
+    monkeypatch.setattr(restart.os, "execv", lambda *a: pytest.fail("must not exec"))
+
+    assert restart.start_new_instance()
+    restart.run_pending_restart()
+    assert len(started) == 1

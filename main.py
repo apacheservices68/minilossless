@@ -11,6 +11,7 @@ faulthandler.enable()
 from PyQt6.QtWidgets import QApplication
 from app.ui.main_window import MainWindow
 from app.core.asset_manager import ensure_assets_exist
+from app.core.restart import run_pending_restart
 from app.ui.components.language_dialog import init_language
 
 def main():
@@ -27,7 +28,10 @@ def main():
     init_language()
     window = MainWindow()
     window.show()
-    sys.exit(app.exec())
+    exit_code = app.exec()
+    # 12052026 Linux/macOS restart here, once Qt has finished with the old window
+    run_pending_restart()
+    sys.exit(exit_code)
 
 if __name__ == "__main__":
     main()
