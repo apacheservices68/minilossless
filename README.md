@@ -82,6 +82,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 
 - English and Vietnamese; you choose on first launch (closing the dialog selects English)
 - The 🌐 button (top-right corner) switches language: the app offers to restart, or, while a job is running, applies the choice the next time you open it
+- On Linux and macOS the restart reuses the same process, so a terminal that launched the app stays attached until you close it
 - **Clear Cache** also resets the saved language to English, taking effect on the next launch
 
 ### Project Files
