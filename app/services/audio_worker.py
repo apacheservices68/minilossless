@@ -8,6 +8,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.constants import FFMPEG_COMMANDS
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
 from app.core.helpers import parse_ffmpeg_progress
+from app.core.process_control import Job
 from app.services.audio_service import AudioService
 from app.core import audio_constants as const
 
@@ -25,11 +26,13 @@ class AudioWorker(QThread):
         self._is_running = True
         self._is_cancelled = False  # <--- ADDED CANCEL FLAG
         self.process = None          # <--- KEEP THE SUBPROCESS HANDLE
+        self.job = Job()
 
     def cancel(self):
         """Cancel the worker and kill the running FFmpeg process immediately."""
         self._is_cancelled = True
         self._is_running = False
+        self.job.cancel()
         if self.process and self.process.poll() is None:
             try:
                 self.process.kill()
@@ -40,6 +43,10 @@ class AudioWorker(QThread):
         self.cancel()
 
     def run(self):
+        with self.job.running(self.output_path):
+            self._process_audio()
+
+    def _process_audio(self):
         audio_file = None
         filter_script_path = None
         audio_filter = None
@@ -103,6 +110,7 @@ class AudioWorker(QThread):
             if self._is_cancelled:
                 return
             
+            self.job.completed = True
             self.progress.emit(100)
             self.log.emit(f"[INFO] Đã xuất video thành công: {self.output_path}")
             self.finished.emit(True, self.output_path)

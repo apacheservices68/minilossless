@@ -64,6 +64,8 @@ class BasicCutTab(QWidget):
         super().__init__()
         self.main_window = main_window
         self.segments = []
+        self.smart_worker = None
+        self.watermark_worker = None
         # self.export_worker = None
         self.init_ui()
 
@@ -117,8 +119,8 @@ class BasicCutTab(QWidget):
         for name, value in WATERMARK_POSITIONS.items():
             # Added on 08132026: Add item to combobox
             self.cb_position.addItem(value["label"], userData=name)
-        btn_watermark = IconButton("💧", "Watermark Video")
-        btn_watermark.clicked.connect(self.watermark_video_action)
+        self.btn_watermark = IconButton("💧", "Watermark Video")
+        self.btn_watermark.clicked.connect(self.watermark_video_action)
         watermark_sub_layout.addRow("Text:", self.txt_watermark)
         watermark_sub_layout.addRow("Pos:", self.cb_position)
 
@@ -127,7 +129,7 @@ class BasicCutTab(QWidget):
         # Added on 08132026: Add to the layout
         watermark_sub_layout.addRow(self.img_watermark_widget)
 
-        watermark_sub_layout.addRow(action_row(btn_watermark))
+        watermark_sub_layout.addRow(action_row(self.btn_watermark))
         watermark_sub.setLayout(watermark_sub_layout)
         adv_tools_layout.addWidget(watermark_sub, 1)
 
@@ -434,6 +436,8 @@ class BasicCutTab(QWidget):
         export_mode = options.get("export_mode", "separate")
 
         if options.get("is_smart_cut", False):
+            if self.smart_worker is not None and self.smart_worker.isRunning():
+                return
             self.log("Initializing background Smartcut worker...")
             self.smart_worker = SmartCutWorkerV2(
                 self.main_window.selected_video_path,
@@ -446,6 +450,9 @@ class BasicCutTab(QWidget):
             self.smart_worker.log_signal.connect(self.log)
             self.smart_worker.finished_signal.connect(self.on_smartcut_finished)
             self.smart_worker.error_signal.connect(lambda err: QMessageBox.critical(self, "Export Error", err))
+            self.smart_worker.segment_started.connect(self.on_smartcut_segment)
+            self.smart_worker.finished.connect(self.restore_job_buttons)
+            self.set_busy(self.segments_widget.btn_export, True, "⚡")
             self.smart_worker.start()
             return
 
@@ -527,6 +534,29 @@ class BasicCutTab(QWidget):
         if merged_path:
             self.video_processed.emit(source_path, [merged_path])
 
+    @staticmethod
+    def set_busy(button, busy, icon):
+        button.setEnabled(not busy)
+        button.setText("⏳" if busy else icon)
+
+    def restore_job_buttons(self):
+        for button, worker, icon in ((self.segments_widget.btn_export, self.smart_worker, "⚡"),
+                                     (self.btn_watermark, self.watermark_worker, "💧")):
+            if worker is None or not worker.isRunning():
+                self.set_busy(button, False, icon)
+
+    def on_smartcut_segment(self, number, total):
+        if not self.segments_widget.btn_export.isEnabled():
+            self.segments_widget.btn_export.setText(f"⏳{number}/{total}")
+
+    def cancel_jobs(self):
+        """Stop the Smart Cut and watermark jobs of this tab."""
+        for worker in (self.smart_worker, self.watermark_worker):
+            if worker is not None and worker.isRunning():
+                worker.cancel()
+                worker.wait()
+        self.restore_job_buttons()
+
     def on_smartcut_finished(self, message):
         worker = self.sender()
         self.log(message)
@@ -545,6 +575,8 @@ class BasicCutTab(QWidget):
     def watermark_video_action(self):
         if not self.main_window.selected_video_path:
             QMessageBox.warning(self, "Warning", "Please select an input video first!")
+            return
+        if self.watermark_worker is not None and self.watermark_worker.isRunning():
             return
 
         position = self.cb_position.currentData()
@@ -595,6 +627,8 @@ class BasicCutTab(QWidget):
         )
 
         # 4. Start the thread
+        self.watermark_worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.btn_watermark, True, "💧")
         self.watermark_worker.start()
 
     def merge_videos_action(self):
@@ -724,6 +758,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.selected_video_path = ""
         self._is_loading_project = False
+        self._quitting = False
+        self._held_results = []  # 12052026 Jobs that finished while the quit question was open
         self.init_ui()
 
     def init_ui(self):
@@ -810,6 +846,9 @@ class MainWindow(QMainWindow):
 
     def handle_processed_video(self, source_path, output_paths):
         """Replace the current video with the one that was just processed."""
+        if self._quitting:
+            self._held_results.append((source_path, output_paths))
+            return
         outputs = [p for p in output_paths if original_file_service.is_usable_output(source_path, p)]
         if len(outputs) != 1:
             if outputs:
@@ -838,12 +877,45 @@ class MainWindow(QMainWindow):
         # 12052026 A processed video starts clean, even if an older JSON has the same name
         self._load_video(output_path, restore_project=False)
 
-    def has_running_jobs(self):
-        workers = [self.crop_tab.crop_worker, self.resize_tab.worker,
+    def running_jobs(self):
+        workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker,
+                   self.crop_tab.crop_worker, self.resize_tab.worker,
                    getattr(self.audio_tab, "audio_worker", None), getattr(self.advance_tab, "worker", None)]
-        workers += self.basic_tab.findChildren(UniversalWatermarkWorker)
-        workers += self.basic_tab.findChildren(SmartCutWorkerV2)
-        return any(worker is not None and worker.isRunning() for worker in workers)
+        return [worker for worker in workers if worker is not None and worker.isRunning()]
+
+    def has_running_jobs(self):
+        return bool(self.running_jobs())
+
+    def cancel_all_jobs(self):
+        jobs = self.running_jobs()
+        for worker in jobs:
+            worker.cancel()
+        # 12052026 Qt aborts the process if a window is destroyed while its thread still runs
+        for worker in jobs:
+            worker.wait()
+
+    def confirm_quit(self):
+        answer = QMessageBox.question(
+            self, "Processing in Progress",
+            "A video is still being processed.\nCancel it and quit?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def closeEvent(self, event):
+        if self.has_running_jobs():
+            self._quitting = True
+            if not self.confirm_quit():
+                self._quitting = False
+                event.ignore()
+                held, self._held_results = self._held_results, []
+                for result in held:
+                    self.handle_processed_video(*result)
+                return
+        self._quitting = True
+        self.cancel_all_jobs()
+        super().closeEvent(event)
 
     def ask_delete_original(self, source_path, output_path):
         """Return (delete_original, delete_data), from the remembered choice or the popup."""

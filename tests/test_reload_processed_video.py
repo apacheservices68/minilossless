@@ -49,7 +49,6 @@ def window(app, monkeypatch):
     window = MainWindow()
     yield window
     window.reset_workspace()
-    window.close()
 
 
 def answer_with(monkeypatch, button, delete_data=False, remember=False):
@@ -145,7 +144,7 @@ def test_separate_cuts_keep_current_video(window, clip, trashed, monkeypatch, sm
     user_cache.save_delete_choice(True, True)
     shown = answer_with(monkeypatch, "btn_delete")
     handled = []
-    monkeypatch.setattr(window, "handle_processed_video", lambda *args: handled.append(args))
+    window.basic_tab.video_processed.connect(lambda *args: handled.append(args))
     window.set_active_video(clip)
 
     start_export(window, smart, mode="separate", segments=segments)

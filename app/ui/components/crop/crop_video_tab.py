@@ -128,10 +128,8 @@ class CropVideoTab(QWidget):
         # 100626 stop worker safety
         if self.crop_worker is not None:
             if self.crop_worker.isRunning():
-                self.crop_worker.cancel() 
-                if not self.crop_worker.wait(1000):
-                    self.crop_worker.terminate()
-                    self.crop_worker.wait()
+                self.crop_worker.cancel()
+                self.crop_worker.wait()
             self.crop_worker = None
 
         # 5. Create and run the worker
@@ -295,10 +293,7 @@ class CropVideoTab(QWidget):
     def reset_ui(self):
         if self.crop_worker and self.crop_worker.isRunning():
             self.crop_worker.cancel()
-            # 100626 stop worker safety
-            if not self.crop_worker.wait(1000): 
-                self.crop_worker.terminate()
-                self.crop_worker.wait()
+            self.crop_worker.wait()
             self.crop_worker = None
         # self.video_path = None
         self.current_video_path = None

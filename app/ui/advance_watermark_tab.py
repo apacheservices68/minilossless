@@ -380,10 +380,8 @@ class AdvanceWatermarkTab(QWidget):
             if self.worker.isRunning():
                 self.worker.cancel()
                 self.worker.quit()
-                # Wait up to 3 seconds for the C++ thread to finish completely
-                if not self.worker.wait(3000): 
-                    self.worker.terminate()
-                    self.worker.wait()
+                # 12052026 Wait for a clean exit: terminate() could crash the whole app
+                self.worker.wait()
             # Disconnect signals to avoid callbacks on a destroyed object
             try:
                 self.worker.progress.disconnect()

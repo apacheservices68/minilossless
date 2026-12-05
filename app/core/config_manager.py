@@ -14,6 +14,7 @@ def reset_workspace(main_window):
     main_window.selected_video_path = ""
     
     # 1. Reset BasicCutTab
+    main_window.basic_tab.cancel_jobs()
     main_window.basic_tab.video_player_widget.player.setSource(QUrl())
     main_window.basic_tab.selected_video_path = ""
     main_window.basic_tab.video_source_widget.set_video_path("")

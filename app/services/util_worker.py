@@ -2,6 +2,7 @@ import subprocess
 import re
 from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import parse_ffmpeg_progress
+from app.core.process_control import Job
 from app.services.util_service import UtilService
 
 class UtilWorker(QThread):
@@ -27,8 +28,13 @@ class UtilWorker(QThread):
         self.duration_sec = duration_sec
         self.service = UtilService()
         self._is_cancelled = False
+        self.job = Job()
 
     def run(self):
+        with self.job.running(self.output_path):
+            self._process()
+
+    def _process(self):
         mode_str = self.service.get_execution_mode_str()
         self.log_signal.emit(f"Starting resize & rotate process using: {mode_str}")
 
@@ -73,6 +79,7 @@ class UtilWorker(QThread):
             process.wait()
 
             if process.returncode == 0:
+                self.job.completed = True
                 self.progress.emit(100)
                 self.finished_signal.emit(True, self.output_path)
             else:
@@ -83,3 +90,4 @@ class UtilWorker(QThread):
 
     def cancel(self):
         self._is_cancelled = True
+        self.job.cancel()

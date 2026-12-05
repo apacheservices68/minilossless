@@ -141,6 +141,9 @@ class AudioProcessingTab(QWidget):
             self.left_widget.video_player.player.setPosition(start_time)
 
     def start_export(self):
+        worker = getattr(self, "audio_worker", None)
+        if worker is not None and worker.isRunning():
+            return
         if not self.video_path:
             self.log_message.emit("No video file loaded.")
             return
@@ -167,6 +170,8 @@ class AudioProcessingTab(QWidget):
         self.audio_worker.log.connect(self.log_message)
         self.audio_worker.progress.connect(self.on_export_progress)
         self.audio_worker.finished.connect(self.on_export_finished)
+        self.mute_controls.export_button.setEnabled(False)
+        self.mute_controls.export_button.setText("⏳")
         self.audio_worker.start()
 
     def on_export_progress(self, percent):
@@ -228,9 +233,10 @@ class AudioProcessingTab(QWidget):
         self.video_path = None
         if hasattr(self, 'audio_worker') and self.audio_worker and self.audio_worker.isRunning():
             self.audio_worker.cancel()
-            self.audio_worker.quit()
-            self.audio_worker.wait(2000)
+            self.audio_worker.wait()
             self.audio_worker = None
+        self.mute_controls.export_button.setEnabled(True)
+        self.mute_controls.export_button.setText("🚀")
         # Reset VideoSourceWidget
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path("")

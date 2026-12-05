@@ -1,6 +1,7 @@
 from PyQt6.QtCore import QThread, pyqtSignal
 import app.services.ffmpeg_service as ffmpeg_service
 import app.services.img_watermark_service as img_watermark_service
+from app.core.process_control import Job
 ### Author : @apacheservices68 
 ### Add on 08142026: Dinh nghia luong nguyen thuy cho watermark hinh anh va watermark van ban / Define a universal thread for image and text watermarking
 class UniversalWatermarkWorker(QThread):
@@ -25,8 +26,16 @@ class UniversalWatermarkWorker(QThread):
         self.position = position
         self.text = text
         self.image_path = image_path
+        self.job = Job()
+
+    def cancel(self):
+        self.job.cancel()
 
     def run(self):
+        with self.job.running(self.output_path):
+            self._process()
+
+    def _process(self):
         try:
             self.log_signal.emit(f"Starting {self.watermark_type} watermark process...")
 
@@ -39,11 +48,15 @@ class UniversalWatermarkWorker(QThread):
                     self.video_path, self.output_path, self.text, self.position
                 )
 
+            self.job.completed = True
             final_message = f"Successfully saved watermarked video to: {self.output_path}"
             self.log_signal.emit(final_message)
             self.finished_signal.emit(final_message)
 
         except Exception as e:
+            if self.job.cancelled:
+                self.log_signal.emit("Watermark process cancelled.")
+                return
             error_message = f"Failed to apply {self.watermark_type} watermark: {str(e)}"
             self.log_signal.emit(error_message)
             self.error_signal.emit(error_message)
