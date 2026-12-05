@@ -89,7 +89,7 @@ class AudioWorker(QThread):
                     )
                 
                 if ffmpeg_script_content:
-                    with tempfile.NamedTemporaryFile(mode='w', suffix=".txt", delete=False) as tmp_file:
+                    with tempfile.NamedTemporaryFile(mode='w', suffix=".txt", delete=False, encoding="utf-8") as tmp_file:
                         filter_script_path = tmp_file.name
                         tmp_file.write(f"[0:a]{ffmpeg_script_content}[a]")
 
@@ -134,7 +134,7 @@ class AudioWorker(QThread):
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1", self.video_file
         ]
-        result = subprocess.run(command, capture_output=True, text=True, check=True)
+        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
         return float(result.stdout)
 
     def run_ffmpeg_export(self, filter_script_path, mute_all=False, audio_filter=None):

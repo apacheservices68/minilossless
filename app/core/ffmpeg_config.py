@@ -91,6 +91,11 @@ def get_stream_metadata_args(tracks: list) -> list[str]:
     return [a for flag, value in zip(args[::2], args[1::2]) if flag != FFMPEG_COMMANDS.MAP for a in (flag, value)]
 
 
+def _is_zero_time(time_str: str) -> bool:
+    """True với "0", "00:00:00", "00:00:00.000"..."""
+    return not time_str.strip().strip("0:.")
+
+
 def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_time: str, tracks: list = None, audio_codec: str = "copy") -> list[str]:
     """
     Build command list for lossless video cutting.
@@ -98,11 +103,12 @@ def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_t
     if not FFMPEG_PATH:
         raise FileNotFoundError("FFmpeg executable not found. Please install it and add to your PATH.")
 
-    cmd = [FFMPEG_PATH, 
-           FFMPEG_COMMANDS.OVERWRITE_OUTPUT, 
-           FFMPEG_COMMANDS.INPUT, input_path, 
-           FFMPEG_COMMANDS.SEEK, start_time,
-           FFMPEG_COMMANDS.TO, end_time]
+    cmd = [FFMPEG_PATH, FFMPEG_COMMANDS.OVERWRITE_OUTPUT, FFMPEG_COMMANDS.INPUT, input_path]
+
+    # "-ss 0" sau "-i" khi stream copy bỏ keyframe đầu (DTS âm do B-frame), mất cả GOP đầu
+    if not _is_zero_time(start_time):
+        cmd.extend([FFMPEG_COMMANDS.SEEK, start_time])
+    cmd.extend([FFMPEG_COMMANDS.TO, end_time])
 
     if tracks:
         cmd.extend(build_track_args(tracks))

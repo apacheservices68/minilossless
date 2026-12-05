@@ -1,4 +1,7 @@
 '''Manages configuration constants for the Audio Processing Tab.'''
+import os
+
+from app.core.constants import BASE_DIR
 
 # VAD (Voice Activity Detection) AI Model Constants
 THRESHOLD_MIN = 0.0
@@ -20,8 +23,8 @@ VAD_WINDOW_SIZE = 512 # samples, equivalent to 32ms at 16kHz
 MAX_BEEP_FILE_SIZE_MB = 1.0
 
 # Paths and Remote URLs
-VAD_MODEL_PATH = "assets/models/silero_vad.onnx"
-DEFAULT_BEEP_PATH = "assets/audio/beep_default.wav"
+VAD_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "silero_vad.onnx")
+DEFAULT_BEEP_PATH = os.path.join(BASE_DIR, "assets", "audio", "beep_default.wav")
 
 # Fallback download links
 VAD_MODEL_URL = "https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/data/silero_vad.onnx"

@@ -50,7 +50,7 @@ class AudioService:
         ]
 
         try:
-            subprocess.run(command, check=True, capture_output=True, text=True)
+            subprocess.run(command, check=True, capture_output=True, text=True, encoding="utf-8", errors="replace")
             return output_path
         except subprocess.CalledProcessError as e:
             print(f"Error extracting audio: {e.stderr}")

@@ -99,7 +99,8 @@ def test_apply_replace_image_exists_rgba(mocker, dummy_frame):
     mock_rgba_image = np.ones((300, 300, 4), dtype=np.uint8) * 100
     mock_rgba_image[:, :, 3] = 127 # ~50% transparency alpha channel
     
-    mocker.patch("cv2.imread", return_value=mock_rgba_image)
+    mocker.patch("numpy.fromfile", return_value=np.zeros(1, dtype=np.uint8))
+    mocker.patch("cv2.imdecode", return_value=mock_rgba_image)
     
     res = apply_replace_image(roi, image_path)
     

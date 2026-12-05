@@ -41,3 +41,13 @@ def test_ffmpeg_configs_values():
     assert FFMPEG_CONFIGS["NVENC_H264_CODEC"] == VIDEO_CODECS.NVENC_H264
     assert FFMPEG_CONFIGS["PIX_FMT"] == PIXEL_FORMATS.YUV420P
     assert FFMPEG_CONFIGS["HWACCEL_CUDA"] == HW_ACCELS.CUDA
+
+
+@pytest.mark.parametrize("start,seeks", [
+    ("0", False), ("00:00:00", False), ("00:00:00.000", False),
+    ("00:00:00.001", True), ("00:00:10", True), ("10", True),
+])
+def test_cut_cmd_seeks_only_when_start_is_not_zero(start, seeks):
+    cmd = get_ffmpeg_cut_cmd("in.mp4", "out.mp4", start, "00:00:20")
+    assert (FFMPEG_COMMANDS.SEEK in cmd) is seeks
+    assert cmd[cmd.index(FFMPEG_COMMANDS.TO) + 1] == "00:00:20"

@@ -1,8 +1,6 @@
 from decimal import ROUND_HALF_UP, Decimal
 import json
-import os
 import re
-import cv2
 import subprocess
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
@@ -41,7 +39,8 @@ def export_video_with_progress(cmd, duration_sec, progress_callback=None):
         stderr=subprocess.STDOUT,
         stdin=subprocess.DEVNULL,
         text=True,
-        universal_newlines=True
+        encoding="utf-8",
+        errors="replace"
     )
 
     for line in process.stdout:
@@ -53,35 +52,27 @@ def export_video_with_progress(cmd, duration_sec, progress_callback=None):
     process.wait()
     return process.returncode == 0
 
-def check_cuda_support():
-    try:
-        if hasattr(cv2, 'cuda') and cv2.cuda.getCudaEnabledDeviceCount() > 0:
-            return True
-    except Exception:
-        pass
+def check_cuda_support() -> bool:
+    """Encode thử 1 frame bằng NVENC.
 
+    Bản FFmpeg đi kèm luôn liệt kê h264_nvenc, kể cả máy không có GPU Nvidia.
+    """
+    cmd = [
+        get_ffmpeg_path(), "-hide_banner", "-loglevel", "error",
+        "-f", "lavfi", "-i", "color=s=256x256:d=0.1",
+        "-frames:v", "1", "-c:v", "h264_nvenc", "-f", "null", "-",
+    ]
     try:
-
-        # Kiểm tra xem ffmpeg có hỗ trợ h264_nvenc encoder không
-        ffmpeg_bin = get_ffmpeg_path()
         result = subprocess.run(
-            [ffmpeg_bin, "-encoders"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            check=True
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL,
+            timeout=15,
         )
-        if "h264_nvenc" in result.stdout:
-            return True
-        
-        cmd = "nvidia-smi.exe" if os.name == "nt" else "nvidia-smi"
-        res = subprocess.run([cmd], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
-        if res.returncode == 0:
-            return True
-    except Exception:
-        pass
-        
-    return False
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0
 
 def calculate_cropped_bitrate(orig_w: int, orig_h: int, crop_w: int, crop_h: int, orig_bitrate_bps: int) -> str:
     """
@@ -160,7 +151,7 @@ def get_media_info(file_path):
         file_path
     ]
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=True)
         return json.loads(result.stdout)
     except Exception as e:
         print(f"Error running ffprobe: {e}")

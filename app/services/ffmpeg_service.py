@@ -43,7 +43,7 @@ def get_video_info(input_path: str) -> dict:
         "-show_format", "-show_streams", input_path
     ]
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return json.loads(result.stdout)
     except (subprocess.CalledProcessError, json.JSONDecodeError) as e:
         print(f"Error getting video info: {e}")
@@ -100,7 +100,7 @@ def cut_video(input_path: str, output_path: str, start_time: str, end_time: str,
 
         cmd = get_ffmpeg_cut_cmd(input_path, output_path, start_time, end_time, tracks, audio_codec)
         # print(f"Running FFmpeg command: {' '.join(cmd)}")
-        result = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         
         if progress_callback:
             progress_callback("cutting", 100)
@@ -133,7 +133,7 @@ def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, 
                 f.write(f"file '{safe_path}'\n")
         
         cmd = get_ffmpeg_merge_cmd(temp_list, output_path, tracks, discard_audio)
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error in merge_videos: {e.stderr}")
@@ -158,7 +158,7 @@ def merge_videos_v2(video_paths: list[str], output_path: str, tracks: list = Non
         # Gọi cmd v2 từ ffmpeg_config
         from app.core.ffmpeg_config import get_ffmpeg_merge_cmd_v2
         cmd = get_ffmpeg_merge_cmd_v2(temp_list, output_path, tracks)
-        subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error in merge_videos_v2: {e.stderr}")
@@ -228,7 +228,7 @@ def watermark_video(input_path: str, output_path: str, text: str, position: str)
         coords = position_info.get("expr", "x=10:y=10")
         
         cmd = get_ffmpeg_watermark_cmd(input_path, output_path, temp_watermark, coords)
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error in watermark_video: {e.stderr}")
@@ -541,7 +541,7 @@ def take_snapshot(input_path: str, output_path: str, time: str, quality: int, fo
             q_value = 0
 
         cmd = get_ffmpeg_snapshot_cmd(input_path, output_path, time, q_value, format)
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error taking snapshot: {e.stderr}")
@@ -551,7 +551,7 @@ def export_video(input_path: str, output_path: str, options: dict) -> bool:
     """Export video with various options (FPS, tracks, metadata)."""
     try:
         cmd = get_ffmpeg_export_cmd(input_path, output_path, options)
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error in export_video: {e.stderr}")

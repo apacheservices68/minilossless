@@ -1,12 +1,14 @@
 import os
 import urllib.request
+from app.core.audio_constants import VAD_MODEL_PATH, VAD_MODEL_URL
 from app.core.constants import BASE_DIR
 
 MODELS_DIR = os.path.join(BASE_DIR, "assets", "models")
 
 ASSETS = {
     "face_detector.tflite": "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
-    "selfie_segmenter.tflite": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite"
+    "selfie_segmenter.tflite": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
+    os.path.basename(VAD_MODEL_PATH): VAD_MODEL_URL
 }
 
 def ensure_assets_exist():

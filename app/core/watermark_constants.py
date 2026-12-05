@@ -1,3 +1,5 @@
+from app.core.constants import DEFAULT_FONT_PATH as _DEFAULT_FONT_PATH
+
 # Added on 08132026: [VI] Dinh nghia cac vi tri watermark cho FFMPEG / [EN] Define watermark positions for FFmpeg
 # WATERMARK_POSITIONS = {
 #     "Top Left": "x=10:y=10",
@@ -45,7 +47,7 @@ WATERMARK_POSITIONS = {
     }
 }
 
-DEFAULT_FONT_PATH = "assets/fonts/DejaVuSans-Bold.ttf"
+DEFAULT_FONT_PATH = _DEFAULT_FONT_PATH
 DEFAULT_FONT_FAMILY = "DejaVu Sans"
 DEFAULT_VIDEO_WIDTH = 1280
 DEFAULT_VIDEO_HEIGHT = 720

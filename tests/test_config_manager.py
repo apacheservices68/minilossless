@@ -58,6 +58,14 @@ class MockMainWindow:
         self.advance_tab.scene = MagicMock()
         self.advance_tab.list_overlays = MagicMock()
         self.advance_tab.app_font_family = "Arial"
+        self.advance_tab.get_state.return_value = {
+            "texts": [{"text": "Logo Text"}],
+            "ai_filters": {"cuda": True, "bg_blur": True, "bg_blur_strength": 85},
+        }
+
+        # Audio Tab Mock
+        self.audio_tab = MagicMock()
+        self.audio_tab.get_state.return_value = {"segments": []}
 
 
 def test_reset_workspace():
@@ -70,7 +78,7 @@ def test_reset_workspace():
     assert mw.selected_video_path == ""
 
 
-def test_save_load_project_state(tmp_path, mocker):
+def test_save_load_project_state(tmp_path):
     """
     Test save_project_state and load_project_state using tmp_path directory.
     """
@@ -82,16 +90,6 @@ def test_save_load_project_state(tmp_path, mocker):
     video_path = str(video_file)
     
     mw.selected_video_path = video_path
-    
-    # Mock Text Overlays
-    mock_item = MagicMock()
-    mock_item.toPlainText.return_value = "Logo Text"
-    mock_item.font_size = 24
-    mock_item.pos.return_value.x.return_value = 100.0
-    mock_item.pos.return_value.y.return_value = 150.0
-    mock_item.angle = 45.0
-    mock_item.opacity_val = 0.8
-    mw.advance_tab.text_items = [mock_item]
     
     # Save State
     save_project_state(mw)
@@ -110,19 +108,11 @@ def test_save_load_project_state(tmp_path, mocker):
     assert len(data["watermarks"]["advance_overlays"]) == 1
     assert data["watermarks"]["advance_overlays"][0]["text"] == "Logo Text"
 
-    # Reset mocks to test load_project_state
-    mw.advance_tab.chk_cuda.setChecked.reset_mock()
-    mw.advance_tab.chk_bg_blur.setChecked.reset_mock()
-    mw.advance_tab.spin_bg_strength.setValue.reset_mock()
-
-    # Patch DraggableTextItem & QListWidgetItem để không đụng vào Qt C++ GUI thật gây crash
-    mocker.patch("app.ui.advance_watermark_tab.DraggableTextItem")
-    mocker.patch("PyQt6.QtWidgets.QListWidgetItem")
-
-    # Run load_project_state
     load_project_state(mw, video_path)
 
-    # Verify load_project_state applied settings back to UI
-    mw.advance_tab.chk_cuda.setChecked.assert_called_with(True)
-    mw.advance_tab.chk_bg_blur.setChecked.assert_called_with(True)
-    mw.advance_tab.spin_bg_strength.setValue.assert_called_with(85)
+    state = mw.advance_tab.set_state.call_args[0][0]
+    assert state["ai_filters"]["cuda"] is True
+    assert state["ai_filters"]["bg_blur"] is True
+    assert state["ai_filters"]["bg_blur_strength"] == 85
+    assert state["texts"] == [{"text": "Logo Text"}]
+    mw.audio_tab.set_state.assert_called_once_with({"segments": []})

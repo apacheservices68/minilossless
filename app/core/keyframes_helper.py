@@ -22,7 +22,7 @@ def is_iphone_or_hevc(input_path: str) -> bool:
         input_path
     ]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
         data = json.loads(res.stdout)
         streams = data.get("streams", [])
         if streams:
@@ -49,7 +49,7 @@ def get_video_keyframes(input_path: str) -> list[float]:
     ]
 
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
         data = json.loads(result.stdout)
         keyframes = []
         for pkt in data.get("packets", []):
@@ -142,7 +142,7 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
         cmd.extend([FFMPEG_FLAGS.VIDEO_TIMESCALE, timescale])
 
     cmd.append(output_path)
-    subprocess.run(cmd, capture_output=True, text=True, check=True)
+    subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 
 def encode_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, tracks: list = None):
     """Re-encode đoạn ngắn sát keyframe, dùng hằng số chuẩn."""
@@ -172,4 +172,4 @@ def encode_subpart(input_path: str, start_sec: float, duration_sec: float, outpu
         cmd.extend([FFMPEG_COMMANDS.FRAME_RATE, fps_tbn[0]])
 
     cmd.append(output_path)
-    subprocess.run(cmd, capture_output=True, text=True, check=True)
+    subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
