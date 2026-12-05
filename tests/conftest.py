@@ -1,4 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
+import faulthandler
 import os
 import sys
 
@@ -14,6 +15,26 @@ if sys.platform == "win32":
 
 # Tests build videos with bare "ffmpeg": add the bundled FFmpeg (if any) to PATH
 get_ffmpeg_path()
+
+
+# 12052026 Hard limit per test: a deadlocked Qt call cannot be interrupted, so the run is aborted
+TEST_TIMEOUT_SECONDS = 60
+_real_stderr = 2
+
+
+def pytest_configure(config):
+    # 12052026 pytest captures fd 2 during tests: keep a copy of the real one for the traceback
+    global _real_stderr
+    _real_stderr = os.dup(2)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item, nextitem):
+    faulthandler.dump_traceback_later(TEST_TIMEOUT_SECONDS, exit=True, file=_real_stderr)
+    try:
+        yield
+    finally:
+        faulthandler.cancel_dump_traceback_later()
 
 
 @pytest.fixture(scope="session")

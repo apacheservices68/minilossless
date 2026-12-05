@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 from PyQt6.QtMultimedia import QMediaPlayer
-from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QApplication, QDialog
 
 from app.core import user_cache
 from app.core.ffmpeg_resolver import get_ffmpeg_path
@@ -100,11 +100,11 @@ def start_watermark(window):
     window.basic_tab.watermark_video_action()
 
 
-def start_export(window, smart):
-    window.basic_tab.segments = [{"start": 0.0, "end": 1.0}]
+def start_export(window, smart, mode="merge", segments=((0.0, 1.0),)):
+    window.basic_tab.segments = [{"start": start, "end": end} for start, end in segments]
     window.basic_tab.segments_widget.smart_cut_checkbox.setChecked(smart)
     combo = window.basic_tab.segments_widget.cb_export_mode
-    combo.setCurrentIndex(combo.findData("separate"))
+    combo.setCurrentIndex(combo.findData(mode))
     window.basic_tab.export_segments_action()
 
 
@@ -115,8 +115,8 @@ JOBS = {
     "audio": (start_audio, "_smart_mute.mp4"),
     "ai": (start_ai, "_watermark_output.mp4"),
     "watermark": (start_watermark, "_watermark_output.mp4"),
-    "export": (lambda w: start_export(w, False), "_1_00-00-00.000_00-00-01.000.mp4"),
-    "smartcut": (lambda w: start_export(w, True), "_seg1_00-00-00.000_00-00-01.000.mp4"),
+    "export": (lambda w: start_export(w, False), "_merged.mp4"),
+    "smartcut": (lambda w: start_export(w, True), "_smartcut_merged.mp4"),
 }
 
 
@@ -137,6 +137,24 @@ def test_output_replaces_video(window, clip, trashed, monkeypatch, job):
     assert window.resize_tab.current_video_path == expected
     assert window.basic_tab.segments == []
     assert window.audio_tab.segment_manager.get_all_segments() == []
+
+
+@pytest.mark.parametrize("smart", [False, True])
+@pytest.mark.parametrize("segments", [((0.0, 1.0),), ((0.0, 1.0), (1.0, 2.0))])
+def test_separate_cuts_keep_current_video(window, clip, trashed, monkeypatch, smart, segments):
+    user_cache.save_delete_choice(True, True)
+    shown = answer_with(monkeypatch, "btn_delete")
+    handled = []
+    monkeypatch.setattr(window, "handle_processed_video", lambda *args: handled.append(args))
+    window.set_active_video(clip)
+
+    start_export(window, smart, mode="separate", segments=segments)
+    if smart:
+        wait_until(lambda: "SmartCut segments" in window.log_output.toPlainText(), timeout=30)
+    QApplication.processEvents()
+
+    assert window.selected_video_path == clip
+    assert os.path.exists(clip) and trashed == [] and shown == [] and handled == []
 
 
 @pytest.mark.parametrize("button", ["btn_keep", None])

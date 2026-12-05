@@ -450,7 +450,7 @@ class BasicCutTab(QWidget):
             return
 
         source_path = self.main_window.selected_video_path
-        outputs = []
+        merged_path = ""
         try:
             self.log(f"Starting export in '{export_mode}' mode...")
 
@@ -474,7 +474,6 @@ class BasicCutTab(QWidget):
                         tracks=options.get("tracks"),
                         progress_callback=lambda status, progress: self.log(f"[Cut] {status} at {progress}%")
                     )
-                    outputs.append(output_path)
                 final_message = f"Successfully exported {len(self.segments)} separate files."
                 self.log(final_message)
 
@@ -514,7 +513,7 @@ class BasicCutTab(QWidget):
                         except OSError as e:
                             self.log(f"Could not remove temp file {f}: {e}")
                 
-                outputs.append(output_path)
+                merged_path = output_path
                 final_message = f"Successfully merged segments into {output_filename}."
                 self.log(final_message)
 
@@ -524,14 +523,18 @@ class BasicCutTab(QWidget):
             QMessageBox.critical(self, "Export Error", error_message)
             return
 
-        self.video_processed.emit(source_path, outputs)
+        # 12052026 Only a merged export replaces the current video; separate cuts leave it open
+        if merged_path:
+            self.video_processed.emit(source_path, [merged_path])
 
     def on_smartcut_finished(self, message):
         worker = self.sender()
         self.log(message)
         # 12052026 The signal is emitted from inside run(): let the thread exit first
         worker.wait()
-        self.video_processed.emit(worker.input_path, list(worker.output_files))
+        # 12052026 Only a merged export replaces the current video; separate cuts leave it open
+        if worker.options.get("export_mode") == "merge":
+            self.video_processed.emit(worker.input_path, list(worker.output_files))
 
     def on_watermark_finished(self, _message):
         worker = self.sender()

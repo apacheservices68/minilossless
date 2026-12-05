@@ -26,7 +26,7 @@ class SmartCutWorkerV2(QThread):
         self.segments = segments
         self.options = options
         self.parent = parent
-        self.output_files = []  # 12052026 Final files, filled in by run()
+        self.output_files = []  # 12052026 Merged result, filled in by run()
 
     def run(self):
         try:
@@ -101,7 +101,6 @@ class SmartCutWorkerV2(QThread):
                     if os.path.exists(out_name):
                         os.remove(out_name)
                     shutil.move(seg_file, out_name)
-                    self.output_files.append(out_name)
 
                 self.finished_signal.emit(f"Exported {len(self.segments)} SmartCut segments!")
 
