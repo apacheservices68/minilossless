@@ -99,6 +99,9 @@ class AudioWorker(QThread):
 
             self.log.emit("[INFO] Đang áp dụng bộ lọc và render video...")
             self.run_ffmpeg_export(filter_script_path, mute_all, audio_filter)
+            # 12052026 A cancelled export has already reported failure; never report success after it
+            if self._is_cancelled:
+                return
             
             self.progress.emit(100)
             self.log.emit(f"[INFO] Đã xuất video thành công: {self.output_path}")
