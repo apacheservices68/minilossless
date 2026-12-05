@@ -10,7 +10,7 @@ class SegmentTimelineWidget(QWidget):
     """Timeline kiểu LosslessCut: mỗi segment là một khối màu có đánh số.
 
     Bấm hoặc kéo để seek; bấm vào khối thì chọn segment đó; kéo mép khối để
-    chỉnh Start/End.
+    chỉnh Start/End. Lăn chuột để zoom, Shift + lăn để cuộn.
     """
     segment_clicked = pyqtSignal(int)
     segment_resized = pyqtSignal(int, float, float)  # index, start, end (giây)
@@ -20,6 +20,8 @@ class SegmentTimelineWidget(QWidget):
         super().__init__(parent)
         self.duration_ms = 0
         self.position_ms = 0
+        self.zoom = 1.0
+        self.view_start_ms = 0.0
         self.segments = []
         self.selected_index = -1
         # Mốc đang đánh dấu (giây hoặc None), chưa thành segment
@@ -29,6 +31,7 @@ class SegmentTimelineWidget(QWidget):
         self._drag = None
         self._dragged = False
         self.setMouseTracking(True)
+        self.setToolTip(SEGMENT_TIMELINE.TOOLTIP)
         self.setFixedHeight(SEGMENT_TIMELINE.HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         # Bấm vào timeline thì lấy focus khỏi bảng/ô nhập, phím Up/Down lại chỉnh âm lượng
@@ -40,11 +43,16 @@ class SegmentTimelineWidget(QWidget):
         self.seek_requested.connect(player.setPosition)
 
     def set_duration(self, duration_ms):
+        if duration_ms != self.duration_ms:
+            self.zoom, self.view_start_ms = 1.0, 0.0
         self.duration_ms = duration_ms
         self.update()
 
     def set_position(self, position_ms):
         self.position_ms = position_ms
+        # Vị trí phát chạy ra ngoài khung đang xem thì lật khung theo (sai số 1ms do làm tròn)
+        if not self.view_start_ms - 1 <= position_ms <= self.view_start_ms + self.view_span_ms() + 1:
+            self._set_view_start(position_ms - self.view_span_ms() * SEGMENT_TIMELINE.PAN_STEP)
         self.update()
 
     def set_segments(self, segments):
@@ -77,14 +85,48 @@ class SegmentTimelineWidget(QWidget):
                 return None, None
         return start, end
 
+    def view_span_ms(self):
+        """Độ dài đoạn video đang hiện trên timeline."""
+        return self.duration_ms / self.zoom
+
+    def _set_view_start(self, start_ms):
+        self.view_start_ms = max(0.0, min(start_ms, self.duration_ms - self.view_span_ms()))
+        self.update()
+
+    def zoom_at(self, factor, x):
+        """Zoom thêm `factor` lần, giữ nguyên thời điểm đang nằm dưới toạ độ x."""
+        if self.duration_ms <= 0:
+            return
+        anchor_ms = self.x_to_ms(x)
+        max_zoom = max(1.0, self.duration_ms / SEGMENT_TIMELINE.MIN_VIEW_MS)
+        self.zoom = max(1.0, min(self.zoom * factor, max_zoom))
+        self._set_view_start(anchor_ms - self._ratio(x) * self.view_span_ms())
+
+    def pan_by(self, steps):
+        self._set_view_start(self.view_start_ms + steps * SEGMENT_TIMELINE.PAN_STEP * self.view_span_ms())
+
+    def wheelEvent(self, event):
+        delta = event.angleDelta()
+        sideways = abs(delta.x()) > abs(delta.y())
+        notches = (delta.x() if sideways else delta.y()) / 120.0
+        if sideways or event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            self.pan_by(-notches)
+        else:
+            self.zoom_at(SEGMENT_TIMELINE.ZOOM_STEP ** notches, event.position().x())
+        event.accept()
+
+    def _ratio(self, x):
+        return max(0.0, min(x / max(1, self.width()), 1.0))
+
     def ms_to_x(self, ms):
+        """Toạ độ của thời điểm ms; nằm ngoài [0, width] nếu ngoài khung đang xem."""
         if self.duration_ms <= 0:
             return 0.0
-        return max(0.0, min(ms / self.duration_ms, 1.0)) * self.width()
+        ms = max(0.0, min(ms, self.duration_ms))
+        return (ms - self.view_start_ms) / self.view_span_ms() * self.width()
 
     def x_to_ms(self, x):
-        ratio = max(0.0, min(x / max(1, self.width()), 1.0))
-        return int(round(ratio * self.duration_ms))
+        return int(round(self.view_start_ms + self._ratio(x) * self.view_span_ms()))
 
     def segment_rect(self, index):
         start, end = self.segments[index]
@@ -188,10 +230,14 @@ class SegmentTimelineWidget(QWidget):
             self._paint_segment(painter, index)
         self._paint_pending(painter)
 
-        cursor_x = min(self.ms_to_x(self.position_ms), self.width() - 1.0)
-        painter.setPen(QPen(QColor(SEGMENT_TIMELINE.CURSOR), 2))
-        painter.drawLine(int(cursor_x), 0, int(cursor_x), self.height())
+        cursor_x = self.ms_to_x(self.position_ms)
+        if 0 <= cursor_x <= self.width():
+            cursor_x = int(min(cursor_x, self.width() - 1.0))
+            painter.setPen(QPen(QColor(SEGMENT_TIMELINE.CURSOR), 2))
+            painter.drawLine(cursor_x, 0, cursor_x, self.height())
         self._paint_time(painter)
+        if self.zoom > 1.0:
+            self._paint_zoom(painter)
 
     def _paint_segment(self, painter, index):
         rect = self.segment_rect(index)
@@ -202,8 +248,9 @@ class SegmentTimelineWidget(QWidget):
             painter.setPen(QPen(QColor(SEGMENT_TIMELINE.CURSOR), 2))
             painter.drawRect(rect.adjusted(1, 1, -1, -1))
         painter.setPen(QColor(SEGMENT_TIMELINE.TEXT))
+        # Số thứ tự vẫn thấy được khi đầu khối đã cuộn ra ngoài
         painter.drawText(
-            rect.adjusted(3, 1, 0, 0),
+            rect.intersected(QRectF(self.rect())).adjusted(3, 1, 0, 0),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop, str(index + 1)
         )
 
@@ -227,6 +274,20 @@ class SegmentTimelineWidget(QWidget):
             if mark is not None:
                 x = int(self.ms_to_x(mark * 1000))
                 painter.drawLine(x, 0, x, self.height())
+
+    def _paint_zoom(self, painter):
+        painter.setPen(QColor(SEGMENT_TIMELINE.TEXT))
+        painter.drawText(
+            QRectF(self.rect()).adjusted(0, 1, -4, 0),
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop, f"{self.zoom:.1f}x"
+        )
+        height = SEGMENT_TIMELINE.OVERVIEW_HEIGHT
+        track = QRectF(0, self.height() - height, self.width(), height)
+        painter.fillRect(track, QColor(SEGMENT_TIMELINE.GAP_LINE))
+        scale = self.width() / self.duration_ms
+        window = QRectF(self.view_start_ms * scale, track.top(),
+                        max(3.0, self.view_span_ms() * scale), height)
+        painter.fillRect(window, QColor(SEGMENT_TIMELINE.CURSOR))
 
     def _paint_time(self, painter):
         text = format_seconds_to_time(self.position_ms / 1000.0)

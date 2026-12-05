@@ -1,6 +1,6 @@
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
-from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtGui import QMouseEvent, QWheelEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
@@ -156,3 +156,50 @@ def test_basic_tab_applies_resize_and_keeps_segment_selected(basic_window):
     assert tab.segments_widget.selected_segment_index == 0
     assert tab.segments_widget.txt_manual_start.text() == "00:00:00.500"
     assert tab.segment_timeline.pending_marks() == (None, None)
+
+
+def wheel(widget, x, notches, modifiers=Qt.KeyboardModifier.NoModifier):
+    point = QPointF(x, 10)
+    QApplication.sendEvent(widget, QWheelEvent(
+        point, widget.mapToGlobal(point), QPoint(), QPoint(0, int(notches * 120)),
+        Qt.MouseButton.NoButton, modifiers, Qt.ScrollPhase.NoScrollPhase, False
+    ))
+
+
+def test_wheel_zooms_around_mouse_and_stays_in_limits(timeline):
+    wheel(timeline, 300, 4)
+    assert timeline.zoom == pytest.approx(1.25 ** 4)
+    assert timeline.x_to_ms(300) == pytest.approx(3000, abs=2)
+
+    wheel(timeline, 300, 100)
+    assert timeline.view_span_ms() == pytest.approx(1000)
+
+    wheel(timeline, 300, -100)
+    assert (timeline.zoom, timeline.view_start_ms) == (1.0, 0.0)
+
+
+def test_shift_wheel_scrolls_within_video(timeline):
+    timeline.zoom_at(5, 0)
+    wheel(timeline, 500, -1, Qt.KeyboardModifier.ShiftModifier)
+    assert timeline.view_start_ms == pytest.approx(200)
+    wheel(timeline, 500, -100, Qt.KeyboardModifier.ShiftModifier)
+    assert timeline.view_start_ms == pytest.approx(8000)
+
+
+def test_click_and_drag_use_zoomed_coordinates(timeline):
+    timeline.zoom_at(5, 0)
+    timeline.pan_by(5)  # đang xem 1.0s - 3.0s
+    assert click(timeline, 500) == ([0], [2000])
+    timeline.set_segments([{"start": 1.5, "end": 2.5}])
+    resized, _ = drag(timeline, 750, 900)
+    assert resized == [pytest.approx((0, 1.5, 2.8))]
+
+
+def test_view_follows_playback_and_resets_for_new_video(timeline):
+    timeline.zoom_at(5, 0)
+    timeline.set_position(1500)
+    assert timeline.view_start_ms == 0
+    timeline.set_position(7000)
+    assert timeline.view_start_ms == pytest.approx(6800)
+    timeline.set_duration(20_000)
+    assert (timeline.zoom, timeline.view_start_ms) == (1.0, 0.0)

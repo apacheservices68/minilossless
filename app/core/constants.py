@@ -37,6 +37,11 @@ class SEGMENT_TIMELINE:
     EDGE_GRIP_PX = 5        # vùng bắt được mép khối
     DRAG_THRESHOLD_PX = 2   # rê ít hơn thì coi là bấm
     MIN_SEGMENT_SEC = 0.1
+    ZOOM_STEP = 1.25        # mỗi nấc lăn chuột
+    MIN_VIEW_MS = 1000      # zoom tối đa: cả chiều ngang là 1 giây
+    PAN_STEP = 0.1          # mỗi nấc cuộn, theo phần của khung đang xem
+    OVERVIEW_HEIGHT = 4     # thanh nhỏ báo đang xem đoạn nào khi zoom
+    TOOLTIP = "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
     TEXT = "#ffffff"
     COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
 
