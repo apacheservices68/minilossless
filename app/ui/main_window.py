@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QAbstractItemView, QCheckBox, QDialog, QHeaderView,
     QProgressDialog
 )
-from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer
+from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QVideoWidget, QGraphicsVideoItem
 
@@ -47,6 +47,9 @@ from app.ui.components.segments_widget import SegmentsWidget
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.services.keyframe_worker import KeyframeLoader
 from app.ui.components.icon_button import IconButton, action_row
+from app.ui.components.delete_original_dialog import DeleteOriginalDialog
+from app.core import user_cache
+from app.services import original_file_service
 
 from app.core.constants import UI_LAYOUT
 from app.core.config_manager import save_project_state
@@ -55,10 +58,14 @@ from app.core.config_manager import reset_workspace
 
 
 class BasicCutTab(QWidget):
+    video_processed = pyqtSignal(str, list)  # source path ("" if none), output paths
+
     def __init__(self, main_window):
         super().__init__()
         self.main_window = main_window
         self.segments = []
+        self.smart_worker = None
+        self.watermark_worker = None
         # self.export_worker = None
         self.init_ui()
 
@@ -112,8 +119,8 @@ class BasicCutTab(QWidget):
         for name, value in WATERMARK_POSITIONS.items():
             # Added on 08132026: Add item to combobox
             self.cb_position.addItem(value["label"], userData=name)
-        btn_watermark = IconButton("💧", "Watermark Video")
-        btn_watermark.clicked.connect(self.watermark_video_action)
+        self.btn_watermark = IconButton("💧", "Watermark Video")
+        self.btn_watermark.clicked.connect(self.watermark_video_action)
         watermark_sub_layout.addRow("Text:", self.txt_watermark)
         watermark_sub_layout.addRow("Pos:", self.cb_position)
 
@@ -122,7 +129,7 @@ class BasicCutTab(QWidget):
         # Added on 08132026: Add to the layout
         watermark_sub_layout.addRow(self.img_watermark_widget)
 
-        watermark_sub_layout.addRow(action_row(btn_watermark))
+        watermark_sub_layout.addRow(action_row(self.btn_watermark))
         watermark_sub.setLayout(watermark_sub_layout)
         adv_tools_layout.addWidget(watermark_sub, 1)
 
@@ -429,6 +436,8 @@ class BasicCutTab(QWidget):
         export_mode = options.get("export_mode", "separate")
 
         if options.get("is_smart_cut", False):
+            if self.smart_worker is not None and self.smart_worker.isRunning():
+                return
             self.log("Initializing background Smartcut worker...")
             self.smart_worker = SmartCutWorkerV2(
                 self.main_window.selected_video_path,
@@ -439,11 +448,16 @@ class BasicCutTab(QWidget):
             )
             
             self.smart_worker.log_signal.connect(self.log)
-            # self.smart_worker.finished_signal.connect(lambda msg: QMessageBox.information(self, "Export Finished", msg))
+            self.smart_worker.finished_signal.connect(self.on_smartcut_finished)
             self.smart_worker.error_signal.connect(lambda err: QMessageBox.critical(self, "Export Error", err))
+            self.smart_worker.segment_started.connect(self.on_smartcut_segment)
+            self.smart_worker.finished.connect(self.restore_job_buttons)
+            self.set_busy(self.segments_widget.btn_export, True, "⚡")
             self.smart_worker.start()
             return
 
+        source_path = self.main_window.selected_video_path
+        merged_path = ""
         try:
             self.log(f"Starting export in '{export_mode}' mode...")
 
@@ -506,6 +520,7 @@ class BasicCutTab(QWidget):
                         except OSError as e:
                             self.log(f"Could not remove temp file {f}: {e}")
                 
+                merged_path = output_path
                 final_message = f"Successfully merged segments into {output_filename}."
                 self.log(final_message)
 
@@ -513,11 +528,55 @@ class BasicCutTab(QWidget):
             error_message = f"An error occurred during export: {str(e)}"
             self.log(error_message)
             QMessageBox.critical(self, "Export Error", error_message)
+            return
+
+        # 12052026 Only a merged export replaces the current video; separate cuts leave it open
+        if merged_path:
+            self.video_processed.emit(source_path, [merged_path])
+
+    @staticmethod
+    def set_busy(button, busy, icon):
+        button.setEnabled(not busy)
+        button.setText("⏳" if busy else icon)
+
+    def restore_job_buttons(self):
+        for button, worker, icon in ((self.segments_widget.btn_export, self.smart_worker, "⚡"),
+                                     (self.btn_watermark, self.watermark_worker, "💧")):
+            if worker is None or not worker.isRunning():
+                self.set_busy(button, False, icon)
+
+    def on_smartcut_segment(self, number, total):
+        if not self.segments_widget.btn_export.isEnabled():
+            self.segments_widget.btn_export.setText(f"⏳{number}/{total}")
+
+    def cancel_jobs(self):
+        """Stop the Smart Cut and watermark jobs of this tab."""
+        for worker in (self.smart_worker, self.watermark_worker):
+            if worker is not None and worker.isRunning():
+                worker.cancel()
+                worker.wait()
+        self.restore_job_buttons()
+
+    def on_smartcut_finished(self, message):
+        worker = self.sender()
+        self.log(message)
+        # 12052026 The signal is emitted from inside run(): let the thread exit first
+        worker.wait()
+        # 12052026 Only a merged export replaces the current video; separate cuts leave it open
+        if worker.options.get("export_mode") == "merge":
+            self.video_processed.emit(worker.input_path, list(worker.output_files))
+
+    def on_watermark_finished(self, _message):
+        worker = self.sender()
+        worker.wait()
+        self.video_processed.emit(worker.video_path, [worker.output_path])
 
     # 08142026: Add image watermark feature
     def watermark_video_action(self):
         if not self.main_window.selected_video_path:
             QMessageBox.warning(self, "Warning", "Please select an input video first!")
+            return
+        if self.watermark_worker is not None and self.watermark_worker.isRunning():
             return
 
         position = self.cb_position.currentData()
@@ -562,14 +621,14 @@ class BasicCutTab(QWidget):
 
         # 3. Connect signals
         self.watermark_worker.log_signal.connect(self.log)
-        """ self.watermark_worker.finished_signal.connect(
-            lambda msg: QMessageBox.information(self, "Success", msg)
-        ) """
+        self.watermark_worker.finished_signal.connect(self.on_watermark_finished)
         self.watermark_worker.error_signal.connect(
             lambda err: QMessageBox.critical(self, "Error", err)
         )
 
         # 4. Start the thread
+        self.watermark_worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.btn_watermark, True, "💧")
         self.watermark_worker.start()
 
     def merge_videos_action(self):
@@ -600,6 +659,10 @@ class BasicCutTab(QWidget):
         except Exception as e:
             self.log(f"Error merging videos: {str(e)}")
             QMessageBox.critical(self, "Error", f"Failed to merge videos:\n{str(e)}")
+            return
+
+        # 12052026 Several inputs, so there is no single original to offer for deletion
+        self.video_processed.emit("", [output_path])
 
     def load_metadata(self):
         if not self.main_window.selected_video_path:
@@ -695,6 +758,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.selected_video_path = ""
         self._is_loading_project = False
+        self._quitting = False
+        self._held_results = []  # 12052026 Jobs that finished while the quit question was open
         self.init_ui()
 
     def init_ui(self):
@@ -730,6 +795,16 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.audio_tab, "Audio Processing")
         self.tabs.addTab(self.crop_tab, "Crop Video")
         self.tabs.addTab(self.resize_tab, "Resize & Rotate")
+
+        # 12052026 A corner widget stays visible whichever tab is open
+        self.btn_clear_cache = QPushButton("🧹 Clear Cache")
+        self.btn_clear_cache.setToolTip("Forget the remembered \"delete original file\" choice and ask again")
+        self.btn_clear_cache.clicked.connect(self.clear_cache)
+        self.tabs.setCornerWidget(self.btn_clear_cache, Qt.Corner.TopRightCorner)
+
+        # 12052026 Queued: the reload resets the tabs, so their own finished handler must return first
+        for tab in (self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab, self.resize_tab):
+            tab.video_processed.connect(self.handle_processed_video, Qt.ConnectionType.QueuedConnection)
         main_layout.addWidget(self.tabs, 1)
 
         log_group = QGroupBox("Global Log Console")
@@ -751,7 +826,9 @@ class MainWindow(QMainWindow):
     def set_active_video(self, video_path):
         # Step 1: Reset workspace first to ensure a clean state.
         self.reset_workspace()
-        
+        self._load_video(video_path)
+
+    def _load_video(self, video_path, restore_project=True):
         # Step 2: Set the new video path and load it into the player.
         self.selected_video_path = video_path
         self.log(f"Loaded active video: {video_path}")
@@ -764,7 +841,111 @@ class MainWindow(QMainWindow):
         self.basic_tab.load_metadata()
         
         # Step 3: Now, attempt to load the project state.
-        self.load_project_state(video_path)
+        if restore_project:
+            self.load_project_state(video_path)
+
+    def handle_processed_video(self, source_path, output_paths):
+        """Replace the current video with the one that was just processed."""
+        if self._quitting:
+            self._held_results.append((source_path, output_paths))
+            return
+        outputs = [p for p in output_paths if original_file_service.is_usable_output(source_path, p)]
+        if len(outputs) != 1:
+            if outputs:
+                self.log(f"{len(outputs)} files were created, so the current video stays open.")
+            else:
+                self.log("No output file found, so the current video stays open.")
+            return
+        output_path = outputs[0]
+
+        if source_path and not original_file_service.is_same_file(source_path, self.selected_video_path):
+            self.log(f"Another video is open now, not switching to: {output_path}")
+            return
+        # 12052026 Reloading cancels the jobs of the other tabs, so leave the workspace alone
+        if self.has_running_jobs():
+            self.log(f"Other jobs are still running, not switching to: {output_path}")
+            return
+
+        delete_original, delete_data = False, False
+        if source_path:
+            delete_original, delete_data = self.ask_delete_original(source_path, output_path)
+
+        # 12052026 Resetting releases the players' hold on the source before it is removed
+        self.reset_workspace()
+        if delete_original:
+            self.delete_original_file(source_path, delete_data)
+        # 12052026 A processed video starts clean, even if an older JSON has the same name
+        self._load_video(output_path, restore_project=False)
+
+    def running_jobs(self):
+        workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker,
+                   self.crop_tab.crop_worker, self.resize_tab.worker,
+                   getattr(self.audio_tab, "audio_worker", None), getattr(self.advance_tab, "worker", None)]
+        return [worker for worker in workers if worker is not None and worker.isRunning()]
+
+    def has_running_jobs(self):
+        return bool(self.running_jobs())
+
+    def cancel_all_jobs(self):
+        jobs = self.running_jobs()
+        for worker in jobs:
+            worker.cancel()
+        # 12052026 Qt aborts the process if a window is destroyed while its thread still runs
+        for worker in jobs:
+            worker.wait()
+
+    def confirm_quit(self):
+        answer = QMessageBox.question(
+            self, "Processing in Progress",
+            "A video is still being processed.\nCancel it and quit?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def closeEvent(self, event):
+        if self.has_running_jobs():
+            self._quitting = True
+            if not self.confirm_quit():
+                self._quitting = False
+                event.ignore()
+                held, self._held_results = self._held_results, []
+                for result in held:
+                    self.handle_processed_video(*result)
+                return
+        self._quitting = True
+        self.cancel_all_jobs()
+        super().closeEvent(event)
+
+    def ask_delete_original(self, source_path, output_path):
+        """Return (delete_original, delete_data), from the remembered choice or the popup."""
+        remembered = user_cache.load_delete_choice()
+        if remembered is not None:
+            return remembered
+        dialog = DeleteOriginalDialog(source_path, output_path, self)
+        dialog.exec()
+        if dialog.remember:
+            try:
+                user_cache.save_delete_choice(dialog.delete_original, dialog.delete_data)
+            except OSError as e:
+                self.log(f"Could not remember the choice: {e}")
+        return dialog.delete_original, dialog.delete_data
+
+    def delete_original_file(self, source_path, delete_data):
+        moved, failed = original_file_service.delete_original(source_path, delete_data)
+        for path in moved:
+            self.log(f"Moved to trash: {path}")
+        for path in failed:
+            self.log(f"Could not move to trash, file kept: {path}")
+
+    def clear_cache(self):
+        try:
+            cleared = user_cache.clear_delete_choice()
+        except OSError as e:
+            self.log(f"Could not clear cache: {e}")
+            return
+        self.log("Cache cleared. The app will ask before deleting originals again."
+                 if cleared else "Cache is already empty.")
 
     def close_video(self):
         self.reset_workspace()

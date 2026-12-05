@@ -23,6 +23,7 @@ from app.core.watermark_constants import (
 class AdvanceWatermarkTab(QWidget):
     log_message = pyqtSignal(str)
     auto_save_needed = pyqtSignal()
+    video_processed = pyqtSignal(str, list)  # source path, output paths
 
     def init_ui(self):
         main_layout = QHBoxLayout(self)
@@ -290,6 +291,11 @@ class AdvanceWatermarkTab(QWidget):
         if success:
             self.export_widget.set_progress(100, "Finished Successfully!")
             self.log_message.emit("AI Processing thread completed successfully.")
+            worker = getattr(self, "worker", None)
+            if worker is not None:
+                # 12052026 The signal is emitted from inside run(): let the thread clean up first
+                worker.wait()
+                self.video_processed.emit(worker.input_path, [worker.output_path])
         else:
             self.export_widget.set_progress(0, "Error during process!")
             self.log_message.emit(f"AI Process Error: {msg}")
@@ -374,10 +380,8 @@ class AdvanceWatermarkTab(QWidget):
             if self.worker.isRunning():
                 self.worker.cancel()
                 self.worker.quit()
-                # Wait up to 3 seconds for the C++ thread to finish completely
-                if not self.worker.wait(3000): 
-                    self.worker.terminate()
-                    self.worker.wait()
+                # 12052026 Wait for a clean exit: terminate() could crash the whole app
+                self.worker.wait()
             # Disconnect signals to avoid callbacks on a destroyed object
             try:
                 self.worker.progress.disconnect()

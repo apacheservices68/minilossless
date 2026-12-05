@@ -14,6 +14,7 @@ def reset_workspace(main_window):
     main_window.selected_video_path = ""
     
     # 1. Reset BasicCutTab
+    main_window.basic_tab.cancel_jobs()
     main_window.basic_tab.video_player_widget.player.setSource(QUrl())
     main_window.basic_tab.selected_video_path = ""
     main_window.basic_tab.video_source_widget.set_video_path("")
@@ -30,6 +31,7 @@ def reset_workspace(main_window):
     main_window.basic_tab.segments_widget.txt_manual_end.setText("")
     main_window.basic_tab.txt_watermark.setText("")
     main_window.basic_tab.cb_position.setCurrentIndex(0)
+    main_window.basic_tab.img_watermark_widget.reset_ui()
     
     # 2. Reset AdvanceWatermarkTab
     main_window.advance_tab.reset_tab()

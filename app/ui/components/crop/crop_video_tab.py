@@ -20,6 +20,7 @@ from .right_layout_widget import RightLayoutWidget
 
 class CropVideoTab(QWidget):
     log_message = pyqtSignal(str)
+    video_processed = pyqtSignal(str, list)  # source path, output paths
 
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
@@ -127,10 +128,8 @@ class CropVideoTab(QWidget):
         # 100626 stop worker safety
         if self.crop_worker is not None:
             if self.crop_worker.isRunning():
-                self.crop_worker.cancel() 
-                if not self.crop_worker.wait(1000):
-                    self.crop_worker.terminate()
-                    self.crop_worker.wait()
+                self.crop_worker.cancel()
+                self.crop_worker.wait()
             self.crop_worker = None
 
         # 5. Create and run the worker
@@ -165,7 +164,10 @@ class CropVideoTab(QWidget):
         # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
         if self.crop_worker is not None:
             self.crop_worker.wait()
+            source_path = self.crop_worker.input_path
             self.crop_worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_message])
 
     def reset_crop_to_default(self):
         # Get the actual video resolution from overlay_widget
@@ -291,10 +293,7 @@ class CropVideoTab(QWidget):
     def reset_ui(self):
         if self.crop_worker and self.crop_worker.isRunning():
             self.crop_worker.cancel()
-            # 100626 stop worker safety
-            if not self.crop_worker.wait(1000): 
-                self.crop_worker.terminate()
-                self.crop_worker.wait()
+            self.crop_worker.wait()
             self.crop_worker = None
         # self.video_path = None
         self.current_video_path = None

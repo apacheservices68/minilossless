@@ -1,6 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import pyqtSignal, QThread
 
+from app.core.process_control import Job
 from app.services.ai_processor import AIProcessorSignals
 from app.services.ffmpeg_service import process_video_ai
 
@@ -24,10 +25,19 @@ class AIProcessWorker(QThread):
         self.face_blur_strength = face_blur_strength
 
         self._is_cancelled = False
+        self.job = Job()
 
     def run(self):
+        with self.job.running(self.output_path):
+            self._process()
+
+    def _mark_result(self, success, _message):
+        self.job.completed = success
+
+    def _process(self):
         signals = AIProcessorSignals()
         signals.progress.connect(self.progress.emit)
+        signals.finished.connect(self._mark_result)
         signals.finished.connect(self.finished.emit)
         try:
             process_video_ai(
@@ -51,3 +61,4 @@ class AIProcessWorker(QThread):
 
     def cancel(self):
         self._is_cancelled = True  # <--- ADDED
+        self.job.cancel()
