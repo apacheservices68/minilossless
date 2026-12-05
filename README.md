@@ -14,6 +14,8 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 - [Features](#features)
 - [Usage](#usage)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
+- [Your Files and Data](#your-files-and-data)
+- [Build from Source](#build-from-source)
 - [Built With](#built-with)
 - [Contributing](#contributing)
 
@@ -68,6 +70,14 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Resize with optional aspect ratio lock
 - Rotate with preview before applying
 
+### Continuous Workflow
+
+- When processing finishes, the result replaces the current video in every tab and the related inputs are reset, so you can carry on in another tab
+- You are asked whether to delete the original file, optionally with its project data; your answer can be remembered
+- **Clear Cache** (top-right corner) forgets the remembered answer
+- Running jobs are shown on their buttons and cannot be started twice
+- Closing the app during processing asks for confirmation, stops FFmpeg and removes half-written files; closing the video also cancels its jobs
+
 ### Project Files
 
 - Work is saved automatically to `<video_name>.json` next to the video and restored when the video is reopened
@@ -93,6 +103,15 @@ Adding a feature:
 | Resize & Rotate         | Change resolution or orientation                |
 
 3. Run the export. Progress and messages appear in the log console.
+4. Continue with the processed video, which is loaded automatically.
+
+The current video is **not** replaced in these cases:
+
+- Basic Cut export to **separate files** (only *cut and merge* switches to the result)
+- Snapshots
+- Another job is still running, or you opened a different video in the meantime
+
+Merging files picked with **Merge Videos...** loads the result without asking to delete anything.
 
 ## Keyboard and Mouse Controls
 
@@ -102,10 +121,36 @@ Adding a feature:
 | `[` / `]`           | Set segment start / end | Basic Cut, Audio Processing |
 | `←` / `→`           | Seek 5 seconds          | Video players               |
 | `↑` / `↓`           | Volume up / down        | Video players               |
-| `Ctrl+W` / `Cmd+W`  | Close the current video | Whole app                   |
+| `Ctrl+W` / `Cmd+W`  | Close video, stop jobs  | Whole app                   |
 | Mouse wheel         | Zoom the timeline       | Segment timeline            |
 | `Shift` + wheel     | Scroll the timeline     | Segment timeline            |
 | Drag a segment edge | Adjust start / end      | Segment timeline            |
+
+## Your Files and Data
+
+- Deleted originals are moved to the **system trash**, never erased permanently
+- Project data is the `<video_name>.json` file next to the video
+- The remembered answer is stored in:
+
+| Platform | Location                                            |
+| -------- | --------------------------------------------------- |
+| Windows  | `%LOCALAPPDATA%\minilossless\delete_original.json`  |
+| Linux    | `~/.cache/minilossless/delete_original.json`        |
+
+## Build from Source
+
+Requires Python 3.10. FFmpeg is taken from `assets/bin/` or from your `PATH`.
+
+```bash
+git clone https://github.com/apacheservices68/minilossless.git
+cd minilossless
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt -r requirements-test.txt
+python main.py
+```
+
+Release packages for Windows and Linux are built by GitHub Actions when a `v*` tag is pushed.
 
 ## Built With
 

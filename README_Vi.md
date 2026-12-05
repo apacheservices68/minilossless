@@ -16,6 +16,8 @@ Bộ công cụ video trên desktop: cắt và ghép lossless, chèn watermark, 
 - [Tính năng](#tính-năng)
 - [Cách dùng](#cách-dùng)
 - [Phím tắt và thao tác chuột](#phím-tắt-và-thao-tác-chuột)
+- [File và dữ liệu của bạn](#file-và-dữ-liệu-của-bạn)
+- [Chạy từ mã nguồn](#chạy-từ-mã-nguồn)
 - [Công nghệ sử dụng](#công-nghệ-sử-dụng)
 - [Đóng góp](#đóng-góp)
 
@@ -70,6 +72,14 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Đổi kích thước, có thể khoá tỷ lệ khung hình
 - Xoay, xem trước rồi mới áp dụng
 
+### Làm việc liên tục
+
+- Xử lý xong, video kết quả thay video hiện tại ở mọi tab và các ô nhập liên quan được reset, để bạn làm tiếp ở tab khác
+- Ứng dụng hỏi có xoá file gốc không, kèm tuỳ chọn xoá dữ liệu dự án; có thể ghi nhớ câu trả lời
+- Nút **Clear Cache** (góc trên bên phải) xoá câu trả lời đã ghi nhớ
+- Tác vụ đang chạy hiển thị ngay trên nút và không bị khởi chạy hai lần
+- Đóng ứng dụng khi đang xử lý sẽ hỏi xác nhận, dừng FFmpeg và xoá file ghi dở; đóng video cũng huỷ tác vụ của nó
+
 ### File dự án
 
 - Công việc được tự động lưu vào `<tên_video>.json` cạnh video và khôi phục khi mở lại video
@@ -96,6 +106,15 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 | Resize & Rotate         | Đổi độ phân giải hoặc hướng video                  |
 
 3. Chạy export. Tiến trình và thông báo hiện ở khung log.
+4. Làm tiếp với video vừa xử lý, được tự động nạp vào.
+
+Video hiện tại **không** bị thay trong các trường hợp:
+
+- Tab Basic Cut xuất ra **các file riêng** (chỉ *cắt và ghép* mới chuyển sang kết quả)
+- Chụp khung hình
+- Còn tác vụ khác đang chạy, hoặc bạn đã mở video khác trong lúc đó
+
+Ghép các file chọn bằng **Merge Videos...** sẽ nạp kết quả mà không hỏi xoá file nào.
 
 ## Phím tắt và thao tác chuột
 
@@ -105,10 +124,36 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 | `[` / `]`           | Đặt điểm đầu / cuối của đoạn | Basic Cut, Audio Processing |
 | `←` / `→`           | Tua 5 giây                   | Các trình phát video        |
 | `↑` / `↓`           | Tăng / giảm âm lượng         | Các trình phát video        |
-| `Ctrl+W` / `Cmd+W`  | Đóng video đang mở           | Toàn ứng dụng               |
+| `Ctrl+W` / `Cmd+W`  | Đóng video, dừng tác vụ      | Toàn ứng dụng               |
 | Lăn chuột           | Zoom timeline                | Timeline theo đoạn          |
 | `Shift` + lăn chuột | Cuộn timeline                | Timeline theo đoạn          |
 | Kéo mép đoạn        | Chỉnh điểm đầu / cuối        | Timeline theo đoạn          |
+
+## File và dữ liệu của bạn
+
+- File gốc bị xoá được chuyển vào **thùng rác hệ thống**, không xoá vĩnh viễn
+- Dữ liệu dự án là file `<tên_video>.json` cạnh video
+- Câu trả lời đã ghi nhớ được lưu tại:
+
+| Nền tảng | Vị trí                                              |
+| -------- | --------------------------------------------------- |
+| Windows  | `%LOCALAPPDATA%\minilossless\delete_original.json`  |
+| Linux    | `~/.cache/minilossless/delete_original.json`        |
+
+## Chạy từ mã nguồn
+
+Cần Python 3.10. FFmpeg được lấy từ `assets/bin/` hoặc từ `PATH`.
+
+```bash
+git clone https://github.com/apacheservices68/minilossless.git
+cd minilossless
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt -r requirements-test.txt
+python main.py
+```
+
+Gói phát hành cho Windows và Linux được GitHub Actions build khi push tag `v*`.
 
 ## Công nghệ sử dụng
 
