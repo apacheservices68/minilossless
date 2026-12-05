@@ -8,6 +8,7 @@ from app.ui.components.icon_button import IconButton, action_row
 
 class SegmentManagerWidget(QWidget):
     state_changed = pyqtSignal()
+    segments_changed = pyqtSignal()  # nội dung bảng đổi, kể cả khi reset (không cần lưu)
 
     def __init__(self, main_window=None, parent=None):
         super().__init__(parent)
@@ -121,6 +122,7 @@ class SegmentManagerWidget(QWidget):
         
         self.txt_manual_start.clear()
         self.txt_manual_end.clear()
+        self.segments_changed.emit()
         self.table_segments.selectRow(row_position)
         self.state_changed.emit()
 
@@ -145,6 +147,7 @@ class SegmentManagerWidget(QWidget):
         self.table_segments.setItem(self.selected_segment_index, 1, QTableWidgetItem(format_ms_to_timecode(start_ms)))
         self.table_segments.setItem(self.selected_segment_index, 2, QTableWidgetItem(format_ms_to_timecode(end_ms)))
         self.table_segments.setItem(self.selected_segment_index, 3, QTableWidgetItem(format_ms_to_timecode(duration_ms)))
+        self.segments_changed.emit()
         self.state_changed.emit()
 
     def delete_selected_segment(self):
@@ -161,6 +164,22 @@ class SegmentManagerWidget(QWidget):
         self.txt_manual_start.clear()
         self.txt_manual_end.clear()
         self.table_segments.clearSelection()
+        self.segments_changed.emit()
+        self.state_changed.emit()
+
+    def resize_segment(self, index, start, end):
+        """Đặt Start/End mới (giây) cho một dòng rồi chọn dòng đó."""
+        if not 0 <= index < self.table_segments.rowCount():
+            return
+        start_ms, end_ms = int(round(start * 1000)), int(round(end * 1000))
+        texts = [format_ms_to_timecode(ms) for ms in (start_ms, end_ms, end_ms - start_ms)]
+        for column, text in enumerate(texts, start=1):
+            self.table_segments.item(index, column).setText(text)
+        self.table_segments.selectRow(index)
+        # Dòng đã chọn sẵn thì không có signal chọn: cập nhật ô nhập tại đây
+        self.txt_manual_start.setText(texts[0])
+        self.txt_manual_end.setText(texts[1])
+        self.segments_changed.emit()
         self.state_changed.emit()
 
     def get_selected_segment_times(self):
@@ -188,6 +207,7 @@ class SegmentManagerWidget(QWidget):
         self.txt_manual_end.setText("00:00:00.000")
         self.selected_segment_index = -1
         self.table_segments.clearSelection()
+        self.segments_changed.emit()
 
     def set_all_segments(self, segments):
         self.table_segments.setRowCount(0)
@@ -202,6 +222,7 @@ class SegmentManagerWidget(QWidget):
             self.table_segments.setItem(row_position, 1, QTableWidgetItem(format_ms_to_timecode(start_ms)))
             self.table_segments.setItem(row_position, 2, QTableWidgetItem(format_ms_to_timecode(end_ms)))
             self.table_segments.setItem(row_position, 3, QTableWidgetItem(format_ms_to_timecode(duration_ms)))
+        self.segments_changed.emit()
         self.state_changed.emit()
 
     def select_next_segment(self):

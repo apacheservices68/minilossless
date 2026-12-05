@@ -5,7 +5,7 @@ from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from app.core.constants import SEGMENT_TIMELINE
-from app.services.ffmpeg_service import format_seconds_to_time
+from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_seconds
 
 
 class SegmentTimelineWidget(QWidget):
@@ -45,6 +45,13 @@ class SegmentTimelineWidget(QWidget):
         player.positionChanged.connect(self.set_position)
         self.seek_requested.connect(player.setPosition)
 
+        def sync(*_):
+            self.set_duration(player.duration())
+            self.set_position(player.position())
+
+        # Đóng video: player về 0 nhưng không phát durationChanged
+        player.sourceChanged.connect(sync)
+
     def set_duration(self, duration_ms):
         if duration_ms != self.duration_ms:
             self.zoom, self.view_start_ms = 1.0, 0.0
@@ -68,6 +75,19 @@ class SegmentTimelineWidget(QWidget):
     def set_selected(self, index):
         self.selected_index = index
         self.update()
+
+    def bind_mark_fields(self, start_edit, end_edit):
+        """Hiện trên timeline mốc đang nhập ở hai ô Start/End, trước khi thêm segment."""
+        def update(*_):
+            marks = []
+            for edit in (start_edit, end_edit):
+                text = edit.text().strip()
+                valid = any(ch.isdigit() for ch in text)
+                marks.append(parse_time_to_seconds(text) if valid else None)
+            self.set_pending(*marks)
+
+        start_edit.textChanged.connect(update)
+        end_edit.textChanged.connect(update)
 
     def set_keyframes(self, keyframes):
         """keyframes: danh sách giây, đã sắp tăng dần."""
@@ -96,6 +116,9 @@ class SegmentTimelineWidget(QWidget):
         segment đã có thì không vẽ lại.
         """
         start, end = self.pending_start, self.pending_end
+        if start == 0 and end == 0:
+            # Giá trị mặc định của hai ô khi chưa đánh dấu gì (tab Audio)
+            return None, None
         if start is not None and end is not None:
             if end <= start:
                 return start, None

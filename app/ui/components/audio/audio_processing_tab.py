@@ -7,6 +7,7 @@ from app.core.constants import UI_LAYOUT
 from app.services.audio_worker import AudioWorker
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
+from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
     handle_player_position_changed, handle_player_duration_changed,
@@ -42,6 +43,8 @@ class AudioProcessingTab(QWidget):
 
         self.left_widget = PlayerSegmentWidget()
         left_layout.addWidget(self.left_widget, 1)
+        self.segment_timeline = SegmentTimelineWidget()
+        self.left_widget.video_player.use_timeline(self.segment_timeline)
 
         # Cột phải: segments | mute controls | log console
         right_column = QWidget()
@@ -85,6 +88,28 @@ class AudioProcessingTab(QWidget):
 
         self.mute_controls.state_changed.connect(self.trigger_auto_save)
         self.segment_manager.state_changed.connect(self.trigger_auto_save)
+        self.connect_timeline()
+
+    def connect_timeline(self):
+        manager = self.segment_manager
+        self.segment_timeline.segment_clicked.connect(manager.table_segments.selectRow)
+        self.segment_timeline.segment_resized.connect(self.resize_segment)
+        self.segment_timeline.bind_mark_fields(manager.txt_manual_start, manager.txt_manual_end)
+        manager.segments_changed.connect(self.refresh_timeline)
+        manager.table_segments.itemSelectionChanged.connect(
+            lambda: self.segment_timeline.set_selected(manager.selected_segment_index)
+        )
+
+    def refresh_timeline(self):
+        self.segment_timeline.set_segments(self.segment_manager.get_all_segments())
+        self.segment_timeline.set_selected(self.segment_manager.selected_segment_index)
+
+    def resize_segment(self, index, start, end):
+        """Áp dụng Start/End mới sau khi kéo mép khối trên timeline."""
+        old = self.segment_manager.get_all_segments()[index]
+        self.segment_manager.resize_segment(index, start, end)
+        moved = start if abs(start - old["start"]) >= 0.001 else end
+        self.left_widget.video_player.player.setPosition(int(round(moved * 1000)))
 
     def trigger_auto_save(self):
         self.auto_save_needed.emit()
@@ -197,6 +222,7 @@ class AudioProcessingTab(QWidget):
             self.video_source_widget.set_video_path("")
         self.left_widget.video_player.reset_player()
         self.segment_manager.reset_ui()
+        self.segment_timeline.set_keyframes([])
         self.mute_controls.reset_ui()
 
     def get_state(self):

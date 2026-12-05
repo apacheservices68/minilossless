@@ -163,8 +163,9 @@ class BasicCutTab(QWidget):
         self.segments_widget.table_segments.itemSelectionChanged.connect(self.on_segment_selection_changed)
         self.segment_timeline.segment_clicked.connect(self.segments_widget.table_segments.selectRow)
         self.segment_timeline.segment_resized.connect(self.resize_segment)
-        self.segments_widget.txt_manual_start.textChanged.connect(self.update_pending_marks)
-        self.segments_widget.txt_manual_end.textChanged.connect(self.update_pending_marks)
+        self.segment_timeline.bind_mark_fields(
+            self.segments_widget.txt_manual_start, self.segments_widget.txt_manual_end
+        )
         self.segments_widget.btn_export.clicked.connect(self.export_segments_action)
         self.segments_widget.cb_export_mode.currentIndexChanged.connect(self.on_export_mode_changed)
         self.segments_widget.chk_cleanup.setEnabled(False) #initially disabled
@@ -241,15 +242,6 @@ class BasicCutTab(QWidget):
         pos_sec = self.video_player_widget.player.position() / 1000.0
         time_str = ffmpeg_service.format_seconds_to_time(pos_sec)
         self.segments_widget.txt_manual_end.setText(time_str)
-
-    def update_pending_marks(self, *_):
-        """Hiện trên timeline mốc Start/End đang đặt, trước khi bấm thêm segment."""
-        marks = []
-        for field in (self.segments_widget.txt_manual_start, self.segments_widget.txt_manual_end):
-            text = field.text().strip()
-            valid = any(ch.isdigit() for ch in text)
-            marks.append(ffmpeg_service.parse_time_to_seconds(text) if valid else None)
-        self.segment_timeline.set_pending(*marks)
 
     def update_segments_table_without_save(self):
         self.segment_timeline.set_segments(self.segments)
@@ -722,6 +714,9 @@ class MainWindow(QMainWindow):
         self.audio_tab.log_message.connect(self.log)
         self.crop_tab.log_message.connect(self.log)
         self.resize_tab.log_message.connect(self.log)
+
+        # Keyframe chỉ đọc một lần ở tab Basic Cut, tab Audio dùng chung kết quả
+        self.basic_tab.keyframe_loader.loaded.connect(self.audio_tab.segment_timeline.set_keyframes)
 
         # Connect auto-save signals
         if hasattr(self.advance_tab, 'auto_save_needed'):
