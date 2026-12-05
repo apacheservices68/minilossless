@@ -1,0 +1,100 @@
+import pytest
+from PyQt6.QtCore import QPointF, Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication
+
+from app.ui.advance_watermark_tab import AdvanceWatermarkTab
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+def test_add_text_uses_typed_content_and_properties(app):
+    tab = AdvanceWatermarkTab()
+    editor = tab.text_editor_widget
+    editor.txt_overlay_text.setText("Xin chào")
+    editor.spin_font_size.setValue(48)
+    editor.slider_rotation.setValue(15)
+    editor.slider_opacity.setValue(50)
+
+    tab.add_new_text_overlay()
+
+    item = tab.text_items[0]
+    assert item.toPlainText() == "Xin chào"
+    assert editor.item(0).text() == "Xin chào"
+    assert (item.font_size, item.angle, item.opacity_val) == (48, 15.0, 0.5)
+
+
+def test_add_blank_text_falls_back_to_numbered_name(app):
+    tab = AdvanceWatermarkTab()
+    tab.text_editor_widget.txt_overlay_text.setText("   ")
+
+    tab.add_new_text_overlay()
+
+    assert tab.text_items[0].toPlainText() == "Text 1"
+
+
+def add_text(tab, text):
+    tab.text_editor_widget.txt_overlay_text.setText(text)
+    tab.add_new_text_overlay()
+
+
+def test_typing_after_add_does_not_overwrite_previous_text(app):
+    tab = AdvanceWatermarkTab()
+    editor = tab.text_editor_widget
+
+    add_text(tab, "A")
+    assert editor.txt_overlay_text.text() == ""
+    assert editor.get_selected_row() == -1
+    add_text(tab, "B")
+
+    assert [item.toPlainText() for item in tab.text_items] == ["A", "B"]
+
+
+def test_select_edit_then_click_blank_area(app):
+    tab = AdvanceWatermarkTab()
+    tab.resize(1200, 800)
+    tab.show()
+    editor = tab.text_editor_widget
+    view = tab.video_player_widget.view
+    add_text(tab, "A")
+    add_text(tab, "B")
+    QApplication.processEvents()
+
+    # Chọn trong danh sách rồi sửa
+    editor.set_selected_row(0)
+    assert editor.txt_overlay_text.text() == "A"
+    editor.txt_overlay_text.setText("A2")
+    assert tab.text_items[0].toPlainText() == "A2"
+
+    # Bấm vùng trống trên player thì bỏ chọn
+    blank = view.mapFromScene(QPointF(1000, 600))
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=blank)
+    assert tab.selected_item is None
+    assert editor.get_selected_row() == -1
+    editor.txt_overlay_text.setText("C")
+    assert [item.toPlainText() for item in tab.text_items] == ["A2", "B"]
+
+    # Bấm vào text trên player thì chọn lại để sửa
+    center = view.mapFromScene(tab.text_items[1].sceneBoundingRect().center())
+    QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=center)
+    assert tab.selected_item is tab.text_items[1]
+    assert editor.txt_overlay_text.text() == "B"
+    assert editor.get_selected_row() == 1
+
+    tab.delete_selected_text()
+    assert [item.toPlainText() for item in tab.text_items] == ["A2"]
+    assert tab.selected_item is None
+    assert editor.txt_overlay_text.text() == ""
+    tab.close()
+
+
+def test_loaded_project_does_not_preselect_text(app):
+    tab = AdvanceWatermarkTab()
+    tab.set_state({"texts": [{"text": "A"}]})
+
+    add_text(tab, "B")
+
+    assert [item.toPlainText() for item in tab.text_items] == ["A", "B"]

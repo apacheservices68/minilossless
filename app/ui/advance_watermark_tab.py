@@ -123,8 +123,12 @@ class AdvanceWatermarkTab(QWidget):
         self.selected_item = None
 
     def add_new_text_overlay(self):
-        text_val = f"Text {len(self.text_items) + 1}"
-        item = DraggableTextItem(text=text_val, font_size=32, angle=0.0, opacity=1.0, font_family=self.app_font_family)
+        # Lấy đúng nội dung và thuộc tính đang nhập; để trống thì mới đặt tên tự động
+        props = self.text_editor_widget.get_properties()
+        if not props["text"].strip():
+            props["text"] = f"Text {len(self.text_items) + 1}"
+        text_val = props["text"]
+        item = DraggableTextItem(font_family=self.app_font_family, **props)
         
         item.setZValue(100 + len(self.text_items))
         item.setPos(50 + len(self.text_items) * 15, 50 + len(self.text_items) * 15)
@@ -133,8 +137,8 @@ class AdvanceWatermarkTab(QWidget):
         self.text_items.append(item)
         
         self.text_editor_widget.add_overlay_item(text_val)
-        self.text_editor_widget.set_selected_row(len(self.text_items) - 1)
-        item.setSelected(True)
+        # Không chọn text vừa thêm: gõ tiếp là soạn text mới, không đè lên text cũ
+        self.clear_text_selection()
         self.log_message.emit(f"Added text overlay: \'{text_val}\'")
         self.trigger_auto_save()
 
@@ -166,9 +170,16 @@ class AdvanceWatermarkTab(QWidget):
         except Exception:
             pass
 
-        self.selected_item = None
+        self.clear_text_selection()
         self.log_message.emit("Deleted selected text overlay.")
         self.trigger_auto_save()
+
+    def clear_text_selection(self):
+        self.selected_item = None
+        self.video_player_widget.scene.blockSignals(True)
+        self.video_player_widget.scene.clearSelection()
+        self.video_player_widget.scene.blockSignals(False)
+        self.text_editor_widget.clear_selection()
 
     def on_scene_selection_changed(self):
         selected = self.video_player_widget.scene.selectedItems()
@@ -188,6 +199,9 @@ class AdvanceWatermarkTab(QWidget):
                 self.text_editor_widget.blockSignals(True)
                 self.text_editor_widget.set_selected_row(idx)
                 self.text_editor_widget.blockSignals(False)
+        elif self.selected_item:
+            # Bấm vào vùng trống trên player
+            self.clear_text_selection()
 
     def on_list_selection_changed(self, row):
         if 0 <= row < len(self.text_items):
@@ -341,12 +355,6 @@ class AdvanceWatermarkTab(QWidget):
             self.video_player_widget.scene.addItem(item)
             self.text_items.append(item)
             self.text_editor_widget.add_overlay_item(t_state.get("text", "Text"))
-
-        # Chọn item đầu tiên nếu có
-        if self.text_items:
-            self.text_editor_widget.set_selected_row(0)
-            self.text_items[0].setSelected(True)
-            self.on_scene_selection_changed()
 
         # 5. Chuyển cấu hình AI Filters (CUDA, Face Blur, BG Blur) xuống AIFiltersWidget
         if state.get("ai_filters"):

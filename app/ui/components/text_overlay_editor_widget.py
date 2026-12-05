@@ -108,6 +108,17 @@ class TextOverlayEditorWidget(QWidget):
     def clear_overlays(self):
         self.list_overlays.clear()
 
+    def clear_selection(self):
+        """Bỏ chọn trong danh sách và xoá ô nhập để sẵn sàng cho text mới."""
+        self.list_overlays.blockSignals(True)
+        self.list_overlays.setCurrentRow(-1)
+        self.list_overlays.clearSelection()
+        self.list_overlays.blockSignals(False)
+
+        self.txt_overlay_text.blockSignals(True)
+        self.txt_overlay_text.clear()
+        self.txt_overlay_text.blockSignals(False)
+
     def set_selected_row(self, index):
         self.list_overlays.setCurrentRow(index)
 
