@@ -1,5 +1,7 @@
 # Mini LosslessCut
 
+**English** | [Tiếng Việt](README_Vi.md)
+
 A desktop video toolkit for lossless cutting and merging, with watermarking, cropping, audio muting and AI-powered privacy blur. Built with **PyQt6** and **FFmpeg**.
 
 [![Latest release](https://img.shields.io/github/v/release/apacheservices68/minilossless)](https://github.com/apacheservices68/minilossless/releases/latest)
