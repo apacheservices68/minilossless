@@ -37,7 +37,7 @@ class VideoPlayerWidget(QWidget):
         self.player.setAudioOutput(self.audio_output)
         self.player.setVideoOutput(self.video_widget)
 
-        timeline_layout = QHBoxLayout()
+        self.timeline_layout = timeline_layout = QHBoxLayout()
         self.slider_timeline = QSlider(Qt.Orientation.Horizontal)
         self.slider_timeline.setRange(0, 0)
         self.lbl_time = QLabel("00:00:00.000 / 00:00:00.000")
@@ -99,6 +99,13 @@ class VideoPlayerWidget(QWidget):
         # Connect signals
         self.btn_mute.toggled.connect(self.on_mute_toggled)
         self.slider_volume.valueChanged.connect(self.on_volume_changed)
+
+    def use_timeline(self, timeline):
+        """Hiện `timeline` thay cho slider mặc định (slider vẫn nhận giá trị nhưng bị ẩn)."""
+        self.timeline_layout.replaceWidget(self.slider_timeline, timeline)
+        self.timeline_layout.setStretchFactor(timeline, 1)
+        self.slider_timeline.hide()
+        timeline.bind_player(self.player)
 
     def on_mute_toggled(self, is_muted):
         self.audio_output.setMuted(is_muted)

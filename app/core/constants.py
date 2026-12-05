@@ -26,6 +26,15 @@ class UI_LAYOUT:
     RIGHT_COLUMN_WIDTH = 440
     BUTTON_SIZE = (64, 32)  # mọi nút icon trong app cùng một cỡ
 
+# Timeline hiển thị segment
+class SEGMENT_TIMELINE:
+    HEIGHT = 36
+    BACKGROUND = "#1b1b1b"
+    GAP_LINE = "#6a6a6a"
+    CURSOR = "#ffffff"
+    TEXT = "#ffffff"
+    COLORS = ("#9c4a26", "#b5842c", "#4f7a3a", "#2f6f8f", "#6d4a8c", "#8c3a55")
+
 # Keyboard seeking
 class KEYBOARD_SEEK:
     STEP_MS = 5_000

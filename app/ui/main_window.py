@@ -43,6 +43,7 @@ from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.components.track_control_widget import TrackControlWidget
 from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
+from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui.components.icon_button import IconButton, action_row
 
 from app.core.constants import UI_LAYOUT
@@ -82,6 +83,8 @@ class BasicCutTab(QWidget):
 
         self.video_player_widget = VideoPlayerWidget(self, compact=True)
         left_layout.addWidget(self.video_player_widget, 1)
+        self.segment_timeline = SegmentTimelineWidget()
+        self.video_player_widget.use_timeline(self.segment_timeline)
 
         right_column = QWidget()
         right_column.setFixedWidth(UI_LAYOUT.RIGHT_COLUMN_WIDTH)
@@ -155,6 +158,7 @@ class BasicCutTab(QWidget):
         self.snapshot_widget.btn_snapshot.clicked.connect(self.take_snapshot_action)
         
         self.segments_widget.table_segments.itemSelectionChanged.connect(self.on_segment_selection_changed)
+        self.segment_timeline.segment_clicked.connect(self.segments_widget.table_segments.selectRow)
         self.segments_widget.btn_export.clicked.connect(self.export_segments_action)
         self.segments_widget.cb_export_mode.currentIndexChanged.connect(self.on_export_mode_changed)
         self.segments_widget.chk_cleanup.setEnabled(False) #initially disabled
@@ -226,6 +230,7 @@ class BasicCutTab(QWidget):
         self.segments_widget.txt_manual_end.setText(time_str)
 
     def update_segments_table_without_save(self):
+        self.segment_timeline.set_segments(self.segments)
         self.segments_widget.table_segments.setRowCount(0)
         for i, seg in enumerate(self.segments):
             self.segments_widget.table_segments.insertRow(i)
@@ -247,6 +252,7 @@ class BasicCutTab(QWidget):
 
     def on_segment_selection_changed(self):
         selected_ranges = self.segments_widget.table_segments.selectedRanges()
+        self.segment_timeline.set_selected(selected_ranges[0].topRow() if selected_ranges else -1)
         if not selected_ranges:
             self.segments_widget.selected_segment_index = -1
             return
