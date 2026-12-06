@@ -98,7 +98,9 @@ def save_project_state(main_window):
             "top_text": None,
             "mid_text": None,
             "bot_text": None,
-            "advance_overlays": adv_state.get("texts", [])
+            "advance_overlays": adv_state.get("texts", []),
+            # 12062026 Pictures are kept next to the texts; an older file simply has no such key
+            "advance_images": adv_state.get("images", [])
         },
         "face_blur": {
             "enabled": ai_filters.get("face_blur", False),
@@ -165,6 +167,7 @@ def load_project_state(main_window, video_path):
     adv_adapter_state = {
         "video_path": video_path,
         "texts": watermarks.get("advance_overlays", []) if isinstance(watermarks, dict) else [],
+        "images": watermarks.get("advance_images", []) if isinstance(watermarks, dict) else [],
         "ai_filters": {
             "cuda": bool(data.get("hardware_acceleration", False)),
             "face_blur": face_blur.get("enabled", False) if isinstance(face_blur, dict) else False,
