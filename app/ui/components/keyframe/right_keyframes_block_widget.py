@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QTimeEdit, QVBoxLayout, QWidget,
 )
 
-from app.core.i18n import _
+from app.core.i18n import N_, _
 from app.services import keyframe_service as kf
 from app.ui.components.icon_button import IconButton
 from app.ui.components.subtitle.right_edit_block_widget import TIME_FORMAT, to_qtime, to_seconds
@@ -27,7 +27,8 @@ class RightKeyframesBlockWidget(QGroupBox):
     value_edited = pyqtSignal(str, float)  # field name, value
     range_changed = pyqtSignal(float, object)  # visible from, visible to (None: until the end)
 
-    FIELD_LABELS = {"x": "X", "y": "Y", "font_size": "Size", "angle": "Rotation", "opacity": "Opacity %"}
+    FIELD_LABELS = {"x": N_("X"), "y": N_("Y"), "font_size": N_("Size"), "angle": N_("Rotation"),
+                    "opacity": N_("Opacity %")}
 
     def __init__(self, parent=None):
         super().__init__(_("Keyframes"), parent)

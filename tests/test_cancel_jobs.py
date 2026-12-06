@@ -78,7 +78,16 @@ def start_subtitle(window):
     window.subtitle_tab.on_apply()
 
 
+def start_keyframe(window):
+    from app.services import keyframe_service as kf
+    layer = kf.new_text_layer(0, 10, 10, {"text": "hello"})
+    kf.set_keyframe(layer, 20, {"x": 500})
+    window.keyframe_tab.set_state({"layers": kf.to_data([layer])})
+    window.keyframe_tab.on_apply()
+
+
 JOBS = {
+    "keyframe": start_keyframe,
     "subtitle": start_subtitle,
     "smartcut merge": start_smartcut,
     "smartcut separate": lambda w: start_smartcut(w, "separate"),

@@ -1,24 +1,24 @@
-#: app/core/config_manager.py:126
+#: app/core/config_manager.py:140
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr ""
 
-#: app/core/config_manager.py:128
+#: app/core/config_manager.py:142
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:140
+#: app/core/config_manager.py:154
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr ""
 
-#: app/core/config_manager.py:147
+#: app/core/config_manager.py:161
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:150
+#: app/core/config_manager.py:164
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr ""
@@ -33,7 +33,9 @@ msgid "Exporting: {pct}%"
 msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
+#: app/services/audio_fix_service.py:100
+#: app/services/keyframe_export_worker.py:34
+#: app/services/keyframe_export_worker.py:50 app/services/speed_worker.py:33
 #: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
 #: app/services/subtitle_worker.py:60 app/services/volume_service.py:67
 #: app/services/volume_service.py:85
@@ -72,8 +74,9 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/subtitle_service.py:311 app/services/volume_service.py:35
+#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:180
+#: app/services/speed_service.py:145 app/services/subtitle_service.py:370
+#: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -279,12 +282,39 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr ""
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
+#: app/ui/components/keyframe/keyframe_tab.py:213
 msgid "The image cannot be read."
 msgstr ""
 
 #: app/services/image_validation.py:37
 #, python-brace-format
 msgid "The image is larger than {side} pixels on one side."
+msgstr ""
+
+#: app/services/keyframe_export_worker.py:43
+#, python-brace-format
+msgid "Starting keyframe export using: {mode}"
+msgstr ""
+
+#: app/services/keyframe_export_worker.py:47 app/services/speed_worker.py:46
+#: app/services/subtitle_worker.py:52
+msgid "GPU encoding failed, trying the CPU instead..."
+msgstr ""
+
+#: app/services/keyframe_export_worker.py:61
+#: app/ui/components/keyframe/keyframe_tab.py:402
+#, python-brace-format
+msgid "Skipped a layer whose picture cannot be read: {path}"
+msgstr ""
+
+#: app/services/keyframe_export_worker.py:98 app/services/speed_worker.py:70
+#: app/services/subtitle_worker.py:82 app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
+msgstr ""
+
+#: app/services/keyframe_service.py:170
+msgid "Add at least one text or picture layer."
 msgstr ""
 
 #: app/services/merge_service.py:20
@@ -339,7 +369,7 @@ msgstr ""
 msgid "Starting Smartcut in '{export_mode}' mode..."
 msgstr ""
 
-#: app/services/smartcut_service.py:36 app/ui/main_window.py:479
+#: app/services/smartcut_service.py:36 app/ui/main_window.py:480
 #, python-brace-format
 msgid "Exporting segment {number}/{count} to {output_path}..."
 msgstr ""
@@ -349,31 +379,31 @@ msgstr ""
 msgid "[Cut Segment {number}] {status} at {progress}%"
 msgstr ""
 
-#: app/services/smartcut_service.py:49 app/ui/main_window.py:490
+#: app/services/smartcut_service.py:49 app/ui/main_window.py:491
 #, python-brace-format
 msgid "Successfully exported {count} separate files."
 msgstr ""
 
-#: app/services/smartcut_service.py:64 app/ui/main_window.py:504
+#: app/services/smartcut_service.py:64 app/ui/main_window.py:505
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr ""
 
-#: app/services/smartcut_service.py:79 app/ui/main_window.py:518
+#: app/services/smartcut_service.py:79 app/ui/main_window.py:519
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr ""
 
-#: app/services/smartcut_service.py:83 app/ui/main_window.py:522
+#: app/services/smartcut_service.py:83 app/ui/main_window.py:523
 msgid "Cleaning up temporary files..."
 msgstr ""
 
-#: app/services/smartcut_service.py:89 app/ui/main_window.py:527
+#: app/services/smartcut_service.py:89 app/ui/main_window.py:528
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr ""
 
-#: app/services/smartcut_service.py:91 app/ui/main_window.py:530
+#: app/services/smartcut_service.py:91 app/ui/main_window.py:531
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr ""
@@ -444,11 +474,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:298
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:350
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:305
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:357
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -461,50 +491,40 @@ msgstr ""
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/speed_worker.py:46 app/services/subtitle_worker.py:52
-msgid "GPU encoding failed, trying the CPU instead..."
-msgstr ""
-
-#: app/services/speed_worker.py:70 app/services/subtitle_worker.py:82
-#: app/services/util_worker.py:87
-#, python-brace-format
-msgid "FFmpeg failed with exit code {returncode}"
-msgstr ""
-
-#: app/services/subtitle_service.py:84
+#: app/services/subtitle_service.py:86
 msgid "Empty time."
 msgstr ""
 
-#: app/services/subtitle_service.py:87 app/services/subtitle_service.py:91
-#: app/services/subtitle_service.py:93
+#: app/services/subtitle_service.py:89 app/services/subtitle_service.py:93
+#: app/services/subtitle_service.py:95
 #, python-brace-format
 msgid "Invalid time: {text}"
 msgstr ""
 
-#: app/services/subtitle_service.py:132
+#: app/services/subtitle_service.py:134
 msgid "Only .srt and .vtt files are supported."
 msgstr ""
 
-#: app/services/subtitle_service.py:145
+#: app/services/subtitle_service.py:147
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:203
+#: app/services/subtitle_service.py:255
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:206
+#: app/services/subtitle_service.py:258
 #: app/ui/components/subtitle/right_source_block_widget.py:178
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:208
+#: app/services/subtitle_service.py:260
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:223
+#: app/services/subtitle_service.py:275
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -593,6 +613,7 @@ msgid ""
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:131
+#: app/ui/components/keyframe/keyframe_tab.py:197
 #, python-brace-format
 msgid "Text {number}"
 msgstr ""
@@ -604,15 +625,18 @@ msgstr ""
 
 #: app/ui/advance_watermark_tab.py:143
 #: app/ui/components/img_watermark_widget.py:71
+#: app/ui/components/keyframe/keyframe_tab.py:205
 msgid "Select Watermark Image"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:144
+#: app/ui/components/keyframe/keyframe_tab.py:205
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:151
+#: app/ui/components/keyframe/keyframe_tab.py:213
 msgid "Invalid Image"
 msgstr ""
 
@@ -626,14 +650,14 @@ msgid "Please select a text or an image to delete first."
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:163 app/ui/advance_watermark_tab.py:257
-#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:301
-#: app/ui/main_window.py:308 app/ui/main_window.py:318
-#: app/ui/main_window.py:325 app/ui/main_window.py:332
-#: app/ui/main_window.py:358 app/ui/main_window.py:408
-#: app/ui/main_window.py:412 app/ui/main_window.py:428
-#: app/ui/main_window.py:431 app/ui/main_window.py:584
-#: app/ui/main_window.py:610 app/ui/main_window.py:613
-#: app/ui/main_window.py:722
+#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:302
+#: app/ui/main_window.py:309 app/ui/main_window.py:319
+#: app/ui/main_window.py:326 app/ui/main_window.py:333
+#: app/ui/main_window.py:359 app/ui/main_window.py:409
+#: app/ui/main_window.py:413 app/ui/main_window.py:429
+#: app/ui/main_window.py:432 app/ui/main_window.py:585
+#: app/ui/main_window.py:611 app/ui/main_window.py:614
+#: app/ui/main_window.py:723
 msgid "Warning"
 msgstr ""
 
@@ -649,8 +673,8 @@ msgstr ""
 msgid "Cannot open loaded video."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:262 app/ui/main_window.py:633
-#: app/ui/main_window.py:667 app/ui/main_window.py:755
+#: app/ui/advance_watermark_tab.py:262 app/ui/main_window.py:634
+#: app/ui/main_window.py:668 app/ui/main_window.py:756
 msgid "Error"
 msgstr ""
 
@@ -1013,6 +1037,7 @@ msgid "Pos Y"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:38
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
 #: app/ui/components/subtitle/right_style_block_widget.py:47
 msgid "Size"
 msgstr ""
@@ -1089,9 +1114,12 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
+#: app/ui/components/keyframe/keyframe_tab.py:368
+#: app/ui/components/keyframe/right_layout_widget.py:37
+#: app/ui/components/keyframe/right_layout_widget.py:51
 #: app/ui/components/subtitle/right_layout_widget.py:39
 #: app/ui/components/subtitle/right_layout_widget.py:53
-#: app/ui/components/subtitle/subtitle_tab.py:163
+#: app/ui/components/subtitle/subtitle_tab.py:208
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
 #: app/ui/components/utils/right_layout_widget.py:33
@@ -1110,6 +1138,192 @@ msgstr ""
 
 #: app/ui/components/img_watermark_widget.py:71
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:232
+#, python-brace-format
+msgid "Added layer: {name}"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:244
+msgid "Deleted the selected layer."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:354
+#: app/ui/components/subtitle/subtitle_tab.py:194
+#: app/ui/components/utils/resize_rotate_tab.py:84
+#: app/ui/components/utils/resize_rotate_tab.py:117
+#: app/ui/components/utils/resize_rotate_tab.py:147
+msgid "Processing..."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:364
+#: app/ui/components/subtitle/subtitle_tab.py:204
+#: app/ui/components/utils/resize_rotate_tab.py:184
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:370
+#: app/ui/components/subtitle/subtitle_tab.py:210
+#: app/ui/components/utils/resize_rotate_tab.py:163
+#: app/ui/components/utils/resize_rotate_tab.py:192
+#, python-brace-format
+msgid "Process finished successfully! Output saved to: {result_msg}"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:372
+#: app/ui/components/subtitle/subtitle_tab.py:212
+#: app/ui/components/utils/resize_rotate_tab.py:165
+#: app/ui/components/utils/resize_rotate_tab.py:194
+#, python-brace-format
+msgid "Process failed: {result_msg}"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:421
+#: app/ui/components/subtitle/subtitle_tab.py:91
+#: app/ui/components/subtitle/subtitle_tab.py:180
+#: app/ui/components/utils/resize_rotate_tab.py:69
+#: app/ui/components/utils/resize_rotate_tab.py:102
+#: app/ui/components/utils/resize_rotate_tab.py:137
+msgid "Please select a video file first."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:441
+msgid "Terminating Keyframe Tab..."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:450
+msgid "Keyframe export cancelled."
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+msgid "X"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+msgid "Y"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+msgid "Rotation"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:31
+msgid "Opacity %"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:34
+msgid "Keyframes"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:45
+msgid "Go to the previous keyframe"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:46
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:127
+msgid "Add a keyframe at the playhead"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:47
+msgid "Go to the next keyframe"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:49
+msgid "Linear"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:50
+msgid "How the values change between two keyframes"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:85
+msgid "Until the end"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:87
+msgid "Show from"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:89
+msgid "to"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:126
+msgid "Delete the keyframe at the playhead"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:19
+msgid "Layers"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:27
+msgid "Add a text layer at the playhead"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:28
+msgid "Add a picture layer at the playhead"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:29
+msgid "Delete the selected layer"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:30
+msgid "Move the layer up"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layers_block_widget.py:31
+msgid "Move the layer down"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layout_widget.py:26
+msgid "Export"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layout_widget.py:28
+#: app/ui/components/subtitle/right_layout_widget.py:31
+msgid "Re-encodes the video (not lossless)"
+msgstr ""
+
+#: app/ui/components/keyframe/right_layout_widget.py:30
+msgid "Apply (draw the layers into a new video)"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:16
+msgid "Layer Properties"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:20
+#: app/ui/components/subtitle/right_style_block_widget.py:32
+msgid "Text color"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:21
+#: app/ui/components/subtitle/right_style_block_widget.py:33
+msgid "Outline color"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:26
+#: app/ui/components/subtitle/right_style_block_widget.py:39
+msgid "Outline thickness as a percent of the font size"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/subtitle/right_edit_block_widget.py:53
+#: app/ui/components/subtitle/right_source_block_widget.py:74
+msgid "Text"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/subtitle/right_style_block_widget.py:50
+msgid "Color"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:30
+#: app/ui/components/subtitle/right_style_block_widget.py:52
+msgid "Outline"
 msgstr ""
 
 #: app/ui/components/merge_dialog.py:21
@@ -1321,11 +1535,6 @@ msgstr ""
 msgid "Update the line"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:53
-#: app/ui/components/subtitle/right_source_block_widget.py:74
-msgid "Text"
-msgstr ""
-
 #: app/ui/components/subtitle/right_edit_block_widget.py:71
 msgid ""
 "Type a time or use the arrows; it is saved when you press Enter or leave "
@@ -1338,10 +1547,6 @@ msgstr ""
 
 #: app/ui/components/subtitle/right_layout_widget.py:30
 msgid "Apply (burn the subtitles into a new video)"
-msgstr ""
-
-#: app/ui/components/subtitle/right_layout_widget.py:31
-msgid "Re-encodes the video (not lossless)"
 msgstr ""
 
 #: app/ui/components/subtitle/right_source_block_widget.py:42
@@ -1411,18 +1616,6 @@ msgstr ""
 msgid "Font size as a percent of the video height"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:32
-msgid "Text color"
-msgstr ""
-
-#: app/ui/components/subtitle/right_style_block_widget.py:33
-msgid "Outline color"
-msgstr ""
-
-#: app/ui/components/subtitle/right_style_block_widget.py:39
-msgid "Outline thickness as a percent of the font size"
-msgstr ""
-
 #: app/ui/components/subtitle/right_style_block_widget.py:40
 msgid "Bold"
 msgstr ""
@@ -1435,70 +1628,26 @@ msgstr ""
 msgid "Font"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:50
-msgid "Color"
-msgstr ""
-
-#: app/ui/components/subtitle/right_style_block_widget.py:52
-msgid "Outline"
-msgstr ""
-
 #: app/ui/components/subtitle/right_style_block_widget.py:54
 msgid "Thickness"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:80
-#: app/ui/components/subtitle/subtitle_tab.py:137
-#: app/ui/components/utils/resize_rotate_tab.py:69
-#: app/ui/components/utils/resize_rotate_tab.py:102
-#: app/ui/components/utils/resize_rotate_tab.py:137
-msgid "Please select a video file first."
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:85
-#: app/ui/components/subtitle/subtitle_tab.py:121
+#: app/ui/components/subtitle/subtitle_tab.py:96
 msgid "Subtitle text"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:146
+#: app/ui/components/subtitle/subtitle_tab.py:189
 #, python-brace-format
 msgid ""
 "Warning: lines {first} and {second} overlap in time, so their text is "
 "drawn on top of each other."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:149
-#: app/ui/components/utils/resize_rotate_tab.py:84
-#: app/ui/components/utils/resize_rotate_tab.py:117
-#: app/ui/components/utils/resize_rotate_tab.py:147
-msgid "Processing..."
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:159
-#: app/ui/components/utils/resize_rotate_tab.py:184
-#, python-brace-format
-msgid "Processing... {percent}%"
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:165
-#: app/ui/components/utils/resize_rotate_tab.py:163
-#: app/ui/components/utils/resize_rotate_tab.py:192
-#, python-brace-format
-msgid "Process finished successfully! Output saved to: {result_msg}"
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:167
-#: app/ui/components/utils/resize_rotate_tab.py:165
-#: app/ui/components/utils/resize_rotate_tab.py:194
-#, python-brace-format
-msgid "Process failed: {result_msg}"
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:196
+#: app/ui/components/subtitle/subtitle_tab.py:241
 msgid "Terminating Subtitle Tab..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:205
+#: app/ui/components/subtitle/subtitle_tab.py:250
 msgid "Subtitle operation cancelled."
 msgstr ""
 
@@ -1838,345 +1987,349 @@ msgstr ""
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:116
+#: app/ui/main_window.py:117
 msgid "Advanced Tools"
 msgstr ""
 
-#: app/ui/main_window.py:119
+#: app/ui/main_window.py:120
 msgid "Watermark (Re-encode)"
 msgstr ""
 
-#: app/ui/main_window.py:129
+#: app/ui/main_window.py:130
 msgid "Watermark Video"
 msgstr ""
 
-#: app/ui/main_window.py:131
+#: app/ui/main_window.py:132
 msgid "Text:"
 msgstr ""
 
-#: app/ui/main_window.py:132
+#: app/ui/main_window.py:133
 msgid "Pos:"
 msgstr ""
 
-#: app/ui/main_window.py:143
+#: app/ui/main_window.py:144
 msgid "Merge"
 msgstr ""
 
-#: app/ui/main_window.py:145
+#: app/ui/main_window.py:146
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr ""
 
-#: app/ui/main_window.py:193
+#: app/ui/main_window.py:194
 msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
 msgstr ""
 
-#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:193
+#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:194
 msgid "Select Video File"
 msgstr ""
 
-#: app/ui/main_window.py:272
+#: app/ui/main_window.py:273
 #, python-brace-format
 msgid "Segment {number}"
 msgstr ""
 
-#: app/ui/main_window.py:301 app/ui/main_window.py:325
+#: app/ui/main_window.py:302 app/ui/main_window.py:326
 msgid "Please specify both Start and End times."
 msgstr ""
 
-#: app/ui/main_window.py:308 app/ui/main_window.py:332
+#: app/ui/main_window.py:309 app/ui/main_window.py:333
 msgid "Start time must be less than End time."
 msgstr ""
 
-#: app/ui/main_window.py:314
+#: app/ui/main_window.py:315
 #, python-brace-format
 msgid "Added segment: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:318 app/ui/main_window.py:358
+#: app/ui/main_window.py:319 app/ui/main_window.py:359
 msgid "Please select a segment from the table first."
 msgstr ""
 
-#: app/ui/main_window.py:338
+#: app/ui/main_window.py:339
 #, python-brace-format
 msgid "Updated segment to: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:354
+#: app/ui/main_window.py:355
 #, python-brace-format
 msgid "Resized segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:366
+#: app/ui/main_window.py:367
 #, python-brace-format
 msgid "Deleted segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:383 app/ui/main_window.py:400
+#: app/ui/main_window.py:384 app/ui/main_window.py:401
 #, python-brace-format
 msgid "Jumped to segment start: {time}"
 msgstr ""
 
-#: app/ui/main_window.py:408 app/ui/main_window.py:584
+#: app/ui/main_window.py:409 app/ui/main_window.py:585
 msgid "Please select an input video first!"
 msgstr ""
 
-#: app/ui/main_window.py:412
+#: app/ui/main_window.py:413
 msgid "No segments defined to export."
 msgstr ""
 
-#: app/ui/main_window.py:428
+#: app/ui/main_window.py:429
 msgid "All tracks are disabled. Enable at least one track."
 msgstr ""
 
-#: app/ui/main_window.py:431
+#: app/ui/main_window.py:432
 msgid ""
 "Tracks could not be loaded, so audio cannot be discarded. Please reopen "
 "the video."
 msgstr ""
 
-#: app/ui/main_window.py:447
+#: app/ui/main_window.py:448
 msgid "Initializing background Smartcut worker..."
 msgstr ""
 
-#: app/ui/main_window.py:458 app/ui/main_window.py:536
+#: app/ui/main_window.py:459 app/ui/main_window.py:537
 msgid "Export Error"
 msgstr ""
 
-#: app/ui/main_window.py:468
+#: app/ui/main_window.py:469
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr ""
 
-#: app/ui/main_window.py:488 app/ui/main_window.py:513
+#: app/ui/main_window.py:489 app/ui/main_window.py:514
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr ""
 
-#: app/ui/main_window.py:534
+#: app/ui/main_window.py:535
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:610
+#: app/ui/main_window.py:611
 msgid "Please select a watermark image."
 msgstr ""
 
-#: app/ui/main_window.py:613
+#: app/ui/main_window.py:614
 msgid "Please enter watermark text."
 msgstr ""
 
-#: app/ui/main_window.py:616
+#: app/ui/main_window.py:617
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr ""
 
-#: app/ui/main_window.py:662
+#: app/ui/main_window.py:663
 #, python-brace-format
 msgid "Successfully merged videos into: {output_path}"
 msgstr ""
 
-#: app/ui/main_window.py:666
+#: app/ui/main_window.py:667
 #, python-brace-format
 msgid "Error merging videos: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:667
+#: app/ui/main_window.py:668
 #, python-brace-format
 msgid ""
 "Failed to merge videos:\n"
 "{error}"
 msgstr ""
 
-#: app/ui/main_window.py:675
+#: app/ui/main_window.py:676
 msgid "Loading video streams..."
 msgstr ""
 
-#: app/ui/main_window.py:684
+#: app/ui/main_window.py:685
 #, python-brace-format
 msgid "Found {count} streams."
 msgstr ""
 
-#: app/ui/main_window.py:686
+#: app/ui/main_window.py:687
 #, python-brace-format
 msgid "Error loading streams: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:699
+#: app/ui/main_window.py:700
 msgid "Info"
 msgstr ""
 
-#: app/ui/main_window.py:699
+#: app/ui/main_window.py:700
 msgid "No tracks loaded. Please open a video."
 msgstr ""
 
-#: app/ui/main_window.py:722
+#: app/ui/main_window.py:723
 msgid "Please open a video first."
 msgstr ""
 
-#: app/ui/main_window.py:743
+#: app/ui/main_window.py:744
 #, python-brace-format
 msgid "Taking snapshot: {filename} at {timestamp_sec:.3f}s"
 msgstr ""
 
-#: app/ui/main_window.py:751
+#: app/ui/main_window.py:752
 #, python-brace-format
 msgid "Successfully saved snapshot to {output_path}"
 msgstr ""
 
-#: app/ui/main_window.py:754
+#: app/ui/main_window.py:755
 #, python-brace-format
 msgid "Error taking snapshot: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:755
+#: app/ui/main_window.py:756
 #, python-brace-format
 msgid ""
 "Failed to take snapshot:\n"
 "{error}"
 msgstr ""
 
-#: app/ui/main_window.py:768
+#: app/ui/main_window.py:769
 msgid "Mini LosslessCut - Professional Edition with AI"
 msgstr ""
 
-#: app/ui/main_window.py:797
+#: app/ui/main_window.py:802
 msgid "Basic Cut / Main"
 msgstr ""
 
-#: app/ui/main_window.py:799
+#: app/ui/main_window.py:804
 msgid "Advance Watermark & AI"
 msgstr ""
 
-#: app/ui/main_window.py:800
+#: app/ui/main_window.py:805
 msgid "Audio Processing"
 msgstr ""
 
-#: app/ui/main_window.py:801
+#: app/ui/main_window.py:806
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:802
+#: app/ui/main_window.py:807
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:803
+#: app/ui/main_window.py:808
 msgid "Subtitle"
 msgstr ""
 
-#: app/ui/main_window.py:806
+#: app/ui/main_window.py:809
+msgid "Manual Keyframes Watermark"
+msgstr ""
+
+#: app/ui/main_window.py:812
 msgid "Clear Cache"
 msgstr ""
 
-#: app/ui/main_window.py:808
+#: app/ui/main_window.py:814
 msgid ""
 "Forget the remembered \"delete original file\" choice and reset the "
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:811
+#: app/ui/main_window.py:817
 msgid "Language"
 msgstr ""
 
-#: app/ui/main_window.py:836
+#: app/ui/main_window.py:842
 msgid "Global Log Console"
 msgstr ""
 
-#: app/ui/main_window.py:860
+#: app/ui/main_window.py:866
 #, python-brace-format
 msgid "Loaded active video: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:882
+#: app/ui/main_window.py:889
 #, python-brace-format
 msgid "{count} files were created, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:884 app/ui/main_window.py:912
+#: app/ui/main_window.py:891 app/ui/main_window.py:919
 msgid "No output file found, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:889
+#: app/ui/main_window.py:896
 #, python-brace-format
 msgid "Another video is open now, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:893 app/ui/main_window.py:915
+#: app/ui/main_window.py:900 app/ui/main_window.py:922
 #, python-brace-format
 msgid "Other jobs are still running, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:947
+#: app/ui/main_window.py:954
 msgid "Yes"
 msgstr ""
 
-#: app/ui/main_window.py:948
+#: app/ui/main_window.py:955
 msgid "No"
 msgstr ""
 
-#: app/ui/main_window.py:953
+#: app/ui/main_window.py:960
 msgid "Processing in Progress"
 msgstr ""
 
-#: app/ui/main_window.py:954
+#: app/ui/main_window.py:961
 msgid ""
 "A video is still being processed.\n"
 "Cancel it and quit?"
 msgstr ""
 
-#: app/ui/main_window.py:981
+#: app/ui/main_window.py:988
 #, python-brace-format
 msgid "Could not remember the choice: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:987
+#: app/ui/main_window.py:994
 #, python-brace-format
 msgid "Moved to trash: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:989
+#: app/ui/main_window.py:996
 #, python-brace-format
 msgid "Could not move to trash, file kept: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:997
+#: app/ui/main_window.py:1004
 #, python-brace-format
 msgid "Could not clear cache: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:1000
+#: app/ui/main_window.py:1007
 msgid "Cache cleared. The app will ask before deleting originals again."
 msgstr ""
 
-#: app/ui/main_window.py:1002
+#: app/ui/main_window.py:1009
 msgid "Language reset to English. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:1004
+#: app/ui/main_window.py:1011
 msgid "Cache is already empty."
 msgstr ""
 
-#: app/ui/main_window.py:1016
+#: app/ui/main_window.py:1023
 msgid "Change Language"
 msgstr ""
 
-#: app/ui/main_window.py:1016
+#: app/ui/main_window.py:1023
 msgid "Restart the app now to change the language?"
 msgstr ""
 
-#: app/ui/main_window.py:1021
+#: app/ui/main_window.py:1028
 #, python-brace-format
 msgid "Could not save the language: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:1024
+#: app/ui/main_window.py:1031
 msgid "Language saved."
 msgstr ""
 
-#: app/ui/main_window.py:1026
+#: app/ui/main_window.py:1033
 msgid "Language saved. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:1039
+#: app/ui/main_window.py:1046
 msgid "Workspace reset. Closing player and clearing state."
 msgstr ""
 
