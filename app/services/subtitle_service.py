@@ -146,6 +146,32 @@ def load_subtitle_file(path: str) -> list:
     return lines
 
 
+def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0) -> tuple:
+    """
+    12062026 Start and end for a new line: from `at`, moved past any line that covers it,
+    and cut short so it does not run into the next line or past the end of the video.
+    """
+    start = max(0.0, at)
+    for line in sorted(lines, key=lambda other: other.start):
+        if line.start <= start < line.end:
+            start = line.end
+    end = start + length
+    following = [line.start for line in lines if line.start > start]
+    if following and min(following) - start >= MIN_DURATION:
+        end = min(end, min(following))
+    if duration > 0 and (end > duration or start >= duration - MIN_DURATION):
+        end = duration
+        if end - start < MIN_DURATION:
+            start = max(0.0, duration - length)
+    return start, end
+
+
+def find_overlaps(lines: list) -> list:
+    """Pairs of line numbers (1-based, in time order) whose times overlap; they would be drawn on top of each other."""
+    ordered = sorted(enumerate(lines, 1), key=lambda item: item[1].start)
+    return [(a[0], b[0]) for a, b in zip(ordered, ordered[1:]) if b[1].start < a[1].end - 1e-6]
+
+
 def validate_lines(lines: list) -> None:
     if not lines:
         raise ValueError(_("Add at least one subtitle line."))

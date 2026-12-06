@@ -79,12 +79,9 @@ class SubtitleTab(QWidget):
         if not self.current_video_path:
             self.log_message.emit(_("Please select a video file first."))
             return
-        duration = self.duration_seconds()
-        start = self.playhead_seconds()
-        end = start + DEFAULT_LINE_SECONDS
-        if duration > 0 and end > duration:
-            end = duration
-            start = max(0.0, min(start, end - subtitle_service.MIN_DURATION * 2))
+        start, end = subtitle_service.free_slot(
+            self.right_layout.source_block.lines(), self.playhead_seconds(), self.duration_seconds(),
+            DEFAULT_LINE_SECONDS)
         line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"))
         row = self.right_layout.source_block.add_line(line)
         self.right_layout.source_block.select_row(row)
@@ -92,11 +89,12 @@ class SubtitleTab(QWidget):
 
     def on_selection_changed(self, row):
         lines = self.right_layout.source_block.lines()
-        self.right_layout.edit_block.set_line(lines[row] if 0 <= row < len(lines) else None)
+        valid = 0 <= row < len(lines)
+        self.right_layout.edit_block.set_line(lines[row] if valid else None, row)
         self.refresh_preview()
 
-    def on_line_edited(self, line):
-        self.right_layout.source_block.update_line(self.right_layout.source_block.selected_row(), line)
+    def on_line_edited(self, row, line):
+        self.right_layout.source_block.update_line(row, line)
 
     def on_playhead_requested(self, which):
         self.right_layout.edit_block.set_time(which, self.playhead_seconds())
@@ -144,6 +142,8 @@ class SubtitleTab(QWidget):
         except ValueError as error:
             self.log_message.emit(str(error))
             return
+        for first, second in subtitle_service.find_overlaps(lines):
+            self.log_message.emit(_("Warning: lines {first} and {second} overlap in time, so their text is drawn on top of each other.").format(first=first, second=second))
         self.left_layout.video_player_widget.player.pause()
         self.right_layout.apply_button.setEnabled(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))

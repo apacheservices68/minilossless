@@ -58,39 +58,55 @@ def test_file_row_only_shows_in_file_mode(app):
 
 
 # ---- edit block ----
-def test_edit_block_commits_valid_times_and_reverts_typos(app):
+def times(block):
+    return block.time_start.time().msecsSinceStartOfDay() / 1000, block.time_end.time().msecsSinceStartOfDay() / 1000
+
+
+def test_edit_end_is_sent_with_its_row(app):
     block = RightEditBlockWidget()
     got = []
-    block.line_edited.connect(got.append)
-    block.set_line(line(1, 3, "hi"))
-    block.txt_end.setText("00:05.00")
-    block.txt_end.editingFinished.emit()
-    assert got[-1].end == 5 and got[-1].start == 1
-    block.txt_start.setText("oops")
-    block.txt_start.editingFinished.emit()
-    assert block.txt_start.text() == "00:01.00" and len(got) == 1
-    block.txt_start.setText("00:09.00")  # after the end
-    block.txt_start.editingFinished.emit()
-    assert block.txt_start.text() == "00:01.00"
+    block.line_edited.connect(lambda row, l: got.append((row, l)))
+    block.set_line(line(1, 3, "hi"), 4)
+    block.set_time("end", 5.0)
+    assert got[-1][0] == 4 and (got[-1][1].start, got[-1][1].end) == (1, 5)
+
+
+def test_moving_the_start_past_the_end_moves_the_whole_line(app):
+    block = RightEditBlockWidget()
+    got = []
+    block.line_edited.connect(lambda row, l: got.append(l))
+    block.set_line(line(1, 3, "hi"), 0)  # 2 s long
+    block.set_time("start", 10.0)
+    assert (got[-1].start, got[-1].end) == (10, 12) and times(block) == (10, 12)
+
+
+def test_an_end_before_the_start_is_pushed_to_the_minimum(app):
+    block = RightEditBlockWidget()
+    got = []
+    block.line_edited.connect(lambda row, l: got.append(l))
+    block.set_line(line(5, 8, "hi"), 0)
+    block.set_time("end", 2.0)
+    assert got[-1].start == 5 and got[-1].end == pytest.approx(5 + svc.MIN_DURATION)
 
 
 def test_edit_block_text_and_disabled_without_a_line(app):
     block = RightEditBlockWidget()
-    assert not block.txt_text.isEnabled()
+    assert not block.txt_text.isEnabled() and not block.time_start.isEnabled()
     got = []
-    block.line_edited.connect(got.append)
-    block.set_line(line(0, 1, "a"))
+    block.line_edited.connect(lambda row, l: got.append((row, l)))
+    block.set_line(line(0, 1, "a"), 2)
     block.txt_text.setPlainText("two\nrows")
-    assert got[-1].text == "two\nrows"
+    assert got[-1][0] == 2 and got[-1][1].text == "two\nrows"
 
 
-def test_playhead_button_sets_the_time(app):
+def test_update_button_takes_typed_text_in_the_time_box(app):
     block = RightEditBlockWidget()
     got = []
-    block.line_edited.connect(got.append)
-    block.set_line(line(1, 9, "a"))
-    block.set_time("start", 4.0)
-    assert got[-1].start == 4.0 and block.txt_start.text() == "00:04.00"
+    block.line_edited.connect(lambda row, l: got.append(l))
+    block.set_line(line(1, 9, "a"), 0)
+    block.time_start.lineEdit().setText("00:00:04.000")
+    block.btn_update.click()
+    assert got and got[-1].start == 4.0
 
 
 # ---- style block ----
@@ -174,3 +190,24 @@ def test_new_video_resets_the_subtitle_tab(window):
     tab.right_layout.source_block.set_lines([line(0, 1, "a")])
     window.reset_workspace()
     assert tab.right_layout.source_block.lines() == []
+
+
+def test_adding_a_line_does_not_overlap_the_others(window):
+    tab = window.subtitle_tab
+    block = tab.right_layout.source_block
+    tab.current_video_path = "x.mp4"
+    block.set_lines([line(0, 2, "a"), line(2, 4, "b"), line(4, 6, "c")])
+    tab.on_add_line()  # the playhead is at 0, which is taken
+    new = [l for l in block.lines() if l.text != "a" and l.text != "b" and l.text != "c"]
+    assert len(new) == 1 and new[0].start == 6 and svc.find_overlaps(block.lines()) == []
+
+
+def test_editing_after_the_selection_moved_still_changes_the_right_line(window):
+    tab = window.subtitle_tab
+    block = tab.right_layout.source_block
+    block.set_lines([line(0, 2, "a"), line(5, 7, "b")], 0)
+    edit = tab.right_layout.edit_block
+    block.select_row(1)  # the edit block now belongs to row 1
+    edit.set_line(block.lines()[0], 0)  # a late edit still carrying row 0
+    edit.set_time("end", 3.0)
+    assert [(l.start, l.end) for l in block.lines()] == [(0, 3), (5, 7)]

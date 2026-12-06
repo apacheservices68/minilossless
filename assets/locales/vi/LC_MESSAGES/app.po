@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 22:57+0700\n"
+"POT-Creation-Date: 2026-12-06 23:08+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -93,7 +93,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/subtitle_service.py:259 app/services/volume_service.py:35
+#: app/services/subtitle_service.py:285 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
 
@@ -484,11 +484,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:246
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:272
 msgid "No video stream found."
 msgstr "Không tìm thấy luồng video."
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:253
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:279
 msgid "Cannot read the duration of this video."
 msgstr "Không đọc được độ dài của video này."
 
@@ -529,21 +529,21 @@ msgstr "Chỉ hỗ trợ file .srt và .vtt."
 msgid "No subtitle lines found in this file."
 msgstr "Không tìm thấy dòng phụ đề nào trong file này."
 
-#: app/services/subtitle_service.py:151
+#: app/services/subtitle_service.py:177
 msgid "Add at least one subtitle line."
 msgstr "Hãy thêm ít nhất một dòng phụ đề."
 
-#: app/services/subtitle_service.py:154
+#: app/services/subtitle_service.py:180
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr "Dòng {number} chưa có nội dung."
 
-#: app/services/subtitle_service.py:156
+#: app/services/subtitle_service.py:182
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr "Dòng {number}: thời gian kết thúc phải sau thời gian bắt đầu."
 
-#: app/services/subtitle_service.py:171
+#: app/services/subtitle_service.py:197
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr "Màu không hợp lệ: {color}"
@@ -1272,14 +1272,14 @@ msgstr "Thời lượng"
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
-#: app/ui/components/subtitle/right_edit_block_widget.py:32
+#: app/ui/components/subtitle/right_edit_block_widget.py:47
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "Start"
 msgstr "Bắt đầu"
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
-#: app/ui/components/subtitle/right_edit_block_widget.py:35
+#: app/ui/components/subtitle/right_edit_block_widget.py:50
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "End"
 msgstr "Kết thúc"
@@ -1353,26 +1353,38 @@ msgstr "Định dạng ảnh chụp"
 msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:17
+#: app/ui/components/subtitle/right_edit_block_widget.py:30
 msgid "Edit Line"
 msgstr "Sửa dòng"
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:26
+#: app/ui/components/subtitle/right_edit_block_widget.py:40
 msgid "Use the playhead as the start"
 msgstr "Lấy vị trí đang phát làm thời điểm bắt đầu"
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:27
+#: app/ui/components/subtitle/right_edit_block_widget.py:41
 msgid "Use the playhead as the end"
 msgstr "Lấy vị trí đang phát làm thời điểm kết thúc"
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:29
+#: app/ui/components/subtitle/right_edit_block_widget.py:43
 msgid "Subtitle text (Enter makes a new row)"
 msgstr "Nội dung phụ đề (Enter để xuống dòng)"
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:38
+#: app/ui/components/subtitle/right_edit_block_widget.py:45
+msgid "Update the line"
+msgstr "Cập nhật dòng"
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:53
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "Text"
 msgstr "Nội dung"
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:71
+msgid ""
+"Type a time or use the arrows; it is saved when you press Enter or leave "
+"the box"
+msgstr ""
+"Gõ thời gian hoặc dùng mũi tên; được lưu khi bạn nhấn Enter hoặc rời khỏi"
+" ô"
 
 #: app/ui/components/subtitle/right_layout_widget.py:28
 msgid "Burn Subtitles"
@@ -1486,17 +1498,26 @@ msgid "Thickness"
 msgstr "Độ dày"
 
 #: app/ui/components/subtitle/subtitle_tab.py:80
-#: app/ui/components/subtitle/subtitle_tab.py:139
+#: app/ui/components/subtitle/subtitle_tab.py:137
 #: app/ui/components/utils/resize_rotate_tab.py:69
 #: app/ui/components/utils/resize_rotate_tab.py:102
 #: app/ui/components/utils/resize_rotate_tab.py:137
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
-#: app/ui/components/subtitle/subtitle_tab.py:88
-#: app/ui/components/subtitle/subtitle_tab.py:123
+#: app/ui/components/subtitle/subtitle_tab.py:85
+#: app/ui/components/subtitle/subtitle_tab.py:121
 msgid "Subtitle text"
 msgstr "Nội dung phụ đề"
+
+#: app/ui/components/subtitle/subtitle_tab.py:146
+#, python-brace-format
+msgid ""
+"Warning: lines {first} and {second} overlap in time, so their text is "
+"drawn on top of each other."
+msgstr ""
+"Cảnh báo: dòng {first} và dòng {second} trùng thời gian nên chữ sẽ bị vẽ "
+"chồng lên nhau."
 
 #: app/ui/components/subtitle/subtitle_tab.py:149
 #: app/ui/components/utils/resize_rotate_tab.py:84

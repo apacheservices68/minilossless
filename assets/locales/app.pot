@@ -73,7 +73,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/subtitle_service.py:259 app/services/volume_service.py:35
+#: app/services/subtitle_service.py:285 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -444,11 +444,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:246
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:272
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:253
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:279
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -489,21 +489,21 @@ msgstr ""
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:151
+#: app/services/subtitle_service.py:177
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:154
+#: app/services/subtitle_service.py:180
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:156
+#: app/services/subtitle_service.py:182
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:171
+#: app/services/subtitle_service.py:197
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -1219,14 +1219,14 @@ msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
-#: app/ui/components/subtitle/right_edit_block_widget.py:32
+#: app/ui/components/subtitle/right_edit_block_widget.py:47
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "Start"
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
-#: app/ui/components/subtitle/right_edit_block_widget.py:35
+#: app/ui/components/subtitle/right_edit_block_widget.py:50
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "End"
 msgstr ""
@@ -1300,25 +1300,35 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:17
+#: app/ui/components/subtitle/right_edit_block_widget.py:30
 msgid "Edit Line"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:26
+#: app/ui/components/subtitle/right_edit_block_widget.py:40
 msgid "Use the playhead as the start"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:27
+#: app/ui/components/subtitle/right_edit_block_widget.py:41
 msgid "Use the playhead as the end"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:29
+#: app/ui/components/subtitle/right_edit_block_widget.py:43
 msgid "Subtitle text (Enter makes a new row)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:38
+#: app/ui/components/subtitle/right_edit_block_widget.py:45
+msgid "Update the line"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:53
 #: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "Text"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:71
+msgid ""
+"Type a time or use the arrows; it is saved when you press Enter or leave "
+"the box"
 msgstr ""
 
 #: app/ui/components/subtitle/right_layout_widget.py:28
@@ -1433,16 +1443,23 @@ msgid "Thickness"
 msgstr ""
 
 #: app/ui/components/subtitle/subtitle_tab.py:80
-#: app/ui/components/subtitle/subtitle_tab.py:139
+#: app/ui/components/subtitle/subtitle_tab.py:137
 #: app/ui/components/utils/resize_rotate_tab.py:69
 #: app/ui/components/utils/resize_rotate_tab.py:102
 #: app/ui/components/utils/resize_rotate_tab.py:137
 msgid "Please select a video file first."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:88
-#: app/ui/components/subtitle/subtitle_tab.py:123
+#: app/ui/components/subtitle/subtitle_tab.py:85
+#: app/ui/components/subtitle/subtitle_tab.py:121
 msgid "Subtitle text"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:146
+#, python-brace-format
+msgid ""
+"Warning: lines {first} and {second} overlap in time, so their text is "
+"drawn on top of each other."
 msgstr ""
 
 #: app/ui/components/subtitle/subtitle_tab.py:149

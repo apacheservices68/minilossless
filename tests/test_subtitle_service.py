@@ -68,6 +68,26 @@ def test_validate_lines():
             svc.validate_lines(bad)
 
 
+# ---- placing lines ----
+def test_free_slot_skips_a_covered_start_and_stops_at_the_next_line():
+    lines = [svc.SubtitleLine(0, 2, "a"), svc.SubtitleLine(2, 4, "b"), svc.SubtitleLine(5, 6, "c")]
+    assert svc.free_slot(lines, 1.0, 20) == (4, 5)  # moved past a and b, cut at c
+    assert svc.free_slot(lines, 8.0, 20) == (8, 10)
+    assert svc.free_slot([], 3.0, 20) == (3, 5)
+
+
+def test_free_slot_stays_inside_the_video():
+    assert svc.free_slot([], 9.5, 10) == (9.5, 10)
+    start, end = svc.free_slot([svc.SubtitleLine(0, 10, "a")], 1.0, 10)
+    assert end == 10 and start < end
+
+
+def test_find_overlaps():
+    a, b, c = svc.SubtitleLine(0, 2, "a"), svc.SubtitleLine(1, 3, "b"), svc.SubtitleLine(3, 4, "c")
+    assert svc.find_overlaps([a, b, c]) == [(1, 2)]
+    assert svc.find_overlaps([c, a]) == []  # touching or apart is fine, whatever the order
+
+
 # ---- ASS ----
 def test_ass_color_is_bgr():
     assert svc._ass_color("#FF8000") == "&H000080FF"
