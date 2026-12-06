@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 11:04+0700\n"
+"POT-Creation-Date: 2026-12-06 11:34+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -18,27 +18,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: app/core/config_manager.py:120
+#: app/core/config_manager.py:122
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr "Đã lưu trạng thái dự án vào {name}"
 
-#: app/core/config_manager.py:122
+#: app/core/config_manager.py:124
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr "Không lưu được trạng thái dự án: {error}"
 
-#: app/core/config_manager.py:134
+#: app/core/config_manager.py:136
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr "Không có file dự án JSON tại {path}. Bắt đầu với trạng thái trống."
 
-#: app/core/config_manager.py:141
+#: app/core/config_manager.py:143
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr "Không đọc được file dự án JSON: {error}"
 
-#: app/core/config_manager.py:144
+#: app/core/config_manager.py:146
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr "Đang nạp trạng thái dự án từ {name}"
@@ -789,6 +789,14 @@ msgstr "Bắt đầu (vd 00:01:15.123)"
 msgid "End (e.g. 00:02:30.456)"
 msgstr "Kết thúc (vd 00:02:30.456)"
 
+#: app/ui/components/color_picker_button.py:36
+msgid "Other color..."
+msgstr "Màu khác..."
+
+#: app/ui/components/color_picker_button.py:47
+msgid "Select Color"
+msgstr "Chọn màu"
+
 #: app/ui/components/crop/crop_video_tab.py:104
 msgid "Error: No valid video loaded to crop."
 msgstr "Lỗi: chưa mở video hợp lệ để crop."
@@ -1042,107 +1050,124 @@ msgstr "Định dạng ảnh chụp"
 msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
-#: app/ui/components/text_overlay_editor_widget.py:28
+#: app/ui/components/text_overlay_editor_widget.py:32
 msgid "Canva-Style Multi-Text Overlays"
 msgstr "Nhiều lớp chữ kiểu Canva"
 
-#: app/ui/components/text_overlay_editor_widget.py:50
+#: app/ui/components/text_overlay_editor_widget.py:54
 msgid "Text Content"
 msgstr "Nội dung chữ"
 
-#: app/ui/components/text_overlay_editor_widget.py:51
+#: app/ui/components/text_overlay_editor_widget.py:55
+#: app/ui/components/text_overlay_editor_widget.py:73
+msgid "Text Color"
+msgstr "Màu chữ"
+
+#: app/ui/components/text_overlay_editor_widget.py:61
+msgid "Border Width (0 = no border)"
+msgstr "Độ dày viền (0 = không viền)"
+
+#: app/ui/components/text_overlay_editor_widget.py:63
+msgid "Border Color"
+msgstr "Màu viền"
+
+#: app/ui/components/text_overlay_editor_widget.py:71
 msgid "Font Size (px)"
 msgstr "Cỡ chữ (px)"
 
-#: app/ui/components/text_overlay_editor_widget.py:52
+#: app/ui/components/text_overlay_editor_widget.py:72
 msgid "Rotation Angle (°)"
 msgstr "Góc xoay (°)"
 
-#: app/ui/components/text_overlay_editor_widget.py:53
+#: app/ui/components/text_overlay_editor_widget.py:74
+msgid "Border Width and Color"
+msgstr "Độ dày và màu viền"
+
+#: app/ui/components/text_overlay_editor_widget.py:75
 msgid "Opacity (%)"
 msgstr "Độ đậm (%)"
 
-#: app/ui/components/text_overlay_editor_widget.py:64
+#: app/ui/components/text_overlay_editor_widget.py:87
 msgid "Add New Text Overlay"
 msgstr "Thêm lớp chữ mới"
 
-#: app/ui/components/text_overlay_editor_widget.py:67
+#: app/ui/components/text_overlay_editor_widget.py:90
 msgid "Add Image Watermark"
 msgstr "Thêm ảnh watermark"
 
-#: app/ui/components/text_overlay_editor_widget.py:70
+#: app/ui/components/text_overlay_editor_widget.py:93
 msgid "Delete Selected Overlay"
 msgstr "Xóa lớp đã chọn"
 
-#: app/ui/components/text_overlay_editor_widget.py:73
+#: app/ui/components/text_overlay_editor_widget.py:96
 msgid "How to move, resize and rotate"
 msgstr "Cách di chuyển, đổi kích thước và xoay"
 
-#: app/ui/components/text_overlay_editor_widget.py:86
+#: app/ui/components/text_overlay_editor_widget.py:109
 msgid "Drag the picture"
 msgstr "Kéo ảnh"
 
-#: app/ui/components/text_overlay_editor_widget.py:86
+#: app/ui/components/text_overlay_editor_widget.py:109
 msgid "Move it"
 msgstr "Di chuyển ảnh"
 
-#: app/ui/components/text_overlay_editor_widget.py:87
+#: app/ui/components/text_overlay_editor_widget.py:110
 msgid "Drag a corner"
 msgstr "Kéo một góc"
 
-#: app/ui/components/text_overlay_editor_widget.py:87
+#: app/ui/components/text_overlay_editor_widget.py:110
 msgid "Resize, keeping the proportions"
 msgstr "Đổi kích thước, giữ tỉ lệ"
 
-#: app/ui/components/text_overlay_editor_widget.py:88
+#: app/ui/components/text_overlay_editor_widget.py:111
 msgid "Shift + drag a corner"
 msgstr "Shift + kéo một góc"
 
-#: app/ui/components/text_overlay_editor_widget.py:88
+#: app/ui/components/text_overlay_editor_widget.py:111
 msgid "Resize freely"
 msgstr "Đổi kích thước tự do"
 
-#: app/ui/components/text_overlay_editor_widget.py:89
+#: app/ui/components/text_overlay_editor_widget.py:112
 msgid "Drag the middle of an edge"
 msgstr "Kéo giữa một cạnh"
 
-#: app/ui/components/text_overlay_editor_widget.py:89
+#: app/ui/components/text_overlay_editor_widget.py:112
 msgid "Stretch in one direction"
 msgstr "Kéo giãn theo một hướng"
 
-#: app/ui/components/text_overlay_editor_widget.py:90
+#: app/ui/components/text_overlay_editor_widget.py:113
 msgid "Drag just outside a corner"
 msgstr "Kéo ngay ngoài một góc"
 
-#: app/ui/components/text_overlay_editor_widget.py:90
+#: app/ui/components/text_overlay_editor_widget.py:113
 msgid "Rotate (hold Shift for 15° steps)"
 msgstr "Xoay (giữ Shift để xoay từng 15°)"
 
-#: app/ui/components/text_overlay_editor_widget.py:91
+#: app/ui/components/text_overlay_editor_widget.py:114
 msgid "Ctrl + drag a corner"
 msgstr "Ctrl + kéo một góc"
 
-#: app/ui/components/text_overlay_editor_widget.py:91
+#: app/ui/components/text_overlay_editor_widget.py:114
 msgid "Move one corner alone (distort, perspective)"
 msgstr "Chỉ di chuyển riêng góc đó (bóp méo, phối cảnh)"
 
-#: app/ui/components/text_overlay_editor_widget.py:92
+#: app/ui/components/text_overlay_editor_widget.py:115
 msgid "Ctrl + Shift + drag an edge"
 msgstr "Ctrl + Shift + kéo một cạnh"
 
-#: app/ui/components/text_overlay_editor_widget.py:92
+#: app/ui/components/text_overlay_editor_widget.py:115
 msgid "Skew"
 msgstr "Làm nghiêng"
 
-#: app/ui/components/text_overlay_editor_widget.py:93
+#: app/ui/components/text_overlay_editor_widget.py:116
 msgid "Drag a text"
 msgstr "Kéo một chữ"
 
-#: app/ui/components/text_overlay_editor_widget.py:93
+#: app/ui/components/text_overlay_editor_widget.py:116
 msgid "Move it; size, rotation and opacity are set with the controls above"
 msgstr "Di chuyển chữ; cỡ chữ, góc xoay và độ mờ chỉnh bằng các ô phía trên"
 
-#: app/ui/components/text_overlay_editor_widget.py:95
+#: app/ui/components/text_overlay_editor_widget.py:118
 msgid "Editing watermarks"
 msgstr "Chỉnh sửa watermark"
 

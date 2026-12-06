@@ -1,14 +1,18 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QLineEdit,
+    QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
     QSlider, QSpinBox, QListWidget, QGroupBox,
     QFormLayout, QMessageBox
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
+from app.ui.components.color_picker_button import ColorPickerButton
 from app.ui.components.help_popover import HelpPopover
 from app.ui.components.icon_button import IconButton, action_row, icon_label
 from app.core.i18n import _
+from app.ui.overlay.text_overlay_item import (
+    DEFAULT_BORDER_COLOR, DEFAULT_BORDER_PERCENT, DEFAULT_TEXT_COLOR, MAX_BORDER_PERCENT
+)
 
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
@@ -48,12 +52,31 @@ class TextOverlayEditorWidget(QWidget):
         self.slider_opacity.valueChanged.connect(self.on_properties_changed)
         
         edit_form.addRow(icon_label("🔤", _("Text Content"), self.txt_overlay_text), self.txt_overlay_text)
+        self.btn_text_color = ColorPickerButton(DEFAULT_TEXT_COLOR, _("Text Color"))
+        self.btn_text_color.color_changed.connect(self.on_properties_changed)
+
+        self.slider_border = QSlider(Qt.Orientation.Horizontal)
+        self.slider_border.setRange(0, MAX_BORDER_PERCENT)
+        self.slider_border.setValue(DEFAULT_BORDER_PERCENT)
+        self.slider_border.setToolTip(_("Border Width (0 = no border)"))
+        self.slider_border.valueChanged.connect(self.on_properties_changed)
+        self.btn_border_color = ColorPickerButton(DEFAULT_BORDER_COLOR, _("Border Color"))
+        self.btn_border_color.color_changed.connect(self.on_properties_changed)
+        self.border_row = QWidget()
+        border_layout = QHBoxLayout(self.border_row)
+        border_layout.setContentsMargins(0, 0, 0, 0)
+        border_layout.addWidget(self.slider_border, 1)
+        border_layout.addWidget(self.btn_border_color)
+
         edit_form.addRow(icon_label("🔠", _("Font Size (px)"), self.spin_font_size), self.spin_font_size)
         edit_form.addRow(icon_label("🔄", _("Rotation Angle (°)"), self.slider_rotation), self.slider_rotation)
+        edit_form.addRow(icon_label("🎨", _("Text Color"), self.btn_text_color), self.btn_text_color)
+        edit_form.addRow(icon_label("🔲", _("Border Width and Color"), self.border_row), self.border_row)
         edit_form.addRow(icon_label("💧", _("Opacity (%)"), self.slider_opacity), self.slider_opacity)
         text_layout.addLayout(edit_form)
         # 12062026 Rows that only make sense for text; hidden while a picture is selected
-        self._text_style_rows = [self.txt_overlay_text, self.spin_font_size, self.slider_rotation]
+        self._text_style_rows = [self.txt_overlay_text, self.spin_font_size, self.slider_rotation,
+                                 self.btn_text_color, self.border_row]
         
         self.list_overlays = QListWidget()
         self.list_overlays.currentRowChanged.connect(self.selection_changed.emit)
@@ -110,16 +133,23 @@ class TextOverlayEditorWidget(QWidget):
             'text': self.txt_overlay_text.text(),
             'font_size': self.spin_font_size.value(),
             'angle': float(self.slider_rotation.value()),
-            'opacity': self.slider_opacity.value() / 100.0
+            'opacity': self.slider_opacity.value() / 100.0,
+            'color': self.btn_text_color.color().name(),
+            'border_color': self.btn_border_color.color().name(),
+            'border': self.slider_border.value(),
         }
 
-    def set_properties(self, text=None, font_size=None, angle=None, opacity=None):
+    def set_properties(self, text=None, font_size=None, angle=None, opacity=None,
+                       color=None, border_color=None, border=None):
         """Fill the controls without sending signals; a value left as None is not touched."""
         controls = (
             (self.txt_overlay_text, text, lambda value: self.txt_overlay_text.setText(value)),
             (self.spin_font_size, font_size, lambda value: self.spin_font_size.setValue(value)),
             (self.slider_rotation, angle, lambda value: self.slider_rotation.setValue(int(value))),
             (self.slider_opacity, opacity, lambda value: self.slider_opacity.setValue(int(value * 100))),
+            (self.btn_text_color, color, lambda value: self.btn_text_color.set_color(value)),
+            (self.btn_border_color, border_color, lambda value: self.btn_border_color.set_color(value)),
+            (self.slider_border, border, lambda value: self.slider_border.setValue(int(value))),
         )
         for widget, value, apply in controls:
             if value is not None:
@@ -135,6 +165,9 @@ class TextOverlayEditorWidget(QWidget):
         self.spin_font_size.setValue(32)
         self.slider_rotation.setValue(0)
         self.slider_opacity.setValue(100)
+        self.btn_text_color.set_color(DEFAULT_TEXT_COLOR)
+        self.btn_border_color.set_color(DEFAULT_BORDER_COLOR)
+        self.slider_border.setValue(DEFAULT_BORDER_PERCENT)
 
     def add_overlay_item(self, name):
         self.list_overlays.addItem(name)

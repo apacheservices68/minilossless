@@ -1,24 +1,24 @@
-#: app/core/config_manager.py:120
+#: app/core/config_manager.py:122
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr ""
 
-#: app/core/config_manager.py:122
+#: app/core/config_manager.py:124
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:134
+#: app/core/config_manager.py:136
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr ""
 
-#: app/core/config_manager.py:141
+#: app/core/config_manager.py:143
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:144
+#: app/core/config_manager.py:146
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr ""
@@ -749,6 +749,14 @@ msgstr ""
 msgid "End (e.g. 00:02:30.456)"
 msgstr ""
 
+#: app/ui/components/color_picker_button.py:36
+msgid "Other color..."
+msgstr ""
+
+#: app/ui/components/color_picker_button.py:47
+msgid "Select Color"
+msgstr ""
+
 #: app/ui/components/crop/crop_video_tab.py:104
 msgid "Error: No valid video loaded to crop."
 msgstr ""
@@ -995,107 +1003,124 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:28
+#: app/ui/components/text_overlay_editor_widget.py:32
 msgid "Canva-Style Multi-Text Overlays"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:50
+#: app/ui/components/text_overlay_editor_widget.py:54
 msgid "Text Content"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:51
+#: app/ui/components/text_overlay_editor_widget.py:55
+#: app/ui/components/text_overlay_editor_widget.py:73
+msgid "Text Color"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:61
+msgid "Border Width (0 = no border)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:63
+msgid "Border Color"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:71
 msgid "Font Size (px)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:52
+#: app/ui/components/text_overlay_editor_widget.py:72
 msgid "Rotation Angle (°)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:53
+#: app/ui/components/text_overlay_editor_widget.py:74
+msgid "Border Width and Color"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:75
 msgid "Opacity (%)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:64
+#: app/ui/components/text_overlay_editor_widget.py:87
 msgid "Add New Text Overlay"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:67
+#: app/ui/components/text_overlay_editor_widget.py:90
 msgid "Add Image Watermark"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:70
+#: app/ui/components/text_overlay_editor_widget.py:93
 msgid "Delete Selected Overlay"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:73
+#: app/ui/components/text_overlay_editor_widget.py:96
 msgid "How to move, resize and rotate"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:86
+#: app/ui/components/text_overlay_editor_widget.py:109
 msgid "Drag the picture"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:86
+#: app/ui/components/text_overlay_editor_widget.py:109
 msgid "Move it"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:87
+#: app/ui/components/text_overlay_editor_widget.py:110
 msgid "Drag a corner"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:87
+#: app/ui/components/text_overlay_editor_widget.py:110
 msgid "Resize, keeping the proportions"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:88
+#: app/ui/components/text_overlay_editor_widget.py:111
 msgid "Shift + drag a corner"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:88
+#: app/ui/components/text_overlay_editor_widget.py:111
 msgid "Resize freely"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:89
+#: app/ui/components/text_overlay_editor_widget.py:112
 msgid "Drag the middle of an edge"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:89
+#: app/ui/components/text_overlay_editor_widget.py:112
 msgid "Stretch in one direction"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:90
+#: app/ui/components/text_overlay_editor_widget.py:113
 msgid "Drag just outside a corner"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:90
+#: app/ui/components/text_overlay_editor_widget.py:113
 msgid "Rotate (hold Shift for 15° steps)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:91
+#: app/ui/components/text_overlay_editor_widget.py:114
 msgid "Ctrl + drag a corner"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:91
+#: app/ui/components/text_overlay_editor_widget.py:114
 msgid "Move one corner alone (distort, perspective)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:92
+#: app/ui/components/text_overlay_editor_widget.py:115
 msgid "Ctrl + Shift + drag an edge"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:92
+#: app/ui/components/text_overlay_editor_widget.py:115
 msgid "Skew"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:93
+#: app/ui/components/text_overlay_editor_widget.py:116
 msgid "Drag a text"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:93
+#: app/ui/components/text_overlay_editor_widget.py:116
 msgid "Move it; size, rotation and opacity are set with the controls above"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:95
+#: app/ui/components/text_overlay_editor_widget.py:118
 msgid "Editing watermarks"
 msgstr ""
 
