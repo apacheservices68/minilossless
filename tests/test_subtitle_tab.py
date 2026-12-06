@@ -57,6 +57,60 @@ def test_file_row_only_shows_in_file_mode(app):
     assert block.file_row.isVisible()
 
 
+def edit_cell(app, block, row, column, text):
+    block.table.item(row, column).setText(text)
+    app.processEvents()  # the change is applied after the signal returns
+
+
+def test_double_click_edit_changes_time_and_text(app):
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 2, "a"), line(5, 7, "b")])
+    assert block.table.editTriggers() & block.table.EditTrigger.DoubleClicked
+    edit_cell(app, block, 1, 1, "00:09.50")
+    edit_cell(app, block, 1, 2, "new text")
+    assert [(l.start, l.end, l.text) for l in block.lines()][1] == (5, 9.5, "new text")
+    assert block.table.item(1, 1).text() == "00:09.50"
+
+
+def test_cell_edit_start_past_the_end_carries_the_line(app):
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 2, "a")])
+    edit_cell(app, block, 0, 0, "00:10")
+    assert (block.lines()[0].start, block.lines()[0].end) == (10, 12)
+
+
+def test_bad_cell_edit_is_reverted_and_logged(app):
+    block = RightSourceBlockWidget()
+    messages = []
+    block.log_message.connect(messages.append)
+    block.set_lines([line(1, 2, "a")])
+    edit_cell(app, block, 0, 0, "oops")
+    edit_cell(app, block, 0, 2, "   ")
+    assert block.lines()[0] == line(1, 2, "a") and len(messages) == 2
+    assert block.table.item(0, 0).text() == "00:01.00" and block.table.item(0, 2).text() == "a"
+
+
+def test_multi_row_text_survives_a_cell_round_trip(app):
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 2, "one\ntwo")])
+    edit_cell(app, block, 0, 0, "00:01")
+    assert block.lines()[0].text == "one\ntwo"
+
+
+def test_dropping_a_row_moves_its_text_and_selects_it(app):
+    from PyQt6.QtCore import QMimeData, QPointF
+    from PyQt6.QtGui import QDropEvent
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 1, "a"), line(2, 3, "b"), line(4, 5, "c")], 2)
+    block.show()
+    target_y = block.table.rowViewportPosition(0) + 5
+    event = QDropEvent(QPointF(20, target_y), Qt.DropAction.MoveAction, QMimeData(),
+                       Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+    block.table.dropEvent(event)
+    assert [(l.start, l.text) for l in block.lines()] == [(0, "c"), (2, "a"), (4, "b")]
+    assert block.selected_row() == 0 and block.table.rowCount() == 3
+
+
 # ---- edit block ----
 def times(block):
     return block.time_start.time().msecsSinceStartOfDay() / 1000, block.time_end.time().msecsSinceStartOfDay() / 1000

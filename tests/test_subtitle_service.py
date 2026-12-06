@@ -88,6 +88,24 @@ def test_find_overlaps():
     assert svc.find_overlaps([c, a]) == []  # touching or apart is fine, whatever the order
 
 
+def test_retime_rules():
+    base = svc.SubtitleLine(1, 3, "t")
+    assert (lambda l: (l.start, l.end))(svc.retime(base, "start", 2)) == (2, 3)
+    assert (lambda l: (l.start, l.end))(svc.retime(base, "start", 10)) == (10, 12)  # carries the line along
+    end = svc.retime(base, "end", 0)
+    assert end.start == 1 and end.end == pytest.approx(1 + svc.MIN_DURATION)
+    assert svc.retime(base, "start", -4).start == 0
+
+
+def test_move_text_keeps_the_time_slots():
+    lines = [svc.SubtitleLine(0, 1, "a"), svc.SubtitleLine(2, 3, "b"), svc.SubtitleLine(4, 6, "c")]
+    moved = svc.move_text(lines, 2, 0)
+    assert [(l.start, l.end, l.text) for l in moved] == [(0, 1, "c"), (2, 3, "a"), (4, 6, "b")]
+    assert [l.text for l in svc.move_text(lines, 0, 2)] == ["b", "c", "a"]
+    assert svc.move_text(lines, 1, 1) == lines and svc.move_text(lines, 5, 0) == lines
+    assert [l.text for l in lines] == ["a", "b", "c"]  # the input is not changed
+
+
 # ---- ASS ----
 def test_ass_color_is_bgr():
     assert svc._ass_color("#FF8000") == "&H000080FF"

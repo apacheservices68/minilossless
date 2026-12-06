@@ -82,6 +82,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 - Nhập từng dòng phụ đề với thời gian bắt đầu và kết thúc (hoặc lấy theo vị trí đang phát), hoặc mở file `.srt` / `.vtt`
 - Một kiểu chữ chung cho mọi dòng: phông, cỡ, màu chữ, màu viền, in đậm
+- Bấm đúp vào ô trong bảng để sửa; kéo một dòng để chuyển nội dung của nó sang khung thời gian khác
 - Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
 - Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
 

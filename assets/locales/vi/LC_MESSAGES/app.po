@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 23:08+0700\n"
+"POT-Creation-Date: 2026-12-06 23:10+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -93,7 +93,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/subtitle_service.py:285 app/services/volume_service.py:35
+#: app/services/subtitle_service.py:311 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
 
@@ -484,11 +484,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:272
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:298
 msgid "No video stream found."
 msgstr "Không tìm thấy luồng video."
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:279
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:305
 msgid "Cannot read the duration of this video."
 msgstr "Không đọc được độ dài của video này."
 
@@ -529,21 +529,22 @@ msgstr "Chỉ hỗ trợ file .srt và .vtt."
 msgid "No subtitle lines found in this file."
 msgstr "Không tìm thấy dòng phụ đề nào trong file này."
 
-#: app/services/subtitle_service.py:177
+#: app/services/subtitle_service.py:203
 msgid "Add at least one subtitle line."
 msgstr "Hãy thêm ít nhất một dòng phụ đề."
 
-#: app/services/subtitle_service.py:180
+#: app/services/subtitle_service.py:206
+#: app/ui/components/subtitle/right_source_block_widget.py:178
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr "Dòng {number} chưa có nội dung."
 
-#: app/services/subtitle_service.py:182
+#: app/services/subtitle_service.py:208
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr "Dòng {number}: thời gian kết thúc phải sau thời gian bắt đầu."
 
-#: app/services/subtitle_service.py:197
+#: app/services/subtitle_service.py:223
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr "Màu không hợp lệ: {color}"
@@ -1273,14 +1274,14 @@ msgstr "Thời lượng"
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:47
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "Start"
 msgstr "Bắt đầu"
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:50
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "End"
 msgstr "Kết thúc"
 
@@ -1374,7 +1375,7 @@ msgid "Update the line"
 msgstr "Cập nhật dòng"
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:53
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "Text"
 msgstr "Nội dung"
 
@@ -1398,57 +1399,61 @@ msgstr "Áp dụng (chèn phụ đề vào video mới)"
 msgid "Re-encodes the video (not lossless)"
 msgstr "Sẽ mã hóa lại video (không còn lossless)"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:22
+#: app/ui/components/subtitle/right_source_block_widget.py:42
 msgid "Subtitle Source"
 msgstr "Nguồn phụ đề"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:30
+#: app/ui/components/subtitle/right_source_block_widget.py:50
 msgid "Type text"
 msgstr "Nhập văn bản"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:31
+#: app/ui/components/subtitle/right_source_block_widget.py:51
 msgid "Load file"
 msgstr "Mở file"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:46
+#: app/ui/components/subtitle/right_source_block_widget.py:66
 msgid "Choose an .srt or .vtt file"
 msgstr "Chọn file .srt hoặc .vtt"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:47
+#: app/ui/components/subtitle/right_source_block_widget.py:67
 msgid "Browse subtitle file"
 msgstr "Chọn file phụ đề"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:64
+#: app/ui/components/subtitle/right_source_block_widget.py:83
+msgid "Double-click a cell to edit it, drag a row to move its text"
+msgstr "Bấm đúp vào ô để sửa, kéo một dòng để chuyển nội dung của nó đi chỗ khác"
+
+#: app/ui/components/subtitle/right_source_block_widget.py:90
 msgid "Add a line at the playhead"
 msgstr "Thêm dòng tại vị trí đang phát"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:65
+#: app/ui/components/subtitle/right_source_block_widget.py:91
 msgid "Delete the selected line"
 msgstr "Xóa dòng đang chọn"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:66
+#: app/ui/components/subtitle/right_source_block_widget.py:92
 msgid "Remove all lines"
 msgstr "Xóa tất cả các dòng"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:134
+#: app/ui/components/subtitle/right_source_block_widget.py:191
 msgid "Open subtitle file"
 msgstr "Mở file phụ đề"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:134
+#: app/ui/components/subtitle/right_source_block_widget.py:191
 msgid "Subtitles (*.srt *.vtt)"
 msgstr "Phụ đề (*.srt *.vtt)"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:142
+#: app/ui/components/subtitle/right_source_block_widget.py:199
 #, python-brace-format
 msgid "Cannot load the subtitle file: {error}"
 msgstr "Không mở được file phụ đề: {error}"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:146
+#: app/ui/components/subtitle/right_source_block_widget.py:203
 #, python-brace-format
 msgid "Loaded {count} subtitle lines from: {path}"
 msgstr "Đã nạp {count} dòng phụ đề từ: {path}"
 
-#: app/ui/components/subtitle/right_source_block_widget.py:166
+#: app/ui/components/subtitle/right_source_block_widget.py:223
 #, python-brace-format
 msgid "{count} lines"
 msgstr "{count} dòng"

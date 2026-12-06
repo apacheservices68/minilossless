@@ -106,13 +106,9 @@ class RightEditBlockWidget(QGroupBox):
     def _on_time_changed(self, which: str):
         if self._line is None:
             return
-        start = to_seconds(self.time_start.time())
-        end = to_seconds(self.time_end.time())
-        length = max(self._line.end - self._line.start, subtitle_service.MIN_DURATION)
-        if end - start < subtitle_service.MIN_DURATION:
-            # 12062026 Moving the start past the end moves the whole line; a too early end is pushed to the minimum
-            end = start + (length if which == "start" else subtitle_service.MIN_DURATION)
-        self._emit(start, end, self._line.text)
+        edit = self.time_start if which == "start" else self.time_end
+        line = subtitle_service.retime(self._line, which, to_seconds(edit.time()))
+        self._emit(line.start, line.end, line.text)
 
     def _commit_text(self):
         if self._line is not None:

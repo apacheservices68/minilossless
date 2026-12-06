@@ -166,6 +166,32 @@ def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0
     return start, end
 
 
+def retime(line: SubtitleLine, which: str, seconds: float) -> SubtitleLine:
+    """
+    12062026 The line with its start or end changed. A start moved past the end carries the whole line along
+    (the length stays); an end before the start is pushed to the minimum length.
+    """
+    seconds = max(0.0, seconds)
+    if which == "start":
+        end = line.end
+        if end - seconds < MIN_DURATION:
+            end = seconds + max(line.end - line.start, MIN_DURATION)
+        return SubtitleLine(seconds, end, line.text)
+    return SubtitleLine(line.start, max(seconds, line.start + MIN_DURATION), line.text)
+
+
+def move_text(lines: list, source: int, target: int) -> list:
+    """
+    12062026 Drag a row to another place: its text moves there and the other texts shift by one,
+    while the time slots stay where they are, so the new order is also the order on screen.
+    """
+    if not (0 <= source < len(lines) and 0 <= target < len(lines)) or source == target:
+        return list(lines)
+    texts = [line.text for line in lines]
+    texts.insert(target, texts.pop(source))
+    return [SubtitleLine(line.start, line.end, text) for line, text in zip(lines, texts)]
+
+
 def find_overlaps(lines: list) -> list:
     """Pairs of line numbers (1-based, in time order) whose times overlap; they would be drawn on top of each other."""
     ordered = sorted(enumerate(lines, 1), key=lambda item: item[1].start)

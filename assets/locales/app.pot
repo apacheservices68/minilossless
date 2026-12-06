@@ -73,7 +73,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/subtitle_service.py:285 app/services/volume_service.py:35
+#: app/services/subtitle_service.py:311 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -444,11 +444,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:272
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:298
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:279
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:305
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -489,21 +489,22 @@ msgstr ""
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:177
+#: app/services/subtitle_service.py:203
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:180
+#: app/services/subtitle_service.py:206
+#: app/ui/components/subtitle/right_source_block_widget.py:178
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:182
+#: app/services/subtitle_service.py:208
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:197
+#: app/services/subtitle_service.py:223
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -1220,14 +1221,14 @@ msgstr ""
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:47
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "Start"
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:50
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "End"
 msgstr ""
 
@@ -1321,7 +1322,7 @@ msgid "Update the line"
 msgstr ""
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:53
-#: app/ui/components/subtitle/right_source_block_widget.py:54
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "Text"
 msgstr ""
 
@@ -1343,57 +1344,61 @@ msgstr ""
 msgid "Re-encodes the video (not lossless)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:22
+#: app/ui/components/subtitle/right_source_block_widget.py:42
 msgid "Subtitle Source"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:30
+#: app/ui/components/subtitle/right_source_block_widget.py:50
 msgid "Type text"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:31
+#: app/ui/components/subtitle/right_source_block_widget.py:51
 msgid "Load file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:46
+#: app/ui/components/subtitle/right_source_block_widget.py:66
 msgid "Choose an .srt or .vtt file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:47
+#: app/ui/components/subtitle/right_source_block_widget.py:67
 msgid "Browse subtitle file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:64
+#: app/ui/components/subtitle/right_source_block_widget.py:83
+msgid "Double-click a cell to edit it, drag a row to move its text"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:90
 msgid "Add a line at the playhead"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:65
+#: app/ui/components/subtitle/right_source_block_widget.py:91
 msgid "Delete the selected line"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:66
+#: app/ui/components/subtitle/right_source_block_widget.py:92
 msgid "Remove all lines"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:134
+#: app/ui/components/subtitle/right_source_block_widget.py:191
 msgid "Open subtitle file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:134
+#: app/ui/components/subtitle/right_source_block_widget.py:191
 msgid "Subtitles (*.srt *.vtt)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:142
+#: app/ui/components/subtitle/right_source_block_widget.py:199
 #, python-brace-format
 msgid "Cannot load the subtitle file: {error}"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:146
+#: app/ui/components/subtitle/right_source_block_widget.py:203
 #, python-brace-format
 msgid "Loaded {count} subtitle lines from: {path}"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:166
+#: app/ui/components/subtitle/right_source_block_widget.py:223
 #, python-brace-format
 msgid "{count} lines"
 msgstr ""

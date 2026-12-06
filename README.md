@@ -80,6 +80,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 
 - Type subtitle lines with a start and end time (or take the time from the playhead), or load an `.srt` / `.vtt` file
 - One style for all lines: font, size, text and outline color, bold
+- Double-click a cell in the table to edit it; drag a row to move its text to another time slot
 - Drag the text on the preview to place it anywhere; the position is kept as a fraction of the frame
 - Hard-burned into a new video (re-encodes, GPU when available)
 

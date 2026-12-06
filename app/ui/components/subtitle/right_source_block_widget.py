@@ -1,5 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QTimer, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView, QButtonGroup, QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QRadioButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
@@ -8,6 +8,26 @@ from PyQt6.QtWidgets import (
 from app.core.i18n import _
 from app.services import subtitle_service
 from app.ui.components.icon_button import IconButton
+
+
+ROW_BREAK = " ⏎ "  # shown in the table instead of a new line
+
+
+class LineTable(QTableWidget):
+    """12062026 The line table. A drop only reports the two rows; the block moves the data itself."""
+
+    row_moved = pyqtSignal(int, int)  # from row, to row
+
+    def dropEvent(self, event):
+        source = self.currentRow()
+        target = self.rowAt(int(event.position().y()))
+        if target < 0:
+            target = self.rowCount() - 1
+        # Ignored on purpose: Qt would otherwise move or delete the cells itself
+        event.setDropAction(Qt.DropAction.IgnoreAction)
+        event.accept()
+        if source >= 0:
+            self.row_moved.emit(source, target)
 
 
 class RightSourceBlockWidget(QGroupBox):
@@ -50,11 +70,17 @@ class RightSourceBlockWidget(QGroupBox):
         self.file_row.setVisible(False)
         layout.addWidget(self.file_row)
 
-        self.table = QTableWidget(0, 3)
+        self.table = LineTable(0, 3)
         self.table.setHorizontalHeaderLabels([_("Start"), _("End"), _("Text")])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        # 12062026 Double-click a cell to edit it; drag a row to move it
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
+        self.table.setDragEnabled(True)
+        self.table.setAcceptDrops(True)
+        self.table.setDropIndicatorShown(True)
+        self.table.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.table.setToolTip(_("Double-click a cell to edit it, drag a row to move its text"))
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.table.setMinimumHeight(150)
@@ -77,6 +103,8 @@ class RightSourceBlockWidget(QGroupBox):
         self.btn_add.clicked.connect(self.add_requested.emit)
         self.btn_delete.clicked.connect(self.remove_selected)
         self.btn_clear.clicked.connect(self.clear)
+        self.table.itemChanged.connect(self._on_cell_edited)
+        self.table.row_moved.connect(self.move_row)
         self.table.itemSelectionChanged.connect(lambda: self.selection_changed.emit(self.selected_row()))
         self._update_state()
 
@@ -129,6 +157,35 @@ class RightSourceBlockWidget(QGroupBox):
         self._refresh_table(-1)
         self.lines_changed.emit()
 
+    def move_row(self, source: int, target: int):
+        moved = subtitle_service.move_text(self._lines, source, target)
+        if moved != self._lines:
+            self.set_lines(moved, target)
+
+    def _on_cell_edited(self, item):
+        """12062026 A typed cell becomes a line change. It runs after the signal, since it rebuilds the table."""
+        row, column, value = item.row(), item.column(), item.text()
+        QTimer.singleShot(0, lambda: self._apply_cell(row, column, value))
+
+    def _apply_cell(self, row: int, column: int, value: str):
+        if not 0 <= row < len(self._lines):
+            return
+        line = self._lines[row]
+        try:
+            if column == 2:
+                text = value.replace(ROW_BREAK, "\n").strip()
+                if not text:
+                    raise ValueError(_("Line {number} has no text.").format(number=row + 1))
+                line = subtitle_service.SubtitleLine(line.start, line.end, text)
+            else:
+                line = subtitle_service.retime(line, "start" if column == 0 else "end",
+                                               subtitle_service.parse_time(value))
+        except ValueError as error:
+            self.log_message.emit(str(error))
+            self._refresh_table(row)  # shows the old value again
+            return
+        self.update_line(row, line)
+
     def browse_file(self):
         path, _filter = QFileDialog.getOpenFileName(
             self, _("Open subtitle file"), "", _("Subtitles (*.srt *.vtt)"))
@@ -153,7 +210,7 @@ class RightSourceBlockWidget(QGroupBox):
         for row, line in enumerate(self._lines):
             self.table.setItem(row, 0, QTableWidgetItem(subtitle_service.format_time(line.start)))
             self.table.setItem(row, 1, QTableWidgetItem(subtitle_service.format_time(line.end)))
-            self.table.setItem(row, 2, QTableWidgetItem(line.text.replace("\n", " ⏎ ")))
+            self.table.setItem(row, 2, QTableWidgetItem(line.text.replace("\n", ROW_BREAK)))
         if 0 <= select < len(self._lines):
             self.table.selectRow(select)
         else:
