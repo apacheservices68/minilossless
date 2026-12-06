@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:32+0700\n"
+"POT-Creation-Date: 2026-12-06 12:56+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -53,7 +53,8 @@ msgid "Exporting: {pct}%"
 msgstr "Đang xuất: {pct}%"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100
+#: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
+#: app/services/speed_worker.py:49
 msgid "Cancelled by user."
 msgstr "Người dùng đã hủy."
 
@@ -89,7 +90,7 @@ msgstr "Giữa trái"
 msgid "Middle Right"
 msgstr "Giữa phải"
 
-#: app/services/audio_fix_service.py:33
+#: app/services/audio_fix_service.py:33 app/services/speed_service.py:123
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
 
@@ -479,6 +480,32 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
+#: app/services/speed_service.py:100
+msgid "No video stream found."
+msgstr "Không tìm thấy luồng video."
+
+#: app/services/speed_service.py:103
+msgid "Cannot read the duration of this video."
+msgstr "Không đọc được độ dài của video này."
+
+#: app/services/speed_service.py:125
+msgid "The speed must be different from 1.0."
+msgstr "Tốc độ phải khác 1.0."
+
+#: app/services/speed_worker.py:42
+#, python-brace-format
+msgid "Starting speed change using: {mode}"
+msgstr "Bắt đầu đổi tốc độ bằng: {mode}"
+
+#: app/services/speed_worker.py:46
+msgid "GPU encoding failed, trying the CPU instead..."
+msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
+
+#: app/services/speed_worker.py:70 app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
+msgstr "FFmpeg thất bại với mã {returncode}"
+
 #: app/services/track_metadata_service.py:25
 #, python-brace-format
 msgid "FFmpeg error removing audio: {stderr}"
@@ -522,11 +549,6 @@ msgstr "Không tạo được lệnh FFmpeg."
 #, python-brace-format
 msgid "Executing Command: {command}"
 msgstr "Đang chạy lệnh: {command}"
-
-#: app/services/util_worker.py:87
-#, python-brace-format
-msgid "FFmpeg failed with exit code {returncode}"
-msgstr "FFmpeg thất bại với mã {returncode}"
 
 #: app/services/watermark_service.py:41
 #, python-brace-format
@@ -924,7 +946,7 @@ msgid "Crop tab received video: {file_path}"
 msgstr "Tab Crop đã nhận video: {file_path}"
 
 #: app/ui/components/crop/crop_video_tab.py:292
-#: app/ui/components/utils/resize_rotate_tab.py:172
+#: app/ui/components/utils/resize_rotate_tab.py:221
 #, python-brace-format
 msgid "Error getting media info: {error}"
 msgstr "Lỗi đọc thông tin video: {error}"
@@ -1036,10 +1058,11 @@ msgstr "Tiến độ: %p%"
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/utils/resize_rotate_tab.py:141
-#: app/ui/components/utils/right_layout_widget.py:30
-#: app/ui/components/utils/right_layout_widget.py:31
-#: app/ui/components/utils/right_layout_widget.py:48
+#: app/ui/components/utils/resize_rotate_tab.py:161
+#: app/ui/components/utils/resize_rotate_tab.py:190
+#: app/ui/components/utils/right_layout_widget.py:33
+#: app/ui/components/utils/right_layout_widget.py:34
+#: app/ui/components/utils/right_layout_widget.py:52
 msgid "Idle"
 msgstr "Đang chờ"
 
@@ -1384,41 +1407,45 @@ msgstr "Đang bỏ audio (bấm để giữ)"
 msgid "Tracks ({enabled}/{total})"
 msgstr "Track ({enabled}/{total})"
 
-#: app/ui/components/utils/resize_rotate_tab.py:66
-#: app/ui/components/utils/resize_rotate_tab.py:98
+#: app/ui/components/utils/resize_rotate_tab.py:69
+#: app/ui/components/utils/resize_rotate_tab.py:102
+#: app/ui/components/utils/resize_rotate_tab.py:137
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
-#: app/ui/components/utils/resize_rotate_tab.py:80
-#: app/ui/components/utils/resize_rotate_tab.py:112
+#: app/ui/components/utils/resize_rotate_tab.py:84
+#: app/ui/components/utils/resize_rotate_tab.py:117
+#: app/ui/components/utils/resize_rotate_tab.py:147
 msgid "Processing..."
 msgstr "Đang xử lý..."
 
-#: app/ui/components/utils/resize_rotate_tab.py:136
-#, python-brace-format
-msgid "Processing... {percent}%"
-msgstr "Đang xử lý... {percent}%"
-
-#: app/ui/components/utils/resize_rotate_tab.py:143
+#: app/ui/components/utils/resize_rotate_tab.py:163
+#: app/ui/components/utils/resize_rotate_tab.py:192
 #, python-brace-format
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
 
-#: app/ui/components/utils/resize_rotate_tab.py:145
+#: app/ui/components/utils/resize_rotate_tab.py:165
+#: app/ui/components/utils/resize_rotate_tab.py:194
 #, python-brace-format
 msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
 
-#: app/ui/components/utils/resize_rotate_tab.py:162
+#: app/ui/components/utils/resize_rotate_tab.py:184
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr "Đang xử lý... {percent}%"
+
+#: app/ui/components/utils/resize_rotate_tab.py:211
 #, python-brace-format
 msgid "Resize/Rotate tab received video: {file_path}"
 msgstr "Tab Đổi cỡ & Xoay đã nhận video: {file_path}"
 
-#: app/ui/components/utils/resize_rotate_tab.py:196
+#: app/ui/components/utils/resize_rotate_tab.py:245
 msgid "Terminating Resize/Rotate Tab..."
 msgstr "Đang đóng tab Đổi cỡ & Xoay..."
 
-#: app/ui/components/utils/resize_rotate_tab.py:208
+#: app/ui/components/utils/resize_rotate_tab.py:260
 msgid "Resize/Rotate operation cancelled."
 msgstr "Đã hủy đổi cỡ / xoay."
 
@@ -1473,6 +1500,50 @@ msgstr "Xem trước"
 #: app/ui/components/utils/right_rotate_block_widget.py:36
 msgid "Apply Rotate"
 msgstr "Áp dụng xoay"
+
+#: app/ui/components/utils/right_speed_block_widget.py:23
+msgid "Speed up & Slow down video"
+msgstr "Tăng tốc & Làm chậm video"
+
+#: app/ui/components/utils/right_speed_block_widget.py:31
+msgid "Speed up"
+msgstr "Tăng tốc"
+
+#: app/ui/components/utils/right_speed_block_widget.py:32
+msgid "Slow down"
+msgstr "Làm chậm"
+
+#: app/ui/components/utils/right_speed_block_widget.py:38
+msgid "Video speed"
+msgstr "Tốc độ video"
+
+#: app/ui/components/utils/right_speed_block_widget.py:40
+msgid "Speed audio too"
+msgstr "Đổi tốc độ cả âm thanh"
+
+#: app/ui/components/utils/right_speed_block_widget.py:47
+msgid "Audio speed"
+msgstr "Tốc độ âm thanh"
+
+#: app/ui/components/utils/right_speed_block_widget.py:52
+msgid "FPS:"
+msgstr "Khung hình/giây:"
+
+#: app/ui/components/utils/right_speed_block_widget.py:53
+msgid "Auto"
+msgstr "Tự động"
+
+#: app/ui/components/utils/right_speed_block_widget.py:54
+msgid "Manual"
+msgstr "Thủ công"
+
+#: app/ui/components/utils/right_speed_block_widget.py:64
+msgid "Output fps = source fps x speed (between 1 and 60)"
+msgstr "FPS đầu ra = fps gốc x tốc độ (từ 1 đến 60)"
+
+#: app/ui/components/utils/right_speed_block_widget.py:66
+msgid "Apply Speed Change"
+msgstr "Áp dụng đổi tốc độ"
 
 #: app/ui/components/video_player_preview_widget.py:51
 msgid "Interactive Video Player Preview (QGraphicsScene)"
