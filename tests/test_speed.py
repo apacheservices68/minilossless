@@ -77,6 +77,15 @@ def test_cpu_and_gpu_commands():
     assert "setpts=PTS/2,fps=60/1" in cpu[cpu.index("-vf") + 1]
 
 
+def test_gpu_fractional_fps_has_no_b_frames_but_integer_fps_keeps_them():
+    fractional = svc.build_command("i", "o", svc.SpeedOptions(0.7), info(fps=Fraction(24000, 1001)), True)
+    assert fractional[fractional.index("-bf") + 1] == "0"
+    integer = svc.build_command("i", "o", svc.SpeedOptions(2.0), info(fps=30), True)
+    assert "-bf" not in integer
+    cpu = svc.build_command("i", "o", svc.SpeedOptions(0.7), info(fps=Fraction(24000, 1001)), False)
+    assert "-bf" not in cpu
+
+
 def test_audio_follows_video_by_default():
     cmd = svc.build_command("in.mp4", "o.mp4", svc.SpeedOptions(1.5), info(), False)
     assert cmd[cmd.index("-af") + 1] == "atempo=1.5"
@@ -207,6 +216,23 @@ def test_ntsc_source_gives_sane_timestamps(app, tmp_path):
     check = subprocess.run([get_ffmpeg_path(), "-v", "warning", "-i", output, "-f", "null", "-"],
                            capture_output=True, text=True)
     assert "invalid" not in check.stderr.lower()
+
+
+@needs_ffmpeg
+def test_gpu_output_has_sane_dts_with_fractional_fps(app, tmp_path):
+    from app.core.helpers import check_cuda_support
+    if not check_cuda_support():
+        pytest.skip("no NVENC on this machine")
+    clip = tmp_path / "ntsc.mp4"
+    subprocess.run([get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=24000/1001:duration=3",
+                    "-f", "lavfi", "-i", "sine=duration=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                    str(clip)], capture_output=True, check=True)
+    ok, output = run_worker(SpeedWorker(str(clip), svc.SpeedOptions(0.7)))
+    assert ok
+    first = subprocess.run([get_ffprobe_path(), "-v", "error", "-select_streams", "v", "-show_entries",
+                            "packet=dts_time", "-read_intervals", "%+#1", "-of", "csv=p=0", output],
+                           capture_output=True, text=True).stdout.split()[0]
+    assert float(first) > -1.0  # it was about -25 s before the fix
 
 
 # ---- control block ----

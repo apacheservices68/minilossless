@@ -156,6 +156,10 @@ def build_command(video_path: str, out_path: str, options: SpeedOptions, info: M
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
                 "-rc", FFMPEG_CONFIGS["RC_VALUE"], "-cq", NVENC_CQ, "-b:v", "0"]
+        if fps.denominator != 1:
+            # 12062026 With a fractional fps (e.g. 2400/143) NVENC B-frames push the first DTS back by tens of
+            # seconds, and the app's player then plays the video without sound. No B-frames keeps DTS == PTS.
+            cmd += ["-bf", "0"]
     else:
         cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
                 "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
