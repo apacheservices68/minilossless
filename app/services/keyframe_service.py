@@ -1,0 +1,188 @@
+# Author: Banh Vinh (@apacheservices68)
+"""Layers (text or picture) whose values change between keyframes, like the keyframes of Kdenlive. No Qt here."""
+import bisect
+import uuid
+from dataclasses import dataclass, field
+
+KIND_TEXT = "text"
+KIND_IMAGE = "image"
+
+# 12062026 The numbers a keyframe holds. A picture keeps its four corners as q0..q7 (x0, y0, x1, y1 ...).
+TEXT_FIELDS = ("x", "y", "font_size", "angle", "opacity")
+IMAGE_FIELDS = tuple(f"q{i}" for i in range(8)) + ("opacity",)
+FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS}
+
+SAME_TIME = 0.02  # seconds; a playhead this close to a keyframe counts as standing on it
+MIN_FONT_SIZE = 1.0
+
+TEXT_STATIC_DEFAULTS = {"text": "Text", "font_family": "DejaVu Sans", "color": "#ffffff",
+                        "border_color": "#000000", "border": 12}
+
+
+@dataclass
+class Keyframe:
+    time: float  # seconds
+    values: dict = field(default_factory=dict)
+
+
+@dataclass
+class Layer:
+    id: str
+    kind: str
+    static: dict  # what never changes: text, font and colors for a text; the file path for a picture
+    keyframes: list = field(default_factory=list)  # always sorted by time
+    start: float = 0.0  # visible from this second
+    end: float = None  # until this second; None means the end of the video
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex[:8]
+
+
+def new_text_layer(at: float, x: float, y: float, static: dict = None, font_size: float = 48.0) -> Layer:
+    values = {"x": x, "y": y, "font_size": font_size, "angle": 0.0, "opacity": 1.0}
+    layer = Layer(new_id(), KIND_TEXT, {**TEXT_STATIC_DEFAULTS, **(static or {})}, start=max(0.0, at))
+    layer.keyframes = [Keyframe(max(0.0, at), values)]
+    return layer
+
+
+def new_image_layer(at: float, path: str, quad: list, opacity: float = 1.0) -> Layer:
+    values = {f"q{i}": float(v) for i, v in enumerate(quad)}
+    values["opacity"] = opacity
+    layer = Layer(new_id(), KIND_IMAGE, {"path": path}, start=max(0.0, at))
+    layer.keyframes = [Keyframe(max(0.0, at), values)]
+    return layer
+
+
+# ---- reading values ----
+def _lerp(a: float, b: float, amount: float) -> float:
+    return a + (b - a) * amount
+
+
+def values_at(layer: Layer, t: float) -> dict:
+    """
+    Values at time `t`: straight lines between two keyframes. Before the first and after the last
+    keyframe the nearest one is held, so a layer with a single keyframe simply stays where it is.
+    """
+    keys = layer.keyframes
+    if not keys:
+        return {}
+    if t <= keys[0].time:
+        return dict(keys[0].values)
+    if t >= keys[-1].time:
+        return dict(keys[-1].values)
+    index = bisect.bisect_right([key.time for key in keys], t)
+    before, after = keys[index - 1], keys[index]
+    amount = (t - before.time) / (after.time - before.time)
+    return {name: _lerp(value, after.values.get(name, value), amount) for name, value in before.values.items()}
+
+
+def visible_at(layer: Layer, t: float) -> bool:
+    return t >= layer.start and (layer.end is None or t < layer.end)
+
+
+def keyframe_at(layer: Layer, t: float, tolerance: float = SAME_TIME):
+    """The keyframe the playhead stands on, or None."""
+    return next((key for key in layer.keyframes if abs(key.time - t) <= tolerance), None)
+
+
+def neighbour_times(layer: Layer, t: float, tolerance: float = SAME_TIME) -> tuple:
+    """(time of the previous keyframe or None, time of the next keyframe or None), not counting one under `t`."""
+    before = [key.time for key in layer.keyframes if key.time < t - tolerance]
+    after = [key.time for key in layer.keyframes if key.time > t + tolerance]
+    return (before[-1] if before else None), (after[0] if after else None)
+
+
+# ---- changing keyframes ----
+def set_keyframe(layer: Layer, t: float, values: dict, tolerance: float = SAME_TIME) -> Keyframe:
+    """Add a keyframe at `t`, or update the one already there. Missing values are taken from the current curve."""
+    t = max(0.0, t)
+    merged = {**values_at(layer, t), **values}
+    if layer.kind == KIND_TEXT:
+        merged["font_size"] = max(MIN_FONT_SIZE, merged.get("font_size", MIN_FONT_SIZE))
+    merged["opacity"] = min(1.0, max(0.0, merged.get("opacity", 1.0)))
+    existing = keyframe_at(layer, t, tolerance)
+    if existing is not None:
+        existing.values = merged
+        return existing
+    key = Keyframe(t, merged)
+    layer.keyframes.append(key)
+    layer.keyframes.sort(key=lambda item: item.time)
+    return key
+
+
+def remove_keyframe(layer: Layer, t: float, tolerance: float = SAME_TIME) -> bool:
+    """
+    Remove the keyframe at `t`. The last one stays: a layer always keeps one, so it never loses its shape.
+    Returns whether something was removed.
+    """
+    key = keyframe_at(layer, t, tolerance)
+    if key is None or len(layer.keyframes) <= 1:
+        return False
+    layer.keyframes.remove(key)
+    return True
+
+
+def is_animated(layer: Layer) -> bool:
+    """Whether the values differ between keyframes, i.e. whether the layer moves at all."""
+    keys = layer.keyframes
+    return any(key.values != keys[0].values for key in keys[1:])
+
+
+# ---- what is on screen ----
+def signature(layers: list, t: float) -> tuple:
+    """12062026 Everything that decides how the frame looks at `t`; equal signatures mean an equal picture."""
+    parts = []
+    for layer in layers:
+        if visible_at(layer, t) and layer.keyframes:
+            values = values_at(layer, t)
+            parts.append((layer.id, tuple(round(values.get(name, 0.0), 3) for name in FIELDS[layer.kind])))
+    return tuple(parts)
+
+
+# ---- saved data ----
+def to_data(layers: list) -> list:
+    return [{
+        "id": layer.id,
+        "kind": layer.kind,
+        "static": dict(layer.static),
+        "start": round(layer.start, 3),
+        "end": None if layer.end is None else round(layer.end, 3),
+        "keyframes": [{"time": round(key.time, 3), "values": {k: round(v, 4) for k, v in key.values.items()}}
+                      for key in layer.keyframes],
+    } for layer in layers]
+
+
+def _number(value, default=None):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    return number if number == number and abs(number) != float("inf") else default  # no NaN or infinity
+
+
+def from_data(data) -> list:
+    """Layers from saved data; a layer or keyframe that is damaged is skipped, the rest is kept."""
+    layers = []
+    for item in data if isinstance(data, list) else []:
+        if not isinstance(item, dict) or item.get("kind") not in FIELDS or not isinstance(item.get("static"), dict):
+            continue
+        kind = item["kind"]
+        keys = []
+        for raw in item.get("keyframes") if isinstance(item.get("keyframes"), list) else []:
+            if not isinstance(raw, dict) or not isinstance(raw.get("values"), dict):
+                continue
+            time = _number(raw.get("time"))
+            values = {name: _number(raw["values"].get(name)) for name in FIELDS[kind]}
+            if time is None or time < 0 or any(value is None for value in values.values()):
+                continue
+            keys.append(Keyframe(time, values))
+        if not keys:
+            continue
+        keys.sort(key=lambda key: key.time)
+        start = _number(item.get("start"), 0.0)
+        end = _number(item.get("end"))
+        layer_id = item.get("id") if isinstance(item.get("id"), str) and item["id"] else new_id()
+        layers.append(Layer(layer_id, kind, dict(item["static"]), keys, max(0.0, start),
+                            end if end is not None and end > start else None))
+    return layers
