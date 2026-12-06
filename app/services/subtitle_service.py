@@ -3,12 +3,13 @@
 import os
 import re
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
 from app.core.helpers import get_display_size
 from app.core.i18n import _
-from app.services import ffmpeg_service
+from app.services import ffmpeg_service, speed_service
 
 NVENC_CQ = "23"
 DEFAULT_SIZE_PERCENT = 5.0  # font size as a percent of the video height
@@ -46,6 +47,7 @@ class VideoSize:
     width: int
     height: int
     duration: float = 0.0
+    fps: Fraction = Fraction(30)
 
 
 @dataclass
@@ -303,10 +305,17 @@ def probe(video_path: str) -> VideoSize:
         duration = 0.0
     if duration <= 0:
         raise ValueError(_("Cannot read the duration of this video."))
-    return VideoSize(width, height, duration)
+    try:
+        fps = Fraction(video.get("avg_frame_rate") or video.get("r_frame_rate") or "30/1")
+    except (ValueError, ZeroDivisionError):
+        fps = Fraction(30)
+    if fps <= 0:
+        fps = Fraction(30)
+    return VideoSize(width, height, duration, fps.limit_denominator(speed_service.FPS_MAX_DENOMINATOR))
 
 
-def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str, use_gpu: bool) -> list[str]:
+def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str, use_gpu: bool,
+                  fps: Fraction = Fraction(30)) -> list[str]:
     if not FFMPEG_PATH:
         raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
     # 12062026 The filter runs on the CPU, so only the encoder uses the GPU (no -hwaccel cuda decode here)
@@ -315,9 +324,17 @@ def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str,
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
                 "-rc", FFMPEG_CONFIGS["RC_VALUE"], "-cq", NVENC_CQ, "-b:v", "0"]
+        if fps.denominator != 1:
+            # 12062026 With a fractional fps (e.g. 24000/1001) NVENC B-frames push the first DTS back by about two
+            # minutes, and the player then stops a few seconds in. No B-frames keeps DTS == PTS.
+            cmd += ["-bf", "0"]
     else:
         cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
                 "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
-    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"], "-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"],
+    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
+    if fps.denominator != 1:
+        # 12062026 A timescale that is a multiple of the fps numerator, so every frame lasts a whole number of ticks
+        cmd += ["-video_track_timescale", str(speed_service.track_timescale(fps))]
+    cmd += ["-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"],
             "-b:a", FFMPEG_CONFIGS["AUDIO_BITRATE_192K"], "-movflags", "+faststart", out_path]
     return cmd

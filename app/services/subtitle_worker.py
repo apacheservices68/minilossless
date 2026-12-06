@@ -47,10 +47,10 @@ class SubtitleWorker(QThread):
         os.close(handle)
         try:
             subtitle_service.write_ass_file(ass_path, self.options.lines, self.options.style, size)
-            error = self._encode(ass_path, size.duration, use_gpu)
+            error = self._encode(ass_path, size, use_gpu)
             if error and use_gpu and not self.job.cancelled:
                 self.log_signal.emit(_("GPU encoding failed, trying the CPU instead..."))
-                error = self._encode(ass_path, size.duration, False)
+                error = self._encode(ass_path, size, False)
         finally:
             try:
                 os.remove(ass_path)
@@ -64,16 +64,16 @@ class SubtitleWorker(QThread):
         self.progress.emit(100)
         self.finished_signal.emit(True, self.output_path)
 
-    def _encode(self, ass_path, total, use_gpu) -> str:
+    def _encode(self, ass_path, size, use_gpu) -> str:
         """Run FFmpeg once; return an error text, or "" when it succeeded."""
         cmd = subtitle_service.build_command(self.input_path, self.output_path, ass_path,
-                                             subtitle_service.bundled_fonts_dir(), use_gpu)
+                                             subtitle_service.bundled_fonts_dir(), use_gpu, size.fps)
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")
         tail = []
         for line in process.stdout:
             tail = (tail + [line.strip()])[-8:]
-            percent = parse_ffmpeg_progress(line, total)
+            percent = parse_ffmpeg_progress(line, size.duration)
             if percent is not None:
                 self.progress.emit(percent)
         process.wait()

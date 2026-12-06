@@ -140,6 +140,20 @@ def test_build_command_cpu_and_gpu():
     assert "h264_nvenc" in gpu and "-hwaccel" not in gpu
 
 
+def test_fractional_fps_gpu_has_no_b_frames_and_a_matching_timescale():
+    from fractions import Fraction
+    ntsc = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True, Fraction(24000, 1001))
+    assert ntsc[ntsc.index("-bf") + 1] == "0" and ntsc[ntsc.index("-video_track_timescale") + 1] == "24000"
+    whole = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True, Fraction(30))
+    assert "-bf" not in whole and "-video_track_timescale" not in whole
+    cpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", False, Fraction(24000, 1001))
+    assert "-bf" not in cpu and "-video_track_timescale" in cpu
+
+
+def test_probe_reads_the_fps(tmp_path):
+    assert svc.probe("tests/test_video.mp4").fps > 0
+
+
 def test_output_path_never_overwrites(tmp_path):
     video = str(tmp_path / "v.mp4")
     first = svc.output_path(video)
