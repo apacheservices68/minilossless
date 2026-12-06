@@ -144,6 +144,14 @@ Merging files picked with **Merge Videos...** loads the result without asking to
 | -------- | ----------------------------- |
 | Windows  | `%LOCALAPPDATA%\minilossless\` |
 | Linux    | `~/.cache/minilossless/`      |
+| macOS    | `~/Library/Caches/minilossless/` |
+
+### Diagnostics log
+
+If the app freezes or crashes, it writes the stacks of all its threads to `diagnostics.log` in the folder above
+(a freeze is recorded after about 8 seconds, so wait about 10 seconds before you force quit). Attach this file
+when you report a problem. Unhandled errors are written there too. A log over 1 MB is moved to
+`diagnostics.log.1`. On Linux and macOS you can also run `kill -USR1 <pid>` to write the stacks on demand.
 
 ## Build from Source
 
