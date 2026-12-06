@@ -14,7 +14,9 @@ Bộ công cụ video trên desktop: cắt và ghép lossless, chèn watermark, 
 
 - [Tải về](#tải-về)
 - [Tính năng](#tính-năng)
+- [Hướng dẫn sử dụng](#hướng-dẫn-sử-dụng)
 - [Cách dùng](#cách-dùng)
+- [Lịch sử thay đổi](CHANGELOG.md)
 - [Phím tắt và thao tác chuột](#phím-tắt-và-thao-tác-chuột)
 - [File và dữ liệu của bạn](#file-và-dữ-liệu-của-bạn)
 - [Chạy từ mã nguồn](#chạy-từ-mã-nguồn)
@@ -74,6 +76,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Vùng crop tương tác, chỉnh trên khung xem trước hoặc nhập đúng vị trí và kích thước
 - Đổi kích thước, có thể khoá tỷ lệ khung hình
 - Xoay, xem trước rồi mới áp dụng
+- Tăng hoặc giảm tốc độ video, có thể chỉnh riêng tốc độ audio và fps (dùng GPU nếu có)
 
 ### Làm việc liên tục
 
@@ -101,6 +104,57 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 # 12052026 - New shortcut: add one row to the controls table.
 # 12052026 - Keep README.md and README_Vi.md in sync.
 -->
+
+## Hướng dẫn sử dụng
+
+App không có hướng dẫn bên trong, nên đây là bản tóm tắt. Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải.
+
+### 1. Mở video
+
+Bấm 📂 ở khung **Video Input Source** trên cùng của bất kỳ tab nào. Mọi tab dùng chung một video. Bấm `Ctrl+W` (`Cmd+W`) để đóng video.
+
+### 2. Cắt không mã hoá lại (Basic Cut / Main)
+
+1. Phát video, bấm `[` tại chỗ bắt đầu và `]` tại chỗ kết thúc (hoặc dùng 🟢[ và ]🔴, hoặc gõ thời gian vào ô Start / End).
+2. Bấm ➕ để thêm đoạn. Chọn một đoạn rồi dùng ✏️ để sửa hoặc 🗑️ để xoá. Kéo mép đoạn trên timeline để chỉnh cho chuẩn.
+3. Bấm ⚡ để xuất. Chọn xuất *từng file riêng*, hoặc *ghép* thành một file, và bật Smart Cut khi cần cắt đúng điểm.
+4. **Ghép** (🔗): chọn các file cùng định dạng, sắp thứ tự, app tự kiểm tra có tương thích không.
+5. **Tracks**: bật/tắt track video, audio và sửa metadata. **Keep audio** bật/tắt việc bỏ audio.
+6. 📸 chụp khung hình hiện tại thành ảnh.
+
+Mẹo: cắt lossless chỉ bắt đầu được ở keyframe (các vạch trên timeline). Cần đúng từng khung hình thì dùng Smart Cut.
+
+### 3. Watermark, chữ và làm mờ AI (Advance Watermark & AI)
+
+1. ➕ thêm chữ: gõ nội dung, chỉnh cỡ, góc xoay, độ mờ, màu và viền. Kéo trên khung xem trước để di chuyển.
+2. 🖼️ thêm ảnh watermark. Bấm ❓ để xem cách di chuyển, đổi cỡ, xoay và làm méo.
+3. Ở **AI Filters** chọn làm mờ khuôn mặt, làm mờ hậu cảnh hoặc cả hai, và kiểu làm mờ. CUDA được dùng nếu có.
+4. Bấm 🚀 để render. Bước này mã hoá lại video.
+
+### 4. Âm thanh (Audio Processing)
+
+- **Mute / Audio Controls**: tick *Mute All*, hoặc thêm đoạn trong Segments Manager để chỉ tắt tiếng các đoạn đó. *Smart Mute* tự tìm giọng nói (chỉnh ngưỡng, thời lượng tối thiểu, khoảng đệm); *Beep* thay đoạn tắt tiếng bằng tiếng bíp. Bấm 🚀.
+- **Volume (dB)**: kéo thanh trượt hoặc gõ giá trị từ 0.001 đến 30 dB, rồi bấm 🔊. Chỉ tăng âm lượng; kết quả lưu thành `<tên>_vol`.
+- **Audio Fix**: *Prevent GIF* thêm track im lặng, *Replace with audio* dùng file bạn chọn (lặp lại nếu ngắn hơn video). Bấm 🎞️. Telegram biến video không có tiếng thành GIF, đó là lý do có chức năng này.
+
+### 5. Crop (Crop Video)
+
+Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kích thước. Thước hiện kích thước video và tô sáng vùng crop. ↩️ để đặt lại, ✂️ để xử lý.
+
+### 6. Đổi kích thước, xoay, tốc độ (Resize & Rotate)
+
+- **Resize**: đặt kích thước (khoá tỉ lệ để giữ hình dạng), bấm 📐.
+- **Rotate**: 👁️ xem trước, 🔄 áp dụng.
+- **Speed up & Slow down**: chọn hướng và tốc độ video. Tick *Speed audio too* để chỉnh tốc độ audio riêng. Fps ra bằng fps gốc nhân tốc độ nếu bạn không đặt. Bấm ⏩.
+
+### 7. Sau khi xử lý
+
+File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
+
+### Khi gặp sự cố
+
+- Bấm nút mà không có gì xảy ra: có thể đang có một tác vụ chạy (nút hiện tiến trình). Chờ, hoặc đóng video bằng `Ctrl+W` để huỷ.
+- Kết quả không đúng: xem log console, và đính kèm `diagnostics.log` khi báo lỗi.
 
 ## Cách dùng
 

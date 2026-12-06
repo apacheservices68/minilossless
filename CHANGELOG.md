@@ -1,0 +1,84 @@
+<!-- Author: Banh Vinh (@apacheservices68) -->
+# Changelog
+
+All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
+Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
+
+## [1.0.29] - 2026-12-06
+
+### Added
+- Audio tab: **Volume** block with a slider and a dB box that follow each other, range 0.001 to 30 dB (boost only), and its own process button
+- Result is loaded back and you are asked whether to delete the original, like the other tools
+
+## [1.0.28] - 2026-12-06
+
+### Changed
+- Crop tab: rulers use round steps, labels are aligned, the video size is shown at the end and the crop range is highlighted
+
+## [1.0.27] - 2026-12-06
+
+### Added
+- Rotate & Resize tab: **Speed up / Slow down** block with optional separate audio speed and fps (GPU when available)
+- Audio tab: **Audio Fix** block, to add a silent track or replace the audio so Telegram does not turn a silent video into a GIF
+- `diagnostics.log` records the stacks of all threads when the app freezes or crashes
+
+### Fixed
+- GPU speed change no longer shifts DTS with fractional fps (the video played without sound in the app)
+- Speed change keeps an exact fps and a sane timescale; sliders move in steps of 0.05
+
+## [1.0.26] - 2026-12-06
+
+### Added
+- Image watermarks with free transform (move, resize, rotate, stretch, skew, perspective) in the Advance Watermark tab
+- Text color and border width/color for text overlays
+- Merge dialog with ordering, compatibility check and keep/delete originals
+
+### Fixed
+- Image watermarks are saved and restored in the project file
+- A new image starts at full opacity instead of taking the text opacity
+- Partial output that Windows still holds is retried before removal
+
+## [1.0.25] - 2026-12-06
+
+### Fixed
+- Low-opacity text no longer shows its outline through the fill
+- Background blur default is 101 after reset; old projects keep a valid blur type and style
+- Size, rotation and opacity sliders act on the text just added
+
+## [1.0.24] - 2026-12-05
+
+### Fixed
+- On Linux and macOS the language restart reuses the same process, so the terminal gets its prompt back
+
+## [1.0.23] - 2026-12-05
+
+### Added
+- English and Vietnamese interface (gettext), language chosen on first launch and switchable with the 🌐 button
+- Every tab, dialog and worker is translated
+
+## [1.0.22] - 2026-12-05
+
+### Added
+- After processing, the result replaces the current video in every tab and you are asked whether to delete the original (moved to the system trash)
+- Remembered answer, and **Clear Cache** to forget it
+- Separate cuts keep the current video
+
+### Fixed
+- Running jobs stop cleanly when you quit or close the video, and cannot be started twice
+- A cancelled audio export no longer reports success
+
+## [1.0.21] - 2026-12-05
+
+### Added
+- LosslessCut-style segment timeline in Basic Cut and Audio tabs: keyframe markers, zoom with the mouse wheel, draggable segment edges, preview of the range being marked
+- Up / Down volume keys in every player
+
+### Fixed
+- Windows build, lossless cut from zero, AI models failing to load from unicode paths
+- Linux build without a system FFmpeg
+- Player first frames and video size on load
+
+## [1.0.0] to [1.0.20] - 2026-09-05 to 2026-09-07
+
+- First releases: lossless cut and merge, watermark, face and background blur, audio mute and Smart Mute, crop, resize and rotate
+- Most of these tags were build and CI fixes for Windows, Linux and macOS packaging

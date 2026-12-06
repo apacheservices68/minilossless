@@ -12,7 +12,9 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 
 - [Download](#download)
 - [Features](#features)
+- [How to Use](#how-to-use)
 - [Usage](#usage)
+- [Changelog](CHANGELOG.md)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
 - [Your Files and Data](#your-files-and-data)
 - [Build from Source](#build-from-source)
@@ -72,6 +74,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Interactive crop area, adjustable on the preview or by exact position and size
 - Resize with optional aspect ratio lock
 - Rotate with preview before applying
+- Speed up or slow down a video, with an optional separate audio speed and fps (GPU when available)
 
 ### Continuous Workflow
 
@@ -98,6 +101,57 @@ Adding a feature:
 - New area: add a new "###" section above this comment. The Table of Contents does not need to change.
 - New shortcut: add one row to "Keyboard and Mouse Controls".
 -->
+
+## How to Use
+
+The app has no manual inside, so this is the short version. Every button shows only an icon: **hover it to see its name**. Progress and errors appear in the **Global Log Console** at the bottom right.
+
+### 1. Open a video
+
+Click 📂 in **Video Input Source** at the top of any tab. All tabs share the same video. Press `Ctrl+W` (`Cmd+W`) to close it.
+
+### 2. Cut without re-encoding (Basic Cut / Main)
+
+1. Play the video, press `[` where the part should start and `]` where it should end (or use 🟢[ and ]🔴, or type the times in the Start / End boxes).
+2. Click ➕ to add the segment. Select a segment and use ✏️ to update it or 🗑️ to delete it. Drag the edges of a segment on the timeline to fine-tune it.
+3. Click ⚡ to export. Pick *separate files*, or also *merge* them into one, and Smart Cut when you need an exact cut point.
+4. **Merge** (🔗): choose files of the same format, set the order, and the app checks they are compatible.
+5. **Tracks**: switch video / audio tracks on or off and edit their metadata. **Keep audio** toggles discarding the audio.
+6. 📸 captures the current frame as an image.
+
+Tip: the lossless cut can only start at a keyframe (the markers on the timeline). Use Smart Cut when the exact frame matters.
+
+### 3. Watermark, text and AI blur (Advance Watermark & AI)
+
+1. ➕ adds a text overlay: type the text, then set size, rotation, opacity, color and border. Drag it on the preview to move it.
+2. 🖼️ adds an image watermark. Press ❓ to see how to move, resize, rotate and skew it.
+3. In **AI Filters** choose face blur, background blur or both, and the blur style. CUDA is used when available.
+4. Click 🚀 to render. This re-encodes the video.
+
+### 4. Audio (Audio Processing)
+
+- **Mute / Audio Controls**: tick *Mute All*, or add segments in the Segments Manager to mute only those parts. *Smart Mute* finds speech by itself (tune threshold, minimum duration and padding); *Beep* replaces muted audio with a beep. Click 🚀.
+- **Volume (dB)**: drag the slider or type a value from 0.001 to 30 dB, then click 🔊. It only boosts; the result is saved as `<name>_vol`.
+- **Audio Fix**: *Prevent GIF* adds a silent track, *Replace with audio* uses a file you choose (it loops if shorter than the video). Click 🎞️. Telegram turns videos without sound into GIFs, which is why this exists.
+
+### 5. Crop (Crop Video)
+
+Drag the crop box on the preview, or type the exact position and size. The rulers show the video size and highlight the crop range. ↩️ resets, ✂️ processes.
+
+### 6. Resize, rotate and speed (Resize & Rotate)
+
+- **Resize**: set the size (lock the aspect ratio to keep the shape), click 📐.
+- **Rotate**: 👁️ previews, 🔄 applies.
+- **Speed up & Slow down**: choose the direction and the video speed. Tick *Speed audio too* for a separate audio speed. Output fps follows the source fps times the speed unless you set it. Click ⏩.
+
+### 7. After processing
+
+The new file is loaded automatically in every tab. A window asks whether to delete the original (it goes to the system trash); tick *Remember my choice* to stop being asked, and use **Clear Cache** to ask again. Output files are written next to the source with a suffix such as `_vol`, `_nogif` or `_smart_mute`, and an existing file is never overwritten.
+
+### Troubleshooting
+
+- Nothing happens when you click a button: a job may already be running (the button shows its progress). Wait, or close the video with `Ctrl+W` to cancel it.
+- The result looks wrong: read the log console, and attach `diagnostics.log` when reporting a problem (see [Diagnostics log](#diagnostics-log)).
 
 ## Usage
 
