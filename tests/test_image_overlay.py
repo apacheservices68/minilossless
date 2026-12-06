@@ -383,3 +383,18 @@ def test_the_help_popover_lists_the_gestures_and_opens_next_to_the_button(tab):
     assert any("Shift" in text for text in texts)
     assert popover.geometry().top() >= editor.btn_help.mapToGlobal(editor.btn_help.rect().bottomLeft()).y() - 1
     popover.close()
+
+
+def test_a_new_image_starts_fully_opaque_whatever_the_text_opacity(tab, tmp_path, monkeypatch):
+    editor = tab.text_editor_widget
+    editor.txt_overlay_text.setText("Faded")
+    editor.slider_opacity.setValue(40)
+    tab.add_new_text_overlay()
+    choose_file(monkeypatch, make_png(tmp_path))
+
+    tab.add_new_image_overlay()
+
+    image = tab.overlay_items[1]
+    assert image.opacity_val == 1.0 and image.opacity() == 1.0
+    assert editor.slider_opacity.value() == 100
+    assert tab.overlay_items[0].opacity_val == 0.4

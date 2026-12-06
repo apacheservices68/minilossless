@@ -151,7 +151,6 @@ class AdvanceWatermarkTab(QWidget):
             QMessageBox.warning(self, _("Invalid Image"), error or _("The image cannot be read."))
             return
 
-        item.apply_properties({"opacity": self.text_editor_widget.get_properties()["opacity"]})
         item.place_in(self.video_player_widget.scene.sceneRect())
         self._add_overlay_item(item)
         self.select_new_item(item)
