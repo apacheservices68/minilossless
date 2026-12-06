@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:09+0700\n"
+"POT-Creation-Date: 2026-12-06 12:32+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -52,7 +52,8 @@ msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉn
 msgid "Exporting: {pct}%"
 msgstr "Đang xuất: {pct}%"
 
-#: app/core/process_control.py:34
+#: app/core/process_control.py:34 app/services/audio_fix_service.py:82
+#: app/services/audio_fix_service.py:100
 msgid "Cancelled by user."
 msgstr "Người dùng đã hủy."
 
@@ -87,6 +88,23 @@ msgstr "Giữa trái"
 #: app/core/watermark_constants.py:46
 msgid "Middle Right"
 msgstr "Giữa phải"
+
+#: app/services/audio_fix_service.py:33
+msgid "FFmpeg executable not found. Please install it and add to your PATH."
+msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
+
+#: app/services/audio_fix_service.py:40
+msgid "No audio file selected."
+msgstr "Chưa chọn file âm thanh."
+
+#: app/services/audio_fix_service.py:89
+msgid "Adding an audio track..."
+msgstr "Đang thêm track âm thanh..."
+
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
+#, python-brace-format
+msgid "FFmpeg process exited with code {code}"
+msgstr "FFmpeg kết thúc với mã {code}"
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:194
 #: app/services/crop_worker.py:53 app/services/util_worker.py:75
@@ -146,11 +164,6 @@ msgstr "[CẢNH BÁO] Không thể xóa file script tạm {path}: {error}"
 #: app/services/audio_worker.py:143
 msgid "[INFO] Temporary files cleaned up."
 msgstr "[INFO] Đã dọn dẹp các file tạm."
-
-#: app/services/audio_worker.py:199
-#, python-brace-format
-msgid "FFmpeg process exited with code {code}"
-msgstr "FFmpeg kết thúc với mã {code}"
 
 #: app/services/audio_worker.py:203
 #, python-brace-format
@@ -689,6 +702,7 @@ msgid "Select replacement image..."
 msgstr "Chọn ảnh thay thế..."
 
 #: app/ui/components/ai_filters_widget.py:57
+#: app/ui/components/audio/audio_fix_widget.py:38
 #: app/ui/components/audio/mute_control_widget.py:65
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
@@ -739,25 +753,68 @@ msgstr "Chọn ảnh thay thế"
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr "File ảnh (*.png *.jpg *.jpeg);;Mọi file (*)"
 
-#: app/ui/components/audio/audio_processing_tab.py:149
+#: app/ui/components/audio/audio_fix_widget.py:24
+msgid "Audio Fix (prevent gif)"
+msgstr "Sửa âm thanh (chống gif)"
+
+#: app/ui/components/audio/audio_fix_widget.py:27
+msgid "Prevent GIF (add a silent track)"
+msgstr "Chống GIF (thêm track im lặng)"
+
+#: app/ui/components/audio/audio_fix_widget.py:29
+msgid "Replace with audio"
+msgstr "Thay bằng âm thanh"
+
+#: app/ui/components/audio/audio_fix_widget.py:36
+#: app/ui/components/audio/audio_fix_widget.py:70
+#: app/ui/components/audio/mute_control_widget.py:63
+#: app/ui/components/audio/mute_control_widget.py:204
+#: app/ui/components/audio/mute_control_widget.py:230
+msgid "No file selected."
+msgstr "Chưa chọn file."
+
+#: app/ui/components/audio/audio_fix_widget.py:46
+msgid "Run Audio Fix"
+msgstr "Chạy sửa âm thanh"
+
+#: app/ui/components/audio/audio_fix_widget.py:64
+msgid "Select Audio File"
+msgstr "Chọn file âm thanh"
+
+#: app/ui/components/audio/audio_processing_tab.py:156
+#: app/ui/components/audio/audio_processing_tab.py:182
 msgid "No video file loaded."
 msgstr "Chưa mở video nào."
 
-#: app/ui/components/audio/audio_processing_tab.py:160
+#: app/ui/components/audio/audio_processing_tab.py:167
 #, python-brace-format
 msgid "Starting export with settings: {settings}"
 msgstr "Bắt đầu xuất với thiết lập: {settings}"
 
-#: app/ui/components/audio/audio_processing_tab.py:175
+#: app/ui/components/audio/audio_processing_tab.py:185
+msgid "Please select an audio file first."
+msgstr "Hãy chọn file âm thanh trước."
+
+#: app/ui/components/audio/audio_processing_tab.py:201
+#, python-brace-format
+msgid "ERROR: Audio fix failed: {error}"
+msgstr "LỖI: Sửa âm thanh thất bại: {error}"
+
+#: app/ui/components/audio/audio_processing_tab.py:203
+#, python-brace-format
+msgid "SUCCESS: Video saved to: {path}"
+msgstr "THÀNH CÔNG: Đã lưu video tại: {path}"
+
+#: app/ui/components/audio/audio_processing_tab.py:212
 msgid "Export finished."
 msgstr "Đã kết thúc xuất."
 
-#: app/ui/components/audio/audio_processing_tab.py:181
+#: app/ui/components/audio/audio_processing_tab.py:218
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr "THÀNH CÔNG: Video đã tắt tiếng được lưu tại: {path}"
 
-#: app/ui/components/audio/audio_processing_tab.py:183
+#: app/ui/components/audio/audio_processing_tab.py:220
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
@@ -801,12 +858,6 @@ msgstr "🔔 Tiếng bíp"
 #: app/ui/components/audio/mute_control_widget.py:57
 msgid "Replace Muted Audio with Beep Sound"
 msgstr "Thay đoạn tắt tiếng bằng tiếng bíp"
-
-#: app/ui/components/audio/mute_control_widget.py:63
-#: app/ui/components/audio/mute_control_widget.py:204
-#: app/ui/components/audio/mute_control_widget.py:230
-msgid "No file selected."
-msgstr "Chưa chọn file."
 
 #: app/ui/components/audio/mute_control_widget.py:77
 msgid "Run Export Process"

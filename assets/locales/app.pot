@@ -32,7 +32,8 @@ msgstr ""
 msgid "Exporting: {pct}%"
 msgstr ""
 
-#: app/core/process_control.py:34
+#: app/core/process_control.py:34 app/services/audio_fix_service.py:82
+#: app/services/audio_fix_service.py:100
 msgid "Cancelled by user."
 msgstr ""
 
@@ -66,6 +67,23 @@ msgstr ""
 
 #: app/core/watermark_constants.py:46
 msgid "Middle Right"
+msgstr ""
+
+#: app/services/audio_fix_service.py:33
+msgid "FFmpeg executable not found. Please install it and add to your PATH."
+msgstr ""
+
+#: app/services/audio_fix_service.py:40
+msgid "No audio file selected."
+msgstr ""
+
+#: app/services/audio_fix_service.py:89
+msgid "Adding an audio track..."
+msgstr ""
+
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
+#, python-brace-format
+msgid "FFmpeg process exited with code {code}"
 msgstr ""
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:194
@@ -123,11 +141,6 @@ msgstr ""
 
 #: app/services/audio_worker.py:143
 msgid "[INFO] Temporary files cleaned up."
-msgstr ""
-
-#: app/services/audio_worker.py:199
-#, python-brace-format
-msgid "FFmpeg process exited with code {code}"
 msgstr ""
 
 #: app/services/audio_worker.py:203
@@ -649,6 +662,7 @@ msgid "Select replacement image..."
 msgstr ""
 
 #: app/ui/components/ai_filters_widget.py:57
+#: app/ui/components/audio/audio_fix_widget.py:38
 #: app/ui/components/audio/mute_control_widget.py:65
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
@@ -699,25 +713,68 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:149
+#: app/ui/components/audio/audio_fix_widget.py:24
+msgid "Audio Fix (prevent gif)"
+msgstr ""
+
+#: app/ui/components/audio/audio_fix_widget.py:27
+msgid "Prevent GIF (add a silent track)"
+msgstr ""
+
+#: app/ui/components/audio/audio_fix_widget.py:29
+msgid "Replace with audio"
+msgstr ""
+
+#: app/ui/components/audio/audio_fix_widget.py:36
+#: app/ui/components/audio/audio_fix_widget.py:70
+#: app/ui/components/audio/mute_control_widget.py:63
+#: app/ui/components/audio/mute_control_widget.py:204
+#: app/ui/components/audio/mute_control_widget.py:230
+msgid "No file selected."
+msgstr ""
+
+#: app/ui/components/audio/audio_fix_widget.py:46
+msgid "Run Audio Fix"
+msgstr ""
+
+#: app/ui/components/audio/audio_fix_widget.py:64
+msgid "Select Audio File"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:156
+#: app/ui/components/audio/audio_processing_tab.py:182
 msgid "No video file loaded."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:160
+#: app/ui/components/audio/audio_processing_tab.py:167
 #, python-brace-format
 msgid "Starting export with settings: {settings}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:175
+#: app/ui/components/audio/audio_processing_tab.py:185
+msgid "Please select an audio file first."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:201
+#, python-brace-format
+msgid "ERROR: Audio fix failed: {error}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:203
+#, python-brace-format
+msgid "SUCCESS: Video saved to: {path}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:212
 msgid "Export finished."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:181
+#: app/ui/components/audio/audio_processing_tab.py:218
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:183
+#: app/ui/components/audio/audio_processing_tab.py:220
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
@@ -760,12 +817,6 @@ msgstr ""
 
 #: app/ui/components/audio/mute_control_widget.py:57
 msgid "Replace Muted Audio with Beep Sound"
-msgstr ""
-
-#: app/ui/components/audio/mute_control_widget.py:63
-#: app/ui/components/audio/mute_control_widget.py:204
-#: app/ui/components/audio/mute_control_widget.py:230
-msgid "No file selected."
 msgstr ""
 
 #: app/ui/components/audio/mute_control_widget.py:77

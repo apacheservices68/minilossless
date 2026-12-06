@@ -7,6 +7,8 @@ from PyQt6.QtCore import pyqtSignal, QUrl
 from app.core.constants import UI_LAYOUT
 from app.core.i18n import _
 from app.services.audio_worker import AudioWorker
+from app.services.audio_fix_service import AudioFixWorker
+from app.ui.components.audio.audio_fix_widget import AudioFixWidget
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
@@ -62,6 +64,10 @@ class AudioProcessingTab(QWidget):
         self.mute_controls = MuteControlWidget()
         right_layout.addWidget(self.mute_controls)
 
+        self.audio_fix = AudioFixWidget()
+        right_layout.addWidget(self.audio_fix)
+        self.audio_fix_worker = None
+
         # Slot for the Global Log Console (MainWindow moves it here while this tab is open)
         self.log_slot = QVBoxLayout()
         right_layout.addLayout(self.log_slot, 1)
@@ -81,6 +87,7 @@ class AudioProcessingTab(QWidget):
         video_player.btn_play_pause.clicked.connect(self.toggle_play_pause)
         video_player.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
         self.mute_controls.export_button.clicked.connect(self.start_export)
+        self.audio_fix.btn_run.clicked.connect(self.start_audio_fix)
         
         # Connect segment controls
         video_player = self.left_widget.video_player
@@ -168,6 +175,36 @@ class AudioProcessingTab(QWidget):
         self.mute_controls.export_button.setText("⏳")
         self.audio_worker.start()
 
+    def start_audio_fix(self):
+        if self.audio_fix_worker is not None and self.audio_fix_worker.isRunning():
+            return
+        if not self.video_path:
+            self.log_message.emit(_("No video file loaded."))
+            return
+        if not self.audio_fix.can_run():
+            self.log_message.emit(_("Please select an audio file first."))
+            return
+        worker = AudioFixWorker(self.video_path, self.audio_fix.mode, self.audio_fix.audio_path)
+        worker.log_signal.connect(self.log_message)
+        worker.progress.connect(lambda percent: self.audio_fix.btn_run.setText(f"{percent}%"))
+        worker.finished_signal.connect(self.on_audio_fix_finished)
+        self.audio_fix_worker = worker
+        self.audio_fix.btn_run.setEnabled(False)
+        self.audio_fix.btn_run.setText("⏳")
+        worker.start()
+
+    def on_audio_fix_finished(self, success, result):
+        worker = self.sender()
+        self.audio_fix.btn_run.setEnabled(True)
+        self.audio_fix.btn_run.setText("🎞️")
+        if not success:
+            self.log_message.emit(_("ERROR: Audio fix failed: {error}").format(error=result))
+            return
+        self.log_message.emit(_("SUCCESS: Video saved to: {path}").format(path=result))
+        # 12062026 The signal is emitted from inside run(): let the thread exit first
+        worker.wait()
+        self.video_processed.emit(worker.video_path, [result])
+
     def on_export_progress(self, percent):
             self.mute_controls.export_button.setText(f"{percent}%")
 
@@ -231,6 +268,13 @@ class AudioProcessingTab(QWidget):
             self.audio_worker = None
         self.mute_controls.export_button.setEnabled(True)
         self.mute_controls.export_button.setText("🚀")
+        if self.audio_fix_worker is not None and self.audio_fix_worker.isRunning():
+            self.audio_fix_worker.cancel()
+            self.audio_fix_worker.wait()
+        self.audio_fix_worker = None
+        self.audio_fix.btn_run.setEnabled(True)
+        self.audio_fix.btn_run.setText("🎞️")
+        self.audio_fix.reset_ui()
         # Reset VideoSourceWidget
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path("")
