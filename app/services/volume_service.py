@@ -11,9 +11,8 @@ from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
 from app.services.audio_fix_service import probe_duration
 
-DB_MIN = -30.0
+DB_MIN = 0.001  # 12062026 Boost only: no 0 and no negative values
 DB_MAX = 30.0
-DB_EPSILON = 0.001  # 12062026 Smaller changes than this are inaudible: treated as "no change"
 
 
 def clamp_db(value: float) -> float:
@@ -37,8 +36,7 @@ def build_command(video_path: str, output_path: str, db: float) -> list[str]:
     ext = os.path.splitext(output_path)[1].lower()
     # 12062026 alimiter stops boosted peaks from clipping into distortion
     audio_filter = f"volume={clamp_db(db):.3f}dB"
-    if db > 0:
-        audio_filter += ",alimiter=limit=0.98"
+    audio_filter += ",alimiter=limit=0.98"
     cmd = [FFMPEG_PATH, "-y", "-i", video_path, "-map", "0:v?", "-map", "0:a?", "-c:v", "copy",
            "-af", audio_filter, "-c:a", "libopus" if ext == ".webm" else "aac"]
     if ext in (".mp4", ".mov", ".m4v"):

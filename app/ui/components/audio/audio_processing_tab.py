@@ -219,9 +219,6 @@ class AudioProcessingTab(QWidget):
         if not self.video_path:
             self.log_message.emit(_("No video file loaded."))
             return
-        if not self.volume.can_run():
-            self.log_message.emit(_("Set a volume change other than 0 dB first."))
-            return
         worker = VolumeWorker(self.video_path, self.volume.db)
         worker.log_signal.connect(self.log_message)
         worker.progress.connect(lambda percent: self.volume.btn_run.setText(f"{percent}%"))

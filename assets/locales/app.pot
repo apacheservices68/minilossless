@@ -34,8 +34,8 @@ msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49 app/services/volume_service.py:69
-#: app/services/volume_service.py:87
+#: app/services/speed_worker.py:49 app/services/volume_service.py:67
+#: app/services/volume_service.py:85
 msgid "Cancelled by user."
 msgstr ""
 
@@ -72,7 +72,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/volume_service.py:36
+#: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -85,7 +85,7 @@ msgid "Adding an audio track..."
 msgstr ""
 
 #: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
-#: app/services/volume_service.py:89
+#: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr ""
@@ -513,7 +513,7 @@ msgstr ""
 msgid "Executing Command: {command}"
 msgstr ""
 
-#: app/services/volume_service.py:76
+#: app/services/volume_service.py:74
 #, python-brace-format
 msgid "Changing the volume by {db} dB..."
 msgstr ""
@@ -792,30 +792,26 @@ msgid "ERROR: Audio fix failed: {error}"
 msgstr ""
 
 #: app/ui/components/audio/audio_processing_tab.py:211
-#: app/ui/components/audio/audio_processing_tab.py:241
+#: app/ui/components/audio/audio_processing_tab.py:238
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:223
-msgid "Set a volume change other than 0 dB first."
-msgstr ""
-
-#: app/ui/components/audio/audio_processing_tab.py:239
+#: app/ui/components/audio/audio_processing_tab.py:236
 #, python-brace-format
 msgid "ERROR: Volume change failed: {error}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:250
+#: app/ui/components/audio/audio_processing_tab.py:247
 msgid "Export finished."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:256
+#: app/ui/components/audio/audio_processing_tab.py:253
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:258
+#: app/ui/components/audio/audio_processing_tab.py:255
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
@@ -898,7 +894,7 @@ msgid "Drag to change the volume"
 msgstr ""
 
 #: app/ui/components/audio/volume_widget.py:32
-msgid "Positive raises the volume, negative lowers it"
+msgid "Gain from 0.001 to 30 dB"
 msgstr ""
 
 #: app/ui/components/audio/volume_widget.py:40

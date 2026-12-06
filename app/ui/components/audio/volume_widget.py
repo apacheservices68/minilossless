@@ -3,7 +3,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDoubleSpinBox, QGroupBox, QHBoxLayout, QLabel, QSlider, QVBoxLayout, QWidget
 
 from app.core.i18n import _
-from app.services.volume_service import DB_EPSILON, DB_MAX, DB_MIN
+from app.services.volume_service import DB_MAX, DB_MIN
 from app.ui.components.icon_button import IconButton, action_row
 
 SLIDER_SCALE = 10  # 12062026 The slider moves in 0.1 dB steps; the box accepts 0.001 dB
@@ -20,8 +20,8 @@ class VolumeWidget(QWidget):
         row = QHBoxLayout()
 
         self.slider = QSlider(Qt.Orientation.Horizontal)
-        self.slider.setRange(int(DB_MIN * SLIDER_SCALE), int(DB_MAX * SLIDER_SCALE))
-        self.slider.setValue(0)
+        self.slider.setRange(1, int(DB_MAX * SLIDER_SCALE))  # 12062026 0.1 dB is the first notch
+        self.slider.setValue(1)
         self.slider.setToolTip(_("Drag to change the volume"))
 
         self.spin = QDoubleSpinBox()
@@ -29,7 +29,7 @@ class VolumeWidget(QWidget):
         self.spin.setDecimals(3)
         self.spin.setSingleStep(0.5)
         self.spin.setSuffix(" dB")
-        self.spin.setToolTip(_("Positive raises the volume, negative lowers it"))
+        self.spin.setToolTip(_("Gain from 0.001 to 30 dB"))
 
         row.addWidget(QLabel("🔊"))
         row.addWidget(self.slider, 1)
@@ -57,8 +57,5 @@ class VolumeWidget(QWidget):
     def db(self) -> float:
         return self.spin.value()
 
-    def can_run(self) -> bool:
-        return abs(self.db) >= DB_EPSILON
-
     def reset_ui(self):
-        self.spin.setValue(0)
+        self.spin.setValue(DB_MIN)

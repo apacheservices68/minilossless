@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 16:46+0700\n"
+"POT-Creation-Date: 2026-12-06 16:52+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -54,8 +54,8 @@ msgstr "Đang xuất: {pct}%"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49 app/services/volume_service.py:69
-#: app/services/volume_service.py:87
+#: app/services/speed_worker.py:49 app/services/volume_service.py:67
+#: app/services/volume_service.py:85
 msgid "Cancelled by user."
 msgstr "Người dùng đã hủy."
 
@@ -92,7 +92,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/volume_service.py:36
+#: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
 
@@ -105,7 +105,7 @@ msgid "Adding an audio track..."
 msgstr "Đang thêm track âm thanh..."
 
 #: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
-#: app/services/volume_service.py:89
+#: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
@@ -553,7 +553,7 @@ msgstr "Không tạo được lệnh FFmpeg."
 msgid "Executing Command: {command}"
 msgstr "Đang chạy lệnh: {command}"
 
-#: app/services/volume_service.py:76
+#: app/services/volume_service.py:74
 #, python-brace-format
 msgid "Changing the volume by {db} dB..."
 msgstr "Đang thay đổi âm lượng {db} dB..."
@@ -832,30 +832,26 @@ msgid "ERROR: Audio fix failed: {error}"
 msgstr "LỖI: Sửa âm thanh thất bại: {error}"
 
 #: app/ui/components/audio/audio_processing_tab.py:211
-#: app/ui/components/audio/audio_processing_tab.py:241
+#: app/ui/components/audio/audio_processing_tab.py:238
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr "THÀNH CÔNG: Đã lưu video tại: {path}"
 
-#: app/ui/components/audio/audio_processing_tab.py:223
-msgid "Set a volume change other than 0 dB first."
-msgstr "Hãy đặt mức thay đổi âm lượng khác 0 dB trước."
-
-#: app/ui/components/audio/audio_processing_tab.py:239
+#: app/ui/components/audio/audio_processing_tab.py:236
 #, python-brace-format
 msgid "ERROR: Volume change failed: {error}"
 msgstr "LỖI: Đổi âm lượng thất bại: {error}"
 
-#: app/ui/components/audio/audio_processing_tab.py:250
+#: app/ui/components/audio/audio_processing_tab.py:247
 msgid "Export finished."
 msgstr "Đã kết thúc xuất."
 
-#: app/ui/components/audio/audio_processing_tab.py:256
+#: app/ui/components/audio/audio_processing_tab.py:253
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr "THÀNH CÔNG: Video đã tắt tiếng được lưu tại: {path}"
 
-#: app/ui/components/audio/audio_processing_tab.py:258
+#: app/ui/components/audio/audio_processing_tab.py:255
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
@@ -938,8 +934,8 @@ msgid "Drag to change the volume"
 msgstr "Kéo để đổi âm lượng"
 
 #: app/ui/components/audio/volume_widget.py:32
-msgid "Positive raises the volume, negative lowers it"
-msgstr "Số dương tăng âm lượng, số âm giảm âm lượng"
+msgid "Gain from 0.001 to 30 dB"
+msgstr "Tăng từ 0.001 đến 30 dB"
 
 #: app/ui/components/audio/volume_widget.py:40
 msgid "Run Volume Change"
