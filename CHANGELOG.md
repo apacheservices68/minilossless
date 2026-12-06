@@ -4,6 +4,11 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [Unreleased]
+
+### Added
+- **Subtitle** tab: type lines with start and end times, or load an `.srt` / `.vtt` file; one style for all lines (font, size, colors, outline); drag the text on the preview to place it; burned into a new `_sub` video (GPU when available)
+
 ## [1.0.29] - 2026-12-06
 
 ### Added

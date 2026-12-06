@@ -78,6 +78,13 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Xoay, xem trước rồi mới áp dụng
 - Tăng hoặc giảm tốc độ video, có thể chỉnh riêng tốc độ audio và fps (dùng GPU nếu có)
 
+### Phụ đề
+
+- Nhập từng dòng phụ đề với thời gian bắt đầu và kết thúc (hoặc lấy theo vị trí đang phát), hoặc mở file `.srt` / `.vtt`
+- Một kiểu chữ chung cho mọi dòng: phông, cỡ, màu chữ, màu viền, in đậm
+- Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
+- Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
+
 ### Làm việc liên tục
 
 - Xử lý xong, video kết quả thay video hiện tại ở mọi tab và các ô nhập liên quan được reset, để bạn làm tiếp ở tab khác
@@ -147,7 +154,14 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 - **Rotate**: 👁️ xem trước, 🔄 áp dụng.
 - **Speed up & Slow down**: chọn hướng và tốc độ video. Tick *Speed audio too* để chỉnh tốc độ audio riêng. Fps ra bằng fps gốc nhân tốc độ nếu bạn không đặt. Bấm ⏩.
 
-### 7. Sau khi xử lý
+### 7. Phụ đề (Subtitle)
+
+- **Type text**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
+- **Load file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
+- Chọn phông, cỡ chữ (% chiều cao video), màu và viền, rồi kéo chữ trên khung xem trước để đặt vị trí.
+- Bấm 🎬 để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
+
+### 8. Sau khi xử lý
 
 File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
 
@@ -168,6 +182,7 @@ File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá f
 | Audio Processing        | Tắt tiếng theo đoạn, Smart Mute, bíp, tăng âm lượng |
 | Crop Video              | Cắt khung hình                                     |
 | Resize & Rotate         | Đổi độ phân giải hoặc hướng video                  |
+| Subtitle                | Nhập hoặc mở phụ đề rồi chèn cứng vào video        |
 
 3. Chạy export. Tiến trình và thông báo hiện ở khung log.
 4. Làm tiếp với video vừa xử lý, được tự động nạp vào.

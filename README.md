@@ -76,6 +76,13 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Rotate with preview before applying
 - Speed up or slow down a video, with an optional separate audio speed and fps (GPU when available)
 
+### Subtitles
+
+- Type subtitle lines with a start and end time (or take the time from the playhead), or load an `.srt` / `.vtt` file
+- One style for all lines: font, size, text and outline color, bold
+- Drag the text on the preview to place it anywhere; the position is kept as a fraction of the frame
+- Hard-burned into a new video (re-encodes, GPU when available)
+
 ### Continuous Workflow
 
 - When processing finishes, the result replaces the current video in every tab and the related inputs are reset, so you can carry on in another tab
@@ -144,7 +151,14 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 - **Rotate**: 👁️ previews, 🔄 applies.
 - **Speed up & Slow down**: choose the direction and the video speed. Tick *Speed audio too* for a separate audio speed. Output fps follows the source fps times the speed unless you set it. Click ⏩.
 
-### 7. After processing
+### 7. Subtitles (Subtitle)
+
+- **Type text**: ➕ adds a line at the playhead; edit its start, end and text below the table (⏱️ takes the playhead time).
+- **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and can still be edited.
+- Set the font, size (% of the video height), colors and outline, then drag the text on the preview to place it.
+- Click 🎬 to burn the subtitles into a new `_sub` video. This re-encodes the video.
+
+### 8. After processing
 
 The new file is loaded automatically in every tab. A window asks whether to delete the original (it goes to the system trash); tick *Remember my choice* to stop being asked, and use **Clear Cache** to ask again. Output files are written next to the source with a suffix such as `_vol`, `_nogif` or `_smart_mute`, and an existing file is never overwritten.
 
@@ -165,6 +179,7 @@ The new file is loaded automatically in every tab. A window asks whether to dele
 | Audio Processing        | Mute segments, Smart Mute, beep, volume boost    |
 | Crop Video              | Crop the picture area                           |
 | Resize & Rotate         | Change resolution or orientation                |
+| Subtitle                | Type or load subtitles and burn them in         |
 
 3. Run the export. Progress and messages appear in the log console.
 4. Continue with the processed video, which is loaded automatically.
