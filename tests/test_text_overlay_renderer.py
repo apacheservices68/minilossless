@@ -42,3 +42,35 @@ def test_export_overlay_matches_preview(app, angle, opacity):
     exported = render_text_overlay_image([item], video_item, WIDTH, HEIGHT)
 
     assert ink_box(exported) == ink_box(preview)
+
+
+def alpha_values(image):
+    return {image.pixelColor(x, y).alpha() for y in range(image.height()) for x in range(image.width())}
+
+
+def test_low_opacity_text_shows_no_outline_through_the_fill(app):
+    scene = QGraphicsScene()
+    video_item = QGraphicsVideoItem()
+    video_item.setSize(QSizeF(WIDTH, HEIGHT))
+    scene.addItem(video_item)
+    item = DraggableTextItem(text="Hi", font_size=96, opacity=0.5)
+    item.setPos(100, 100)
+    scene.addItem(item)
+
+    image = render_text_overlay_image([item], video_item, WIDTH, HEIGHT)
+
+    # 12062026 Fill drawn over outline at 50% would reach about 75%; one layer never goes above 50%
+    assert max(alpha_values(image)) <= 128 + 2
+    assert max(alpha_values(image)) >= 128 - 2
+
+
+def test_full_opacity_text_is_unchanged(app):
+    scene = QGraphicsScene()
+    video_item = QGraphicsVideoItem()
+    video_item.setSize(QSizeF(WIDTH, HEIGHT))
+    scene.addItem(video_item)
+    item = DraggableTextItem(text="Hi", font_size=96, opacity=1.0)
+    item.setPos(100, 100)
+    scene.addItem(item)
+
+    assert max(alpha_values(render_text_overlay_image([item], video_item, WIDTH, HEIGHT))) == 255
