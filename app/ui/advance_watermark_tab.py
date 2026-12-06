@@ -1,24 +1,24 @@
 # Author: Banh Vinh (@apacheservices68)
-from datetime import datetime
 import os
 import cv2
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QMessageBox, QFileDialog
-from PyQt6.QtCore import pyqtSignal, QUrl
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QFontDatabase
 
 from app.services.ai_process_worker import AIProcessWorker
-from app.services.text_overlay_renderer import render_text_overlay_image
-from app.ui.components.video_player_preview_widget import VideoPlayerPreviewWidget, DraggableTextItem
+from app.services.image_validation import FILE_DIALOG_FILTER, validate_overlay_image
+from app.services.overlay_renderer import render_overlay_image
+from app.ui.components.video_player_preview_widget import VideoPlayerPreviewWidget
+from app.ui.overlay.image_overlay_item import ImageOverlayItem
+from app.ui.overlay.overlay_item import OverlayItem
+from app.ui.overlay.text_overlay_item import TextOverlayItem
 from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.ai_filters_widget import AIFiltersWidget
 from app.ui.components.export_pipeline_widget import ExportPipelineWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
 from app.core.constants import UI_LAYOUT
 from app.core.helpers import check_cuda_support
-from app.core.watermark_constants import (
-    DEFAULT_FONT_PATH, DEFAULT_FONT_FAMILY, 
-    DEFAULT_VIDEO_WIDTH, DEFAULT_VIDEO_HEIGHT
-)
+from app.core.watermark_constants import DEFAULT_FONT_PATH, DEFAULT_FONT_FAMILY
 from app.core.i18n import _
 
 class AdvanceWatermarkTab(QWidget):
@@ -68,13 +68,14 @@ class AdvanceWatermarkTab(QWidget):
             self.app_font_family = QFontDatabase.applicationFontFamilies(font_id)[0]
         else:
             self.app_font_family = DEFAULT_FONT_FAMILY
-            
+
         self.selected_video_path = ""
-        self.text_items = []
+        # 12062026 Texts and pictures together, from the bottom of the stack to the top
+        self.overlay_items = []
         self.selected_item = None
-        # 12062026 True right after Add: the new text is selected, but typing composes the next text
+        # True right after Add: the new text is selected, but typing composes the next text
         self.composing_new_text = False
-        
+
         self.init_ui()
         self.connect_signals()
 
@@ -84,6 +85,7 @@ class AdvanceWatermarkTab(QWidget):
     def connect_signals(self):
         self.video_player_widget.scene.selectionChanged.connect(self.on_scene_selection_changed)
         self.text_editor_widget.add_text_overlay.connect(self.add_new_text_overlay)
+        self.text_editor_widget.add_image_overlay.connect(self.add_new_image_overlay)
         self.text_editor_widget.delete_selected_text.connect(self.delete_selected_text)
         self.text_editor_widget.selection_changed.connect(self.on_list_selection_changed)
         self.text_editor_widget.properties_changed.connect(self.on_control_properties_changed)
@@ -99,104 +101,99 @@ class AdvanceWatermarkTab(QWidget):
             )
             self.ai_filters_widget.chk_cuda.setChecked(False)
 
-    def reset_tab(self):
-        self.selected_video_path = ""
-        self.video_player_widget.reset_video()
-        
-        for item in self.text_items:
-            try:
-                self.video_player_widget.scene.removeItem(item)
-            except Exception:
-                pass
-        self.text_items.clear()
-        self.text_editor_widget.clear_overlays()
-        self.selected_item = None
-
     def set_video_path_only(self, path):
         self.selected_video_path = path
-        if hasattr(self, 'video_source_widget'):
-            self.video_source_widget.set_video_path(path)
+        self.video_source_widget.set_video_path(path)
         self.video_player_widget.set_video(path)
+        self._clear_overlay_items()
 
-        for item in self.text_items:
-            try:
-                self.video_player_widget.scene.removeItem(item)
-            except Exception:
-                pass
-        self.text_items.clear()
+    # --- The list of overlays ---
+    def _clear_overlay_items(self):
+        for item in self.overlay_items:
+            self.video_player_widget.scene.removeItem(item)
+        self.overlay_items.clear()
         self.text_editor_widget.clear_overlays()
         self.selected_item = None
+        self.composing_new_text = False
+
+    def _add_overlay_item(self, item: OverlayItem):
+        """Put an item on top of the others, in the scene and in the list."""
+        item.setZValue(100 + len(self.overlay_items))
+        item.set_change_listener(self.on_overlay_item_changed)
+        self.video_player_widget.scene.addItem(item)
+        self.overlay_items.append(item)
+        self.text_editor_widget.add_overlay_item(item.list_label())
 
     def add_new_text_overlay(self):
         # Use the content and properties currently entered; assign an automatic name only if left empty
         props = self.text_editor_widget.get_properties()
         if not props["text"].strip():
-            props["text"] = _("Text {number}").format(number=len(self.text_items) + 1)
-        text_val = props["text"]
-        item = DraggableTextItem(font_family=self.app_font_family, **props)
-        
-        item.setZValue(100 + len(self.text_items))
-        item.setPos(50 + len(self.text_items) * 15, 50 + len(self.text_items) * 15)
-        
-        self.video_player_widget.scene.addItem(item)
-        self.text_items.append(item)
-        
-        self.text_editor_widget.add_overlay_item(text_val)
+            props["text"] = _("Text {number}").format(number=len(self.overlay_items) + 1)
+        item = TextOverlayItem(font_family=self.app_font_family, **props)
+        item.setPos(50 + len(self.overlay_items) * 15, 50 + len(self.overlay_items) * 15)
+        self._add_overlay_item(item)
+
         # 12062026 Select the new text so size, rotation and opacity act on it at once
-        self.select_new_text(item, len(self.text_items) - 1)
-        self.log_message.emit(_("Added text overlay: '{text_val}'").format(text_val=text_val))
+        self.select_new_item(item)
+        self.log_message.emit(_("Added text overlay: '{text_val}'").format(text_val=props["text"]))
+        self.trigger_auto_save()
+
+    def add_new_image_overlay(self):
+        path, _unused = QFileDialog.getOpenFileName(
+            self, _("Select Watermark Image"), "",
+            _("Image Files ({patterns})").format(patterns=FILE_DIALOG_FILTER)
+        )
+        if not path:
+            return
+        error = validate_overlay_image(path)
+        item = None if error else ImageOverlayItem.from_file(path)
+        if item is None:
+            QMessageBox.warning(self, _("Invalid Image"), error or _("The image cannot be read."))
+            return
+
+        item.apply_properties({"opacity": self.text_editor_widget.get_properties()["opacity"]})
+        item.place_in(self.video_player_widget.scene.sceneRect())
+        self._add_overlay_item(item)
+        self.select_new_item(item)
+        self.log_message.emit(_("Added image overlay: '{name}'").format(name=os.path.basename(path)))
         self.trigger_auto_save()
 
     def delete_selected_text(self):
-        # Prefer the item of the row selected in list_widget
-        current_row = -1
-        if hasattr(self.text_editor_widget, "list_widget"):
-            current_row = self.text_editor_widget.list_widget.currentRow()
-
-        target_item = None
-        if 0 <= current_row < len(self.text_items):
-            target_item = self.text_items[current_row]
-        elif self.selected_item in self.text_items:
-            target_item = self.selected_item
-
-        if not target_item or target_item not in self.text_items:
-            QMessageBox.warning(self, _("Warning"), _("Please select a text overlay to delete first."))
+        item = self.selected_item
+        if item not in self.overlay_items:
+            QMessageBox.warning(self, _("Warning"), _("Please select a text or an image to delete first."))
             return
 
-        idx = self.text_items.index(target_item)
-        
-        # Remove from the list and the UI list
-        self.text_items.pop(idx)
-        self.text_editor_widget.take_item(idx)
-
-        # Remove from the QGraphicsScene
-        try:
-            self.video_player_widget.scene.removeItem(target_item)
-        except Exception:
-            pass
+        index = self.overlay_items.index(item)
+        self.overlay_items.pop(index)
+        self.text_editor_widget.take_item(index)
+        self.video_player_widget.scene.removeItem(item)
 
         self.clear_text_selection()
-        self.log_message.emit(_("Deleted selected text overlay."))
+        self.log_message.emit(_("Deleted the selected overlay."))
         self.trigger_auto_save()
 
-    def select_new_text(self, item, row):
-        """Select a text just added; the text field stays empty so typing composes the next text."""
+    # --- Selection ---
+    def select_new_item(self, item: OverlayItem):
+        """Select an item just added. For a text the field stays empty, so typing composes the next text."""
         self.selected_item = item
-        self.composing_new_text = True
+        self.composing_new_text = item.has_text_style
         scene = self.video_player_widget.scene
         scene.blockSignals(True)
         scene.clearSelection()
         item.setSelected(True)
         scene.blockSignals(False)
-        self.text_editor_widget.select_row_with_empty_text(row)
+        self.text_editor_widget.select_row_with_empty_text(self.overlay_items.index(item))
+        if not item.has_text_style:
+            self.text_editor_widget.load_item(item)
 
-    def on_text_item_released(self, item):
-        """A click or drag on the selected text means the user now wants to edit it."""
+    def on_overlay_item_changed(self, item: OverlayItem):
+        """The user finished moving or reshaping an item."""
         if self.composing_new_text and item is self.selected_item:
+            # A click or drag on the selected text means the user now wants to edit it
             self.composing_new_text = False
-            self.text_editor_widget.set_properties(
-                item.toPlainText(), item.font_size, item.angle, item.opacity_val
-            )
+            self.text_editor_widget.load_item(item)
+        self.trigger_auto_save()
 
     def clear_text_selection(self):
         self.composing_new_text = False
@@ -207,63 +204,60 @@ class AdvanceWatermarkTab(QWidget):
         self.text_editor_widget.clear_selection()
 
     def on_scene_selection_changed(self):
-        selected = self.video_player_widget.scene.selectedItems()
-        text_selected = [i for i in selected if isinstance(i, DraggableTextItem)]
+        selected = [i for i in self.video_player_widget.scene.selectedItems() if isinstance(i, OverlayItem)]
 
-        if text_selected:
-            item = text_selected[0]
+        if selected:
+            item = selected[0]
             self.selected_item = item
             self.composing_new_text = False
+            self.text_editor_widget.load_item(item)
 
-            self.text_editor_widget.set_properties(
-                item.toPlainText(), item.font_size, item.angle, item.opacity_val
-            )
-
-            if item in self.text_items:
-                idx = self.text_items.index(item)
+            if item in self.overlay_items:
                 # Guard against a signal loop when re-syncing the selected row
                 self.text_editor_widget.blockSignals(True)
-                self.text_editor_widget.set_selected_row(idx)
+                self.text_editor_widget.set_selected_row(self.overlay_items.index(item))
                 self.text_editor_widget.blockSignals(False)
         elif self.selected_item:
             # Click on an empty area of the player
             self.clear_text_selection()
 
     def on_list_selection_changed(self, row):
-        if 0 <= row < len(self.text_items):
-            item = self.text_items[row]
+        if 0 <= row < len(self.overlay_items):
+            item = self.overlay_items[row]
             self.selected_item = item
             self.composing_new_text = False
 
             # Block the scene signals so a reverse trigger does not overwrite selected_item
-            self.video_player_widget.scene.blockSignals(True)
-            self.video_player_widget.scene.clearSelection()
+            scene = self.video_player_widget.scene
+            scene.blockSignals(True)
+            scene.clearSelection()
             item.setSelected(True)
-            self.video_player_widget.scene.blockSignals(False)
+            scene.blockSignals(False)
 
-            self.text_editor_widget.set_properties(
-                item.toPlainText(), item.font_size, item.angle, item.opacity_val
-            )
+            self.text_editor_widget.load_item(item)
 
     def on_control_properties_changed(self):
-        if self.selected_item:
-            props = self.text_editor_widget.get_properties()
-            if self.composing_new_text:
-                # 12062026 The text field belongs to the next text; only size, rotation and opacity apply here
-                del props["text"]
-            self.selected_item.update_style(**props)
+        item = self.selected_item
+        if not item:
+            return
+        props = self.text_editor_widget.get_properties()
+        if not item.has_text_style:
+            props = {"opacity": props["opacity"]}
+        elif self.composing_new_text:
+            # 12062026 The text field belongs to the next text; only size, rotation and opacity apply here
+            del props["text"]
+        item.apply_properties(props)
 
-            if "text" in props:
-                idx = self.text_items.index(self.selected_item)
-                self.text_editor_widget.item(idx).setText(props["text"])
-            
-            self.trigger_auto_save()
+        if "text" in props:
+            self.text_editor_widget.item(self.overlay_items.index(item)).setText(props["text"])
+        self.trigger_auto_save()
 
+    # --- Export ---
     def start_ai_processing(self):
         if not self.selected_video_path:
             QMessageBox.warning(self, _("Warning"), _("Please load a video from the main interface first."))
             return
-            
+
         cap = cv2.VideoCapture(self.selected_video_path)
         if not cap.isOpened():
             QMessageBox.critical(self, _("Error"), _("Cannot open loaded video."))
@@ -272,27 +266,19 @@ class AdvanceWatermarkTab(QWidget):
         video_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
         cap.release()
 
-        overlay_image = render_text_overlay_image(
-            self.text_items, self.video_player_widget.video_item, video_w, video_h
+        overlay_image = render_overlay_image(
+            self.overlay_items, self.video_player_widget.video_item, video_w, video_h
         )
-
-        # ext = os.path.splitext(self.selected_video_path)[1]
-        # output_path, _unused = QFileDialog.getSaveFileName(
-        #     self, "Save AI Exported Video As", f"ai_output{ext}", f"Video Files (*{ext});;All Files (*)"
-        # )
 
         folder, filename = os.path.split(self.selected_video_path)
         name, ext = os.path.splitext(filename)
         output_path = os.path.join(folder, f"{name}_watermark_output{ext}")
-        if not output_path:
-            return
 
         ai_state = self.ai_filters_widget.get_state()
 
-                    
         self.export_widget.set_processing_state(True)
         self.log_message.emit(_("Starting AI processing thread..."))
-        
+
         self.worker = AIProcessWorker(
             input_path=self.selected_video_path,
             output_path=output_path,
@@ -307,7 +293,7 @@ class AdvanceWatermarkTab(QWidget):
             bg_blur=ai_state["bg_blur"],
             bg_blur_strength=ai_state["bg_blur_strength"]
         )
-        
+
         self.worker.progress.connect(self.on_worker_progress)
         self.worker.finished.connect(self.on_worker_finished)
         self.worker.start()
@@ -329,83 +315,58 @@ class AdvanceWatermarkTab(QWidget):
             self.export_widget.set_progress(0, _("Error during process!"))
             self.log_message.emit(_("AI Process Error: {msg}").format(msg=msg))
 
+    # --- Project file ---
     def get_state(self):
-        text_states = []
-        for item in self.text_items:
-            # Get the actual position of the item on the QGraphicsScene
-            # pos = item.scenePos()
-            pos = item.pos() # Use .pos() to get the relative position within the QGraphicsScene
-            
-            text_states.append({
-                'text': item.toPlainText(),
-                'font_size': item.font_size,
-                'angle': item.angle,
-                'opacity': item.opacity_val,
-                'pos_x': float(pos.x()),  # Call .x() of the QPointF
-                'pos_y': float(pos.y()),  # Call .y() of the QPointF
-            })
-        
-        state = {
+        texts, images = [], []
+        for stack_position, item in enumerate(self.overlay_items):
+            state = item.to_state()
+            state['z'] = stack_position
+            (texts if item.kind == "text" else images).append(state)
+
+        return {
             'video_path': self.selected_video_path,
-            'texts': text_states,
+            'texts': texts,
+            'images': images,
             'ai_filters': self.ai_filters_widget.get_state(),
         }
-        return state
 
     def set_state(self, state):
-        # 1. Validate the input data
         if not state or not isinstance(state, dict):
             return
 
-        # 2. Restore the video path using the method in this file (set_video_path_only)
         video_path = state.get("video_path")
         if video_path and os.path.exists(video_path):
             self.set_video_path_only(video_path)
+        self._clear_overlay_items()
 
-        # 3. Remove the old text items shown on the QGraphicsScene
-        for item in self.text_items:
-            try:
-                self.video_player_widget.scene.removeItem(item)
-            except Exception:
-                pass
-        self.text_items.clear()
-        self.text_editor_widget.clear_overlays()
-        self.selected_item = None
-        self.composing_new_text = False
+        for item in self._items_from_state(state):
+            self._add_overlay_item(item)
 
-        # 4. Load the text overlay list from the state
-        text_states = state.get("texts", [])
-        for t_state in text_states:
-            if not isinstance(t_state, dict):
-                continue
-
-            item = DraggableTextItem(
-                text=t_state.get("text", "Text"),
-                font_size=t_state.get("font_size", 32),
-                angle=t_state.get("angle", 0.0),
-                opacity=t_state.get("opacity", 1.0),
-                font_family=self.app_font_family
-            )
-
-            item.setPos(t_state.get("pos_x", 50.0), t_state.get("pos_y", 50.0))
-            item.setZValue(100 + len(self.text_items))
-            
-            self.video_player_widget.scene.addItem(item)
-            self.text_items.append(item)
-            self.text_editor_widget.add_overlay_item(t_state.get("text", "Text"))
-
-        # 5. Pass the AI filter settings (CUDA, face blur, BG blur) to AIFiltersWidget
         if state.get("ai_filters"):
             self.ai_filters_widget.set_state(state["ai_filters"])
 
+    def _items_from_state(self, state):
+        """Build the saved texts and pictures, in their saved stacking order."""
+        entries = []  # (stacking position, tie-breaker, kind, saved values)
+        for kind, key in (("text", "texts"), ("image", "images")):
+            for saved in state.get(key, []):
+                if isinstance(saved, dict):
+                    # A file written before pictures existed has no stacking position
+                    entries.append((saved.get("z", len(entries)), len(entries), kind, saved))
+
+        for _position, _order, kind, saved in sorted(entries, key=lambda entry: entry[:2]):
+            if kind == "text":
+                yield TextOverlayItem.from_state(saved, self.app_font_family)
+                continue
+            item = ImageOverlayItem.from_state(saved)
+            if item is None:
+                self.log_message.emit(_("Skipped an image that is missing or unreadable: {path}").format(
+                    path=saved.get("path", "")))
+                continue
+            yield item
+
     # Add on 08172026 @apacheservice68 | editor encapsulating all reset actions
     def reset_tab(self):
-        # 1. Cancel the worker if AI is running in the background
-        # if hasattr(self, 'worker') and self.worker and self.worker.isRunning():
-        #     self.worker.cancel()  # <--- Changed terminate() to cancel()
-        #     self.worker.quit()
-        #     self.worker.wait(2000) 
-        #     self.worker = None
         # 1. Safely cancel the worker if AI is running in the background
         if hasattr(self, 'worker') and self.worker is not None:
             if self.worker.isRunning():
@@ -421,19 +382,16 @@ class AdvanceWatermarkTab(QWidget):
                 pass
             self.worker = None
 
-        # 2. Reset the data variables
+        # 2. Reset the data variables and the child widgets
         self.selected_video_path = ""
-        if hasattr(self, 'video_source_widget'):
-            self.video_source_widget.set_video_path("")
-        self.text_items.clear()
+        self.video_source_widget.set_video_path("")
+        self.overlay_items.clear()
         self.selected_item = None
         self.composing_new_text = False
-        
-        # 3. Call the reset method of each child widget
+
         self.video_player_widget.reset_video()
         self.text_editor_widget.reset_ui()
         self.ai_filters_widget.reset_ui()
-
         self.export_widget.reset()  # Also reset the progress bar and the Export button
 
         self.log_message.emit(_("Advance Watermark Tab workspace reset."))

@@ -19,7 +19,6 @@ from app.ui.utils import (
     show_close_video_help, show_first_frame
 )
 from app.core.i18n import _
-from app.ui.overlay.layer_painting import paint_as_layer
 
 class ResizableGraphicsView(QGraphicsView):
     resized = pyqtSignal()
@@ -34,90 +33,6 @@ class ResizableGraphicsView(QGraphicsView):
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.resized.emit()
-
-class DraggableTextItem(QGraphicsTextItem):
-    def __init__(self, text="Text", font_size=32, angle=0.0, opacity=1.0, font_family="DejaVu Sans"):
-        super().__init__(text)
-        self.font_size = font_size
-        self.angle = angle
-        self.opacity_val = opacity
-        self.font_family = font_family
-        
-        self.setFlags(
-            QGraphicsItem.GraphicsItemFlag.ItemIsMovable |
-            QGraphicsItem.GraphicsItemFlag.ItemIsSelectable |
-            QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
-        )
-        
-        self.color_stroke = QColor("black")
-        self.color_fill = QColor("white")
-        self.update_style()
-
-    def update_style(self, text=None, font_size=None, angle=None, opacity=None):
-        if text is not None:
-            self.setPlainText(text)
-        if font_size is not None:
-            self.font_size = font_size
-        if angle is not None:
-            self.angle = angle
-        if opacity is not None:
-            self.opacity_val = opacity
-        # Opacity is applied only once at item level (including newly created / project-loaded items)
-        self.setOpacity(self.opacity_val)
-
-        font = QFont(self.font_family, self.font_size, QFont.Weight.Bold)
-        self.setFont(font)
-        self.setDefaultTextColor(self.color_fill)
-        
-        rect = self.boundingRect()
-        self.setTransformOriginPoint(rect.width() / 2, rect.height() / 2)
-        self.setRotation(self.angle)
-
-    def paint(self, painter, option, widget=None):
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        
-        if self.isSelected():
-            pen = QPen(QColor("cyan"), 2, Qt.PenStyle.DashLine)
-            painter.setPen(pen)
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRect(self.boundingRect())
-
-        self.paint_text(painter)
-
-    def paint_text(self, painter):
-        """Draw only the text (without the selection frame); export reuses this method."""
-        path = QPainterPath()
-        font = self.font()
-        path.addText(0, font.pointSize(), font, self.toPlainText())
-
-        stroke_w = max(2, self.font_size // 8)
-        # 12062026 Painted as one layer so a low opacity does not show the outline through the fill
-        area = path.boundingRect().adjusted(-stroke_w, -stroke_w, stroke_w, stroke_w)
-        paint_as_layer(painter, area, lambda target: self._draw_outlined_path(target, path, stroke_w))
-
-    def _draw_outlined_path(self, painter, path, stroke_w):
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(self.color_stroke, stroke_w, Qt.PenStyle.SolidLine))
-        painter.drawPath(path)
-        painter.fillPath(path, QBrush(self.color_fill))
-
-    def mouseReleaseEvent(self, event):
-        super().mouseReleaseEvent(event)
-        
-        # Find the parent widget (AdvanceWatermarkTab) to call auto-save
-        scene = self.scene()
-        if scene and scene.views():
-            view = scene.views()[0]
-            parent_tab = view.parent()
-            
-            # Walk up the parent widgets to find trigger_auto_save
-            while parent_tab and not hasattr(parent_tab, "trigger_auto_save"):
-                parent_tab = parent_tab.parent()
-            
-            if parent_tab and hasattr(parent_tab, "trigger_auto_save"):
-                if hasattr(parent_tab, "on_text_item_released"):
-                    parent_tab.on_text_item_released(self)
-                parent_tab.trigger_auto_save()
 
 class VideoPlayerPreviewWidget(QWidget):
     def __init__(self, parent=None):

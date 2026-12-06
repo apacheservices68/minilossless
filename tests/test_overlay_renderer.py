@@ -5,8 +5,8 @@ from PyQt6.QtGui import QImage, QPainter
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import QGraphicsScene
 
-from app.services.text_overlay_renderer import render_text_overlay_image
-from app.ui.components.video_player_preview_widget import DraggableTextItem
+from app.services.overlay_renderer import render_overlay_image
+from app.ui.overlay.text_overlay_item import TextOverlayItem
 
 WIDTH, HEIGHT = 640, 480
 
@@ -26,7 +26,7 @@ def test_export_overlay_matches_preview(app, angle, opacity):
     scene = QGraphicsScene()
     video_item = QGraphicsVideoItem()
     video_item.setSize(QSizeF(WIDTH, HEIGHT))
-    item = DraggableTextItem(text="Text 3 gy", font_size=48, angle=angle, opacity=opacity)
+    item = TextOverlayItem(text="Text 3 gy", font_size=48, angle=angle, opacity=opacity)
     item.setPos(120, 200)
     scene.addItem(item)  # video_item is left out of the scene: the preview only has text
 
@@ -39,7 +39,7 @@ def test_export_overlay_matches_preview(app, angle, opacity):
     painter.end()
 
     scene.addItem(video_item)
-    exported = render_text_overlay_image([item], video_item, WIDTH, HEIGHT)
+    exported = render_overlay_image([item], video_item, WIDTH, HEIGHT)
 
     assert ink_box(exported) == ink_box(preview)
 
@@ -53,11 +53,11 @@ def test_low_opacity_text_shows_no_outline_through_the_fill(app):
     video_item = QGraphicsVideoItem()
     video_item.setSize(QSizeF(WIDTH, HEIGHT))
     scene.addItem(video_item)
-    item = DraggableTextItem(text="Hi", font_size=96, opacity=0.5)
+    item = TextOverlayItem(text="Hi", font_size=96, opacity=0.5)
     item.setPos(100, 100)
     scene.addItem(item)
 
-    image = render_text_overlay_image([item], video_item, WIDTH, HEIGHT)
+    image = render_overlay_image([item], video_item, WIDTH, HEIGHT)
 
     # 12062026 Fill drawn over outline at 50% would reach about 75%; one layer never goes above 50%
     assert max(alpha_values(image)) <= 128 + 2
@@ -69,8 +69,8 @@ def test_full_opacity_text_is_unchanged(app):
     video_item = QGraphicsVideoItem()
     video_item.setSize(QSizeF(WIDTH, HEIGHT))
     scene.addItem(video_item)
-    item = DraggableTextItem(text="Hi", font_size=96, opacity=1.0)
+    item = TextOverlayItem(text="Hi", font_size=96, opacity=1.0)
     item.setPos(100, 100)
     scene.addItem(item)
 
-    assert max(alpha_values(render_text_overlay_image([item], video_item, WIDTH, HEIGHT))) == 255
+    assert max(alpha_values(render_overlay_image([item], video_item, WIDTH, HEIGHT))) == 255

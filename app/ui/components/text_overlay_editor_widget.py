@@ -6,11 +6,13 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
+from app.ui.components.help_popover import HelpPopover
 from app.ui.components.icon_button import IconButton, action_row, icon_label
 from app.core.i18n import _
 
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
+    add_image_overlay = pyqtSignal()
     delete_selected_text = pyqtSignal()
     selection_changed = pyqtSignal(int)
     properties_changed = pyqtSignal()
@@ -26,7 +28,7 @@ class TextOverlayEditorWidget(QWidget):
         text_group = QGroupBox(_("Canva-Style Multi-Text Overlays"))
         text_layout = QVBoxLayout()
         
-        edit_form = QFormLayout()
+        self.edit_form = edit_form = QFormLayout()
         self.txt_overlay_text = QLineEdit("My Watermark")
         self.txt_overlay_text.textChanged.connect(self.on_properties_changed)
         
@@ -50,6 +52,8 @@ class TextOverlayEditorWidget(QWidget):
         edit_form.addRow(icon_label("🔄", _("Rotation Angle (°)"), self.slider_rotation), self.slider_rotation)
         edit_form.addRow(icon_label("💧", _("Opacity (%)"), self.slider_opacity), self.slider_opacity)
         text_layout.addLayout(edit_form)
+        # 12062026 Rows that only make sense for text; hidden while a picture is selected
+        self._text_style_rows = [self.txt_overlay_text, self.spin_font_size, self.slider_rotation]
         
         self.list_overlays = QListWidget()
         self.list_overlays.currentRowChanged.connect(self.selection_changed.emit)
@@ -59,17 +63,47 @@ class TextOverlayEditorWidget(QWidget):
         
         btn_add_text = IconButton("➕", _("Add New Text Overlay"))
         btn_add_text.clicked.connect(self.add_text_overlay.emit)
-        
-        btn_delete_text = IconButton("🗑️", _("Delete Selected Text"))
+
+        btn_add_image = IconButton("🖼️", _("Add Image Watermark"))
+        btn_add_image.clicked.connect(self.add_image_overlay.emit)
+
+        btn_delete_text = IconButton("🗑️", _("Delete Selected Overlay"))
         btn_delete_text.clicked.connect(self.delete_selected_text.emit)
-        
-        text_layout.addLayout(action_row(btn_add_text, btn_delete_text))
+
+        self.btn_help = IconButton("❓", _("How to move, resize and rotate"))
+        self.btn_help.clicked.connect(self.show_help)
+
+        text_layout.addLayout(action_row(btn_add_text, btn_add_image, btn_delete_text, self.btn_help))
         
         text_group.setLayout(text_layout)
         layout.addWidget(text_group)
 
     def on_properties_changed(self):
         self.properties_changed.emit()
+
+    def show_help(self):
+        rows = [
+            (_("Drag the picture"), _("Move it")),
+            (_("Drag a corner"), _("Resize, keeping the proportions")),
+            (_("Shift + drag a corner"), _("Resize freely")),
+            (_("Drag the middle of an edge"), _("Stretch in one direction")),
+            (_("Drag just outside a corner"), _("Rotate (hold Shift for 15° steps)")),
+            (_("Ctrl + drag a corner"), _("Move one corner alone (distort, perspective)")),
+            (_("Ctrl + Shift + drag an edge"), _("Skew")),
+            (_("Drag a text"), _("Move it; size, rotation and opacity are set with the controls above")),
+        ]
+        self._help = HelpPopover(_("Editing watermarks"), rows, self)
+        self._help.show_below(self.btn_help)
+
+    def set_image_mode(self, enabled):
+        """Show only what applies to a picture (its opacity), or everything again for a text."""
+        for widget in self._text_style_rows:
+            self.edit_form.setRowVisible(widget, not enabled)
+
+    def load_item(self, item):
+        """Show the properties of an overlay item in the controls."""
+        self.set_image_mode(not item.has_text_style)
+        self.set_properties(**item.editor_properties())
 
     def get_properties(self):
         return {
@@ -79,26 +113,24 @@ class TextOverlayEditorWidget(QWidget):
             'opacity': self.slider_opacity.value() / 100.0
         }
 
-    def set_properties(self, text, font_size, angle, opacity):
-        self.txt_overlay_text.blockSignals(True)
-        self.spin_font_size.blockSignals(True)
-        self.slider_rotation.blockSignals(True)
-        self.slider_opacity.blockSignals(True)
-
-        self.txt_overlay_text.setText(text)
-        self.spin_font_size.setValue(font_size)
-        self.slider_rotation.setValue(int(angle))
-        self.slider_opacity.setValue(int(opacity * 100))
-
-        self.txt_overlay_text.blockSignals(False)
-        self.spin_font_size.blockSignals(False)
-        self.slider_rotation.blockSignals(False)
-        self.slider_opacity.blockSignals(False)
+    def set_properties(self, text=None, font_size=None, angle=None, opacity=None):
+        """Fill the controls without sending signals; a value left as None is not touched."""
+        controls = (
+            (self.txt_overlay_text, text, lambda value: self.txt_overlay_text.setText(value)),
+            (self.spin_font_size, font_size, lambda value: self.spin_font_size.setValue(value)),
+            (self.slider_rotation, angle, lambda value: self.slider_rotation.setValue(int(value))),
+            (self.slider_opacity, opacity, lambda value: self.slider_opacity.setValue(int(value * 100))),
+        )
+        for widget, value, apply in controls:
+            if value is not None:
+                widget.blockSignals(True)
+                apply(value)
+                widget.blockSignals(False)
 
     # Add on 08172026 @apacheservice68 | editor encapsulating all reset actions
     def reset_ui(self):
         self.list_overlays.clear()
-        self.selected_item = None
+        self.set_image_mode(False)
         self.txt_overlay_text.setText("")
         self.spin_font_size.setValue(32)
         self.slider_rotation.setValue(0)
@@ -120,6 +152,7 @@ class TextOverlayEditorWidget(QWidget):
         self.txt_overlay_text.blockSignals(True)
         self.txt_overlay_text.clear()
         self.txt_overlay_text.blockSignals(False)
+        self.set_image_mode(False)
 
     def select_row_with_empty_text(self, index):
         """Highlight a row without reloading its text, and empty the text field for the next text."""

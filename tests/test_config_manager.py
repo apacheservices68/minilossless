@@ -55,7 +55,7 @@ class MockMainWindow:
         self.advance_tab.spin_bg_strength.value.return_value = 85
         
         # Overlays & Scene Mocks
-        self.advance_tab.text_items = []
+        self.advance_tab.overlay_items = []
         self.advance_tab.scene = MagicMock()
         self.advance_tab.list_overlays = MagicMock()
         self.advance_tab.app_font_family = "Arial"

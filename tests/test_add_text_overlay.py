@@ -16,7 +16,7 @@ def test_add_text_uses_typed_content_and_properties(app):
 
     tab.add_new_text_overlay()
 
-    item = tab.text_items[0]
+    item = tab.overlay_items[0]
     assert item.toPlainText() == "Xin chào"
     assert editor.item(0).text() == "Xin chào"
     assert (item.font_size, item.angle, item.opacity_val) == (48, 15.0, 0.5)
@@ -28,7 +28,7 @@ def test_add_blank_text_falls_back_to_numbered_name(app):
 
     tab.add_new_text_overlay()
 
-    assert tab.text_items[0].toPlainText() == "Text 1"
+    assert tab.overlay_items[0].toPlainText() == "Text 1"
 
 
 def add_text(tab, text):
@@ -44,18 +44,18 @@ def test_typing_after_add_does_not_overwrite_previous_text(app):
     assert editor.txt_overlay_text.text() == ""
     assert editor.get_selected_row() == 0
     editor.txt_overlay_text.setText("typing the next text")
-    assert tab.text_items[0].toPlainText() == "A"
+    assert tab.overlay_items[0].toPlainText() == "A"
     assert editor.item(0).text() == "A"
     add_text(tab, "B")
 
-    assert [item.toPlainText() for item in tab.text_items] == ["A", "B"]
+    assert [item.toPlainText() for item in tab.overlay_items] == ["A", "B"]
 
 
 def test_sliders_act_on_the_text_just_added(app):
     tab = AdvanceWatermarkTab()
     editor = tab.text_editor_widget
     add_text(tab, "A")
-    item = tab.text_items[0]
+    item = tab.overlay_items[0]
 
     editor.slider_rotation.setValue(30)
     editor.slider_opacity.setValue(40)
@@ -75,12 +75,12 @@ def test_clicking_the_new_text_lets_the_user_edit_it(app):
     add_text(tab, "A")
     QApplication.processEvents()
 
-    center = view.mapFromScene(tab.text_items[0].sceneBoundingRect().center())
+    center = view.mapFromScene(tab.overlay_items[0].sceneBoundingRect().center())
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=center)
 
     assert editor.txt_overlay_text.text() == "A"
     editor.txt_overlay_text.setText("A2")
-    assert tab.text_items[0].toPlainText() == "A2"
+    assert tab.overlay_items[0].toPlainText() == "A2"
     tab.close()
 
 
@@ -98,7 +98,7 @@ def test_select_edit_then_click_blank_area(app):
     editor.set_selected_row(0)
     assert editor.txt_overlay_text.text() == "A"
     editor.txt_overlay_text.setText("A2")
-    assert tab.text_items[0].toPlainText() == "A2"
+    assert tab.overlay_items[0].toPlainText() == "A2"
 
     # Clicking an empty area of the player clears the selection
     blank = view.mapFromScene(QPointF(1000, 600))
@@ -106,17 +106,17 @@ def test_select_edit_then_click_blank_area(app):
     assert tab.selected_item is None
     assert editor.get_selected_row() == -1
     editor.txt_overlay_text.setText("C")
-    assert [item.toPlainText() for item in tab.text_items] == ["A2", "B"]
+    assert [item.toPlainText() for item in tab.overlay_items] == ["A2", "B"]
 
     # Clicking a text on the player selects it again for editing
-    center = view.mapFromScene(tab.text_items[1].sceneBoundingRect().center())
+    center = view.mapFromScene(tab.overlay_items[1].sceneBoundingRect().center())
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=center)
-    assert tab.selected_item is tab.text_items[1]
+    assert tab.selected_item is tab.overlay_items[1]
     assert editor.txt_overlay_text.text() == "B"
     assert editor.get_selected_row() == 1
 
     tab.delete_selected_text()
-    assert [item.toPlainText() for item in tab.text_items] == ["A2"]
+    assert [item.toPlainText() for item in tab.overlay_items] == ["A2"]
     assert tab.selected_item is None
     assert editor.txt_overlay_text.text() == ""
     tab.close()
@@ -128,7 +128,7 @@ def test_loaded_project_does_not_preselect_text(app):
 
     add_text(tab, "B")
 
-    assert [item.toPlainText() for item in tab.text_items] == ["A", "B"]
+    assert [item.toPlainText() for item in tab.overlay_items] == ["A", "B"]
 
 
 def test_background_blur_strength_is_the_same_after_reset(app):

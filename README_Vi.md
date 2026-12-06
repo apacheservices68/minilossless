@@ -52,6 +52,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 - Watermark bằng chữ hoặc ảnh tại các vị trí định sẵn
 - Nhiều lớp chữ, chỉnh được cỡ, góc xoay, độ mờ và đặt trực tiếp trên khung xem trước
+- Watermark bằng ảnh (PNG, JPG, WEBP hoặc BMP, tối đa 5 MB) với free transform kiểu Photoshop: di chuyển, đổi kích thước, xoay, kéo giãn, làm nghiêng và phối cảnh; nút ❓ giải thích các thao tác
 
 ### Bộ lọc AI bảo vệ quyền riêng tư
 

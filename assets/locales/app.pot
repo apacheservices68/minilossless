@@ -32,7 +32,7 @@ msgstr ""
 msgid "Exporting: {pct}%"
 msgstr ""
 
-#: app/core/process_control.py:33
+#: app/core/process_control.py:34
 msgid "Cancelled by user."
 msgstr ""
 
@@ -247,6 +247,28 @@ msgid ""
 "{error}"
 msgstr ""
 
+#: app/services/image_validation.py:20
+msgid "The file does not exist."
+msgstr ""
+
+#: app/services/image_validation.py:24
+#, python-brace-format
+msgid "The image is {size:.1f} MB. The limit is {limit} MB."
+msgstr ""
+
+#: app/services/image_validation.py:31
+msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
+msgstr ""
+
+#: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
+msgid "The image cannot be read."
+msgstr ""
+
+#: app/services/image_validation.py:37
+#, python-brace-format
+msgid "The image is larger than {side} pixels on one side."
+msgstr ""
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -425,31 +447,50 @@ msgstr ""
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:95
+#: app/ui/advance_watermark_tab.py:99
 msgid "CUDA Not Available"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:96
+#: app/ui/advance_watermark_tab.py:100
 msgid ""
 "NVIDIA GPU with CUDA support was not detected on your system. Reverting "
 "to CPU mode."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:132
+#: app/ui/advance_watermark_tab.py:131
 #, python-brace-format
 msgid "Text {number}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:145
+#: app/ui/advance_watermark_tab.py:138
 #, python-brace-format
 msgid "Added text overlay: '{text_val}'"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:161
-msgid "Please select a text overlay to delete first."
+#: app/ui/advance_watermark_tab.py:143
+#: app/ui/components/img_watermark_widget.py:71
+msgid "Select Watermark Image"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
+#: app/ui/advance_watermark_tab.py:144
+#, python-brace-format
+msgid "Image Files ({patterns})"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:151
+msgid "Invalid Image"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:158
+#, python-brace-format
+msgid "Added image overlay: '{name}'"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:164
+msgid "Please select a text or an image to delete first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:164 app/ui/advance_watermark_tab.py:258
 #: app/ui/main_window.py:296 app/ui/main_window.py:303
 #: app/ui/main_window.py:313 app/ui/main_window.py:320
 #: app/ui/main_window.py:327 app/ui/main_window.py:353
@@ -461,45 +502,50 @@ msgstr ""
 msgid "Warning"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:177
-msgid "Deleted selected text overlay."
+#: app/ui/advance_watermark_tab.py:173
+msgid "Deleted the selected overlay."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:236
+#: app/ui/advance_watermark_tab.py:258
 msgid "Please load a video from the main interface first."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:241
+#: app/ui/advance_watermark_tab.py:263
 msgid "Cannot open loaded video."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
+#: app/ui/advance_watermark_tab.py:263 app/ui/main_window.py:627
 #: app/ui/main_window.py:662 app/ui/main_window.py:754
 msgid "Error"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:266
+#: app/ui/advance_watermark_tab.py:280
 msgid "Starting AI processing thread..."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:293
+#: app/ui/advance_watermark_tab.py:307
 msgid "Finished Successfully!"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:294
+#: app/ui/advance_watermark_tab.py:308
 msgid "AI Processing thread completed successfully."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:301
+#: app/ui/advance_watermark_tab.py:315
 msgid "Error during process!"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:302
+#: app/ui/advance_watermark_tab.py:316
 #, python-brace-format
 msgid "AI Process Error: {msg}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:408
+#: app/ui/advance_watermark_tab.py:363
+#, python-brace-format
+msgid "Skipped an image that is missing or unreadable: {path}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:397
 msgid "Advance Watermark Tab workspace reset."
 msgstr ""
 
@@ -852,10 +898,6 @@ msgid "Use Image Watermark"
 msgstr ""
 
 #: app/ui/components/img_watermark_widget.py:71
-msgid "Select Watermark Image"
-msgstr ""
-
-#: app/ui/components/img_watermark_widget.py:71
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
@@ -953,32 +995,108 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:26
+#: app/ui/components/text_overlay_editor_widget.py:28
 msgid "Canva-Style Multi-Text Overlays"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:48
+#: app/ui/components/text_overlay_editor_widget.py:50
 msgid "Text Content"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:49
+#: app/ui/components/text_overlay_editor_widget.py:51
 msgid "Font Size (px)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:50
+#: app/ui/components/text_overlay_editor_widget.py:52
 msgid "Rotation Angle (°)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:51
+#: app/ui/components/text_overlay_editor_widget.py:53
 msgid "Opacity (%)"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:60
+#: app/ui/components/text_overlay_editor_widget.py:64
 msgid "Add New Text Overlay"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:63
-msgid "Delete Selected Text"
+#: app/ui/components/text_overlay_editor_widget.py:67
+msgid "Add Image Watermark"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:70
+msgid "Delete Selected Overlay"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:73
+msgid "How to move, resize and rotate"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:86
+msgid "Drag the picture"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:86
+msgid "Move it"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:87
+msgid "Drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:87
+msgid "Resize, keeping the proportions"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:88
+msgid "Shift + drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:88
+msgid "Resize freely"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:89
+msgid "Drag the middle of an edge"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:89
+msgid "Stretch in one direction"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:90
+msgid "Drag just outside a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:90
+msgid "Rotate (hold Shift for 15° steps)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:91
+msgid "Ctrl + drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:91
+msgid "Move one corner alone (distort, perspective)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:92
+msgid "Ctrl + Shift + drag an edge"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:92
+msgid "Skew"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:93
+msgid "Drag a text"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:93
+msgid "Move it; size, rotation and opacity are set with the controls above"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:95
+msgid "Editing watermarks"
 msgstr ""
 
 #: app/ui/components/track_control_widget.py:19
@@ -1088,17 +1206,17 @@ msgstr ""
 msgid "Apply Rotate"
 msgstr ""
 
-#: app/ui/components/video_player_preview_widget.py:129
+#: app/ui/components/video_player_preview_widget.py:51
 msgid "Interactive Video Player Preview (QGraphicsScene)"
 msgstr ""
 
 #: app/ui/components/crop/player_control_widget.py:18
-#: app/ui/components/video_player_preview_widget.py:158
+#: app/ui/components/video_player_preview_widget.py:80
 msgid "Play"
 msgstr ""
 
 #: app/ui/components/crop/player_control_widget.py:19
-#: app/ui/components/video_player_preview_widget.py:159
+#: app/ui/components/video_player_preview_widget.py:81
 msgid "Pause"
 msgstr ""
 
@@ -1589,7 +1707,7 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
+#: app/ui/components/video_player_preview_widget.py:97 app/ui/utils.py:43
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."

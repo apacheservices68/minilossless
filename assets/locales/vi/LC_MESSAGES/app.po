@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-05 23:42+0700\n"
+"POT-Creation-Date: 2026-12-06 11:04+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -52,7 +52,7 @@ msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉn
 msgid "Exporting: {pct}%"
 msgstr "Đang xuất: {pct}%"
 
-#: app/core/process_control.py:33
+#: app/core/process_control.py:34
 msgid "Cancelled by user."
 msgstr "Người dùng đã hủy."
 
@@ -283,6 +283,28 @@ msgstr ""
 "Xử lý thất bại:\n"
 "{error}"
 
+#: app/services/image_validation.py:20
+msgid "The file does not exist."
+msgstr "Tệp không tồn tại."
+
+#: app/services/image_validation.py:24
+#, python-brace-format
+msgid "The image is {size:.1f} MB. The limit is {limit} MB."
+msgstr "Ảnh nặng {size:.1f} MB. Giới hạn là {limit} MB."
+
+#: app/services/image_validation.py:31
+msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
+msgstr "Đây không phải ảnh được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc BMP."
+
+#: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
+msgid "The image cannot be read."
+msgstr "Không đọc được ảnh."
+
+#: app/services/image_validation.py:37
+#, python-brace-format
+msgid "The image is larger than {side} pixels on one side."
+msgstr "Ảnh có một cạnh dài hơn {side} pixel."
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -465,31 +487,50 @@ msgstr "Đã hủy chèn watermark."
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr "Chèn watermark ({watermark_type}) thất bại: {error}"
 
-#: app/ui/advance_watermark_tab.py:95
+#: app/ui/advance_watermark_tab.py:99
 msgid "CUDA Not Available"
 msgstr "Không có CUDA"
 
-#: app/ui/advance_watermark_tab.py:96
+#: app/ui/advance_watermark_tab.py:100
 msgid ""
 "NVIDIA GPU with CUDA support was not detected on your system. Reverting "
 "to CPU mode."
 msgstr "Không phát hiện GPU NVIDIA hỗ trợ CUDA. Chuyển về chế độ CPU."
 
-#: app/ui/advance_watermark_tab.py:132
+#: app/ui/advance_watermark_tab.py:131
 #, python-brace-format
 msgid "Text {number}"
 msgstr "Chữ {number}"
 
-#: app/ui/advance_watermark_tab.py:145
+#: app/ui/advance_watermark_tab.py:138
 #, python-brace-format
 msgid "Added text overlay: '{text_val}'"
 msgstr "Đã thêm lớp chữ: '{text_val}'"
 
-#: app/ui/advance_watermark_tab.py:161
-msgid "Please select a text overlay to delete first."
-msgstr "Hãy chọn một lớp chữ để xóa."
+#: app/ui/advance_watermark_tab.py:143
+#: app/ui/components/img_watermark_widget.py:71
+msgid "Select Watermark Image"
+msgstr "Chọn ảnh watermark"
 
-#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
+#: app/ui/advance_watermark_tab.py:144
+#, python-brace-format
+msgid "Image Files ({patterns})"
+msgstr "Tệp ảnh ({patterns})"
+
+#: app/ui/advance_watermark_tab.py:151
+msgid "Invalid Image"
+msgstr "Ảnh không hợp lệ"
+
+#: app/ui/advance_watermark_tab.py:158
+#, python-brace-format
+msgid "Added image overlay: '{name}'"
+msgstr "Đã thêm ảnh watermark: '{name}'"
+
+#: app/ui/advance_watermark_tab.py:164
+msgid "Please select a text or an image to delete first."
+msgstr "Hãy chọn một chữ hoặc một ảnh để xóa trước."
+
+#: app/ui/advance_watermark_tab.py:164 app/ui/advance_watermark_tab.py:258
 #: app/ui/main_window.py:296 app/ui/main_window.py:303
 #: app/ui/main_window.py:313 app/ui/main_window.py:320
 #: app/ui/main_window.py:327 app/ui/main_window.py:353
@@ -501,45 +542,50 @@ msgstr "Hãy chọn một lớp chữ để xóa."
 msgid "Warning"
 msgstr "Cảnh báo"
 
-#: app/ui/advance_watermark_tab.py:177
-msgid "Deleted selected text overlay."
-msgstr "Đã xóa lớp chữ đang chọn."
+#: app/ui/advance_watermark_tab.py:173
+msgid "Deleted the selected overlay."
+msgstr "Đã xóa lớp đã chọn."
 
-#: app/ui/advance_watermark_tab.py:236
+#: app/ui/advance_watermark_tab.py:258
 msgid "Please load a video from the main interface first."
 msgstr "Hãy mở một video trước."
 
-#: app/ui/advance_watermark_tab.py:241
+#: app/ui/advance_watermark_tab.py:263
 msgid "Cannot open loaded video."
 msgstr "Không mở được video đã nạp."
 
-#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
+#: app/ui/advance_watermark_tab.py:263 app/ui/main_window.py:627
 #: app/ui/main_window.py:662 app/ui/main_window.py:754
 msgid "Error"
 msgstr "Lỗi"
 
-#: app/ui/advance_watermark_tab.py:266
+#: app/ui/advance_watermark_tab.py:280
 msgid "Starting AI processing thread..."
 msgstr "Đang bắt đầu xử lý AI..."
 
-#: app/ui/advance_watermark_tab.py:293
+#: app/ui/advance_watermark_tab.py:307
 msgid "Finished Successfully!"
 msgstr "Hoàn tất!"
 
-#: app/ui/advance_watermark_tab.py:294
+#: app/ui/advance_watermark_tab.py:308
 msgid "AI Processing thread completed successfully."
 msgstr "Xử lý AI đã hoàn tất."
 
-#: app/ui/advance_watermark_tab.py:301
+#: app/ui/advance_watermark_tab.py:315
 msgid "Error during process!"
 msgstr "Lỗi khi xử lý!"
 
-#: app/ui/advance_watermark_tab.py:302
+#: app/ui/advance_watermark_tab.py:316
 #, python-brace-format
 msgid "AI Process Error: {msg}"
 msgstr "Lỗi xử lý AI: {msg}"
 
-#: app/ui/advance_watermark_tab.py:408
+#: app/ui/advance_watermark_tab.py:363
+#, python-brace-format
+msgid "Skipped an image that is missing or unreadable: {path}"
+msgstr "Bỏ qua ảnh bị mất hoặc không đọc được: {path}"
+
+#: app/ui/advance_watermark_tab.py:397
 msgid "Advance Watermark Tab workspace reset."
 msgstr "Đã reset tab Watermark nâng cao."
 
@@ -899,10 +945,6 @@ msgid "Use Image Watermark"
 msgstr "Dùng ảnh làm watermark"
 
 #: app/ui/components/img_watermark_widget.py:71
-msgid "Select Watermark Image"
-msgstr "Chọn ảnh watermark"
-
-#: app/ui/components/img_watermark_widget.py:71
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr "File ảnh (*.png *.jpg *.jpeg *.bmp)"
 
@@ -1000,33 +1042,109 @@ msgstr "Định dạng ảnh chụp"
 msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
-#: app/ui/components/text_overlay_editor_widget.py:26
+#: app/ui/components/text_overlay_editor_widget.py:28
 msgid "Canva-Style Multi-Text Overlays"
 msgstr "Nhiều lớp chữ kiểu Canva"
 
-#: app/ui/components/text_overlay_editor_widget.py:48
+#: app/ui/components/text_overlay_editor_widget.py:50
 msgid "Text Content"
 msgstr "Nội dung chữ"
 
-#: app/ui/components/text_overlay_editor_widget.py:49
+#: app/ui/components/text_overlay_editor_widget.py:51
 msgid "Font Size (px)"
 msgstr "Cỡ chữ (px)"
 
-#: app/ui/components/text_overlay_editor_widget.py:50
+#: app/ui/components/text_overlay_editor_widget.py:52
 msgid "Rotation Angle (°)"
 msgstr "Góc xoay (°)"
 
-#: app/ui/components/text_overlay_editor_widget.py:51
+#: app/ui/components/text_overlay_editor_widget.py:53
 msgid "Opacity (%)"
 msgstr "Độ đậm (%)"
 
-#: app/ui/components/text_overlay_editor_widget.py:60
+#: app/ui/components/text_overlay_editor_widget.py:64
 msgid "Add New Text Overlay"
 msgstr "Thêm lớp chữ mới"
 
-#: app/ui/components/text_overlay_editor_widget.py:63
-msgid "Delete Selected Text"
-msgstr "Xóa lớp chữ đang chọn"
+#: app/ui/components/text_overlay_editor_widget.py:67
+msgid "Add Image Watermark"
+msgstr "Thêm ảnh watermark"
+
+#: app/ui/components/text_overlay_editor_widget.py:70
+msgid "Delete Selected Overlay"
+msgstr "Xóa lớp đã chọn"
+
+#: app/ui/components/text_overlay_editor_widget.py:73
+msgid "How to move, resize and rotate"
+msgstr "Cách di chuyển, đổi kích thước và xoay"
+
+#: app/ui/components/text_overlay_editor_widget.py:86
+msgid "Drag the picture"
+msgstr "Kéo ảnh"
+
+#: app/ui/components/text_overlay_editor_widget.py:86
+msgid "Move it"
+msgstr "Di chuyển ảnh"
+
+#: app/ui/components/text_overlay_editor_widget.py:87
+msgid "Drag a corner"
+msgstr "Kéo một góc"
+
+#: app/ui/components/text_overlay_editor_widget.py:87
+msgid "Resize, keeping the proportions"
+msgstr "Đổi kích thước, giữ tỉ lệ"
+
+#: app/ui/components/text_overlay_editor_widget.py:88
+msgid "Shift + drag a corner"
+msgstr "Shift + kéo một góc"
+
+#: app/ui/components/text_overlay_editor_widget.py:88
+msgid "Resize freely"
+msgstr "Đổi kích thước tự do"
+
+#: app/ui/components/text_overlay_editor_widget.py:89
+msgid "Drag the middle of an edge"
+msgstr "Kéo giữa một cạnh"
+
+#: app/ui/components/text_overlay_editor_widget.py:89
+msgid "Stretch in one direction"
+msgstr "Kéo giãn theo một hướng"
+
+#: app/ui/components/text_overlay_editor_widget.py:90
+msgid "Drag just outside a corner"
+msgstr "Kéo ngay ngoài một góc"
+
+#: app/ui/components/text_overlay_editor_widget.py:90
+msgid "Rotate (hold Shift for 15° steps)"
+msgstr "Xoay (giữ Shift để xoay từng 15°)"
+
+#: app/ui/components/text_overlay_editor_widget.py:91
+msgid "Ctrl + drag a corner"
+msgstr "Ctrl + kéo một góc"
+
+#: app/ui/components/text_overlay_editor_widget.py:91
+msgid "Move one corner alone (distort, perspective)"
+msgstr "Chỉ di chuyển riêng góc đó (bóp méo, phối cảnh)"
+
+#: app/ui/components/text_overlay_editor_widget.py:92
+msgid "Ctrl + Shift + drag an edge"
+msgstr "Ctrl + Shift + kéo một cạnh"
+
+#: app/ui/components/text_overlay_editor_widget.py:92
+msgid "Skew"
+msgstr "Làm nghiêng"
+
+#: app/ui/components/text_overlay_editor_widget.py:93
+msgid "Drag a text"
+msgstr "Kéo một chữ"
+
+#: app/ui/components/text_overlay_editor_widget.py:93
+msgid "Move it; size, rotation and opacity are set with the controls above"
+msgstr "Di chuyển chữ; cỡ chữ, góc xoay và độ mờ chỉnh bằng các ô phía trên"
+
+#: app/ui/components/text_overlay_editor_widget.py:95
+msgid "Editing watermarks"
+msgstr "Chỉnh sửa watermark"
 
 #: app/ui/components/track_control_widget.py:19
 msgid "Tracks"
@@ -1135,17 +1253,17 @@ msgstr "Xem trước"
 msgid "Apply Rotate"
 msgstr "Áp dụng xoay"
 
-#: app/ui/components/video_player_preview_widget.py:129
+#: app/ui/components/video_player_preview_widget.py:51
 msgid "Interactive Video Player Preview (QGraphicsScene)"
 msgstr "Xem trước video tương tác"
 
 #: app/ui/components/crop/player_control_widget.py:18
-#: app/ui/components/video_player_preview_widget.py:158
+#: app/ui/components/video_player_preview_widget.py:80
 msgid "Play"
 msgstr "Phát"
 
 #: app/ui/components/crop/player_control_widget.py:19
-#: app/ui/components/video_player_preview_widget.py:159
+#: app/ui/components/video_player_preview_widget.py:81
 msgid "Pause"
 msgstr "Tạm dừng"
 
@@ -1642,7 +1760,7 @@ msgstr "Hủy"
 msgid "Help"
 msgstr "Trợ giúp"
 
-#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
+#: app/ui/components/video_player_preview_widget.py:97 app/ui/utils.py:43
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."
