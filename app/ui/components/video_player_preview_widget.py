@@ -19,6 +19,7 @@ from app.ui.utils import (
     show_close_video_help, show_first_frame
 )
 from app.core.i18n import _
+from app.ui.overlay.layer_painting import paint_as_layer
 
 class ResizableGraphicsView(QGraphicsView):
     resized = pyqtSignal()
@@ -88,12 +89,16 @@ class DraggableTextItem(QGraphicsTextItem):
         path = QPainterPath()
         font = self.font()
         path.addText(0, font.pointSize(), font, self.toPlainText())
-        
+
         stroke_w = max(2, self.font_size // 8)
+        # 12062026 Painted as one layer so a low opacity does not show the outline through the fill
+        area = path.boundingRect().adjusted(-stroke_w, -stroke_w, stroke_w, stroke_w)
+        paint_as_layer(painter, area, lambda target: self._draw_outlined_path(target, path, stroke_w))
+
+    def _draw_outlined_path(self, painter, path, stroke_w):
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(self.color_stroke, stroke_w, Qt.PenStyle.SolidLine))
         painter.drawPath(path)
-
         painter.fillPath(path, QBrush(self.color_fill))
 
     def mouseReleaseEvent(self, event):
@@ -110,6 +115,8 @@ class DraggableTextItem(QGraphicsTextItem):
                 parent_tab = parent_tab.parent()
             
             if parent_tab and hasattr(parent_tab, "trigger_auto_save"):
+                if hasattr(parent_tab, "on_text_item_released"):
+                    parent_tab.on_text_item_released(self)
                 parent_tab.trigger_auto_save()
 
 class VideoPlayerPreviewWidget(QWidget):

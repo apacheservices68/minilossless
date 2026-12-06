@@ -100,7 +100,7 @@ class AIFiltersWidget(QWidget):
         self.chk_bg_blur.setChecked(False)
         self.spin_face_blur_pct.setValue(0)
         self.spin_face_blur_strength.setValue(15)
-        self.spin_bg_strength.setValue(181)
+        self.spin_bg_strength.setValue(101)
         self.cb_face_blur_type.setCurrentIndex(0)
         self.cb_face_blur_style.setCurrentIndex(0)
         self.widget_face_image.setVisible(False)
@@ -132,13 +132,18 @@ class AIFiltersWidget(QWidget):
             'bg_blur_strength': self.spin_bg_strength.value()
         }
 
+    @staticmethod
+    def _select_data(combo, value):
+        # 12062026 A missing or unknown value (older project file) falls back to the first entry
+        combo.setCurrentIndex(max(0, combo.findData(value)))
+
     def set_state(self, state):
         self.chk_cuda.setChecked(state.get('cuda', False))
         self.chk_face_blur.setChecked(state.get('face_blur', False))
         self.spin_face_blur_pct.setValue(int(state.get('face_blur_pct', 0)))
-        self.cb_face_blur_type.setCurrentIndex(self.cb_face_blur_type.findData(state.get('face_blur_type')))
+        self._select_data(self.cb_face_blur_type, state.get('face_blur_type'))
         self.txt_face_image_path.setText(state.get('face_blur_image_path', ''))
-        self.cb_face_blur_style.setCurrentIndex(self.cb_face_blur_style.findData(state.get('face_blur_style')))
+        self._select_data(self.cb_face_blur_style, state.get('face_blur_style'))
         self.spin_face_blur_strength.setValue(state.get('face_blur_strength', 15))
         self.chk_bg_blur.setChecked(state.get('bg_blur', False))
         self.spin_bg_strength.setValue(state.get('bg_blur_strength', 101))

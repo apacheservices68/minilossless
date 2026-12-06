@@ -72,6 +72,8 @@ class AdvanceWatermarkTab(QWidget):
         self.selected_video_path = ""
         self.text_items = []
         self.selected_item = None
+        # 12062026 True right after Add: the new text is selected, but typing composes the next text
+        self.composing_new_text = False
         
         self.init_ui()
         self.connect_signals()
@@ -140,8 +142,8 @@ class AdvanceWatermarkTab(QWidget):
         self.text_items.append(item)
         
         self.text_editor_widget.add_overlay_item(text_val)
-        # Do not select the new text: further typing composes a new text instead of overwriting the old one
-        self.clear_text_selection()
+        # 12062026 Select the new text so size, rotation and opacity act on it at once
+        self.select_new_text(item, len(self.text_items) - 1)
         self.log_message.emit(_("Added text overlay: '{text_val}'").format(text_val=text_val))
         self.trigger_auto_save()
 
@@ -177,7 +179,27 @@ class AdvanceWatermarkTab(QWidget):
         self.log_message.emit(_("Deleted selected text overlay."))
         self.trigger_auto_save()
 
+    def select_new_text(self, item, row):
+        """Select a text just added; the text field stays empty so typing composes the next text."""
+        self.selected_item = item
+        self.composing_new_text = True
+        scene = self.video_player_widget.scene
+        scene.blockSignals(True)
+        scene.clearSelection()
+        item.setSelected(True)
+        scene.blockSignals(False)
+        self.text_editor_widget.select_row_with_empty_text(row)
+
+    def on_text_item_released(self, item):
+        """A click or drag on the selected text means the user now wants to edit it."""
+        if self.composing_new_text and item is self.selected_item:
+            self.composing_new_text = False
+            self.text_editor_widget.set_properties(
+                item.toPlainText(), item.font_size, item.angle, item.opacity_val
+            )
+
     def clear_text_selection(self):
+        self.composing_new_text = False
         self.selected_item = None
         self.video_player_widget.scene.blockSignals(True)
         self.video_player_widget.scene.clearSelection()
@@ -191,6 +213,7 @@ class AdvanceWatermarkTab(QWidget):
         if text_selected:
             item = text_selected[0]
             self.selected_item = item
+            self.composing_new_text = False
 
             self.text_editor_widget.set_properties(
                 item.toPlainText(), item.font_size, item.angle, item.opacity_val
@@ -210,6 +233,7 @@ class AdvanceWatermarkTab(QWidget):
         if 0 <= row < len(self.text_items):
             item = self.text_items[row]
             self.selected_item = item
+            self.composing_new_text = False
 
             # Block the scene signals so a reverse trigger does not overwrite selected_item
             self.video_player_widget.scene.blockSignals(True)
@@ -224,10 +248,14 @@ class AdvanceWatermarkTab(QWidget):
     def on_control_properties_changed(self):
         if self.selected_item:
             props = self.text_editor_widget.get_properties()
+            if self.composing_new_text:
+                # 12062026 The text field belongs to the next text; only size, rotation and opacity apply here
+                del props["text"]
             self.selected_item.update_style(**props)
-            
-            idx = self.text_items.index(self.selected_item)
-            self.text_editor_widget.item(idx).setText(props["text"])
+
+            if "text" in props:
+                idx = self.text_items.index(self.selected_item)
+                self.text_editor_widget.item(idx).setText(props["text"])
             
             self.trigger_auto_save()
 
@@ -342,6 +370,8 @@ class AdvanceWatermarkTab(QWidget):
                 pass
         self.text_items.clear()
         self.text_editor_widget.clear_overlays()
+        self.selected_item = None
+        self.composing_new_text = False
 
         # 4. Load the text overlay list from the state
         text_states = state.get("texts", [])
@@ -397,6 +427,7 @@ class AdvanceWatermarkTab(QWidget):
             self.video_source_widget.set_video_path("")
         self.text_items.clear()
         self.selected_item = None
+        self.composing_new_text = False
         
         # 3. Call the reset method of each child widget
         self.video_player_widget.reset_video()
