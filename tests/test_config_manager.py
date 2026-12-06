@@ -55,12 +55,13 @@ class MockMainWindow:
         self.advance_tab.spin_bg_strength.value.return_value = 85
         
         # Overlays & Scene Mocks
-        self.advance_tab.text_items = []
+        self.advance_tab.overlay_items = []
         self.advance_tab.scene = MagicMock()
         self.advance_tab.list_overlays = MagicMock()
         self.advance_tab.app_font_family = "Arial"
         self.advance_tab.get_state.return_value = {
             "texts": [{"text": "Logo Text"}],
+            "images": [{"path": "/x/logo.png", "quad": [0, 0, 1, 0, 1, 1, 0, 1], "opacity": 1.0, "z": 1}],
             "ai_filters": {"cuda": True, "bg_blur": True, "bg_blur_strength": 85},
         }
 
@@ -108,6 +109,7 @@ def test_save_load_project_state(tmp_path):
     assert data["bg_blur"]["amount"] == 85
     assert len(data["watermarks"]["advance_overlays"]) == 1
     assert data["watermarks"]["advance_overlays"][0]["text"] == "Logo Text"
+    assert data["watermarks"]["advance_images"][0]["path"] == "/x/logo.png"
 
     load_project_state(mw, video_path)
 
@@ -116,4 +118,44 @@ def test_save_load_project_state(tmp_path):
     assert state["ai_filters"]["bg_blur"] is True
     assert state["ai_filters"]["bg_blur_strength"] == 85
     assert state["texts"] == [{"text": "Logo Text"}]
+    assert state["images"][0]["path"] == "/x/logo.png"
     mw.audio_tab.set_state.assert_called_once_with({"segments": []})
+
+
+def test_images_survive_closing_and_reopening_the_video(app, tmp_path):
+    """Save from a real watermark tab, reset the workspace (Ctrl+W), then load the project again."""
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QColor, QImage
+    from app.ui.advance_watermark_tab import AdvanceWatermarkTab
+    from app.ui.overlay.image_overlay_item import ImageOverlayItem
+
+    picture = QImage(80, 40, QImage.Format.Format_ARGB32)
+    picture.fill(QColor("red"))
+    picture_path = str(tmp_path / "logo.png")
+    picture.save(picture_path)
+
+    mw = MockMainWindow()
+    video_file = tmp_path / "clip.mp4"
+    video_file.touch()
+    mw.selected_video_path = str(video_file)
+    tab = AdvanceWatermarkTab()
+    mw.advance_tab = tab
+
+    tab.text_editor_widget.txt_overlay_text.setText("Title")
+    tab.add_new_text_overlay()
+    image = ImageOverlayItem.from_file(picture_path)
+    image.set_quad([QPointF(10, 10), QPointF(210, 30), QPointF(190, 120), QPointF(0, 100)])
+    image.apply_properties({"opacity": 0.6})
+    tab._add_overlay_item(image)
+    saved = [(i.kind, [(round(p.x()), round(p.y())) for p in i.quad()] if i.kind == "image" else None)
+             for i in tab.overlay_items]
+
+    save_project_state(mw)
+    tab.reset_tab()
+    assert tab.overlay_items == []
+    load_project_state(mw, str(video_file))
+
+    restored = [(i.kind, [(round(p.x()), round(p.y())) for p in i.quad()] if i.kind == "image" else None)
+                for i in tab.overlay_items]
+    assert restored == saved
+    assert tab.overlay_items[1].opacity_val == 0.6

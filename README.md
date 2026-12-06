@@ -49,7 +49,8 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 ### Watermarks and Text Overlays
 
 - Text or image watermark at preset positions
-- Multiple text overlays with adjustable size, rotation and opacity, placed directly on the preview
+- Multiple text overlays with adjustable size, rotation, opacity, text color and border (width slider, color, or no border), placed directly on the preview
+- Image watermarks (PNG, JPG, WEBP or BMP up to 5 MB) with Photoshop-style free transform: move, resize, rotate, stretch, skew and perspective; the ❓ button explains the gestures
 
 ### AI Privacy Filters
 

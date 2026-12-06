@@ -10,8 +10,11 @@ from app.core.i18n import _
 class DeleteOriginalDialog(QDialog):
     """Ask what to do with the source video before the processed one replaces it."""
 
-    def __init__(self, source_path: str, output_path: str, parent=None):
+    def __init__(self, source_path, output_path: str, parent=None):
         super().__init__(parent)
+        # 12062026 source_path may also be a list of files (merge)
+        if not isinstance(source_path, str):
+            source_path = "\n".join(source_path)
         self.setWindowTitle(_("Delete Original File?"))
         self.delete_original = False
 

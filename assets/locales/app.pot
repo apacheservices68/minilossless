@@ -1,24 +1,24 @@
-#: app/core/config_manager.py:120
+#: app/core/config_manager.py:122
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr ""
 
-#: app/core/config_manager.py:122
+#: app/core/config_manager.py:124
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:134
+#: app/core/config_manager.py:136
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr ""
 
-#: app/core/config_manager.py:141
+#: app/core/config_manager.py:143
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:144
+#: app/core/config_manager.py:146
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr ""
@@ -32,7 +32,7 @@ msgstr ""
 msgid "Exporting: {pct}%"
 msgstr ""
 
-#: app/core/process_control.py:33
+#: app/core/process_control.py:34
 msgid "Cancelled by user."
 msgstr ""
 
@@ -247,12 +247,81 @@ msgid ""
 "{error}"
 msgstr ""
 
+#: app/services/image_validation.py:20
+msgid "The file does not exist."
+msgstr ""
+
+#: app/services/image_validation.py:24
+#, python-brace-format
+msgid "The image is {size:.1f} MB. The limit is {limit} MB."
+msgstr ""
+
+#: app/services/image_validation.py:31
+msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
+msgstr ""
+
+#: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
+msgid "The image cannot be read."
+msgstr ""
+
+#: app/services/image_validation.py:37
+#, python-brace-format
+msgid "The image is larger than {side} pixels on one side."
+msgstr ""
+
+#: app/services/merge_service.py:20
+msgid "video codec"
+msgstr ""
+
+#: app/services/merge_service.py:21
+msgid "resolution"
+msgstr ""
+
+#: app/services/merge_service.py:22
+msgid "pixel format"
+msgstr ""
+
+#: app/services/merge_service.py:23
+msgid "frame rate"
+msgstr ""
+
+#: app/services/merge_service.py:27
+msgid "audio codec"
+msgstr ""
+
+#: app/services/merge_service.py:28
+msgid "sample rate"
+msgstr ""
+
+#: app/services/merge_service.py:29
+msgid "channels"
+msgstr ""
+
+#: app/services/merge_service.py:45
+msgid "cannot read this file"
+msgstr ""
+
+#: app/services/merge_service.py:52
+#, python-brace-format
+msgid "{kind} stream differs from the first file"
+msgstr ""
+
+#: app/services/merge_service.py:56
+#, python-brace-format
+msgid "{key}: {value} (first file: {expected})"
+msgstr ""
+
+#: app/services/merge_service.py:83
+#, python-brace-format
+msgid "Merging {count} videos..."
+msgstr ""
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
 msgstr ""
 
-#: app/services/smartcut_service.py:36 app/ui/main_window.py:474
+#: app/services/smartcut_service.py:36 app/ui/main_window.py:478
 #, python-brace-format
 msgid "Exporting segment {number}/{count} to {output_path}..."
 msgstr ""
@@ -262,31 +331,31 @@ msgstr ""
 msgid "[Cut Segment {number}] {status} at {progress}%"
 msgstr ""
 
-#: app/services/smartcut_service.py:49 app/ui/main_window.py:485
+#: app/services/smartcut_service.py:49 app/ui/main_window.py:489
 #, python-brace-format
 msgid "Successfully exported {count} separate files."
 msgstr ""
 
-#: app/services/smartcut_service.py:64 app/ui/main_window.py:499
+#: app/services/smartcut_service.py:64 app/ui/main_window.py:503
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr ""
 
-#: app/services/smartcut_service.py:79 app/ui/main_window.py:513
+#: app/services/smartcut_service.py:79 app/ui/main_window.py:517
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr ""
 
-#: app/services/smartcut_service.py:83 app/ui/main_window.py:517
+#: app/services/smartcut_service.py:83 app/ui/main_window.py:521
 msgid "Cleaning up temporary files..."
 msgstr ""
 
-#: app/services/smartcut_service.py:89 app/ui/main_window.py:522
+#: app/services/smartcut_service.py:89 app/ui/main_window.py:526
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr ""
 
-#: app/services/smartcut_service.py:91 app/ui/main_window.py:525
+#: app/services/smartcut_service.py:91 app/ui/main_window.py:529
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr ""
@@ -425,81 +494,105 @@ msgstr ""
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:95
+#: app/ui/advance_watermark_tab.py:99
 msgid "CUDA Not Available"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:96
+#: app/ui/advance_watermark_tab.py:100
 msgid ""
 "NVIDIA GPU with CUDA support was not detected on your system. Reverting "
 "to CPU mode."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:132
+#: app/ui/advance_watermark_tab.py:131
 #, python-brace-format
 msgid "Text {number}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:145
+#: app/ui/advance_watermark_tab.py:138
 #, python-brace-format
 msgid "Added text overlay: '{text_val}'"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:161
-msgid "Please select a text overlay to delete first."
+#: app/ui/advance_watermark_tab.py:143
+#: app/ui/components/img_watermark_widget.py:71
+msgid "Select Watermark Image"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:161 app/ui/advance_watermark_tab.py:236
-#: app/ui/main_window.py:296 app/ui/main_window.py:303
-#: app/ui/main_window.py:313 app/ui/main_window.py:320
-#: app/ui/main_window.py:327 app/ui/main_window.py:353
-#: app/ui/main_window.py:403 app/ui/main_window.py:407
-#: app/ui/main_window.py:423 app/ui/main_window.py:426
-#: app/ui/main_window.py:578 app/ui/main_window.py:604
-#: app/ui/main_window.py:607 app/ui/main_window.py:642
+#: app/ui/advance_watermark_tab.py:144
+#, python-brace-format
+msgid "Image Files ({patterns})"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:151
+msgid "Invalid Image"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:157
+#, python-brace-format
+msgid "Added image overlay: '{name}'"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:163
+msgid "Please select a text or an image to delete first."
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:163 app/ui/advance_watermark_tab.py:257
+#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:300
+#: app/ui/main_window.py:307 app/ui/main_window.py:317
+#: app/ui/main_window.py:324 app/ui/main_window.py:331
+#: app/ui/main_window.py:357 app/ui/main_window.py:407
+#: app/ui/main_window.py:411 app/ui/main_window.py:427
+#: app/ui/main_window.py:430 app/ui/main_window.py:583
+#: app/ui/main_window.py:609 app/ui/main_window.py:612
 #: app/ui/main_window.py:721
 msgid "Warning"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:177
-msgid "Deleted selected text overlay."
+#: app/ui/advance_watermark_tab.py:172
+msgid "Deleted the selected overlay."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:236
+#: app/ui/advance_watermark_tab.py:257
 msgid "Please load a video from the main interface first."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:241
+#: app/ui/advance_watermark_tab.py:262
 msgid "Cannot open loaded video."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:241 app/ui/main_window.py:627
-#: app/ui/main_window.py:662 app/ui/main_window.py:754
+#: app/ui/advance_watermark_tab.py:262 app/ui/main_window.py:632
+#: app/ui/main_window.py:666 app/ui/main_window.py:754
 msgid "Error"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:266
+#: app/ui/advance_watermark_tab.py:279
 msgid "Starting AI processing thread..."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:293
+#: app/ui/advance_watermark_tab.py:306
 msgid "Finished Successfully!"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:294
+#: app/ui/advance_watermark_tab.py:307
 msgid "AI Processing thread completed successfully."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:301
+#: app/ui/advance_watermark_tab.py:314
 msgid "Error during process!"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:302
+#: app/ui/advance_watermark_tab.py:315
 #, python-brace-format
 msgid "AI Process Error: {msg}"
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:408
+#: app/ui/advance_watermark_tab.py:362
+#, python-brace-format
+msgid "Skipped an image that is missing or unreadable: {path}"
+msgstr ""
+
+#: app/ui/advance_watermark_tab.py:396
 msgid "Advance Watermark Tab workspace reset."
 msgstr ""
 
@@ -558,6 +651,7 @@ msgstr ""
 #: app/ui/components/ai_filters_widget.py:57
 #: app/ui/components/audio/mute_control_widget.py:65
 #: app/ui/components/img_watermark_widget.py:47
+#: app/ui/components/merge_dialog.py:134
 msgid "Browse..."
 msgstr ""
 
@@ -703,6 +797,14 @@ msgstr ""
 msgid "End (e.g. 00:02:30.456)"
 msgstr ""
 
+#: app/ui/components/color_picker_button.py:36
+msgid "Other color..."
+msgstr ""
+
+#: app/ui/components/color_picker_button.py:47
+msgid "Select Color"
+msgstr ""
+
 #: app/ui/components/crop/crop_video_tab.py:104
 msgid "Error: No valid video loaded to crop."
 msgstr ""
@@ -786,11 +888,11 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:15
+#: app/ui/components/delete_original_dialog.py:18
 msgid "Delete Original File?"
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:20
+#: app/ui/components/delete_original_dialog.py:23
 #, python-brace-format
 msgid ""
 "Processing finished. The new video will be loaded:\n"
@@ -802,19 +904,19 @@ msgid ""
 "Deleted files are moved to the system trash."
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:29
+#: app/ui/components/delete_original_dialog.py:32
 msgid "Also delete its data (project .json file)"
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:30
+#: app/ui/components/delete_original_dialog.py:33
 msgid "Remember my choice (do not ask again)"
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:35
+#: app/ui/components/delete_original_dialog.py:38
 msgid "Delete Original"
 msgstr ""
 
-#: app/ui/components/delete_original_dialog.py:36
+#: app/ui/components/delete_original_dialog.py:39
 msgid "Keep Original"
 msgstr ""
 
@@ -852,11 +954,98 @@ msgid "Use Image Watermark"
 msgstr ""
 
 #: app/ui/components/img_watermark_widget.py:71
-msgid "Select Watermark Image"
+msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
-#: app/ui/components/img_watermark_widget.py:71
-msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
+#: app/ui/components/merge_dialog.py:21
+msgid "Merge Videos"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:27
+msgid "Files are joined one after the other, in this order. Drag to reorder."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:36
+msgid "Add files"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:36
+msgid "Up"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:37
+msgid "Down"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:37
+msgid "Sort A→Z"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:38
+msgid "Remove"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:38
+msgid "Clear"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:45 app/ui/components/merge_dialog.py:146
+msgid "Merge files"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:67
+msgid "Select Video Files to Merge"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:110
+msgid "Merge/concatenate files"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:115
+msgid ""
+"The files are joined in series, one after the other. All files must have "
+"exactly the same codecs and codec parameters (fps, resolution, etc.)."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:131
+msgid "Output file:"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:141
+msgid "Check compatibility"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:164
+msgid "Compatibility was not checked."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:173
+msgid ""
+"A mismatch was detected in at least one file. You may proceed, but the "
+"resulting file might not be playable."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:176
+msgid "All files are compatible."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:179
+msgid "Save Merged Video As"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:188
+msgid "The output file must not be one of the input files."
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:191
+msgid "Overwrite?"
+msgstr ""
+
+#: app/ui/components/merge_dialog.py:192
+#, python-brace-format
+msgid ""
+"This file already exists. Overwrite it?\n"
+"{path}"
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:22
@@ -953,32 +1142,125 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:26
+#: app/ui/components/text_overlay_editor_widget.py:32
 msgid "Canva-Style Multi-Text Overlays"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:48
+#: app/ui/components/text_overlay_editor_widget.py:54
 msgid "Text Content"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:49
-msgid "Font Size (px)"
+#: app/ui/components/text_overlay_editor_widget.py:55
+#: app/ui/components/text_overlay_editor_widget.py:73
+msgid "Text Color"
 msgstr ""
 
-#: app/ui/components/text_overlay_editor_widget.py:50
-msgid "Rotation Angle (°)"
-msgstr ""
-
-#: app/ui/components/text_overlay_editor_widget.py:51
-msgid "Opacity (%)"
-msgstr ""
-
-#: app/ui/components/text_overlay_editor_widget.py:60
-msgid "Add New Text Overlay"
+#: app/ui/components/text_overlay_editor_widget.py:61
+msgid "Border Width (0 = no border)"
 msgstr ""
 
 #: app/ui/components/text_overlay_editor_widget.py:63
-msgid "Delete Selected Text"
+msgid "Border Color"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:71
+msgid "Font Size (px)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:72
+msgid "Rotation Angle (°)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:74
+msgid "Border Width and Color"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:75
+msgid "Opacity (%)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:87
+msgid "Add New Text Overlay"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:90
+msgid "Add Image Watermark"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:93
+msgid "Delete Selected Overlay"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:96
+msgid "How to move, resize and rotate"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:109
+msgid "Drag the picture"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:109
+msgid "Move it"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:110
+msgid "Drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:110
+msgid "Resize, keeping the proportions"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:111
+msgid "Shift + drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:111
+msgid "Resize freely"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:112
+msgid "Drag the middle of an edge"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:112
+msgid "Stretch in one direction"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:113
+msgid "Drag just outside a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:113
+msgid "Rotate (hold Shift for 15° steps)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:114
+msgid "Ctrl + drag a corner"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:114
+msgid "Move one corner alone (distort, perspective)"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:115
+msgid "Ctrl + Shift + drag an edge"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:115
+msgid "Skew"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:116
+msgid "Drag a text"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:116
+msgid "Move it; size, rotation and opacity are set with the controls above"
+msgstr ""
+
+#: app/ui/components/text_overlay_editor_widget.py:118
+msgid "Editing watermarks"
 msgstr ""
 
 #: app/ui/components/track_control_widget.py:19
@@ -1088,17 +1370,17 @@ msgstr ""
 msgid "Apply Rotate"
 msgstr ""
 
-#: app/ui/components/video_player_preview_widget.py:129
+#: app/ui/components/video_player_preview_widget.py:51
 msgid "Interactive Video Player Preview (QGraphicsScene)"
 msgstr ""
 
 #: app/ui/components/crop/player_control_widget.py:18
-#: app/ui/components/video_player_preview_widget.py:158
+#: app/ui/components/video_player_preview_widget.py:80
 msgid "Play"
 msgstr ""
 
 #: app/ui/components/crop/player_control_widget.py:19
-#: app/ui/components/video_player_preview_widget.py:159
+#: app/ui/components/video_player_preview_widget.py:81
 msgid "Pause"
 msgstr ""
 
@@ -1177,171 +1459,149 @@ msgstr ""
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:111
+#: app/ui/main_window.py:115
 msgid "Advanced Tools"
 msgstr ""
 
-#: app/ui/main_window.py:114
+#: app/ui/main_window.py:118
 msgid "Watermark (Re-encode)"
 msgstr ""
 
-#: app/ui/main_window.py:124
+#: app/ui/main_window.py:128
 msgid "Watermark Video"
 msgstr ""
 
-#: app/ui/main_window.py:126
+#: app/ui/main_window.py:130
 msgid "Text:"
 msgstr ""
 
-#: app/ui/main_window.py:127
+#: app/ui/main_window.py:131
 msgid "Pos:"
 msgstr ""
 
-#: app/ui/main_window.py:138
+#: app/ui/main_window.py:142
 msgid "Merge"
 msgstr ""
 
-#: app/ui/main_window.py:140
+#: app/ui/main_window.py:144
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr ""
 
-#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:188
-msgid "Select Video File"
-msgstr ""
-
-#: app/ui/main_window.py:188 app/ui/main_window.py:637
+#: app/ui/main_window.py:192
 msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
 msgstr ""
 
-#: app/ui/main_window.py:267
+#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:192
+msgid "Select Video File"
+msgstr ""
+
+#: app/ui/main_window.py:271
 #, python-brace-format
 msgid "Segment {number}"
 msgstr ""
 
-#: app/ui/main_window.py:296 app/ui/main_window.py:320
+#: app/ui/main_window.py:300 app/ui/main_window.py:324
 msgid "Please specify both Start and End times."
 msgstr ""
 
-#: app/ui/main_window.py:303 app/ui/main_window.py:327
+#: app/ui/main_window.py:307 app/ui/main_window.py:331
 msgid "Start time must be less than End time."
 msgstr ""
 
-#: app/ui/main_window.py:309
+#: app/ui/main_window.py:313
 #, python-brace-format
 msgid "Added segment: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:313 app/ui/main_window.py:353
+#: app/ui/main_window.py:317 app/ui/main_window.py:357
 msgid "Please select a segment from the table first."
 msgstr ""
 
-#: app/ui/main_window.py:333
+#: app/ui/main_window.py:337
 #, python-brace-format
 msgid "Updated segment to: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:349
+#: app/ui/main_window.py:353
 #, python-brace-format
 msgid "Resized segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:361
+#: app/ui/main_window.py:365
 #, python-brace-format
 msgid "Deleted segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:378 app/ui/main_window.py:395
+#: app/ui/main_window.py:382 app/ui/main_window.py:399
 #, python-brace-format
 msgid "Jumped to segment start: {time}"
 msgstr ""
 
-#: app/ui/main_window.py:403 app/ui/main_window.py:578
+#: app/ui/main_window.py:407 app/ui/main_window.py:583
 msgid "Please select an input video first!"
 msgstr ""
 
-#: app/ui/main_window.py:407
+#: app/ui/main_window.py:411
 msgid "No segments defined to export."
 msgstr ""
 
-#: app/ui/main_window.py:423
+#: app/ui/main_window.py:427
 msgid "All tracks are disabled. Enable at least one track."
 msgstr ""
 
-#: app/ui/main_window.py:426
+#: app/ui/main_window.py:430
 msgid ""
 "Tracks could not be loaded, so audio cannot be discarded. Please reopen "
 "the video."
 msgstr ""
 
-#: app/ui/main_window.py:442
+#: app/ui/main_window.py:446
 msgid "Initializing background Smartcut worker..."
 msgstr ""
 
-#: app/ui/main_window.py:453 app/ui/main_window.py:531
+#: app/ui/main_window.py:457 app/ui/main_window.py:535
 msgid "Export Error"
 msgstr ""
 
-#: app/ui/main_window.py:463
+#: app/ui/main_window.py:467
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr ""
 
-#: app/ui/main_window.py:483 app/ui/main_window.py:508
+#: app/ui/main_window.py:487 app/ui/main_window.py:512
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr ""
 
-#: app/ui/main_window.py:529
+#: app/ui/main_window.py:533
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:604
+#: app/ui/main_window.py:609
 msgid "Please select a watermark image."
 msgstr ""
 
-#: app/ui/main_window.py:607
+#: app/ui/main_window.py:612
 msgid "Please enter watermark text."
 msgstr ""
 
-#: app/ui/main_window.py:610
+#: app/ui/main_window.py:615
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr ""
 
-#: app/ui/main_window.py:637
-msgid "Select Video Files to Merge"
-msgstr ""
-
-#: app/ui/main_window.py:642
-msgid "Please select at least 2 video files to merge."
-msgstr ""
-
-#: app/ui/main_window.py:648
-msgid "Save Merged Video As"
-msgstr ""
-
-#: app/ui/main_window.py:648
-#, python-brace-format
-msgid "Video Files (*{ext});;All Files (*)"
-msgstr ""
-
-#: app/ui/main_window.py:653
-#, python-brace-format
-msgid "Merging {count} videos..."
-msgstr ""
-
-#: app/ui/main_window.py:659
+#: app/ui/main_window.py:661
 #, python-brace-format
 msgid "Successfully merged videos into: {output_path}"
 msgstr ""
 
-#: app/ui/main_window.py:661
+#: app/ui/main_window.py:665
 #, python-brace-format
 msgid "Error merging videos: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:662
+#: app/ui/main_window.py:666
 #, python-brace-format
 msgid ""
 "Failed to merge videos:\n"
@@ -1434,106 +1694,106 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: app/ui/main_window.py:830
+#: app/ui/main_window.py:831
 msgid "Global Log Console"
 msgstr ""
 
-#: app/ui/main_window.py:854
+#: app/ui/main_window.py:855
 #, python-brace-format
 msgid "Loaded active video: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:875
+#: app/ui/main_window.py:876
 #, python-brace-format
 msgid "{count} files were created, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:877
+#: app/ui/main_window.py:878 app/ui/main_window.py:906
 msgid "No output file found, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:882
+#: app/ui/main_window.py:883
 #, python-brace-format
 msgid "Another video is open now, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:886
+#: app/ui/main_window.py:887 app/ui/main_window.py:909
 #, python-brace-format
 msgid "Other jobs are still running, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:920
+#: app/ui/main_window.py:940
 msgid "Yes"
 msgstr ""
 
-#: app/ui/main_window.py:921
+#: app/ui/main_window.py:941
 msgid "No"
 msgstr ""
 
-#: app/ui/main_window.py:926
+#: app/ui/main_window.py:946
 msgid "Processing in Progress"
 msgstr ""
 
-#: app/ui/main_window.py:927
+#: app/ui/main_window.py:947
 msgid ""
 "A video is still being processed.\n"
 "Cancel it and quit?"
 msgstr ""
 
-#: app/ui/main_window.py:954
+#: app/ui/main_window.py:974
 #, python-brace-format
 msgid "Could not remember the choice: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:960
+#: app/ui/main_window.py:980
 #, python-brace-format
 msgid "Moved to trash: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:962
+#: app/ui/main_window.py:982
 #, python-brace-format
 msgid "Could not move to trash, file kept: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:970
+#: app/ui/main_window.py:990
 #, python-brace-format
 msgid "Could not clear cache: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:973
+#: app/ui/main_window.py:993
 msgid "Cache cleared. The app will ask before deleting originals again."
 msgstr ""
 
-#: app/ui/main_window.py:975
+#: app/ui/main_window.py:995
 msgid "Language reset to English. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:977
+#: app/ui/main_window.py:997
 msgid "Cache is already empty."
 msgstr ""
 
-#: app/ui/main_window.py:989
+#: app/ui/main_window.py:1009
 msgid "Change Language"
 msgstr ""
 
-#: app/ui/main_window.py:989
+#: app/ui/main_window.py:1009
 msgid "Restart the app now to change the language?"
 msgstr ""
 
-#: app/ui/main_window.py:994
+#: app/ui/main_window.py:1014
 #, python-brace-format
 msgid "Could not save the language: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:997
+#: app/ui/main_window.py:1017
 msgid "Language saved."
 msgstr ""
 
-#: app/ui/main_window.py:999
+#: app/ui/main_window.py:1019
 msgid "Language saved. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:1012
+#: app/ui/main_window.py:1032
 msgid "Workspace reset. Closing player and clearing state."
 msgstr ""
 
@@ -1581,6 +1841,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#: app/ui/components/merge_dialog.py:46 app/ui/components/merge_dialog.py:144
 #: app/ui/tracks_dialog.py:64
 msgid "Cancel"
 msgstr ""
@@ -1589,7 +1850,7 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
-#: app/ui/components/video_player_preview_widget.py:175 app/ui/utils.py:43
+#: app/ui/components/video_player_preview_widget.py:97 app/ui/utils.py:43
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."
