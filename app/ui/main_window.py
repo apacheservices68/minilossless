@@ -33,6 +33,7 @@ from app.ui.advance_watermark_tab import AdvanceWatermarkTab
 from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.utils.resize_rotate_tab import ResizeRotateTab
+from app.ui.components.subtitle.subtitle_tab import SubtitleTab
 from app.ui.utils import (
     toggle_play_pause, get_formatted_time_str,
     handle_player_position_changed, handle_player_duration_changed,
@@ -777,6 +778,8 @@ class MainWindow(QMainWindow):
         self.audio_tab = AudioProcessingTab(self)
         self.crop_tab = CropVideoTab(self)
         self.resize_tab = ResizeRotateTab(self)
+        self.subtitle_tab = SubtitleTab(self)
+        self.subtitle_tab.log_message.connect(self.log)
         self.advance_tab.log_message.connect(self.log)
         self.audio_tab.log_message.connect(self.log)
         self.crop_tab.log_message.connect(self.log)
@@ -790,6 +793,7 @@ class MainWindow(QMainWindow):
             self.advance_tab.auto_save_needed.connect(self.save_project_state)
         if hasattr(self.audio_tab, 'auto_save_needed'):
             self.audio_tab.auto_save_needed.connect(self.save_project_state)
+        self.subtitle_tab.auto_save_needed.connect(self.save_project_state)
 
         self.tabs.addTab(self.basic_tab, _("Basic Cut / Main"))
         # 12052026 "&&" shows a literal ampersand instead of a keyboard mnemonic
@@ -797,6 +801,7 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self.audio_tab, _("Audio Processing"))
         self.tabs.addTab(self.crop_tab, _("Crop Video"))
         self.tabs.addTab(self.resize_tab, _("Resize & Rotate").replace("&", "&&"))
+        self.tabs.addTab(self.subtitle_tab, _("Subtitle"))
 
         # 12052026 A corner widget stays visible whichever tab is open
         self.btn_clear_cache = QPushButton("🧹 " + _("Clear Cache"))
@@ -823,7 +828,8 @@ class MainWindow(QMainWindow):
         self.tabs.setCornerWidget(corner, Qt.Corner.TopRightCorner)
 
         # 12052026 Queued: the reload resets the tabs, so their own finished handler must return first
-        for tab in (self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab, self.resize_tab):
+        for tab in (self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab, self.resize_tab,
+                    self.subtitle_tab):
             tab.video_processed.connect(self.handle_processed_video, Qt.ConnectionType.QueuedConnection)
         self.basic_tab.videos_merged.connect(self.handle_merged_videos, Qt.ConnectionType.QueuedConnection)
         main_layout.addWidget(self.tabs, 1)
@@ -859,6 +865,7 @@ class MainWindow(QMainWindow):
         self.audio_tab.set_video_path_only(video_path)
         self.crop_tab.set_video_path_only(video_path)
         self.resize_tab.set_video_path(video_path)
+        self.subtitle_tab.set_video_path(video_path)
         self.basic_tab.load_metadata()
         
         # Step 3: Now, attempt to load the project state.
@@ -920,6 +927,7 @@ class MainWindow(QMainWindow):
     def running_jobs(self):
         workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker, self.basic_tab.merge_worker,
                    self.crop_tab.crop_worker, self.resize_tab.worker, self.resize_tab.speed_worker,
+                   self.subtitle_tab.worker,
                    getattr(self.audio_tab, "audio_worker", None), self.audio_tab.audio_fix_worker, getattr(self.advance_tab, "worker", None)]
         return [worker for worker in workers if worker is not None and worker.isRunning()]
 

@@ -72,7 +72,14 @@ def start_audio(window):
     window.audio_tab.start_export()
 
 
+def start_subtitle(window):
+    from app.services.subtitle_service import SubtitleLine
+    window.subtitle_tab.right_layout.source_block.set_lines([SubtitleLine(0, 30, "hello")])
+    window.subtitle_tab.on_apply()
+
+
 JOBS = {
+    "subtitle": start_subtitle,
     "smartcut merge": start_smartcut,
     "smartcut separate": lambda w: start_smartcut(w, "separate"),
     "watermark": start_watermark,

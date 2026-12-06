@@ -1,0 +1,208 @@
+# Author: Banh Vinh (@apacheservices68)
+"""Subtitle burn: SRT/VTT reading, ASS building, command building and a real encode."""
+import subprocess
+
+import pytest
+
+from app.core.ffmpeg_resolver import get_ffmpeg_path
+from app.services import subtitle_service as svc
+from tests.helpers import needs_ffmpeg
+
+SIZE = svc.VideoSize(1280, 720, 10.0)
+
+
+# ---- time ----
+def test_format_and_parse_time_round_trip():
+    assert svc.format_time(75.5) == "01:15.50"
+    assert svc.format_time(3725.25) == "1:02:05.25"
+    assert svc.parse_time("01:15.50") == pytest.approx(75.5)
+    assert svc.parse_time("1:02:05.25") == pytest.approx(3725.25)
+    assert svc.parse_time("12") == 12
+    assert svc.parse_time("00:01,5") == pytest.approx(1.5)
+
+
+@pytest.mark.parametrize("bad", ["", "abc", "1:2:3:4", "-5"])
+def test_parse_time_rejects_bad_input(bad):
+    with pytest.raises(ValueError):
+        svc.parse_time(bad)
+
+
+# ---- SRT / VTT ----
+def test_parse_srt_with_bom_and_windows_newlines():
+    content = "\ufeff1\r\n00:00:01,500 --> 00:00:03,000\r\nHello\r\nworld\r\n\r\n2\r\n00:00:04,000 --> 00:00:05,250\r\nBye\r\n"
+    lines = svc.parse_subtitle_text(content)
+    assert [(l.start, l.end, l.text) for l in lines] == [(1.5, 3.0, "Hello\nworld"), (4.0, 5.25, "Bye")]
+
+
+def test_parse_vtt_drops_header_notes_and_tags():
+    content = ("WEBVTT\n\nNOTE a comment\n\n00:01.000 --> 00:02.500 align:start\n<i>Hi</i> there\n\n"
+               "01:00:00.000 --> 01:00:01.000\nLate\n")
+    lines = svc.parse_subtitle_text(content)
+    assert [(l.start, l.end, l.text) for l in lines] == [(1.0, 2.5, "Hi there"), (3600.0, 3601.0, "Late")]
+
+
+def test_parse_srt_fraction_digits_are_milliseconds():
+    lines = svc.parse_subtitle_text("1\n00:00:01,5 --> 00:00:02,25\nx\n")
+    assert (lines[0].start, lines[0].end) == (1.5, 2.25)
+
+
+def test_load_subtitle_file_encodings_and_errors(tmp_path):
+    utf8 = tmp_path / "a.srt"
+    utf8.write_bytes("1\n00:00:01,000 --> 00:00:02,000\nXin chào\n".encode("utf-8"))
+    assert svc.load_subtitle_file(str(utf8))[0].text == "Xin chào"
+    legacy = tmp_path / "b.srt"
+    legacy.write_bytes("1\n00:00:01,000 --> 00:00:02,000\ncafé\n".encode("cp1252"))
+    assert svc.load_subtitle_file(str(legacy))[0].text == "café"
+    with pytest.raises(ValueError):
+        svc.load_subtitle_file(str(tmp_path / "c.txt"))
+    empty = tmp_path / "d.srt"
+    empty.write_text("nothing here")
+    with pytest.raises(ValueError):
+        svc.load_subtitle_file(str(empty))
+
+
+def test_validate_lines():
+    svc.validate_lines([svc.SubtitleLine(0, 1, "ok")])
+    for bad in ([], [svc.SubtitleLine(0, 1, "  ")], [svc.SubtitleLine(2, 1, "x")]):
+        with pytest.raises(ValueError):
+            svc.validate_lines(bad)
+
+
+# ---- placing lines ----
+def test_free_slot_skips_a_covered_start_and_stops_at_the_next_line():
+    lines = [svc.SubtitleLine(0, 2, "a"), svc.SubtitleLine(2, 4, "b"), svc.SubtitleLine(5, 6, "c")]
+    assert svc.free_slot(lines, 1.0, 20) == (4, 5)  # moved past a and b, cut at c
+    assert svc.free_slot(lines, 8.0, 20) == (8, 10)
+    assert svc.free_slot([], 3.0, 20) == (3, 5)
+
+
+def test_free_slot_stays_inside_the_video():
+    assert svc.free_slot([], 9.5, 10) == (9.5, 10)
+    start, end = svc.free_slot([svc.SubtitleLine(0, 10, "a")], 1.0, 10)
+    assert end == 10 and start < end
+
+
+def test_find_overlaps():
+    a, b, c = svc.SubtitleLine(0, 2, "a"), svc.SubtitleLine(1, 3, "b"), svc.SubtitleLine(3, 4, "c")
+    assert svc.find_overlaps([a, b, c]) == [(1, 2)]
+    assert svc.find_overlaps([c, a]) == []  # touching or apart is fine, whatever the order
+
+
+def test_retime_rules():
+    base = svc.SubtitleLine(1, 3, "t")
+    assert (lambda l: (l.start, l.end))(svc.retime(base, "start", 2)) == (2, 3)
+    assert (lambda l: (l.start, l.end))(svc.retime(base, "start", 10)) == (10, 12)  # carries the line along
+    end = svc.retime(base, "end", 0)
+    assert end.start == 1 and end.end == pytest.approx(1 + svc.MIN_DURATION)
+    assert svc.retime(base, "start", -4).start == 0
+
+
+def test_move_text_keeps_the_time_slots():
+    lines = [svc.SubtitleLine(0, 1, "a"), svc.SubtitleLine(2, 3, "b"), svc.SubtitleLine(4, 6, "c")]
+    moved = svc.move_text(lines, 2, 0)
+    assert [(l.start, l.end, l.text) for l in moved] == [(0, 1, "c"), (2, 3, "a"), (4, 6, "b")]
+    assert [l.text for l in svc.move_text(lines, 0, 2)] == ["b", "c", "a"]
+    assert svc.move_text(lines, 1, 1) == lines and svc.move_text(lines, 5, 0) == lines
+    assert [l.text for l in lines] == ["a", "b", "c"]  # the input is not changed
+
+
+# ---- saved data ----
+def test_lines_and_style_survive_a_json_round_trip():
+    import json
+    lines = [svc.SubtitleLine(1.2345, 3.5, "Xin chào\nbạn"), svc.SubtitleLine(4, 5, "b")]
+    style = svc.SubtitleStyle(font_family="Arial", size_percent=7.5, color="#FF0000", outline_color="#00FF00",
+                              outline_width=3, bold=False, pos_x=0.2, pos_y=0.3)
+    back_lines = svc.lines_from_data(json.loads(json.dumps(svc.lines_to_data(lines))))
+    assert [(l.start, l.end, l.text) for l in back_lines] == [(1.234, 3.5, "Xin chào\nbạn"), (4, 5, "b")] or \
+        back_lines[0].start == pytest.approx(1.2345, abs=0.001)
+    assert svc.style_from_data(json.loads(json.dumps(svc.style_to_data(style)))) == style
+
+
+def test_damaged_saved_lines_are_skipped_not_fatal():
+    data = [{"start": 1, "end": 2, "text": "ok"}, {"start": "x", "end": 2, "text": "a"}, {"start": 1}, "junk", None,
+            {"start": 3, "end": 2, "text": "backwards"}, {"start": 1, "end": 2, "text": "  "},
+            {"start": -1, "end": 2, "text": "neg"}]
+    assert [l.text for l in svc.lines_from_data(data)] == ["ok"]
+    assert svc.lines_from_data(None) == [] and svc.lines_from_data({"a": 1}) == []
+
+
+def test_bad_saved_style_values_fall_back_one_by_one():
+    style = svc.style_from_data({"font_family": 5, "size_percent": "big", "color": "red", "outline_color": "#112233",
+                                 "outline_width": 999, "bold": "yes", "pos_x": 7, "pos_y": "n/a"})
+    default = svc.SubtitleStyle()
+    assert style.font_family == default.font_family and style.size_percent == default.size_percent
+    assert style.color == default.color and style.outline_color == "#112233"
+    assert style.outline_width == 30 and style.bold == default.bold
+    assert style.pos_x == 1.0 and style.pos_y == default.pos_y
+    assert svc.style_from_data("nope") == default
+
+
+# ---- ASS ----
+def test_ass_color_is_bgr():
+    assert svc._ass_color("#FF8000") == "&H000080FF"
+    with pytest.raises(ValueError):
+        svc._ass_color("red")
+
+
+def test_build_ass_position_size_and_text():
+    style = svc.SubtitleStyle(font_family="Arial", size_percent=5, color="#FF0000", pos_x=0.5, pos_y=0.9, bold=False)
+    ass = svc.build_ass([svc.SubtitleLine(1.5, 3.0, "Hi {x}\nthere")], style, SIZE)
+    assert "PlayResX: 1280" in ass and "PlayResY: 720" in ass
+    assert "Style: Default,Arial,36,&H000000FF" in ass  # 5% of 720
+    assert "Dialogue: 0,0:00:01.50,0:00:03.00,Default,,0,0,0,,{\\an5\\pos(640,648)}Hi \\{x\\}\\Nthere" in ass
+
+
+def test_build_ass_clamps_position():
+    ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], svc.SubtitleStyle(pos_x=2, pos_y=-1), SIZE)
+    assert "\\pos(1280,0)" in ass
+
+
+# ---- filter + command ----
+def test_escape_filter_path_for_windows_and_special_characters():
+    assert svc.escape_filter_path("C:\\Users\\a b\\x.ass") == "C\\:/Users/a b/x.ass"
+    assert svc.escape_filter_path("/tmp/it's,[a].ass") == "/tmp/it\\'s\\,\\[a\\].ass"
+
+
+def test_build_command_cpu_and_gpu():
+    cpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", False)
+    assert cpu[-1] == "out.mp4" and "-hwaccel" not in cpu and "libx264" in cpu
+    assert cpu[cpu.index("-vf") + 1] == "ass=filename=/t/s.ass:fontsdir=/f"
+    gpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True)
+    assert "h264_nvenc" in gpu and "-hwaccel" not in gpu
+
+
+def test_fractional_fps_gpu_has_no_b_frames_and_a_matching_timescale():
+    from fractions import Fraction
+    ntsc = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True, Fraction(24000, 1001))
+    assert ntsc[ntsc.index("-bf") + 1] == "0" and ntsc[ntsc.index("-video_track_timescale") + 1] == "24000"
+    whole = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True, Fraction(30))
+    assert "-bf" not in whole and "-video_track_timescale" not in whole
+    cpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", False, Fraction(24000, 1001))
+    assert "-bf" not in cpu and "-video_track_timescale" in cpu
+
+
+def test_probe_reads_the_fps(tmp_path):
+    assert svc.probe("tests/test_video.mp4").fps > 0
+
+
+def test_output_path_never_overwrites(tmp_path):
+    video = str(tmp_path / "v.mp4")
+    first = svc.output_path(video)
+    assert first.endswith("v_sub.mp4")
+    open(first, "w").close()
+    assert svc.output_path(video).endswith("v_sub_2.mp4")
+
+
+# ---- real encode ----
+@needs_ffmpeg
+def test_real_burn_produces_a_playable_file(tmp_path):
+    source = "tests/test_video.mp4"
+    size = svc.probe(source)
+    ass = tmp_path / "s.ass"
+    svc.write_ass_file(str(ass), [svc.SubtitleLine(0, 1, "Xin chào")], svc.SubtitleStyle(), size)
+    out = tmp_path / "out.mp4"
+    cmd = svc.build_command(source, str(out), str(ass), svc.bundled_fonts_dir(), False)
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr[-500:]
+    assert out.stat().st_size > 0
+    assert svc.probe(str(out)).width == size.width

@@ -4,6 +4,15 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [Unreleased]
+
+### Added
+- **Subtitle** tab: type lines with start and end times, or load an `.srt` / `.vtt` file; one style for all lines (font, size, colors, outline); drag the text on the preview to place it; burned into a new `_sub` video (GPU when available)
+- Subtitle lines and style are saved in the project JSON and restored with the video
+
+### Fixed
+- Subtitle burn on NVENC with a fractional fps (e.g. 24000/1001) no longer leaves a negative first DTS, which made players stop a few seconds in
+
 ## [1.0.29] - 2026-12-06
 
 ### Added

@@ -1,0 +1,390 @@
+# Author: Banh Vinh (@apacheservices68)
+"""Burn typed or loaded subtitles into a video (hard sub). No Qt in this module."""
+import os
+import re
+from dataclasses import asdict, dataclass, field
+from fractions import Fraction
+
+from app.core.constants import DEFAULT_FONT_PATH
+from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
+from app.core.helpers import get_display_size
+from app.core.i18n import _
+from app.services import ffmpeg_service, speed_service
+
+NVENC_CQ = "23"
+DEFAULT_SIZE_PERCENT = 5.0  # font size as a percent of the video height
+DEFAULT_POS = (0.5, 0.85)  # centre of the text, as a fraction of the frame
+DEFAULT_COLOR = "#FFFFFF"
+DEFAULT_OUTLINE_COLOR = "#000000"
+DEFAULT_OUTLINE_WIDTH = 6.0  # outline thickness as a percent of the font size
+MIN_DURATION = 0.05  # seconds
+
+_SRT_TIME = re.compile(
+    r"(?:(\d+):)?(\d{1,2}):(\d{1,2})[,.](\d{1,3})\s*-->\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})[,.](\d{1,3})")
+
+
+@dataclass
+class SubtitleLine:
+    start: float  # seconds
+    end: float
+    text: str
+
+
+@dataclass
+class SubtitleStyle:
+    font_family: str = "DejaVu Sans"
+    size_percent: float = DEFAULT_SIZE_PERCENT
+    color: str = DEFAULT_COLOR
+    outline_color: str = DEFAULT_OUTLINE_COLOR
+    outline_width: float = DEFAULT_OUTLINE_WIDTH
+    bold: bool = True
+    pos_x: float = DEFAULT_POS[0]
+    pos_y: float = DEFAULT_POS[1]
+
+
+@dataclass
+class VideoSize:
+    width: int
+    height: int
+    duration: float = 0.0
+    fps: Fraction = Fraction(30)
+
+
+@dataclass
+class SubtitleOptions:
+    lines: list = field(default_factory=list)
+    style: SubtitleStyle = field(default_factory=SubtitleStyle)
+
+
+def output_path(video_path: str) -> str:
+    """<name>_sub.mp4, with a number added if that name is taken."""
+    base = os.path.splitext(video_path)[0]
+    candidate = f"{base}_sub.mp4"
+    number = 2
+    while os.path.exists(candidate):
+        candidate = f"{base}_sub_{number}.mp4"
+        number += 1
+    return candidate
+
+
+def format_time(seconds: float) -> str:
+    """12062026 mm:ss.cc for the table, e.g. 75.5 -> 01:15.50 (hours only when needed)."""
+    seconds = max(0.0, seconds)
+    total_cs = int(round(seconds * 100))
+    hours, rest = divmod(total_cs, 360000)
+    minutes, rest = divmod(rest, 6000)
+    secs, cs = divmod(rest, 100)
+    if hours:
+        return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
+    return f"{minutes:02d}:{secs:02d}.{cs:02d}"
+
+
+def parse_time(text: str) -> float:
+    """12062026 Accepts [h:]mm:ss[.ff], mm:ss, or plain seconds; raises ValueError otherwise."""
+    text = text.strip().replace(",", ".")
+    if not text:
+        raise ValueError(_("Empty time."))
+    parts = text.split(":")
+    if len(parts) > 3:
+        raise ValueError(_("Invalid time: {text}").format(text=text))
+    try:
+        values = [float(p) for p in parts]
+    except ValueError:
+        raise ValueError(_("Invalid time: {text}").format(text=text)) from None
+    if any(v < 0 for v in values):
+        raise ValueError(_("Invalid time: {text}").format(text=text))
+    seconds = 0.0
+    for value in values:
+        seconds = seconds * 60 + value
+    return seconds
+
+
+def _srt_seconds(hours, minutes, seconds, millis) -> float:
+    # 12062026 "5" after the comma means 500 ms, not 5 ms
+    millis = (millis + "00")[:3]
+    return int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds) + int(millis) / 1000.0
+
+
+def parse_subtitle_text(content: str) -> list:
+    """Read SRT or WebVTT text into lines. Cue numbers, WEBVTT header, NOTE blocks and tags are dropped."""
+    content = content.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
+    lines = []
+    for block in re.split(r"\n\s*\n", content.strip()):
+        rows = block.split("\n")
+        for index, row in enumerate(rows):
+            match = _SRT_TIME.search(row)
+            if not match:
+                continue
+            g = match.groups()
+            start = _srt_seconds(g[0], g[1], g[2], g[3])
+            end = _srt_seconds(g[4], g[5], g[6], g[7])
+            text = "\n".join(r.strip() for r in rows[index + 1:] if r.strip())
+            text = re.sub(r"<[^>]+>", "", text)
+            if text and end > start:
+                lines.append(SubtitleLine(start, end, text))
+            break
+    lines.sort(key=lambda line: line.start)
+    return lines
+
+
+def load_subtitle_file(path: str) -> list:
+    """Load an .srt or .vtt file; tries UTF-8 first, then the common legacy encodings."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext not in (".srt", ".vtt"):
+        raise ValueError(_("Only .srt and .vtt files are supported."))
+    with open(path, "rb") as handle:
+        raw = handle.read()
+    for encoding in ("utf-8-sig", "utf-16", "cp1258", "cp1252"):
+        try:
+            content = raw.decode(encoding)
+            break
+        except UnicodeError:
+            continue
+    else:
+        content = raw.decode("utf-8", errors="replace")
+    lines = parse_subtitle_text(content)
+    if not lines:
+        raise ValueError(_("No subtitle lines found in this file."))
+    return lines
+
+
+def lines_to_data(lines: list) -> list:
+    """12062026 Lines as plain JSON data; times are seconds rounded to a millisecond."""
+    return [{"start": round(line.start, 3), "end": round(line.end, 3), "text": line.text} for line in lines]
+
+
+def lines_from_data(data) -> list:
+    """Lines from saved data; an entry that is damaged or has no text or a bad time is skipped."""
+    lines = []
+    for item in data if isinstance(data, list) else []:
+        try:
+            start, end, text = float(item["start"]), float(item["end"]), str(item["text"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if text.strip() and start >= 0 and end - start >= MIN_DURATION:
+            lines.append(SubtitleLine(start, end, text))
+    return lines
+
+
+def style_to_data(style: SubtitleStyle) -> dict:
+    return asdict(style)
+
+
+def style_from_data(data) -> SubtitleStyle:
+    """Style from saved data. Each field is checked on its own, so one bad value only falls back to its default."""
+    style = SubtitleStyle()
+    if not isinstance(data, dict):
+        return style
+
+    def number(key, low, high, default):
+        try:
+            return min(high, max(low, float(data[key])))
+        except (KeyError, TypeError, ValueError):
+            return default
+
+    def color(key, default):
+        value = data.get(key)
+        return value if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) else default
+
+    family = data.get("font_family")
+    style.font_family = family if isinstance(family, str) and family.strip() else style.font_family
+    style.size_percent = number("size_percent", 1.0, 30.0, style.size_percent)
+    style.color = color("color", style.color)
+    style.outline_color = color("outline_color", style.outline_color)
+    style.outline_width = number("outline_width", 0.0, 30.0, style.outline_width)
+    style.bold = bool(data["bold"]) if isinstance(data.get("bold"), bool) else style.bold
+    style.pos_x = number("pos_x", 0.0, 1.0, style.pos_x)
+    style.pos_y = number("pos_y", 0.0, 1.0, style.pos_y)
+    return style
+
+
+def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0) -> tuple:
+    """
+    12062026 Start and end for a new line: from `at`, moved past any line that covers it,
+    and cut short so it does not run into the next line or past the end of the video.
+    """
+    start = max(0.0, at)
+    for line in sorted(lines, key=lambda other: other.start):
+        if line.start <= start < line.end:
+            start = line.end
+    end = start + length
+    following = [line.start for line in lines if line.start > start]
+    if following and min(following) - start >= MIN_DURATION:
+        end = min(end, min(following))
+    if duration > 0 and (end > duration or start >= duration - MIN_DURATION):
+        end = duration
+        if end - start < MIN_DURATION:
+            start = max(0.0, duration - length)
+    return start, end
+
+
+def retime(line: SubtitleLine, which: str, seconds: float) -> SubtitleLine:
+    """
+    12062026 The line with its start or end changed. A start moved past the end carries the whole line along
+    (the length stays); an end before the start is pushed to the minimum length.
+    """
+    seconds = max(0.0, seconds)
+    if which == "start":
+        end = line.end
+        if end - seconds < MIN_DURATION:
+            end = seconds + max(line.end - line.start, MIN_DURATION)
+        return SubtitleLine(seconds, end, line.text)
+    return SubtitleLine(line.start, max(seconds, line.start + MIN_DURATION), line.text)
+
+
+def move_text(lines: list, source: int, target: int) -> list:
+    """
+    12062026 Drag a row to another place: its text moves there and the other texts shift by one,
+    while the time slots stay where they are, so the new order is also the order on screen.
+    """
+    if not (0 <= source < len(lines) and 0 <= target < len(lines)) or source == target:
+        return list(lines)
+    texts = [line.text for line in lines]
+    texts.insert(target, texts.pop(source))
+    return [SubtitleLine(line.start, line.end, text) for line, text in zip(lines, texts)]
+
+
+def find_overlaps(lines: list) -> list:
+    """Pairs of line numbers (1-based, in time order) whose times overlap; they would be drawn on top of each other."""
+    ordered = sorted(enumerate(lines, 1), key=lambda item: item[1].start)
+    return [(a[0], b[0]) for a, b in zip(ordered, ordered[1:]) if b[1].start < a[1].end - 1e-6]
+
+
+def validate_lines(lines: list) -> None:
+    if not lines:
+        raise ValueError(_("Add at least one subtitle line."))
+    for number, line in enumerate(lines, 1):
+        if not line.text.strip():
+            raise ValueError(_("Line {number} has no text.").format(number=number))
+        if line.end - line.start < MIN_DURATION:
+            raise ValueError(_("Line {number}: the end time must be after the start time.").format(number=number))
+
+
+def _ass_time(seconds: float) -> str:
+    total_cs = int(round(max(0.0, seconds) * 100))
+    hours, rest = divmod(total_cs, 360000)
+    minutes, rest = divmod(rest, 6000)
+    secs, cs = divmod(rest, 100)
+    return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
+
+
+def _ass_color(color: str) -> str:
+    """#RRGGBB -> ASS &H00BBGGRR."""
+    color = color.lstrip("#")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", color):
+        raise ValueError(_("Invalid color: {color}").format(color=color))
+    red, green, blue = color[0:2], color[2:4], color[4:6]
+    return f"&H00{blue}{green}{red}".upper()
+
+
+def _ass_text(text: str) -> str:
+    # 12062026 "{" starts an override block in ASS, so a typed brace must be escaped
+    text = text.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+    return "\\N".join(row.strip() for row in text.strip().split("\n"))
+
+
+def font_size_px(style: SubtitleStyle, height: int) -> int:
+    return max(1, round(style.size_percent / 100.0 * height))
+
+
+def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
+    """ASS script in video pixels. The text is centred (\\an5) on the dragged position."""
+    font_px = font_size_px(style, size.height)
+    outline_px = round(max(0.0, style.outline_width) / 100.0 * font_px, 1)
+    pos_x = round(min(1.0, max(0.0, style.pos_x)) * size.width)
+    pos_y = round(min(1.0, max(0.0, style.pos_y)) * size.height)
+    primary = _ass_color(style.color)
+    outline = _ass_color(style.outline_color)
+    header = (
+        "[Script Info]\n"
+        "ScriptType: v4.00+\n"
+        f"PlayResX: {size.width}\n"
+        f"PlayResY: {size.height}\n"
+        "WrapStyle: 2\n"
+        "ScaledBorderAndShadow: yes\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        f"Style: Default,{style.font_family.replace(',', ' ')},{font_px},{primary},{primary},{outline},&H00000000,"
+        f"{-1 if style.bold else 0},0,0,0,100,100,0,0,1,{outline_px:g},0,5,10,10,10,1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    )
+    events = "".join(
+        f"Dialogue: 0,{_ass_time(line.start)},{_ass_time(line.end)},Default,,0,0,0,,"
+        f"{{\\an5\\pos({pos_x},{pos_y})}}{_ass_text(line.text)}\n"
+        for line in lines
+    )
+    return header + events
+
+
+def write_ass_file(path: str, lines: list, style: SubtitleStyle, size: VideoSize) -> None:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(build_ass(lines, style, size))
+
+
+def escape_filter_path(path: str) -> str:
+    """12062026 A path inside an FFmpeg filter value: forward slashes, and the characters that filter syntax uses."""
+    path = path.replace("\\", "/")
+    path = path.replace(":", "\\:").replace("'", "\\'").replace(",", "\\,").replace("[", "\\[").replace("]", "\\]")
+    return path
+
+
+def bundled_fonts_dir() -> str:
+    """The bundled font folder, so the app's default font works even when it is not installed."""
+    return os.path.dirname(DEFAULT_FONT_PATH)
+
+
+def build_filter(ass_path: str, fonts_dir: str = "") -> str:
+    value = f"ass=filename={escape_filter_path(ass_path)}"
+    if fonts_dir:
+        value += f":fontsdir={escape_filter_path(fonts_dir)}"
+    return value
+
+
+def probe(video_path: str) -> VideoSize:
+    data = ffmpeg_service.get_video_info(video_path)
+    video = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), None)
+    if video is None:
+        raise ValueError(_("No video stream found."))
+    width, height = get_display_size(video)
+    try:
+        duration = float(data.get("format", {}).get("duration") or video.get("duration") or 0)
+    except (TypeError, ValueError):
+        duration = 0.0
+    if duration <= 0:
+        raise ValueError(_("Cannot read the duration of this video."))
+    try:
+        fps = Fraction(video.get("avg_frame_rate") or video.get("r_frame_rate") or "30/1")
+    except (ValueError, ZeroDivisionError):
+        fps = Fraction(30)
+    if fps <= 0:
+        fps = Fraction(30)
+    return VideoSize(width, height, duration, fps.limit_denominator(speed_service.FPS_MAX_DENOMINATOR))
+
+
+def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str, use_gpu: bool,
+                  fps: Fraction = Fraction(30)) -> list[str]:
+    if not FFMPEG_PATH:
+        raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
+    # 12062026 The filter runs on the CPU, so only the encoder uses the GPU (no -hwaccel cuda decode here)
+    cmd = [FFMPEG_PATH, "-y", "-i", video_path, "-map", "0:v:0", "-map", "0:a?",
+           "-vf", build_filter(ass_path, fonts_dir)]
+    if use_gpu:
+        cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
+                "-rc", FFMPEG_CONFIGS["RC_VALUE"], "-cq", NVENC_CQ, "-b:v", "0"]
+        if fps.denominator != 1:
+            # 12062026 With a fractional fps (e.g. 24000/1001) NVENC B-frames push the first DTS back by about two
+            # minutes, and the player then stops a few seconds in. No B-frames keeps DTS == PTS.
+            cmd += ["-bf", "0"]
+    else:
+        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
+                "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
+    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
+    if fps.denominator != 1:
+        # 12062026 A timescale that is a multiple of the fps numerator, so every frame lasts a whole number of ticks
+        cmd += ["-video_track_timescale", str(speed_service.track_timescale(fps))]
+    cmd += ["-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"],
+            "-b:a", FFMPEG_CONFIGS["AUDIO_BITRATE_192K"], "-movflags", "+faststart", out_path]
+    return cmd

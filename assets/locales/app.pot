@@ -1,24 +1,24 @@
-#: app/core/config_manager.py:122
+#: app/core/config_manager.py:126
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr ""
 
-#: app/core/config_manager.py:124
+#: app/core/config_manager.py:128
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:136
+#: app/core/config_manager.py:140
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr ""
 
-#: app/core/config_manager.py:143
+#: app/core/config_manager.py:147
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:146
+#: app/core/config_manager.py:150
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr ""
@@ -34,7 +34,8 @@ msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49 app/services/volume_service.py:67
+#: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
+#: app/services/subtitle_worker.py:60 app/services/volume_service.py:67
 #: app/services/volume_service.py:85
 msgid "Cancelled by user."
 msgstr ""
@@ -72,7 +73,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
-#: app/services/volume_service.py:35
+#: app/services/subtitle_service.py:311 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -338,7 +339,7 @@ msgstr ""
 msgid "Starting Smartcut in '{export_mode}' mode..."
 msgstr ""
 
-#: app/services/smartcut_service.py:36 app/ui/main_window.py:478
+#: app/services/smartcut_service.py:36 app/ui/main_window.py:479
 #, python-brace-format
 msgid "Exporting segment {number}/{count} to {output_path}..."
 msgstr ""
@@ -348,31 +349,31 @@ msgstr ""
 msgid "[Cut Segment {number}] {status} at {progress}%"
 msgstr ""
 
-#: app/services/smartcut_service.py:49 app/ui/main_window.py:489
+#: app/services/smartcut_service.py:49 app/ui/main_window.py:490
 #, python-brace-format
 msgid "Successfully exported {count} separate files."
 msgstr ""
 
-#: app/services/smartcut_service.py:64 app/ui/main_window.py:503
+#: app/services/smartcut_service.py:64 app/ui/main_window.py:504
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr ""
 
-#: app/services/smartcut_service.py:79 app/ui/main_window.py:517
+#: app/services/smartcut_service.py:79 app/ui/main_window.py:518
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr ""
 
-#: app/services/smartcut_service.py:83 app/ui/main_window.py:521
+#: app/services/smartcut_service.py:83 app/ui/main_window.py:522
 msgid "Cleaning up temporary files..."
 msgstr ""
 
-#: app/services/smartcut_service.py:89 app/ui/main_window.py:526
+#: app/services/smartcut_service.py:89 app/ui/main_window.py:527
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr ""
 
-#: app/services/smartcut_service.py:91 app/ui/main_window.py:529
+#: app/services/smartcut_service.py:91 app/ui/main_window.py:530
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr ""
@@ -443,11 +444,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:298
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:305
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -460,13 +461,57 @@ msgstr ""
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/speed_worker.py:46
+#: app/services/speed_worker.py:46 app/services/subtitle_worker.py:52
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
-#: app/services/speed_worker.py:70 app/services/util_worker.py:87
+#: app/services/speed_worker.py:70 app/services/subtitle_worker.py:82
+#: app/services/util_worker.py:87
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
+msgstr ""
+
+#: app/services/subtitle_service.py:84
+msgid "Empty time."
+msgstr ""
+
+#: app/services/subtitle_service.py:87 app/services/subtitle_service.py:91
+#: app/services/subtitle_service.py:93
+#, python-brace-format
+msgid "Invalid time: {text}"
+msgstr ""
+
+#: app/services/subtitle_service.py:132
+msgid "Only .srt and .vtt files are supported."
+msgstr ""
+
+#: app/services/subtitle_service.py:145
+msgid "No subtitle lines found in this file."
+msgstr ""
+
+#: app/services/subtitle_service.py:203
+msgid "Add at least one subtitle line."
+msgstr ""
+
+#: app/services/subtitle_service.py:206
+#: app/ui/components/subtitle/right_source_block_widget.py:178
+#, python-brace-format
+msgid "Line {number} has no text."
+msgstr ""
+
+#: app/services/subtitle_service.py:208
+#, python-brace-format
+msgid "Line {number}: the end time must be after the start time."
+msgstr ""
+
+#: app/services/subtitle_service.py:223
+#, python-brace-format
+msgid "Invalid color: {color}"
+msgstr ""
+
+#: app/services/subtitle_worker.py:44
+#, python-brace-format
+msgid "Starting subtitle burn using: {mode}"
 msgstr ""
 
 #: app/services/track_metadata_service.py:25
@@ -581,14 +626,14 @@ msgid "Please select a text or an image to delete first."
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:163 app/ui/advance_watermark_tab.py:257
-#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:300
-#: app/ui/main_window.py:307 app/ui/main_window.py:317
-#: app/ui/main_window.py:324 app/ui/main_window.py:331
-#: app/ui/main_window.py:357 app/ui/main_window.py:407
-#: app/ui/main_window.py:411 app/ui/main_window.py:427
-#: app/ui/main_window.py:430 app/ui/main_window.py:583
-#: app/ui/main_window.py:609 app/ui/main_window.py:612
-#: app/ui/main_window.py:721
+#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:301
+#: app/ui/main_window.py:308 app/ui/main_window.py:318
+#: app/ui/main_window.py:325 app/ui/main_window.py:332
+#: app/ui/main_window.py:358 app/ui/main_window.py:408
+#: app/ui/main_window.py:412 app/ui/main_window.py:428
+#: app/ui/main_window.py:431 app/ui/main_window.py:584
+#: app/ui/main_window.py:610 app/ui/main_window.py:613
+#: app/ui/main_window.py:722
 msgid "Warning"
 msgstr ""
 
@@ -604,8 +649,8 @@ msgstr ""
 msgid "Cannot open loaded video."
 msgstr ""
 
-#: app/ui/advance_watermark_tab.py:262 app/ui/main_window.py:632
-#: app/ui/main_window.py:666 app/ui/main_window.py:754
+#: app/ui/advance_watermark_tab.py:262 app/ui/main_window.py:633
+#: app/ui/main_window.py:667 app/ui/main_window.py:755
 msgid "Error"
 msgstr ""
 
@@ -955,6 +1000,7 @@ msgid "Controls"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:26
+#: app/ui/components/subtitle/right_style_block_widget.py:56
 msgid "Position"
 msgstr ""
 
@@ -967,6 +1013,7 @@ msgid "Pos Y"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:38
+#: app/ui/components/subtitle/right_style_block_widget.py:47
 msgid "Size"
 msgstr ""
 
@@ -1042,6 +1089,9 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
+#: app/ui/components/subtitle/right_layout_widget.py:39
+#: app/ui/components/subtitle/right_layout_widget.py:53
+#: app/ui/components/subtitle/subtitle_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
 #: app/ui/components/utils/right_layout_widget.py:33
@@ -1165,17 +1215,21 @@ msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
+msgid "Duration"
+msgstr ""
+
+#: app/ui/components/audio/segment_manager_widget.py:27
+#: app/ui/components/segments_widget.py:24
+#: app/ui/components/subtitle/right_edit_block_widget.py:47
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "Start"
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
+#: app/ui/components/subtitle/right_edit_block_widget.py:50
+#: app/ui/components/subtitle/right_source_block_widget.py:74
 msgid "End"
-msgstr ""
-
-#: app/ui/components/audio/segment_manager_widget.py:27
-#: app/ui/components/segments_widget.py:24
-msgid "Duration"
 msgstr ""
 
 #: app/ui/components/segments_widget.py:38
@@ -1245,6 +1299,207 @@ msgstr ""
 
 #: app/ui/components/snapshot_widget.py:28
 msgid "Snapshot file name pattern"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:30
+msgid "Edit Line"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:40
+msgid "Use the playhead as the start"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:41
+msgid "Use the playhead as the end"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:43
+msgid "Subtitle text (Enter makes a new row)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:45
+msgid "Update the line"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:53
+#: app/ui/components/subtitle/right_source_block_widget.py:74
+msgid "Text"
+msgstr ""
+
+#: app/ui/components/subtitle/right_edit_block_widget.py:71
+msgid ""
+"Type a time or use the arrows; it is saved when you press Enter or leave "
+"the box"
+msgstr ""
+
+#: app/ui/components/subtitle/right_layout_widget.py:28
+msgid "Burn Subtitles"
+msgstr ""
+
+#: app/ui/components/subtitle/right_layout_widget.py:30
+msgid "Apply (burn the subtitles into a new video)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_layout_widget.py:31
+msgid "Re-encodes the video (not lossless)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:42
+msgid "Subtitle Source"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:50
+msgid "Type text"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:51
+msgid "Load file"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:66
+msgid "Choose an .srt or .vtt file"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:67
+msgid "Browse subtitle file"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:83
+msgid "Double-click a cell to edit it, drag a row to move its text"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:90
+msgid "Add a line at the playhead"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:91
+msgid "Delete the selected line"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:92
+msgid "Remove all lines"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:191
+msgid "Open subtitle file"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:191
+msgid "Subtitles (*.srt *.vtt)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:199
+#, python-brace-format
+msgid "Cannot load the subtitle file: {error}"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:203
+#, python-brace-format
+msgid "Loaded {count} subtitle lines from: {path}"
+msgstr ""
+
+#: app/ui/components/subtitle/right_source_block_widget.py:223
+#, python-brace-format
+msgid "{count} lines"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:18
+msgid "Style (all lines)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:31
+msgid "Font size as a percent of the video height"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:32
+msgid "Text color"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:33
+msgid "Outline color"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:39
+msgid "Outline thickness as a percent of the font size"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:40
+msgid "Bold"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:43
+msgid "Reset the position"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:45
+msgid "Font"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:50
+msgid "Color"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:52
+msgid "Outline"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:54
+msgid "Thickness"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:80
+#: app/ui/components/subtitle/subtitle_tab.py:137
+#: app/ui/components/utils/resize_rotate_tab.py:69
+#: app/ui/components/utils/resize_rotate_tab.py:102
+#: app/ui/components/utils/resize_rotate_tab.py:137
+msgid "Please select a video file first."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:85
+#: app/ui/components/subtitle/subtitle_tab.py:121
+msgid "Subtitle text"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:146
+#, python-brace-format
+msgid ""
+"Warning: lines {first} and {second} overlap in time, so their text is "
+"drawn on top of each other."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:149
+#: app/ui/components/utils/resize_rotate_tab.py:84
+#: app/ui/components/utils/resize_rotate_tab.py:117
+#: app/ui/components/utils/resize_rotate_tab.py:147
+msgid "Processing..."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:159
+#: app/ui/components/utils/resize_rotate_tab.py:184
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:165
+#: app/ui/components/utils/resize_rotate_tab.py:163
+#: app/ui/components/utils/resize_rotate_tab.py:192
+#, python-brace-format
+msgid "Process finished successfully! Output saved to: {result_msg}"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:167
+#: app/ui/components/utils/resize_rotate_tab.py:165
+#: app/ui/components/utils/resize_rotate_tab.py:194
+#, python-brace-format
+msgid "Process failed: {result_msg}"
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:196
+msgid "Terminating Subtitle Tab..."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:205
+msgid "Subtitle operation cancelled."
 msgstr ""
 
 #: app/ui/components/text_overlay_editor_widget.py:32
@@ -1383,35 +1638,6 @@ msgstr ""
 #: app/ui/components/track_control_widget.py:37
 #, python-brace-format
 msgid "Tracks ({enabled}/{total})"
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:69
-#: app/ui/components/utils/resize_rotate_tab.py:102
-#: app/ui/components/utils/resize_rotate_tab.py:137
-msgid "Please select a video file first."
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:84
-#: app/ui/components/utils/resize_rotate_tab.py:117
-#: app/ui/components/utils/resize_rotate_tab.py:147
-msgid "Processing..."
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:163
-#: app/ui/components/utils/resize_rotate_tab.py:192
-#, python-brace-format
-msgid "Process finished successfully! Output saved to: {result_msg}"
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:165
-#: app/ui/components/utils/resize_rotate_tab.py:194
-#, python-brace-format
-msgid "Process failed: {result_msg}"
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:184
-#, python-brace-format
-msgid "Processing... {percent}%"
 msgstr ""
 
 #: app/ui/components/utils/resize_rotate_tab.py:211
@@ -1612,341 +1838,345 @@ msgstr ""
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:115
+#: app/ui/main_window.py:116
 msgid "Advanced Tools"
 msgstr ""
 
-#: app/ui/main_window.py:118
+#: app/ui/main_window.py:119
 msgid "Watermark (Re-encode)"
 msgstr ""
 
-#: app/ui/main_window.py:128
+#: app/ui/main_window.py:129
 msgid "Watermark Video"
 msgstr ""
 
-#: app/ui/main_window.py:130
+#: app/ui/main_window.py:131
 msgid "Text:"
 msgstr ""
 
-#: app/ui/main_window.py:131
+#: app/ui/main_window.py:132
 msgid "Pos:"
 msgstr ""
 
-#: app/ui/main_window.py:142
+#: app/ui/main_window.py:143
 msgid "Merge"
 msgstr ""
 
-#: app/ui/main_window.py:144
+#: app/ui/main_window.py:145
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr ""
 
-#: app/ui/main_window.py:192
+#: app/ui/main_window.py:193
 msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
 msgstr ""
 
-#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:192
+#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:193
 msgid "Select Video File"
 msgstr ""
 
-#: app/ui/main_window.py:271
+#: app/ui/main_window.py:272
 #, python-brace-format
 msgid "Segment {number}"
 msgstr ""
 
-#: app/ui/main_window.py:300 app/ui/main_window.py:324
+#: app/ui/main_window.py:301 app/ui/main_window.py:325
 msgid "Please specify both Start and End times."
 msgstr ""
 
-#: app/ui/main_window.py:307 app/ui/main_window.py:331
+#: app/ui/main_window.py:308 app/ui/main_window.py:332
 msgid "Start time must be less than End time."
 msgstr ""
 
-#: app/ui/main_window.py:313
+#: app/ui/main_window.py:314
 #, python-brace-format
 msgid "Added segment: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:317 app/ui/main_window.py:357
+#: app/ui/main_window.py:318 app/ui/main_window.py:358
 msgid "Please select a segment from the table first."
 msgstr ""
 
-#: app/ui/main_window.py:337
+#: app/ui/main_window.py:338
 #, python-brace-format
 msgid "Updated segment to: {start_str} - {end_str}"
 msgstr ""
 
-#: app/ui/main_window.py:353
+#: app/ui/main_window.py:354
 #, python-brace-format
 msgid "Resized segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:365
+#: app/ui/main_window.py:366
 #, python-brace-format
 msgid "Deleted segment: {time} - {time2}"
 msgstr ""
 
-#: app/ui/main_window.py:382 app/ui/main_window.py:399
+#: app/ui/main_window.py:383 app/ui/main_window.py:400
 #, python-brace-format
 msgid "Jumped to segment start: {time}"
 msgstr ""
 
-#: app/ui/main_window.py:407 app/ui/main_window.py:583
+#: app/ui/main_window.py:408 app/ui/main_window.py:584
 msgid "Please select an input video first!"
 msgstr ""
 
-#: app/ui/main_window.py:411
+#: app/ui/main_window.py:412
 msgid "No segments defined to export."
 msgstr ""
 
-#: app/ui/main_window.py:427
+#: app/ui/main_window.py:428
 msgid "All tracks are disabled. Enable at least one track."
 msgstr ""
 
-#: app/ui/main_window.py:430
+#: app/ui/main_window.py:431
 msgid ""
 "Tracks could not be loaded, so audio cannot be discarded. Please reopen "
 "the video."
 msgstr ""
 
-#: app/ui/main_window.py:446
+#: app/ui/main_window.py:447
 msgid "Initializing background Smartcut worker..."
 msgstr ""
 
-#: app/ui/main_window.py:457 app/ui/main_window.py:535
+#: app/ui/main_window.py:458 app/ui/main_window.py:536
 msgid "Export Error"
 msgstr ""
 
-#: app/ui/main_window.py:467
+#: app/ui/main_window.py:468
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr ""
 
-#: app/ui/main_window.py:487 app/ui/main_window.py:512
+#: app/ui/main_window.py:488 app/ui/main_window.py:513
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr ""
 
-#: app/ui/main_window.py:533
+#: app/ui/main_window.py:534
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:609
+#: app/ui/main_window.py:610
 msgid "Please select a watermark image."
 msgstr ""
 
-#: app/ui/main_window.py:612
+#: app/ui/main_window.py:613
 msgid "Please enter watermark text."
 msgstr ""
 
-#: app/ui/main_window.py:615
+#: app/ui/main_window.py:616
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr ""
 
-#: app/ui/main_window.py:661
+#: app/ui/main_window.py:662
 #, python-brace-format
 msgid "Successfully merged videos into: {output_path}"
 msgstr ""
 
-#: app/ui/main_window.py:665
+#: app/ui/main_window.py:666
 #, python-brace-format
 msgid "Error merging videos: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:666
+#: app/ui/main_window.py:667
 #, python-brace-format
 msgid ""
 "Failed to merge videos:\n"
 "{error}"
 msgstr ""
 
-#: app/ui/main_window.py:674
+#: app/ui/main_window.py:675
 msgid "Loading video streams..."
 msgstr ""
 
-#: app/ui/main_window.py:683
+#: app/ui/main_window.py:684
 #, python-brace-format
 msgid "Found {count} streams."
 msgstr ""
 
-#: app/ui/main_window.py:685
+#: app/ui/main_window.py:686
 #, python-brace-format
 msgid "Error loading streams: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:698
+#: app/ui/main_window.py:699
 msgid "Info"
 msgstr ""
 
-#: app/ui/main_window.py:698
+#: app/ui/main_window.py:699
 msgid "No tracks loaded. Please open a video."
 msgstr ""
 
-#: app/ui/main_window.py:721
+#: app/ui/main_window.py:722
 msgid "Please open a video first."
 msgstr ""
 
-#: app/ui/main_window.py:742
+#: app/ui/main_window.py:743
 #, python-brace-format
 msgid "Taking snapshot: {filename} at {timestamp_sec:.3f}s"
 msgstr ""
 
-#: app/ui/main_window.py:750
+#: app/ui/main_window.py:751
 #, python-brace-format
 msgid "Successfully saved snapshot to {output_path}"
 msgstr ""
 
-#: app/ui/main_window.py:753
+#: app/ui/main_window.py:754
 #, python-brace-format
 msgid "Error taking snapshot: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:754
+#: app/ui/main_window.py:755
 #, python-brace-format
 msgid ""
 "Failed to take snapshot:\n"
 "{error}"
 msgstr ""
 
-#: app/ui/main_window.py:767
+#: app/ui/main_window.py:768
 msgid "Mini LosslessCut - Professional Edition with AI"
 msgstr ""
 
-#: app/ui/main_window.py:794
+#: app/ui/main_window.py:797
 msgid "Basic Cut / Main"
 msgstr ""
 
-#: app/ui/main_window.py:796
+#: app/ui/main_window.py:799
 msgid "Advance Watermark & AI"
 msgstr ""
 
-#: app/ui/main_window.py:797
+#: app/ui/main_window.py:800
 msgid "Audio Processing"
 msgstr ""
 
-#: app/ui/main_window.py:798
+#: app/ui/main_window.py:801
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:799
+#: app/ui/main_window.py:802
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:802
+#: app/ui/main_window.py:803
+msgid "Subtitle"
+msgstr ""
+
+#: app/ui/main_window.py:806
 msgid "Clear Cache"
 msgstr ""
 
-#: app/ui/main_window.py:804
+#: app/ui/main_window.py:808
 msgid ""
 "Forget the remembered \"delete original file\" choice and reset the "
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:807
+#: app/ui/main_window.py:811
 msgid "Language"
 msgstr ""
 
-#: app/ui/main_window.py:831
+#: app/ui/main_window.py:836
 msgid "Global Log Console"
 msgstr ""
 
-#: app/ui/main_window.py:855
+#: app/ui/main_window.py:860
 #, python-brace-format
 msgid "Loaded active video: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:876
+#: app/ui/main_window.py:882
 #, python-brace-format
 msgid "{count} files were created, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:878 app/ui/main_window.py:906
+#: app/ui/main_window.py:884 app/ui/main_window.py:912
 msgid "No output file found, so the current video stays open."
 msgstr ""
 
-#: app/ui/main_window.py:883
+#: app/ui/main_window.py:889
 #, python-brace-format
 msgid "Another video is open now, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:887 app/ui/main_window.py:909
+#: app/ui/main_window.py:893 app/ui/main_window.py:915
 #, python-brace-format
 msgid "Other jobs are still running, not switching to: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:940
+#: app/ui/main_window.py:947
 msgid "Yes"
 msgstr ""
 
-#: app/ui/main_window.py:941
+#: app/ui/main_window.py:948
 msgid "No"
 msgstr ""
 
-#: app/ui/main_window.py:946
+#: app/ui/main_window.py:953
 msgid "Processing in Progress"
 msgstr ""
 
-#: app/ui/main_window.py:947
+#: app/ui/main_window.py:954
 msgid ""
 "A video is still being processed.\n"
 "Cancel it and quit?"
 msgstr ""
 
-#: app/ui/main_window.py:974
+#: app/ui/main_window.py:981
 #, python-brace-format
 msgid "Could not remember the choice: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:980
+#: app/ui/main_window.py:987
 #, python-brace-format
 msgid "Moved to trash: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:982
+#: app/ui/main_window.py:989
 #, python-brace-format
 msgid "Could not move to trash, file kept: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:990
+#: app/ui/main_window.py:997
 #, python-brace-format
 msgid "Could not clear cache: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:993
+#: app/ui/main_window.py:1000
 msgid "Cache cleared. The app will ask before deleting originals again."
 msgstr ""
 
-#: app/ui/main_window.py:995
+#: app/ui/main_window.py:1002
 msgid "Language reset to English. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:997
+#: app/ui/main_window.py:1004
 msgid "Cache is already empty."
 msgstr ""
 
-#: app/ui/main_window.py:1009
+#: app/ui/main_window.py:1016
 msgid "Change Language"
 msgstr ""
 
-#: app/ui/main_window.py:1009
+#: app/ui/main_window.py:1016
 msgid "Restart the app now to change the language?"
 msgstr ""
 
-#: app/ui/main_window.py:1014
+#: app/ui/main_window.py:1021
 #, python-brace-format
 msgid "Could not save the language: {error}"
 msgstr ""
 
-#: app/ui/main_window.py:1017
+#: app/ui/main_window.py:1024
 msgid "Language saved."
 msgstr ""
 
-#: app/ui/main_window.py:1019
+#: app/ui/main_window.py:1026
 msgid "Language saved. It applies the next time the app starts."
 msgstr ""
 
-#: app/ui/main_window.py:1032
+#: app/ui/main_window.py:1039
 msgid "Workspace reset. Closing player and clearing state."
 msgstr ""
 
