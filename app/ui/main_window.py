@@ -52,6 +52,8 @@ from app.core import user_cache
 from app.core import i18n, restart
 from app.core.i18n import _
 from app.services import original_file_service
+from app.services.merge_service import MergeWorker
+from app.ui.components.merge_dialog import MergeListDialog
 
 from app.core.constants import UI_LAYOUT
 from app.core.config_manager import save_project_state
@@ -61,6 +63,7 @@ from app.core.config_manager import reset_workspace
 
 class BasicCutTab(QWidget):
     video_processed = pyqtSignal(str, list)  # source path ("" if none), output paths
+    videos_merged = pyqtSignal(list, str)  # source paths, merged output path
 
     def __init__(self, main_window):
         super().__init__()
@@ -68,6 +71,7 @@ class BasicCutTab(QWidget):
         self.segments = []
         self.smart_worker = None
         self.watermark_worker = None
+        self.merge_worker = None
         # self.export_worker = None
         self.init_ui()
 
@@ -137,9 +141,9 @@ class BasicCutTab(QWidget):
 
         merge_sub = QGroupBox(_("Merge"))
         merge_sub_layout = QVBoxLayout()
-        btn_merge = IconButton("🔗", _("Merge Videos... (No Re-encode, same format)"))
-        btn_merge.clicked.connect(self.merge_videos_action)
-        merge_sub_layout.addLayout(action_row(btn_merge))
+        self.btn_merge = IconButton("🔗", _("Merge Videos... (No Re-encode, same format)"))
+        self.btn_merge.clicked.connect(self.merge_videos_action)
+        merge_sub_layout.addLayout(action_row(self.btn_merge))
         merge_sub.setLayout(merge_sub_layout)
         adv_tools_layout.addWidget(merge_sub)
 
@@ -542,7 +546,8 @@ class BasicCutTab(QWidget):
 
     def restore_job_buttons(self):
         for button, worker, icon in ((self.segments_widget.btn_export, self.smart_worker, "⚡"),
-                                     (self.btn_watermark, self.watermark_worker, "💧")):
+                                     (self.btn_watermark, self.watermark_worker, "💧"),
+                                     (self.btn_merge, self.merge_worker, "🔗")):
             if worker is None or not worker.isRunning():
                 self.set_busy(button, False, icon)
 
@@ -552,7 +557,7 @@ class BasicCutTab(QWidget):
 
     def cancel_jobs(self):
         """Stop the Smart Cut and watermark jobs of this tab."""
-        for worker in (self.smart_worker, self.watermark_worker):
+        for worker in (self.smart_worker, self.watermark_worker, self.merge_worker):
             if worker is not None and worker.isRunning():
                 worker.cancel()
                 worker.wait()
@@ -633,37 +638,32 @@ class BasicCutTab(QWidget):
         self.watermark_worker.start()
 
     def merge_videos_action(self):
-        file_paths, _filter = QFileDialog.getOpenFileNames(
-            self, _("Select Video Files to Merge"), "", _("Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)")
+        if self.merge_worker is not None and self.merge_worker.isRunning():
+            return
+        dialog = MergeListDialog(self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        # 12062026 Merge runs in a worker so the UI stays responsive
+        self.merge_worker = MergeWorker(
+            dialog.paths(), dialog.output_path,
+            discard_audio=self.track_control_widget.is_audio_discarded
         )
-        if not file_paths:
-            return
-        if len(file_paths) < 2:
-            QMessageBox.warning(self, _("Warning"), _("Please select at least 2 video files to merge."))
-            return
+        self.merge_worker.log_signal.connect(self.log)
+        self.merge_worker.finished_signal.connect(self.on_merge_finished)
+        self.merge_worker.error_signal.connect(self.on_merge_error)
+        self.merge_worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.btn_merge, True, "🔗")
+        self.merge_worker.start()
 
-        first_file = file_paths[0]
-        ext = os.path.splitext(first_file)[1]
-        output_path, _filter = QFileDialog.getSaveFileName(
-            self, _("Save Merged Video As"), f"merged_output{ext}", _("Video Files (*{ext});;All Files (*)").format(ext=ext)
-        )
-        if not output_path:
-            return
+    def on_merge_finished(self, output_path):
+        worker = self.sender()
+        worker.wait()
+        self.log(_("Successfully merged videos into: {output_path}").format(output_path=output_path))
+        self.videos_merged.emit(list(worker.input_paths), output_path)
 
-        self.log(_("Merging {count} videos...").format(count=len(file_paths)))
-        try:
-            ffmpeg_service.merge_videos(
-                file_paths, output_path,
-                discard_audio=self.track_control_widget.is_audio_discarded
-            )
-            self.log(_("Successfully merged videos into: {output_path}").format(output_path=output_path))
-        except Exception as e:
-            self.log(_("Error merging videos: {error}").format(error=str(e)))
-            QMessageBox.critical(self, _("Error"), _("Failed to merge videos:\n{error}").format(error=str(e)))
-            return
-
-        # 12052026 Several inputs, so there is no single original to offer for deletion
-        self.video_processed.emit("", [output_path])
+    def on_merge_error(self, error):
+        self.log(_("Error merging videos: {error}").format(error=error))
+        QMessageBox.critical(self, _("Error"), _("Failed to merge videos:\n{error}").format(error=error))
 
     def load_metadata(self):
         if not self.main_window.selected_video_path:
@@ -825,6 +825,7 @@ class MainWindow(QMainWindow):
         # 12052026 Queued: the reload resets the tabs, so their own finished handler must return first
         for tab in (self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab, self.resize_tab):
             tab.video_processed.connect(self.handle_processed_video, Qt.ConnectionType.QueuedConnection)
+        self.basic_tab.videos_merged.connect(self.handle_merged_videos, Qt.ConnectionType.QueuedConnection)
         main_layout.addWidget(self.tabs, 1)
 
         log_group = QGroupBox(_("Global Log Console"))
@@ -897,8 +898,27 @@ class MainWindow(QMainWindow):
         # 12052026 A processed video starts clean, even if an older JSON has the same name
         self._load_video(output_path, restore_project=False)
 
+    def handle_merged_videos(self, source_paths, output_path):
+        """Offer to delete the merged inputs, then load the merged video."""
+        if self._quitting:
+            return
+        if not original_file_service.is_usable_output("", output_path):
+            self.log(_("No output file found, so the current video stays open."))
+            return
+        if self.has_running_jobs():
+            self.log(_("Other jobs are still running, not switching to: {path}").format(path=output_path))
+            return
+        sources = [p for p in source_paths if not original_file_service.is_same_file(p, output_path)]
+        delete_original, delete_data = self.ask_delete_original(sources, output_path)
+        # 12062026 Resetting releases the players' hold on the sources before they are removed
+        self.reset_workspace()
+        if delete_original:
+            for path in sources:
+                self.delete_original_file(path, delete_data)
+        self._load_video(output_path, restore_project=False)
+
     def running_jobs(self):
-        workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker,
+        workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker, self.basic_tab.merge_worker,
                    self.crop_tab.crop_worker, self.resize_tab.worker,
                    getattr(self.audio_tab, "audio_worker", None), getattr(self.advance_tab, "worker", None)]
         return [worker for worker in workers if worker is not None and worker.isRunning()]
