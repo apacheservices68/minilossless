@@ -1,8 +1,14 @@
 # Author: Banh Vinh (@apacheservices68)
 """Layers (text or picture) whose values change between keyframes, like the keyframes of Kdenlive. No Qt here."""
 import bisect
+import os
 import uuid
 from dataclasses import dataclass, field
+from fractions import Fraction
+
+from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
+from app.core.i18n import _
+from app.services import speed_service
 
 KIND_TEXT = "text"
 KIND_IMAGE = "image"
@@ -138,6 +144,60 @@ def signature(layers: list, t: float) -> tuple:
             values = values_at(layer, t)
             parts.append((layer.id, tuple(round(values.get(name, 0.0), 3) for name in FIELDS[layer.kind])))
     return tuple(parts)
+
+
+# ---- export ----
+NVENC_CQ = "23"
+
+
+def output_path(video_path: str) -> str:
+    """<name>_kf.mp4, with a number added if that name is taken."""
+    base = os.path.splitext(video_path)[0]
+    candidate = f"{base}_kf.mp4"
+    number = 2
+    while os.path.exists(candidate):
+        candidate = f"{base}_kf_{number}.mp4"
+        number += 1
+    return candidate
+
+
+def frame_count(duration: float, fps: Fraction) -> int:
+    return max(1, int(-(-duration * fps.numerator // fps.denominator)))
+
+
+def validate_layers(layers: list) -> None:
+    if not layers:
+        raise ValueError(_("Add at least one text or picture layer."))
+
+
+def build_command(video_path: str, out_path: str, width: int, height: int, fps: Fraction,
+                  use_gpu: bool) -> list[str]:
+    """
+    12062026 The layers are drawn frame by frame and sent to FFmpeg as raw BGRA on stdin; FFmpeg lays them over
+    the video and encodes. The overlay frames and the video are matched by their position in time.
+    """
+    if not FFMPEG_PATH:
+        raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
+    cmd = [FFMPEG_PATH, "-y", "-i", video_path,
+           "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", f"{width}x{height}",
+           "-framerate", f"{fps.numerator}/{fps.denominator}", "-i", "pipe:0",
+           "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:eof_action=pass[v]",
+           "-map", "[v]", "-map", "0:a?"]
+    if use_gpu:
+        cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
+                "-rc", FFMPEG_CONFIGS["RC_VALUE"], "-cq", NVENC_CQ, "-b:v", "0"]
+        if fps.denominator != 1:
+            # 12062026 Same as the other tools: NVENC B-frames with a fractional fps leave a negative first DTS
+            cmd += ["-bf", "0"]
+    else:
+        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
+                "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
+    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
+    if fps.denominator != 1:
+        cmd += ["-video_track_timescale", str(speed_service.track_timescale(fps))]
+    cmd += ["-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"], "-b:a", FFMPEG_CONFIGS["AUDIO_BITRATE_192K"],
+            "-movflags", "+faststart", out_path]
+    return cmd
 
 
 # ---- saved data ----
