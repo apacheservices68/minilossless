@@ -92,7 +92,8 @@ def start_and_wait_for_ffmpeg(window, name):
     return worker
 
 
-@pytest.mark.parametrize("name", list(JOBS))
+# 12062026 rotate and resize share UtilWorker and Job with crop, so one of them stands for the group
+@pytest.mark.parametrize("name", [name for name in JOBS if name not in ("rotate", "resize")])
 def test_closing_the_app_stops_the_job(window, sources, tmp_path, monkeypatch, name):
     clip = open_copy(window, tmp_path, sources["audio" if name == "audio" else "video"])
     monkeypatch.setattr(window, "confirm_quit", lambda: True)

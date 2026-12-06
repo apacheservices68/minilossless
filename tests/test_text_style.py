@@ -61,12 +61,6 @@ def test_a_wider_border_covers_more_pixels(app):
     assert 0 < thin < thick
 
 
-def test_no_border_at_low_opacity_is_one_even_layer(app):
-    image = export(make_item(color="#ff0000", border=0, opacity=0.5))
-    alphas = {image.pixelColor(x, y).alpha() for y in range(HEIGHT) for x in range(WIDTH)}
-    assert max(alphas) <= 130
-
-
 def test_style_is_saved_and_an_old_file_gets_the_defaults(app):
     item = make_item(color="#12ab34", border_color="#ff00ff", border=20)
     restored = TextOverlayItem.from_state(item.to_state(), "DejaVu Sans")

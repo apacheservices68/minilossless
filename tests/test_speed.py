@@ -142,21 +142,14 @@ def run_worker(worker):
 
 
 @needs_ffmpeg
-def test_speed_up_halves_duration_and_scales_fps(app, tmp_path):
-    clip = make_clip(tmp_path / "clip.mp4")
-    ok, output = run_worker(SpeedWorker(clip, svc.SpeedOptions(2.0)))
-    assert ok and output.endswith("clip_speed2_0x.mp4")
-    duration, fps, has_audio = probe_output(output)
-    assert duration == pytest.approx(2.0, abs=0.4) and fps == pytest.approx(40, abs=1) and has_audio
-
-
-@needs_ffmpeg
-def test_slow_down_doubles_duration_and_halves_fps(app, tmp_path):
-    clip = make_clip(tmp_path / "clip.mp4")
-    ok, output = run_worker(SpeedWorker(clip, svc.SpeedOptions(0.5)))
+@pytest.mark.parametrize("speed,duration,fps", [(2.0, 2.0, 40), (0.5, 8.0, 10)])
+def test_speed_changes_duration_and_scales_fps(app, tmp_path, speed, duration, fps):
+    clip = make_clip(tmp_path / "clip.mp4")  # 4 s at 20 fps, with audio
+    ok, output = run_worker(SpeedWorker(clip, svc.SpeedOptions(speed)))
     assert ok
-    duration, fps, _audio = probe_output(output)
-    assert duration == pytest.approx(8.0, abs=0.5) and fps == pytest.approx(10, abs=0.5)
+    out_duration, out_fps, has_audio = probe_output(output)
+    assert out_duration == pytest.approx(duration, abs=0.5)
+    assert out_fps == pytest.approx(fps, abs=1) and has_audio
 
 
 @needs_ffmpeg

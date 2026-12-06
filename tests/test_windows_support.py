@@ -46,13 +46,10 @@ def test_frozen_base_dir_is_meipass(monkeypatch, tmp_path):
     assert ffmpeg_resolver.get_base_dir() == tmp_path
 
 
-@pytest.mark.parametrize("path", [
-    audio_constants.VAD_MODEL_PATH,
-    audio_constants.DEFAULT_BEEP_PATH,
-    watermark_constants.DEFAULT_FONT_PATH,
-])
-def test_asset_paths_do_not_depend_on_working_directory(path):
-    assert os.path.isabs(path)
+def test_asset_paths_do_not_depend_on_working_directory():
+    for path in (audio_constants.VAD_MODEL_PATH, audio_constants.DEFAULT_BEEP_PATH,
+                 watermark_constants.DEFAULT_FONT_PATH):
+        assert os.path.isabs(path), path
 
 
 def test_vad_model_is_bundled_at_build_time():

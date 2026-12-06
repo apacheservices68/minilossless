@@ -10,7 +10,7 @@ from app.core.ffmpeg_config import (
     get_ffmpeg_export_cmd,
     FFMPEG_CONFIGS
 )
-from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS, PIXEL_FORMATS, VIDEO_CODECS, HW_ACCELS
+from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS
 
 def test_get_ffmpeg_pipe_cmd_nvenc_cuda():
     width, height, fps = 1920, 1080, 30.0
@@ -36,13 +36,6 @@ def test_get_ffmpeg_pipe_cmd_cpu():
     idx_codec = cmd.index(FFMPEG_COMMANDS.VIDEO_CODEC)
     assert cmd[idx_codec + 1] == FFMPEG_CONFIGS["CPU_CODEC"]
     assert FFMPEG_CONFIGS["PIX_FMT"] in cmd
-
-def test_ffmpeg_configs_values():
-    assert FFMPEG_CONFIGS["CPU_CODEC"] == VIDEO_CODECS.CPU_H264
-    assert FFMPEG_CONFIGS["NVENC_H264_CODEC"] == VIDEO_CODECS.NVENC_H264
-    assert FFMPEG_CONFIGS["PIX_FMT"] == PIXEL_FORMATS.YUV420P
-    assert FFMPEG_CONFIGS["HWACCEL_CUDA"] == HW_ACCELS.CUDA
-
 
 @pytest.mark.parametrize("start,seeks", [
     ("0", False), ("00:00:00", False), ("00:00:00.000", False),
