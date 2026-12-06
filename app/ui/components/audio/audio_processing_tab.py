@@ -8,6 +8,8 @@ from app.core.constants import UI_LAYOUT
 from app.core.i18n import _
 from app.services.audio_worker import AudioWorker
 from app.services.audio_fix_service import AudioFixWorker
+from app.services.volume_service import VolumeWorker
+from app.ui.components.audio.volume_widget import VolumeWidget
 from app.ui.components.audio.audio_fix_widget import AudioFixWidget
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.video_source_widget import VideoSourceWidget
@@ -64,6 +66,11 @@ class AudioProcessingTab(QWidget):
         self.mute_controls = MuteControlWidget()
         right_layout.addWidget(self.mute_controls)
 
+        # 12062026 Volume sits right under the mute block: both change how loud the existing audio is
+        self.volume = VolumeWidget()
+        right_layout.addWidget(self.volume)
+        self.volume_worker = None
+
         self.audio_fix = AudioFixWidget()
         right_layout.addWidget(self.audio_fix)
         self.audio_fix_worker = None
@@ -88,6 +95,7 @@ class AudioProcessingTab(QWidget):
         video_player.btn_help_close.clicked.connect(lambda: show_close_video_help(self))
         self.mute_controls.export_button.clicked.connect(self.start_export)
         self.audio_fix.btn_run.clicked.connect(self.start_audio_fix)
+        self.volume.btn_run.clicked.connect(self.start_volume)
         
         # Connect segment controls
         video_player = self.left_widget.video_player
@@ -205,6 +213,36 @@ class AudioProcessingTab(QWidget):
         worker.wait()
         self.video_processed.emit(worker.video_path, [result])
 
+    def start_volume(self):
+        if self.volume_worker is not None and self.volume_worker.isRunning():
+            return
+        if not self.video_path:
+            self.log_message.emit(_("No video file loaded."))
+            return
+        if not self.volume.can_run():
+            self.log_message.emit(_("Set a volume change other than 0 dB first."))
+            return
+        worker = VolumeWorker(self.video_path, self.volume.db)
+        worker.log_signal.connect(self.log_message)
+        worker.progress.connect(lambda percent: self.volume.btn_run.setText(f"{percent}%"))
+        worker.finished_signal.connect(self.on_volume_finished)
+        self.volume_worker = worker
+        self.volume.btn_run.setEnabled(False)
+        self.volume.btn_run.setText("⏳")
+        worker.start()
+
+    def on_volume_finished(self, success, result):
+        worker = self.sender()
+        self.volume.btn_run.setEnabled(True)
+        self.volume.btn_run.setText("🔊")
+        if not success:
+            self.log_message.emit(_("ERROR: Volume change failed: {error}").format(error=result))
+            return
+        self.log_message.emit(_("SUCCESS: Video saved to: {path}").format(path=result))
+        # 12062026 Same flow as the other audio tools: the signal makes the app ask about the original and reload
+        worker.wait()
+        self.video_processed.emit(worker.video_path, [result])
+
     def on_export_progress(self, percent):
             self.mute_controls.export_button.setText(f"{percent}%")
 
@@ -275,6 +313,13 @@ class AudioProcessingTab(QWidget):
         self.audio_fix.btn_run.setEnabled(True)
         self.audio_fix.btn_run.setText("🎞️")
         self.audio_fix.reset_ui()
+        if self.volume_worker is not None and self.volume_worker.isRunning():
+            self.volume_worker.cancel()
+            self.volume_worker.wait()
+        self.volume_worker = None
+        self.volume.btn_run.setEnabled(True)
+        self.volume.btn_run.setText("🔊")
+        self.volume.reset_ui()
         # Reset VideoSourceWidget
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path("")

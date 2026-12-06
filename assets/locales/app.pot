@@ -34,7 +34,8 @@ msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49
+#: app/services/speed_worker.py:49 app/services/volume_service.py:69
+#: app/services/volume_service.py:87
 msgid "Cancelled by user."
 msgstr ""
 
@@ -71,6 +72,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
+#: app/services/volume_service.py:36
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -83,6 +85,7 @@ msgid "Adding an audio track..."
 msgstr ""
 
 #: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
+#: app/services/volume_service.py:89
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr ""
@@ -510,6 +513,11 @@ msgstr ""
 msgid "Executing Command: {command}"
 msgstr ""
 
+#: app/services/volume_service.py:76
+#, python-brace-format
+msgid "Changing the volume by {db} dB..."
+msgstr ""
+
 #: app/services/watermark_service.py:41
 #, python-brace-format
 msgid "Starting {watermark_type} watermark process..."
@@ -763,40 +771,51 @@ msgstr ""
 msgid "Select Audio File"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:156
-#: app/ui/components/audio/audio_processing_tab.py:182
+#: app/ui/components/audio/audio_processing_tab.py:164
+#: app/ui/components/audio/audio_processing_tab.py:190
+#: app/ui/components/audio/audio_processing_tab.py:220
 msgid "No video file loaded."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:167
+#: app/ui/components/audio/audio_processing_tab.py:175
 #, python-brace-format
 msgid "Starting export with settings: {settings}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:185
+#: app/ui/components/audio/audio_processing_tab.py:193
 msgid "Please select an audio file first."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:201
+#: app/ui/components/audio/audio_processing_tab.py:209
 #, python-brace-format
 msgid "ERROR: Audio fix failed: {error}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:203
+#: app/ui/components/audio/audio_processing_tab.py:211
+#: app/ui/components/audio/audio_processing_tab.py:241
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:212
+#: app/ui/components/audio/audio_processing_tab.py:223
+msgid "Set a volume change other than 0 dB first."
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:239
+#, python-brace-format
+msgid "ERROR: Volume change failed: {error}"
+msgstr ""
+
+#: app/ui/components/audio/audio_processing_tab.py:250
 msgid "Export finished."
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:218
+#: app/ui/components/audio/audio_processing_tab.py:256
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr ""
 
-#: app/ui/components/audio/audio_processing_tab.py:220
+#: app/ui/components/audio/audio_processing_tab.py:258
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
@@ -870,6 +889,22 @@ msgstr ""
 msgid "End (e.g. 00:02:30.456)"
 msgstr ""
 
+#: app/ui/components/audio/volume_widget.py:19
+msgid "Volume (dB)"
+msgstr ""
+
+#: app/ui/components/audio/volume_widget.py:25
+msgid "Drag to change the volume"
+msgstr ""
+
+#: app/ui/components/audio/volume_widget.py:32
+msgid "Positive raises the volume, negative lowers it"
+msgstr ""
+
+#: app/ui/components/audio/volume_widget.py:40
+msgid "Run Volume Change"
+msgstr ""
+
 #: app/ui/components/color_picker_button.py:36
 msgid "Other color..."
 msgstr ""
@@ -900,12 +935,12 @@ msgstr ""
 msgid "Crop rectangle reset to default."
 msgstr ""
 
-#: app/ui/components/crop/crop_video_tab.py:258
+#: app/ui/components/crop/crop_video_tab.py:261
 #, python-brace-format
 msgid "Crop tab received video: {file_path}"
 msgstr ""
 
-#: app/ui/components/crop/crop_video_tab.py:292
+#: app/ui/components/crop/crop_video_tab.py:295
 #: app/ui/components/utils/resize_rotate_tab.py:221
 #, python-brace-format
 msgid "Error getting media info: {error}"
