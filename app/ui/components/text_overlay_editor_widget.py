@@ -121,6 +121,15 @@ class TextOverlayEditorWidget(QWidget):
         self.txt_overlay_text.clear()
         self.txt_overlay_text.blockSignals(False)
 
+    def select_row_with_empty_text(self, index):
+        """Highlight a row without reloading its text, and empty the text field for the next text."""
+        self.list_overlays.blockSignals(True)
+        self.list_overlays.setCurrentRow(index)
+        self.list_overlays.blockSignals(False)
+        self.txt_overlay_text.blockSignals(True)
+        self.txt_overlay_text.clear()
+        self.txt_overlay_text.blockSignals(False)
+
     def set_selected_row(self, index):
         self.list_overlays.setCurrentRow(index)
 

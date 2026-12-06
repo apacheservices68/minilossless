@@ -110,6 +110,8 @@ class DraggableTextItem(QGraphicsTextItem):
                 parent_tab = parent_tab.parent()
             
             if parent_tab and hasattr(parent_tab, "trigger_auto_save"):
+                if hasattr(parent_tab, "on_text_item_released"):
+                    parent_tab.on_text_item_released(self)
                 parent_tab.trigger_auto_save()
 
 class VideoPlayerPreviewWidget(QWidget):
