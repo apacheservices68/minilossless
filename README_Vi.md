@@ -66,6 +66,8 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Tắt tiếng toàn bộ video hoặc chỉ các đoạn đã chọn
 - Smart Mute: tự phát hiện giọng nói, chỉnh được ngưỡng, thời lượng tối thiểu và khoảng đệm
 - Tuỳ chọn thay đoạn tắt tiếng bằng tiếng bíp
+- Tăng âm lượng từ 0.001 đến 30 dB, kéo thanh trượt hoặc nhập số dB (giữ nguyên video, chỉ mã hoá lại âm thanh)
+- Audio Fix: thêm track im lặng hoặc thay âm thanh, để Telegram không biến video không tiếng thành GIF
 
 ### Crop, đổi kích thước và xoay
 
@@ -109,7 +111,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 | ----------------------- | -------------------------------------------------- |
 | Basic Cut / Main        | Cắt, ghép, track, chụp khung hình, watermark nhanh |
 | Advance Watermark & AI  | Chữ chèn, làm mờ khuôn mặt, làm mờ hậu cảnh        |
-| Audio Processing        | Tắt tiếng theo đoạn, Smart Mute, chèn tiếng bíp    |
+| Audio Processing        | Tắt tiếng theo đoạn, Smart Mute, bíp, tăng âm lượng |
 | Crop Video              | Cắt khung hình                                     |
 | Resize & Rotate         | Đổi độ phân giải hoặc hướng video                  |
 

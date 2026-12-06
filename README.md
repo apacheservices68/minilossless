@@ -64,6 +64,8 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Mute the whole video or only selected segments
 - Smart Mute: automatic voice detection with adjustable threshold, minimum duration and padding
 - Optional beep sound in place of muted audio
+- Volume boost from 0.001 to 30 dB, set with a slider or typed in dB (the video stream is copied, only the audio is re-encoded)
+- Audio Fix: add a silent track or replace the audio, so Telegram does not turn a silent video into a GIF
 
 ### Crop, Resize and Rotate
 
@@ -106,7 +108,7 @@ Adding a feature:
 | ----------------------- | ----------------------------------------------- |
 | Basic Cut / Main        | Cut, merge, tracks, snapshots, quick watermark  |
 | Advance Watermark & AI  | Text overlays, face blur, background blur       |
-| Audio Processing        | Mute segments, Smart Mute, beep replacement     |
+| Audio Processing        | Mute segments, Smart Mute, beep, volume boost    |
 | Crop Video              | Crop the picture area                           |
 | Resize & Rotate         | Change resolution or orientation                |
 
