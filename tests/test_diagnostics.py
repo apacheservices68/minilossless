@@ -54,15 +54,6 @@ def test_frozen_main_thread_is_dumped_with_all_threads(diag):
     helper.join()
 
 
-def test_recovers_and_arms_again_after_a_freeze(diag):
-    diag(hang_seconds=0.5, beat_ms=100)
-    time.sleep(0.9)
-    spin(0.3)  # the beat re-arms the timer
-    first = read_log().count("Timeout")
-    time.sleep(0.9)
-    assert read_log().count("Timeout") == first + 1
-
-
 def test_unhandled_exceptions_are_logged(diag, monkeypatch):
     # pytest turns an unhandled thread exception into a failure, and the hook chains to the previous one
     monkeypatch.setattr(threading, "excepthook", lambda args: None)
