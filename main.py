@@ -6,12 +6,14 @@ from app.core.platform_setup import setup_runtime
 
 # Must run before the heavy imports: --windowed builds on Windows have no stdout/stderr
 setup_runtime()
+# 12062026 Until diagnostics.install() redirects it to the log file, fatal errors go to stderr
 faulthandler.enable()
 
 from PyQt6.QtWidgets import QApplication
 from app.ui.main_window import MainWindow
 from app.core.asset_manager import ensure_assets_exist
 from app.core.restart import run_pending_restart
+from app.core import diagnostics
 from app.ui.components.language_dialog import init_language
 
 def main():
@@ -24,11 +26,15 @@ def main():
     ensure_assets_exist()
     
     app = QApplication(sys.argv)
+    # 12062026 Freezes and crashes leave their stacks in diagnostics.log (see app/core/diagnostics.py)
+    heartbeat = diagnostics.install(app)
     # 12052026 Must come before the window: widgets read their text when created
     init_language()
     window = MainWindow()
     window.show()
     exit_code = app.exec()
+    if heartbeat is not None:
+        heartbeat.stop()  # 12062026 Shutting down is not a freeze
     # 12052026 Linux/macOS restart here, once Qt has finished with the old window
     run_pending_restart()
     sys.exit(exit_code)
