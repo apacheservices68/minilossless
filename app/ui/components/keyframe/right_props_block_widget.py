@@ -1,0 +1,73 @@
+# Author: Banh Vinh (@apacheservices68)
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtWidgets import QDoubleSpinBox, QGridLayout, QGroupBox, QLabel, QLineEdit
+
+from app.core.i18n import _
+from app.services import keyframe_service as kf
+from app.ui.components.color_picker_button import ColorPickerButton
+
+
+class RightPropsBlockWidget(QGroupBox):
+    """What does not change over time: the text and its colors, or the name of the picture."""
+
+    changed = pyqtSignal(dict)  # the static values that changed
+
+    def __init__(self, parent=None):
+        super().__init__(_("Layer Properties"), parent)
+        self._loading = False
+        layout = QGridLayout(self)
+        self.txt_text = QLineEdit()
+        self.btn_color = ColorPickerButton("#ffffff", _("Text color"))
+        self.btn_border = ColorPickerButton("#000000", _("Outline color"))
+        self.spin_border = QDoubleSpinBox()
+        self.spin_border.setRange(0, 40)
+        self.spin_border.setDecimals(0)
+        self.spin_border.setSuffix(" %")
+        self.spin_border.setToolTip(_("Outline thickness as a percent of the font size"))
+        self.lbl_picture = QLabel()
+        self.lbl_picture.setWordWrap(True)
+        self.text_widgets = [QLabel(_("Text")), self.txt_text, QLabel(_("Color")), self.btn_color,
+                             QLabel(_("Outline")), self.btn_border, self.spin_border]
+        layout.addWidget(self.text_widgets[0], 0, 0)
+        layout.addWidget(self.txt_text, 0, 1, 1, 5)
+        layout.addWidget(self.text_widgets[2], 1, 0)
+        layout.addWidget(self.btn_color, 1, 1)
+        layout.addWidget(self.text_widgets[4], 1, 2)
+        layout.addWidget(self.btn_border, 1, 3)
+        layout.addWidget(self.spin_border, 1, 4)
+        layout.addWidget(self.lbl_picture, 2, 0, 1, 6)
+        layout.setColumnStretch(5, 1)
+
+        self.txt_text.textEdited.connect(lambda text: self._emit({"text": text}))
+        self.btn_color.color_changed.connect(lambda color: self._emit({"color": color.name()}))
+        self.btn_border.color_changed.connect(lambda color: self._emit({"border_color": color.name()}))
+        self.spin_border.valueChanged.connect(lambda value: self._emit({"border": int(value)}))
+        self.set_layer(None)
+
+    def _emit(self, values: dict):
+        if not self._loading:
+            self.changed.emit(values)
+
+    def set_layer(self, layer):
+        """Show a layer's fixed properties. No signal is sent."""
+        self._loading = True
+        try:
+            is_text = layer is not None and layer.kind == kf.KIND_TEXT
+            for widget in self.text_widgets:
+                widget.setVisible(is_text)
+            self.lbl_picture.setVisible(layer is not None and not is_text)
+            self.setEnabled(layer is not None)
+            if is_text:
+                static = {**kf.TEXT_STATIC_DEFAULTS, **layer.static}
+                if self.txt_text.text() != static["text"]:
+                    self.txt_text.setText(static["text"])
+                self.btn_color.set_color(static["color"])
+                self.btn_border.set_color(static["border_color"])
+                self.spin_border.setValue(static["border"])
+            elif layer is not None:
+                self.lbl_picture.setText(layer.static.get("path", ""))
+        finally:
+            self._loading = False
+
+    def reset_ui(self):
+        self.set_layer(None)

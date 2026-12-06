@@ -63,6 +63,10 @@ def reset_workspace(main_window):
     if hasattr(main_window, 'subtitle_tab'):
         main_window.subtitle_tab.reset_ui()
 
+    # 9. Reset KeyframeTab
+    if hasattr(main_window, 'keyframe_tab'):
+        main_window.keyframe_tab.reset_ui()
+
     QApplication.processEvents()
 
 
@@ -124,6 +128,11 @@ def save_project_state(main_window):
         subtitle_state = main_window.subtitle_tab.get_state()
         if subtitle_state["lines"]:
             data["subtitles"] = subtitle_state
+    # 12062026 Same for the keyframed layers: its own key, the old watermark keys are not touched
+    if hasattr(main_window, "keyframe_tab"):
+        keyframe_state = main_window.keyframe_tab.get_state()
+        if keyframe_state["layers"]:
+            data["keyframe_watermarks"] = keyframe_state
     
     try:
         with open(json_path, "w", encoding="utf-8") as f:
@@ -202,3 +211,8 @@ def load_project_state(main_window, video_path):
     subtitles = data.get("subtitles")
     if isinstance(subtitles, dict) and hasattr(main_window, 'subtitle_tab'):
         main_window.subtitle_tab.set_state(subtitles)
+
+    # 6. Restore KeyframeTab
+    keyframes = data.get("keyframe_watermarks")
+    if isinstance(keyframes, dict) and hasattr(main_window, 'keyframe_tab'):
+        main_window.keyframe_tab.set_state(keyframes)
