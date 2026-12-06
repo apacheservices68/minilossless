@@ -22,3 +22,5 @@ build/
 *.log
 *.jpg 
 *.png
+# Personal Claude Code settings
+.claude/settings.local.json
