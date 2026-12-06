@@ -1,5 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer
 from PyQt6.QtWidgets import QHBoxLayout, QWidget
 
@@ -14,17 +14,25 @@ from .right_layout_widget import RightLayoutWidget
 from .subtitle_preview_item import SubtitlePreviewItem
 
 DEFAULT_LINE_SECONDS = 2.0
+SAVE_DELAY_MS = 500  # wait for typing to pause before the project file is written
 
 
 class SubtitleTab(QWidget):
     log_message = pyqtSignal(str)
     video_processed = pyqtSignal(str, list)  # source path, output paths
+    auto_save_needed = pyqtSignal()
 
     def __init__(self, main_window, parent=None):
         super().__init__(parent)
         self.main_window = main_window
         self.current_video_path = None
         self.worker = None
+        self._loading = False
+        self._show_selected = False  # 12062026 Show the selected line while paused, only once the user works on lines
+        self._save_timer = QTimer(self)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(SAVE_DELAY_MS)
+        self._save_timer.timeout.connect(self.auto_save_needed.emit)
         self.init_ui()
         self.connect_signals()
         self.volume_controller = KeyboardVolumeController(
@@ -61,11 +69,14 @@ class SubtitleTab(QWidget):
         right = self.right_layout
         right.source_block.add_requested.connect(self.on_add_line)
         right.source_block.lines_changed.connect(self.refresh_preview)
+        right.source_block.lines_changed.connect(self.request_save)
         right.source_block.selection_changed.connect(self.on_selection_changed)
+        right.source_block.table.clicked.connect(self.on_row_clicked)
         right.source_block.log_message.connect(self.log_message.emit)
         right.edit_block.line_edited.connect(self.on_line_edited)
         right.edit_block.playhead_requested.connect(self.on_playhead_requested)
         right.style_block.style_changed.connect(self.refresh_preview)
+        right.style_block.style_changed.connect(self.request_save)
         right.apply_button.clicked.connect(self.on_apply)
 
     # ---- lines ----
@@ -83,6 +94,7 @@ class SubtitleTab(QWidget):
             self.right_layout.source_block.lines(), self.playhead_seconds(), self.duration_seconds(),
             DEFAULT_LINE_SECONDS)
         line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"))
+        self._show_selected = True
         row = self.right_layout.source_block.add_line(line)
         self.right_layout.source_block.select_row(row)
         self.right_layout.edit_block.focus_text()
@@ -91,6 +103,10 @@ class SubtitleTab(QWidget):
         lines = self.right_layout.source_block.lines()
         valid = 0 <= row < len(lines)
         self.right_layout.edit_block.set_line(lines[row] if valid else None, row)
+        self.refresh_preview()
+
+    def on_row_clicked(self, _index):
+        self._show_selected = True
         self.refresh_preview()
 
     def on_line_edited(self, row, line):
@@ -115,11 +131,12 @@ class SubtitleTab(QWidget):
         if active is not None:
             text = active.text
         elif self.left_layout.video_player_widget.player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
-            # 12062026 Paused with no line here: show a sample so the position can still be dragged
+            # 12062026 Paused outside every line: show the selected one (faint) so it can still be dragged.
+            # Nothing is shown after a video or project is loaded, only once a line is added or clicked.
             lines = self.right_layout.source_block.lines()
             row = self.right_layout.source_block.selected_row()
-            text = lines[row].text if 0 <= row < len(lines) else _("Subtitle text")
-            ghost = True
+            if self._show_selected and 0 <= row < len(lines):
+                text, ghost = lines[row].text, True
         if not text or not text.strip():
             self.preview.setVisible(False)
             return
@@ -128,6 +145,32 @@ class SubtitleTab(QWidget):
 
     def on_preview_moved(self, x, y):
         self.right_layout.style_block.set_position(x, y)
+        self.request_save()
+
+    # ---- project file ----
+    def request_save(self, *_args):
+        """12062026 Ask for the project JSON to be written soon; nothing while a state is being loaded."""
+        if not self._loading:
+            self._save_timer.start()
+
+    def get_state(self) -> dict:
+        return {
+            "lines": subtitle_service.lines_to_data(self.right_layout.source_block.lines()),
+            "style": subtitle_service.style_to_data(self.right_layout.style_block.style()),
+        }
+
+    def set_state(self, state: dict):
+        """Restore lines and style from the project file; damaged entries are skipped."""
+        if not isinstance(state, dict):
+            return
+        self._loading = True
+        self._show_selected = False
+        try:
+            self.right_layout.style_block.set_style(subtitle_service.style_from_data(state.get("style")))
+            self.right_layout.source_block.set_lines(subtitle_service.lines_from_data(state.get("lines")), 0)
+        finally:
+            self._loading = False
+        self.refresh_preview()
 
     # ---- apply ----
     def on_apply(self):
@@ -145,6 +188,8 @@ class SubtitleTab(QWidget):
         for first, second in subtitle_service.find_overlaps(lines):
             self.log_message.emit(_("Warning: lines {first} and {second} overlap in time, so their text is drawn on top of each other.").format(first=first, second=second))
         self.left_layout.video_player_widget.player.pause()
+        self._save_timer.stop()
+        self.auto_save_needed.emit()  # the project file keeps what was burned, right away
         self.right_layout.apply_button.setEnabled(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
         options = subtitle_service.SubtitleOptions(lines, self.right_layout.style_block.style())
@@ -212,4 +257,10 @@ class SubtitleTab(QWidget):
         self.current_video_path = None
         self.preview.setVisible(False)
         self.left_layout.reset_ui()
-        self.right_layout.reset_ui()
+        self._loading = True  # clearing the table is not an edit to save
+        self._show_selected = False
+        try:
+            self._save_timer.stop()
+            self.right_layout.reset_ui()
+        finally:
+            self._loading = False

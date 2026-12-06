@@ -102,6 +102,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 ### Project Files
 
 - Work is saved automatically to `<video_name>.json` next to the video and restored when the video is reopened
+- Subtitle lines and their style (including the position) are saved there too, in a `subtitles` key
 
 <!--
 Adding a feature:

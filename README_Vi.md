@@ -104,6 +104,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 ### File dự án
 
 - Công việc được tự động lưu vào `<tên_video>.json` cạnh video và khôi phục khi mở lại video
+- Các dòng phụ đề và kiểu chữ (cả vị trí) cũng được lưu ở đó, trong khoá `subtitles`
 
 <!--
 # 12052026 Adding a feature:

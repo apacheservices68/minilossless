@@ -79,6 +79,21 @@ class RightStyleBlockWidget(QGroupBox):
             pos_y=self.pos_y,
         )
 
+    def set_style(self, style: subtitle_service.SubtitleStyle):
+        """Show a saved style. No signal is sent."""
+        widgets = (self.cb_font, self.spin_size, self.spin_outline, self.chk_bold, self.btn_color, self.btn_outline)
+        for widget in widgets:
+            widget.blockSignals(True)
+        self.cb_font.setCurrentFont(QFont(style.font_family))
+        self.spin_size.setValue(style.size_percent)
+        self.spin_outline.setValue(style.outline_width)
+        self.chk_bold.setChecked(style.bold)
+        self.btn_color.set_color(style.color)
+        self.btn_outline.set_color(style.outline_color)
+        for widget in widgets:
+            widget.blockSignals(False)
+        self.set_position(style.pos_x, style.pos_y)
+
     def set_position(self, x: float, y: float, notify=False):
         self.pos_x, self.pos_y = x, y
         self._show_position()

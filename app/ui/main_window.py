@@ -793,6 +793,7 @@ class MainWindow(QMainWindow):
             self.advance_tab.auto_save_needed.connect(self.save_project_state)
         if hasattr(self.audio_tab, 'auto_save_needed'):
             self.audio_tab.auto_save_needed.connect(self.save_project_state)
+        self.subtitle_tab.auto_save_needed.connect(self.save_project_state)
 
         self.tabs.addTab(self.basic_tab, _("Basic Cut / Main"))
         # 12052026 "&&" shows a literal ampersand instead of a keyboard mnemonic

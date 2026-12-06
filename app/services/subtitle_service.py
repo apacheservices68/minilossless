@@ -2,7 +2,7 @@
 """Burn typed or loaded subtitles into a video (hard sub). No Qt in this module."""
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from fractions import Fraction
 
 from app.core.constants import DEFAULT_FONT_PATH
@@ -146,6 +146,56 @@ def load_subtitle_file(path: str) -> list:
     if not lines:
         raise ValueError(_("No subtitle lines found in this file."))
     return lines
+
+
+def lines_to_data(lines: list) -> list:
+    """12062026 Lines as plain JSON data; times are seconds rounded to a millisecond."""
+    return [{"start": round(line.start, 3), "end": round(line.end, 3), "text": line.text} for line in lines]
+
+
+def lines_from_data(data) -> list:
+    """Lines from saved data; an entry that is damaged or has no text or a bad time is skipped."""
+    lines = []
+    for item in data if isinstance(data, list) else []:
+        try:
+            start, end, text = float(item["start"]), float(item["end"]), str(item["text"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if text.strip() and start >= 0 and end - start >= MIN_DURATION:
+            lines.append(SubtitleLine(start, end, text))
+    return lines
+
+
+def style_to_data(style: SubtitleStyle) -> dict:
+    return asdict(style)
+
+
+def style_from_data(data) -> SubtitleStyle:
+    """Style from saved data. Each field is checked on its own, so one bad value only falls back to its default."""
+    style = SubtitleStyle()
+    if not isinstance(data, dict):
+        return style
+
+    def number(key, low, high, default):
+        try:
+            return min(high, max(low, float(data[key])))
+        except (KeyError, TypeError, ValueError):
+            return default
+
+    def color(key, default):
+        value = data.get(key)
+        return value if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) else default
+
+    family = data.get("font_family")
+    style.font_family = family if isinstance(family, str) and family.strip() else style.font_family
+    style.size_percent = number("size_percent", 1.0, 30.0, style.size_percent)
+    style.color = color("color", style.color)
+    style.outline_color = color("outline_color", style.outline_color)
+    style.outline_width = number("outline_width", 0.0, 30.0, style.outline_width)
+    style.bold = bool(data["bold"]) if isinstance(data.get("bold"), bool) else style.bold
+    style.pos_x = number("pos_x", 0.0, 1.0, style.pos_x)
+    style.pos_y = number("pos_y", 0.0, 1.0, style.pos_y)
+    return style
 
 
 def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0) -> tuple:

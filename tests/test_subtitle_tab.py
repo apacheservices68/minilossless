@@ -265,3 +265,112 @@ def test_editing_after_the_selection_moved_still_changes_the_right_line(window):
     edit.set_line(block.lines()[0], 0)  # a late edit still carrying row 0
     edit.set_time("end", 3.0)
     assert [(l.start, l.end) for l in block.lines()] == [(0, 3), (5, 7)]
+
+
+# ---- project file ----
+def test_state_round_trip_through_the_tab(window):
+    tab = window.subtitle_tab
+    tab.right_layout.source_block.set_lines([line(0, 2, "a"), line(3, 4, "b\nc")])
+    tab.right_layout.style_block.spin_size.setValue(9)
+    tab.right_layout.style_block.set_position(0.25, 0.75)
+    state = tab.get_state()
+    window.reset_workspace()
+    assert tab.right_layout.source_block.lines() == []
+    tab.set_state(state)
+    assert [(l.start, l.end, l.text) for l in tab.right_layout.source_block.lines()] == [(0, 2, "a"), (3, 4, "b\nc")]
+    style = tab.right_layout.style_block.style()
+    assert style.size_percent == 9 and (style.pos_x, style.pos_y) == (0.25, 0.75)
+
+
+def test_edits_ask_for_a_save_after_a_pause_but_loading_and_reset_do_not(window, qtbot_free=None):
+    tab = window.subtitle_tab
+    tab.right_layout.source_block.add_line(line(0, 1, "a"))
+    assert tab._save_timer.isActive()
+    tab._save_timer.stop()
+    tab.set_state({"lines": [{"start": 0, "end": 1, "text": "x"}], "style": {}})
+    assert not tab._save_timer.isActive()
+    tab.right_layout.source_block.add_line(line(5, 6, "b"))
+    tab.reset_ui()
+    assert not tab._save_timer.isActive() and tab.right_layout.source_block.lines() == []
+
+
+def test_save_timer_fires_the_signal(window):
+    tab = window.subtitle_tab
+    fired = []
+    tab.auto_save_needed.connect(lambda: fired.append(1))
+    tab._save_timer.setInterval(1)
+    tab.request_save()
+    from tests.helpers import wait_until
+    wait_until(lambda: fired, timeout=5)
+
+
+def test_project_json_keeps_the_subtitles_and_loads_them_back(window, tmp_path):
+    import json
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    window.selected_video_path = str(video)
+    tab = window.subtitle_tab
+    tab.right_layout.source_block.set_lines([line(1, 2, "Xin chào")])
+    tab.right_layout.style_block.btn_color.set_color("#ff0000")
+    window.save_project_state()
+    saved = json.loads((tmp_path / "clip.json").read_text(encoding="utf-8"))
+    assert saved["subtitles"]["lines"] == [{"start": 1.0, "end": 2.0, "text": "Xin chào"}]
+    assert saved["subtitles"]["style"]["color"] == "#ff0000"
+
+    tab.right_layout.source_block.set_lines([])
+    tab.right_layout.style_block.btn_color.set_color("#00ff00")
+    tab._save_timer.stop()  # the edits above armed it; only loading must not
+    window.load_project_state(str(video))
+    assert [l.text for l in tab.right_layout.source_block.lines()] == ["Xin chào"]
+    assert tab.right_layout.style_block.style().color == "#ff0000"
+    assert not tab._save_timer.isActive()
+
+
+def test_project_json_without_subtitles_has_no_key(window, tmp_path):
+    import json
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    window.selected_video_path = str(video)
+    window.save_project_state()
+    assert "subtitles" not in json.loads((tmp_path / "clip.json").read_text(encoding="utf-8"))
+
+
+def test_old_project_file_without_the_key_loads_fine(window, tmp_path):
+    import json
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    (tmp_path / "clip.json").write_text(json.dumps({"video_path": str(video)}), encoding="utf-8")
+    window.load_project_state(str(video))
+    assert window.subtitle_tab.right_layout.source_block.lines() == []
+
+
+# ---- sample preview ----
+def preview_state(window):
+    tab = window.subtitle_tab
+    tab.current_video_path = "x.mp4"
+    tab.left_layout.video_player_widget.video_item.setSize(__import__("PyQt6.QtCore", fromlist=["QSizeF"]).QSizeF(640, 360))
+    return tab
+
+
+def test_no_sample_text_after_loading_a_project(window):
+    tab = preview_state(window)
+    tab.set_state({"lines": [{"start": 5, "end": 6, "text": "x"}], "style": {}})  # selected row 0, playhead at 0
+    tab.refresh_preview()
+    assert not tab.preview.isVisible()
+    tab.reset_ui()
+    tab.current_video_path = "x.mp4"
+    tab.refresh_preview()
+    assert not tab.preview.isVisible()
+
+
+def test_new_line_shows_and_clicking_a_row_shows_but_loading_hides(window):
+    tab = preview_state(window)
+    tab.on_add_line()  # at 0 s, so it is active anyway; move the playhead out of it afterwards
+    block = tab.right_layout.source_block
+    block.update_line(0, line(5, 6, "new"))
+    tab.refresh_preview()
+    assert tab.preview.isVisible() and tab._show_selected
+    tab.set_state({"lines": [{"start": 5, "end": 6, "text": "x"}], "style": {}})
+    assert not tab._show_selected and not tab.preview.isVisible()
+    tab.on_row_clicked(None)
+    assert tab.preview.isVisible()

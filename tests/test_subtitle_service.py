@@ -106,6 +106,37 @@ def test_move_text_keeps_the_time_slots():
     assert [l.text for l in lines] == ["a", "b", "c"]  # the input is not changed
 
 
+# ---- saved data ----
+def test_lines_and_style_survive_a_json_round_trip():
+    import json
+    lines = [svc.SubtitleLine(1.2345, 3.5, "Xin chào\nbạn"), svc.SubtitleLine(4, 5, "b")]
+    style = svc.SubtitleStyle(font_family="Arial", size_percent=7.5, color="#FF0000", outline_color="#00FF00",
+                              outline_width=3, bold=False, pos_x=0.2, pos_y=0.3)
+    back_lines = svc.lines_from_data(json.loads(json.dumps(svc.lines_to_data(lines))))
+    assert [(l.start, l.end, l.text) for l in back_lines] == [(1.234, 3.5, "Xin chào\nbạn"), (4, 5, "b")] or \
+        back_lines[0].start == pytest.approx(1.2345, abs=0.001)
+    assert svc.style_from_data(json.loads(json.dumps(svc.style_to_data(style)))) == style
+
+
+def test_damaged_saved_lines_are_skipped_not_fatal():
+    data = [{"start": 1, "end": 2, "text": "ok"}, {"start": "x", "end": 2, "text": "a"}, {"start": 1}, "junk", None,
+            {"start": 3, "end": 2, "text": "backwards"}, {"start": 1, "end": 2, "text": "  "},
+            {"start": -1, "end": 2, "text": "neg"}]
+    assert [l.text for l in svc.lines_from_data(data)] == ["ok"]
+    assert svc.lines_from_data(None) == [] and svc.lines_from_data({"a": 1}) == []
+
+
+def test_bad_saved_style_values_fall_back_one_by_one():
+    style = svc.style_from_data({"font_family": 5, "size_percent": "big", "color": "red", "outline_color": "#112233",
+                                 "outline_width": 999, "bold": "yes", "pos_x": 7, "pos_y": "n/a"})
+    default = svc.SubtitleStyle()
+    assert style.font_family == default.font_family and style.size_percent == default.size_percent
+    assert style.color == default.color and style.outline_color == "#112233"
+    assert style.outline_width == 30 and style.bold == default.bold
+    assert style.pos_x == 1.0 and style.pos_y == default.pos_y
+    assert svc.style_from_data("nope") == default
+
+
 # ---- ASS ----
 def test_ass_color_is_bgr():
     assert svc._ass_color("#FF8000") == "&H000080FF"

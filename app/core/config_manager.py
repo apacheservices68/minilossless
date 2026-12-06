@@ -119,6 +119,11 @@ def save_project_state(main_window):
         },
         "audio_processing": main_window.audio_tab.get_state()
     }
+    # 12062026 Only when there are lines, so a video without subtitles keeps a clean file
+    if hasattr(main_window, "subtitle_tab"):
+        subtitle_state = main_window.subtitle_tab.get_state()
+        if subtitle_state["lines"]:
+            data["subtitles"] = subtitle_state
     
     try:
         with open(json_path, "w", encoding="utf-8") as f:
@@ -192,3 +197,8 @@ def load_project_state(main_window, video_path):
     audio_state = data.get("audio_processing")
     if audio_state and hasattr(main_window, 'audio_tab'):
         main_window.audio_tab.set_state(audio_state)
+
+    # 5. Restore SubtitleTab
+    subtitles = data.get("subtitles")
+    if isinstance(subtitles, dict) and hasattr(main_window, 'subtitle_tab'):
+        main_window.subtitle_tab.set_state(subtitles)
