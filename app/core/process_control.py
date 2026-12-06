@@ -3,6 +3,7 @@
 import os
 import subprocess
 import threading
+import time
 from contextlib import contextmanager
 from app.core.i18n import _
 
@@ -56,10 +57,23 @@ class Job:
                     process.wait()  # 12052026 Windows cannot remove a file that is still open
                 for path, stamp in before.items():
                     if _stamp(path) not in (None, stamp):
-                        try:
-                            os.remove(path)
-                        except OSError as e:
-                            print(f"Could not remove partial output {path}: {e}")
+                        _remove_with_retry(path)
+
+
+def _remove_with_retry(path, attempts=20, delay=0.1):
+    """Remove a file. On Windows a virus scanner or the indexer may still hold a just-written file."""
+    for attempt in range(attempts):
+        try:
+            os.remove(path)
+            return
+        except FileNotFoundError:
+            return
+        except OSError as e:
+            if attempt == attempts - 1:
+                print(f"Could not remove partial output {path}: {e}")
+            else:
+                # 12062026 Wait a moment and try again: the lock is released shortly
+                time.sleep(delay)
 
 
 def _stamp(path):

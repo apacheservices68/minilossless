@@ -222,3 +222,23 @@ print("CLOSED")
     assert result.returncode == 0, result.stderr[-2000:]
     assert "CLOSED" in result.stdout
     assert "Destroyed while thread" not in result.stderr
+
+
+def test_partial_output_is_removed_once_a_lock_is_released(tmp_path, monkeypatch):
+    from app.core import process_control
+    path = tmp_path / "partial.mp4"
+    path.write_bytes(b"x")
+    real_remove, calls = os.remove, []
+
+    def remove(target):
+        calls.append(target)
+        if len(calls) < 3:
+            raise PermissionError(32, "being used by another process")
+        real_remove(target)
+
+    monkeypatch.setattr(process_control.os, "remove", remove)
+    monkeypatch.setattr(process_control.time, "sleep", lambda seconds: None)
+
+    process_control._remove_with_retry(str(path))
+
+    assert len(calls) == 3 and not path.exists()
