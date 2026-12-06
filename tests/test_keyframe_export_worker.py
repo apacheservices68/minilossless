@@ -10,7 +10,7 @@ import pytest
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
 from app.services import keyframe_service as kf
 from app.services import subtitle_service
-from app.services.keyframe_worker import KeyframeWorker
+from app.services.keyframe_export_worker import KeyframeExportWorker
 from tests.helpers import needs_ffmpeg, wait_until
 
 W, H = 320, 180
@@ -50,7 +50,7 @@ def moving_text(end_x=200):
 
 @pytest.fixture(autouse=True)
 def cpu_only(monkeypatch):
-    import app.services.keyframe_worker as worker_module
+    import app.services.keyframe_export_worker as worker_module
     monkeypatch.setattr(worker_module, "check_cuda_support", lambda: False)
 
 
@@ -81,7 +81,7 @@ def test_frame_count_and_output_name(tmp_path):
 @needs_ffmpeg
 def test_text_really_moves_across_the_exported_video(app, tmp_path):
     clip = make_clip(tmp_path / "clip.mp4")
-    ok, output = run_worker(KeyframeWorker(clip, [moving_text()]))
+    ok, output = run_worker(KeyframeExportWorker(clip, [moving_text()]))
     assert ok and output.endswith("clip_kf.mp4")
     early, late = bright_center(output, 0.1), bright_center(output, 2.5)
     assert early is not None and late is not None and late - early > 120
@@ -98,14 +98,14 @@ def test_text_really_moves_across_the_exported_video(app, tmp_path):
 def test_layer_that_starts_late_is_not_there_before(app, tmp_path):
     clip = make_clip(tmp_path / "clip.mp4")
     layer = kf.new_text_layer(2, 100, 60, {"text": "HHHH", "border": 0}, font_size=40)
-    ok, output = run_worker(KeyframeWorker(clip, [layer]))
+    ok, output = run_worker(KeyframeExportWorker(clip, [layer]))
     assert ok and bright_center(output, 0.5) is None and bright_center(output, 2.5) is not None
 
 
 @needs_ffmpeg
 def test_no_layers_fails_before_encoding(app, tmp_path):
     clip = make_clip(tmp_path / "clip.mp4")
-    ok, message = run_worker(KeyframeWorker(clip, []))
+    ok, message = run_worker(KeyframeExportWorker(clip, []))
     assert not ok and "at least one" in message
 
 
@@ -114,7 +114,7 @@ def test_missing_picture_is_skipped_and_logged(app, tmp_path):
     clip = make_clip(tmp_path / "clip.mp4")
     gone = kf.new_image_layer(0, "/no/such.png", [0, 0, 10, 0, 10, 10, 0, 10])
     messages = []
-    worker = KeyframeWorker(clip, [gone, moving_text()])
+    worker = KeyframeExportWorker(clip, [gone, moving_text()])
     worker.log_signal.connect(messages.append)
     ok, _output = run_worker(worker)
     assert ok and any("/no/such.png" in m for m in messages)
@@ -122,14 +122,14 @@ def test_missing_picture_is_skipped_and_logged(app, tmp_path):
 
 @needs_ffmpeg
 def test_gpu_failure_falls_back_to_cpu(app, tmp_path, monkeypatch):
-    import app.services.keyframe_worker as worker_module
+    import app.services.keyframe_export_worker as worker_module
     monkeypatch.setattr(worker_module, "check_cuda_support", lambda: True)  # claims a GPU that is not there
     real = kf.build_command
     monkeypatch.setattr(kf, "build_command", lambda v, o, w, h, fps, gpu: real(v, o, w, h, fps, False) if not gpu
                         else ["false"])
     clip = make_clip(tmp_path / "clip.mp4")
     messages = []
-    worker = KeyframeWorker(clip, [moving_text()])
+    worker = KeyframeExportWorker(clip, [moving_text()])
     worker.log_signal.connect(messages.append)
     ok, _output = run_worker(worker)
     assert ok and any("CPU" in m for m in messages)
@@ -139,7 +139,7 @@ def test_gpu_failure_falls_back_to_cpu(app, tmp_path, monkeypatch):
 def test_cancel_stops_ffmpeg_and_removes_the_partial_file(app, tmp_path):
     import os
     clip = make_clip(tmp_path / "clip.mp4", seconds=60)
-    worker = KeyframeWorker(clip, [moving_text()])
+    worker = KeyframeExportWorker(clip, [moving_text()])
     done = []
     worker.finished_signal.connect(lambda ok, msg: done.append((ok, msg)))
     worker.start()
@@ -153,7 +153,7 @@ def test_cancel_stops_ffmpeg_and_removes_the_partial_file(app, tmp_path):
 @needs_ffmpeg
 def test_ntsc_source_keeps_sane_timestamps(app, tmp_path):
     clip = make_clip(tmp_path / "ntsc.mp4", seconds=3, rate="24000/1001")
-    ok, output = run_worker(KeyframeWorker(clip, [moving_text()]))
+    ok, output = run_worker(KeyframeExportWorker(clip, [moving_text()]))
     assert ok
     out = subprocess.run([get_ffprobe_path(), "-v", "quiet", "-select_streams", "v:0", "-show_entries",
                           "packet=dts_time", "-print_format", "json", output], capture_output=True, text=True).stdout
