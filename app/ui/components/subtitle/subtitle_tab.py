@@ -1,0 +1,215 @@
+# Author: Banh Vinh (@apacheservices68)
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtMultimedia import QMediaPlayer
+from PyQt6.QtWidgets import QHBoxLayout, QWidget
+
+from app.core.control import KeyboardVolumeController
+from app.core.i18n import _
+from app.services import subtitle_service
+from app.services.subtitle_worker import SubtitleWorker
+from app.ui.components.utils.left_layout_widget import LeftLayoutWidget
+from app.ui.utils import get_formatted_time_str, toggle_play_pause
+
+from .right_layout_widget import RightLayoutWidget
+from .subtitle_preview_item import SubtitlePreviewItem
+
+DEFAULT_LINE_SECONDS = 2.0
+
+
+class SubtitleTab(QWidget):
+    log_message = pyqtSignal(str)
+    video_processed = pyqtSignal(str, list)  # source path, output paths
+
+    def __init__(self, main_window, parent=None):
+        super().__init__(parent)
+        self.main_window = main_window
+        self.current_video_path = None
+        self.worker = None
+        self.init_ui()
+        self.connect_signals()
+        self.volume_controller = KeyboardVolumeController(
+            self.left_layout.video_player_widget.player, self,
+            self.left_layout.player_controls_widget.slider_volume
+        )
+
+    def init_ui(self):
+        main_layout = QHBoxLayout(self)
+        self.left_layout = LeftLayoutWidget(self.main_window)
+        self.right_layout = RightLayoutWidget()
+        main_layout.addWidget(self.left_layout, 1)
+        main_layout.addWidget(self.right_layout)
+        self.log_slot = self.right_layout.log_slot
+
+        # 12062026 The preview lives in the video scene, so it keeps its place when the view is resized
+        self.preview = SubtitlePreviewItem(self.on_preview_moved)
+        self.preview.setVisible(False)
+        self.left_layout.video_player_widget.scene.addItem(self.preview)
+
+    def connect_signals(self):
+        player = self.left_layout.video_player_widget.player
+        controls = self.left_layout.player_controls_widget
+        controls.btn_play_pause.clicked.connect(lambda: toggle_play_pause(player, controls.btn_play_pause))
+        player.positionChanged.connect(self.update_time_label)
+        player.durationChanged.connect(self.update_time_label)
+        player.positionChanged.connect(self.refresh_preview)
+        player.playbackStateChanged.connect(self.refresh_preview)
+        controls.slider_timeline.sliderMoved.connect(player.setPosition)
+        controls.btn_mute.toggled.connect(player.audioOutput().setMuted)
+        controls.slider_volume.valueChanged.connect(lambda vol: player.audioOutput().setVolume(vol / 100.0))
+        self.left_layout.video_player_widget.video_item.videoSink().videoSizeChanged.connect(self.refresh_preview)
+
+        right = self.right_layout
+        right.source_block.add_requested.connect(self.on_add_line)
+        right.source_block.lines_changed.connect(self.refresh_preview)
+        right.source_block.selection_changed.connect(self.on_selection_changed)
+        right.source_block.log_message.connect(self.log_message.emit)
+        right.edit_block.line_edited.connect(self.on_line_edited)
+        right.edit_block.playhead_requested.connect(self.on_playhead_requested)
+        right.style_block.style_changed.connect(self.refresh_preview)
+        right.apply_button.clicked.connect(self.on_apply)
+
+    # ---- lines ----
+    def playhead_seconds(self) -> float:
+        return self.left_layout.video_player_widget.player.position() / 1000.0
+
+    def duration_seconds(self) -> float:
+        return self.left_layout.video_player_widget.player.duration() / 1000.0
+
+    def on_add_line(self):
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        duration = self.duration_seconds()
+        start = self.playhead_seconds()
+        end = start + DEFAULT_LINE_SECONDS
+        if duration > 0 and end > duration:
+            end = duration
+            start = max(0.0, min(start, end - subtitle_service.MIN_DURATION * 2))
+        line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"))
+        row = self.right_layout.source_block.add_line(line)
+        self.right_layout.source_block.select_row(row)
+        self.right_layout.edit_block.focus_text()
+
+    def on_selection_changed(self, row):
+        lines = self.right_layout.source_block.lines()
+        self.right_layout.edit_block.set_line(lines[row] if 0 <= row < len(lines) else None)
+        self.refresh_preview()
+
+    def on_line_edited(self, line):
+        self.right_layout.source_block.update_line(self.right_layout.source_block.selected_row(), line)
+
+    def on_playhead_requested(self, which):
+        self.right_layout.edit_block.set_time(which, self.playhead_seconds())
+
+    # ---- preview ----
+    def active_line(self):
+        now = self.playhead_seconds()
+        return next((line for line in self.right_layout.source_block.lines() if line.start <= now < line.end), None)
+
+    def refresh_preview(self, *_args):
+        video_item = self.left_layout.video_player_widget.video_item
+        size = video_item.size()
+        if not self.current_video_path or size.isEmpty():
+            self.preview.setVisible(False)
+            return
+        text, ghost = None, False
+        active = self.active_line()
+        if active is not None:
+            text = active.text
+        elif self.left_layout.video_player_widget.player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
+            # 12062026 Paused with no line here: show a sample so the position can still be dragged
+            lines = self.right_layout.source_block.lines()
+            row = self.right_layout.source_block.selected_row()
+            text = lines[row].text if 0 <= row < len(lines) else _("Subtitle text")
+            ghost = True
+        if not text or not text.strip():
+            self.preview.setVisible(False)
+            return
+        self.preview.set_content(text, self.right_layout.style_block.style(), size.width(), size.height(), ghost)
+        self.preview.setVisible(True)
+
+    def on_preview_moved(self, x, y):
+        self.right_layout.style_block.set_position(x, y)
+
+    # ---- apply ----
+    def on_apply(self):
+        if self.worker is not None and self.worker.isRunning():
+            return
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        lines = sorted(self.right_layout.source_block.lines(), key=lambda line: line.start)
+        try:
+            subtitle_service.validate_lines(lines)
+        except ValueError as error:
+            self.log_message.emit(str(error))
+            return
+        self.left_layout.video_player_widget.player.pause()
+        self.right_layout.apply_button.setEnabled(False)
+        self.right_layout.lbl_progress_status.setText(_("Processing..."))
+        options = subtitle_service.SubtitleOptions(lines, self.right_layout.style_block.style())
+        worker = SubtitleWorker(self.current_video_path, options)
+        worker.log_signal.connect(self.log_message.emit)
+        worker.progress.connect(self.on_progress)
+        worker.finished_signal.connect(self.on_worker_finished)
+        self.worker = worker
+        worker.start()
+
+    def on_progress(self, percent):
+        self.right_layout.lbl_progress_status.setText(_("Processing... {percent}%").format(percent=percent))
+
+    def on_worker_finished(self, success, result_msg):
+        self.right_layout.apply_button.setEnabled(True)
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
+        if success:
+            self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
+        else:
+            self.log_message.emit(_("Process failed: {result_msg}").format(result_msg=result_msg))
+        worker = self.worker
+        if worker is not None:
+            # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
+            worker.wait()
+            source_path = worker.input_path
+            worker.deleteLater()
+            self.worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_msg])
+
+    # ---- video ----
+    def set_video_path(self, file_path):
+        self.current_video_path = file_path
+        self.left_layout.video_source_widget.set_video_path(file_path)
+        self.left_layout.video_player_widget.load_video(file_path)
+        self.refresh_preview()
+
+    def update_time_label(self, *_args):
+        player = self.left_layout.video_player_widget.player
+        controls = self.left_layout.player_controls_widget
+        if player.duration() > 0:
+            controls.slider_timeline.blockSignals(True)
+            controls.slider_timeline.setRange(0, player.duration())
+            controls.slider_timeline.setValue(player.position())
+            controls.slider_timeline.blockSignals(False)
+        controls.lbl_time.setText(get_formatted_time_str(player.position(), player.duration()))
+
+    def terminate(self):
+        self.log_message.emit(_("Terminating Subtitle Tab..."))
+        if self.worker and self.worker.isRunning():
+            self.worker.cancel()
+            self.worker.wait()
+        self.left_layout.video_player_widget.player.stop()
+
+    def cancel(self):
+        if self.worker and self.worker.isRunning():
+            self.worker.cancel()
+            self.log_message.emit(_("Subtitle operation cancelled."))
+
+    def reset_ui(self):
+        if self.worker and self.worker.isRunning():
+            self.worker.cancel()
+            self.worker.wait()
+            self.worker = None
+        self.current_video_path = None
+        self.preview.setVisible(False)
+        self.left_layout.reset_ui()
+        self.right_layout.reset_ui()

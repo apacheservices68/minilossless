@@ -59,6 +59,10 @@ def reset_workspace(main_window):
     if hasattr(main_window, 'resize_tab'):
         main_window.resize_tab.reset_ui()
 
+    # 8. Reset SubtitleTab
+    if hasattr(main_window, 'subtitle_tab'):
+        main_window.subtitle_tab.reset_ui()
+
     QApplication.processEvents()
 
 
