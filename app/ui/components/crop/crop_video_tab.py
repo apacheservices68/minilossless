@@ -189,6 +189,9 @@ class CropVideoTab(QWidget):
             self.log_message.emit(_("Crop rectangle reset to default."))
 
     def update_spinboxes_from_rect(self, rect):
+        # 12062026 The rulers show the part of the picture the crop box covers
+        self.h_ruler.set_range(rect.x(), rect.x() + rect.width())
+        self.v_ruler.set_range(rect.y(), rect.y() + rect.height())
         self.right_layout.pos_x_spinbox.blockSignals(True)
         self.right_layout.pos_y_spinbox.blockSignals(True)
         self.right_layout.width_spinbox.blockSignals(True)
