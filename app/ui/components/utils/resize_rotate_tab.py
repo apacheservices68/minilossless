@@ -7,6 +7,7 @@ from PyQt6.QtCore import pyqtSignal, QUrl
 from app.core.control import KeyboardVolumeController
 from app.core.helpers import get_media_info, get_display_size
 from app.services.util_worker import UtilWorker
+from app.services.speed_worker import SpeedWorker
 from app.ui.utils import get_formatted_time_str, toggle_play_pause, handle_player_position_changed, handle_player_duration_changed
 
 from .left_layout_widget import LeftLayoutWidget
@@ -22,6 +23,7 @@ class ResizeRotateTab(QWidget):
         self.main_window = main_window
         self.current_video_path = None
         self.worker = None # Placeholder for future backend worker
+        self.speed_worker = None
         self.init_ui()
         self.connect_signals()
         # The volume slider is outside the player widget, so the keys are bound at tab level
@@ -59,6 +61,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.rotate_block.preview_rotate_requested.connect(self.on_preview_rotate)
         self.right_layout.rotate_block.apply_rotate_requested.connect(self.on_apply_rotate) 
         self.right_layout.resize_block.apply_button.clicked.connect(self.on_apply_resize)
+        self.right_layout.speed_block.apply_button.clicked.connect(self.on_apply_speed)
 
     def on_apply_rotate(self, rotate_option):
         """Start the worker with mode='rotate'"""
@@ -77,6 +80,7 @@ class ResizeRotateTab(QWidget):
 
         self.right_layout.rotate_block.apply_button.setEnabled(False)
         self.right_layout.resize_block.apply_button.setEnabled(False)
+        self.right_layout.speed_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
@@ -109,6 +113,7 @@ class ResizeRotateTab(QWidget):
 
         self.right_layout.rotate_block.apply_button.setEnabled(False)
         self.right_layout.resize_block.apply_button.setEnabled(False)
+        self.right_layout.speed_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
@@ -124,6 +129,49 @@ class ResizeRotateTab(QWidget):
         )
         self._start_worker()
 
+    def on_apply_speed(self):
+        """Start the speed change job (speed_service / SpeedWorker)."""
+        if self.speed_worker is not None and self.speed_worker.isRunning():
+            return
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        block = self.right_layout.speed_block
+        if not block.can_apply():
+            return
+        self.left_layout.video_player_widget.player.pause()
+
+        self.right_layout.rotate_block.apply_button.setEnabled(False)
+        self.right_layout.resize_block.apply_button.setEnabled(False)
+        block.set_idle(False)
+        self.right_layout.lbl_progress_status.setText(_("Processing..."))
+
+        worker = SpeedWorker(self.current_video_path, block.options())
+        worker.log_signal.connect(self.log_message.emit)
+        worker.progress.connect(self.on_progress)
+        worker.finished_signal.connect(self.on_speed_finished)
+        self.speed_worker = worker
+        worker.start()
+
+    def on_speed_finished(self, success, result_msg):
+        worker = self.speed_worker
+        self.right_layout.resize_block.apply_button.setEnabled(True)
+        self.right_layout.rotate_block.apply_button.setEnabled(True)
+        self.right_layout.speed_block.set_idle(True)
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
+        if success:
+            self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
+        else:
+            self.log_message.emit(_("Process failed: {result_msg}").format(result_msg=result_msg))
+        if worker is not None:
+            # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
+            worker.wait()
+            source_path = worker.input_path
+            worker.deleteLater()
+            self.speed_worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_msg])
+
     def _start_worker(self):
         """Shared method that runs the worker thread and connects its signals"""
         self.worker.log_signal.connect(self.log_message.emit)
@@ -138,6 +186,7 @@ class ResizeRotateTab(QWidget):
     def on_worker_finished(self, success, result_msg):
         self.right_layout.resize_block.apply_button.setEnabled(True)
         self.right_layout.rotate_block.apply_button.setEnabled(True)
+        self.right_layout.speed_block.set_idle(True)
         self.right_layout.lbl_progress_status.setText(_("Idle"))
         if success:
             self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
@@ -197,6 +246,9 @@ class ResizeRotateTab(QWidget):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
+        if self.speed_worker and self.speed_worker.isRunning():
+            self.speed_worker.cancel()
+            self.speed_worker.wait()
         self.left_layout.video_player_widget.terminate()
 
     def cancel(self):
@@ -206,6 +258,8 @@ class ResizeRotateTab(QWidget):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.log_message.emit(_("Resize/Rotate operation cancelled."))
+        if self.speed_worker and self.speed_worker.isRunning():
+            self.speed_worker.cancel()
 
     def reset_ui(self):
         """
@@ -215,6 +269,10 @@ class ResizeRotateTab(QWidget):
             self.worker.cancel()
             self.worker.wait()
             self.worker = None
+        if self.speed_worker and self.speed_worker.isRunning():
+            self.speed_worker.cancel()
+            self.speed_worker.wait()
+            self.speed_worker = None
 
         self.current_video_path = None
         self.left_layout.reset_ui()

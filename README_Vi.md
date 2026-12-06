@@ -147,6 +147,14 @@ Ghép các file chọn bằng **Merge Videos...** sẽ nạp kết quả mà kh�
 | -------- | ----------------------------- |
 | Windows  | `%LOCALAPPDATA%\minilossless\` |
 | Linux    | `~/.cache/minilossless/`      |
+| macOS    | `~/Library/Caches/minilossless/` |
+
+### Log chẩn đoán
+
+Khi app bị đơ hoặc crash, nó ghi stack của mọi thread vào file `diagnostics.log` trong thư mục ở trên
+(lỗi đơ được ghi sau khoảng 8 giây, nên hãy chờ khoảng 10 giây rồi mới Force Quit). Hãy đính kèm file này khi
+báo lỗi. Các lỗi không được bắt cũng được ghi vào đó. Log vượt 1 MB sẽ được chuyển thành `diagnostics.log.1`.
+Trên Linux và macOS có thể chạy `kill -USR1 <pid>` để ghi stack ngay khi cần.
 
 ## Chạy từ mã nguồn
 

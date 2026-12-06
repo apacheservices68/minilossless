@@ -80,6 +80,7 @@ JOBS = {
     "rotate": lambda w: w.resize_tab.on_apply_rotate("Rotate 90°"),
     "resize": lambda w: w.resize_tab.on_apply_resize(),
     "audio": start_audio,
+    "speed": lambda w: w.resize_tab.on_apply_speed(),
     "ai": lambda w: w.advance_tab.start_ai_processing(),
 }
 

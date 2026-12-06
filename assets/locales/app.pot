@@ -33,7 +33,8 @@ msgid "Exporting: {pct}%"
 msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100
+#: app/services/audio_fix_service.py:100 app/services/speed_worker.py:33
+#: app/services/speed_worker.py:49
 msgid "Cancelled by user."
 msgstr ""
 
@@ -69,7 +70,7 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33
+#: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -439,6 +440,32 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
+#: app/services/speed_service.py:122
+msgid "No video stream found."
+msgstr ""
+
+#: app/services/speed_service.py:125
+msgid "Cannot read the duration of this video."
+msgstr ""
+
+#: app/services/speed_service.py:147
+msgid "The speed must be different from 1.0."
+msgstr ""
+
+#: app/services/speed_worker.py:42
+#, python-brace-format
+msgid "Starting speed change using: {mode}"
+msgstr ""
+
+#: app/services/speed_worker.py:46
+msgid "GPU encoding failed, trying the CPU instead..."
+msgstr ""
+
+#: app/services/speed_worker.py:70 app/services/util_worker.py:87
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
+msgstr ""
+
 #: app/services/track_metadata_service.py:25
 #, python-brace-format
 msgid "FFmpeg error removing audio: {stderr}"
@@ -481,11 +508,6 @@ msgstr ""
 #: app/services/util_worker.py:60
 #, python-brace-format
 msgid "Executing Command: {command}"
-msgstr ""
-
-#: app/services/util_worker.py:87
-#, python-brace-format
-msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
 #: app/services/watermark_service.py:41
@@ -884,7 +906,7 @@ msgid "Crop tab received video: {file_path}"
 msgstr ""
 
 #: app/ui/components/crop/crop_video_tab.py:292
-#: app/ui/components/utils/resize_rotate_tab.py:172
+#: app/ui/components/utils/resize_rotate_tab.py:221
 #, python-brace-format
 msgid "Error getting media info: {error}"
 msgstr ""
@@ -989,10 +1011,11 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/utils/resize_rotate_tab.py:141
-#: app/ui/components/utils/right_layout_widget.py:30
-#: app/ui/components/utils/right_layout_widget.py:31
-#: app/ui/components/utils/right_layout_widget.py:48
+#: app/ui/components/utils/resize_rotate_tab.py:161
+#: app/ui/components/utils/resize_rotate_tab.py:190
+#: app/ui/components/utils/right_layout_widget.py:33
+#: app/ui/components/utils/right_layout_widget.py:34
+#: app/ui/components/utils/right_layout_widget.py:52
 msgid "Idle"
 msgstr ""
 
@@ -1331,41 +1354,45 @@ msgstr ""
 msgid "Tracks ({enabled}/{total})"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:66
-#: app/ui/components/utils/resize_rotate_tab.py:98
+#: app/ui/components/utils/resize_rotate_tab.py:69
+#: app/ui/components/utils/resize_rotate_tab.py:102
+#: app/ui/components/utils/resize_rotate_tab.py:137
 msgid "Please select a video file first."
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:80
-#: app/ui/components/utils/resize_rotate_tab.py:112
+#: app/ui/components/utils/resize_rotate_tab.py:84
+#: app/ui/components/utils/resize_rotate_tab.py:117
+#: app/ui/components/utils/resize_rotate_tab.py:147
 msgid "Processing..."
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:136
-#, python-brace-format
-msgid "Processing... {percent}%"
-msgstr ""
-
-#: app/ui/components/utils/resize_rotate_tab.py:143
+#: app/ui/components/utils/resize_rotate_tab.py:163
+#: app/ui/components/utils/resize_rotate_tab.py:192
 #, python-brace-format
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:145
+#: app/ui/components/utils/resize_rotate_tab.py:165
+#: app/ui/components/utils/resize_rotate_tab.py:194
 #, python-brace-format
 msgid "Process failed: {result_msg}"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:162
+#: app/ui/components/utils/resize_rotate_tab.py:184
+#, python-brace-format
+msgid "Processing... {percent}%"
+msgstr ""
+
+#: app/ui/components/utils/resize_rotate_tab.py:211
 #, python-brace-format
 msgid "Resize/Rotate tab received video: {file_path}"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:196
+#: app/ui/components/utils/resize_rotate_tab.py:245
 msgid "Terminating Resize/Rotate Tab..."
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:208
+#: app/ui/components/utils/resize_rotate_tab.py:260
 msgid "Resize/Rotate operation cancelled."
 msgstr ""
 
@@ -1419,6 +1446,50 @@ msgstr ""
 
 #: app/ui/components/utils/right_rotate_block_widget.py:36
 msgid "Apply Rotate"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:23
+msgid "Speed up & Slow down video"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:31
+msgid "Speed up"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:32
+msgid "Slow down"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:38
+msgid "Video speed"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:40
+msgid "Speed audio too"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:47
+msgid "Audio speed"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:52
+msgid "FPS:"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:53
+msgid "Auto"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:54
+msgid "Manual"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:64
+msgid "Output fps = source fps x speed (between 1 and 60)"
+msgstr ""
+
+#: app/ui/components/utils/right_speed_block_widget.py:66
+msgid "Apply Speed Change"
 msgstr ""
 
 #: app/ui/components/video_player_preview_widget.py:51
