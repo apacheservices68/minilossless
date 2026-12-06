@@ -129,3 +129,28 @@ def test_loaded_project_does_not_preselect_text(app):
     add_text(tab, "B")
 
     assert [item.toPlainText() for item in tab.text_items] == ["A", "B"]
+
+
+def test_background_blur_strength_is_the_same_after_reset(app):
+    tab = AdvanceWatermarkTab()
+    filters = tab.ai_filters_widget
+    default = filters.spin_bg_strength.value()
+    filters.spin_bg_strength.setValue(301)
+
+    filters.reset_ui()
+
+    assert filters.spin_bg_strength.value() == default == 101
+
+
+def test_project_without_blur_type_or_style_uses_the_first_entry(app):
+    tab = AdvanceWatermarkTab()
+    filters = tab.ai_filters_widget
+    filters.set_state({"face_blur_type": "Image", "face_blur_style": "Box"})
+
+    filters.set_state({"cuda": False})
+    state = filters.get_state()
+    assert (state["face_blur_type"], state["face_blur_style"]) == ("Square", "Gaussian")
+
+    filters.set_state({"face_blur_type": "Old value", "face_blur_style": None})
+    state = filters.get_state()
+    assert (state["face_blur_type"], state["face_blur_style"]) == ("Square", "Gaussian")
