@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-06 12:56+0700\n"
+"POT-Creation-Date: 2026-12-06 13:03+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -90,7 +90,7 @@ msgstr "Giữa trái"
 msgid "Middle Right"
 msgstr "Giữa phải"
 
-#: app/services/audio_fix_service.py:33 app/services/speed_service.py:123
+#: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
 
@@ -480,15 +480,15 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
-#: app/services/speed_service.py:100
+#: app/services/speed_service.py:122
 msgid "No video stream found."
 msgstr "Không tìm thấy luồng video."
 
-#: app/services/speed_service.py:103
+#: app/services/speed_service.py:125
 msgid "Cannot read the duration of this video."
 msgstr "Không đọc được độ dài của video này."
 
-#: app/services/speed_service.py:125
+#: app/services/speed_service.py:147
 msgid "The speed must be different from 1.0."
 msgstr "Tốc độ phải khác 1.0."
 

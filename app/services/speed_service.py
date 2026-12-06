@@ -10,8 +10,8 @@ from app.services import ffmpeg_service
 
 FPS_AUTO = "auto"
 FPS_MANUAL = "manual"
-AUTO_FPS_MIN = 1.0
-AUTO_FPS_MAX = 60.0
+AUTO_FPS_MIN = 1
+AUTO_FPS_MAX = 60
 MANUAL_FPS_MIN = 1
 MANUAL_FPS_MAX = 120
 SPEED_UP_MIN, SPEED_UP_MAX = 1.1, 10.0
@@ -21,6 +21,9 @@ NVENC_CQ = "23"
 # 12062026 Older FFmpeg builds only accept atempo between 0.5 and 2.0, so every step stays inside it
 ATEMPO_MIN, ATEMPO_MAX = 0.5, 2.0
 LOOP_TOLERANCE = 0.05  # seconds
+SPEED_STEP = 0.05
+FPS_MAX_DENOMINATOR = 1001  # 12062026 24000/1001 x 0.7 = 16800/1001 stays exact, never 16.783217
+MIN_TIMESCALE = 10000
 
 
 @dataclass
@@ -28,7 +31,7 @@ class SpeedOptions:
     video_speed: float
     audio_speed: float = None  # None: the audio follows the video speed
     fps_mode: str = FPS_AUTO
-    manual_fps: float = 30.0
+    manual_fps: float = 30
 
     @property
     def effective_audio_speed(self) -> float:
@@ -47,10 +50,18 @@ def format_number(value: float) -> str:
     return f"{value:.6f}".rstrip("0").rstrip(".")
 
 
+def speed_label(speed: float) -> str:
+    """1.5 -> "1_5", 1.55 -> "1_55", 2 -> "2_0" (no dot in file names)."""
+    text = f"{speed:.2f}"
+    if text.endswith("0"):
+        text = text[:-1]
+    return text.replace(".", "_")
+
+
 def output_path(video_path: str, speed: float) -> str:
     """12062026 <name>_speed1_5x.mp4 / <name>_slow0_5x.mp4 (no dot in the suffix); a number is added if taken."""
     kind = "speed" if speed > 1 else "slow"
-    label = f"{speed:.1f}".replace(".", "_")
+    label = speed_label(speed)
     base = os.path.splitext(video_path)[0]
     candidate = f"{base}_{kind}{label}x.mp4"
     number = 2
@@ -76,15 +87,26 @@ def atempo_chain(factor: float) -> str:
     return ",".join(f"atempo={format_number(step)}" for step in steps)
 
 
-def auto_fps(source_fps: float, speed: float) -> float:
+def auto_fps(source_fps, speed: float) -> Fraction:
     """Output fps in proportion to the speed, so no source frame is repeated or dropped (within limits)."""
-    return min(AUTO_FPS_MAX, max(AUTO_FPS_MIN, source_fps * speed))
+    fps = Fraction(source_fps) * Fraction(f"{speed:.3f}")
+    fps = min(Fraction(AUTO_FPS_MAX), max(Fraction(AUTO_FPS_MIN), fps))
+    return fps.limit_denominator(FPS_MAX_DENOMINATOR)
 
 
-def output_fps(info: MediaInfo, options: SpeedOptions) -> float:
+def output_fps(info: MediaInfo, options: SpeedOptions) -> Fraction:
     if options.fps_mode == FPS_MANUAL:
-        return float(min(MANUAL_FPS_MAX, max(MANUAL_FPS_MIN, options.manual_fps)))
-    return auto_fps(float(info.fps), options.video_speed)
+        return Fraction(min(MANUAL_FPS_MAX, max(MANUAL_FPS_MIN, round(options.manual_fps))))
+    return auto_fps(info.fps, options.video_speed)
+
+
+def track_timescale(fps: Fraction) -> int:
+    """
+    12062026 A multiple of the fps numerator, so every frame lasts a whole number of ticks, and neither
+    tiny nor huge: a huge timescale breaks the mp4 timestamps (the player shows a wrong time and no audio).
+    """
+    numerator = fps.numerator
+    return numerator * max(1, -(-MIN_TIMESCALE // numerator))
 
 
 def output_duration(info: MediaInfo, options: SpeedOptions) -> float:
@@ -124,8 +146,8 @@ def build_command(video_path: str, out_path: str, options: SpeedOptions, info: M
     if options.video_speed <= 0 or options.video_speed == 1:
         raise ValueError(_("The speed must be different from 1.0."))
 
-    fps = format_number(output_fps(info, options))
-    video_filter = f"setpts=PTS/{format_number(options.video_speed)},fps={fps}"
+    fps = output_fps(info, options)
+    video_filter = f"setpts=PTS/{format_number(options.video_speed)},fps={fps.numerator}/{fps.denominator}"
 
     cmd = [FFMPEG_PATH, "-y"]
     if use_gpu:
@@ -137,7 +159,7 @@ def build_command(video_path: str, out_path: str, options: SpeedOptions, info: M
     else:
         cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
                 "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
-    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
+    cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"], "-video_track_timescale", str(track_timescale(fps))]
 
     if info.has_audio:
         total = output_duration(info, options)

@@ -44,6 +44,22 @@ def test_output_fps_manual_wins():
     assert svc.output_fps(info(fps=20), svc.SpeedOptions(2.0)) == 40
 
 
+def test_auto_fps_stays_an_exact_fraction():
+    # 23.976 x 0.7 must not become 16.783217: that value gave a broken mp4 (wrong time, no audio)
+    fps = svc.auto_fps(Fraction(24000, 1001), 0.7)
+    assert fps == Fraction(2400, 143) and fps.denominator <= 1001
+
+
+def test_track_timescale_is_a_multiple_of_the_numerator_and_not_huge():
+    for fps in (Fraction(2400, 143), Fraction(40), Fraction(15), Fraction(60), Fraction(60060, 1001)):
+        scale = svc.track_timescale(fps)
+        assert scale % fps.numerator == 0 and 10000 <= scale < 200000
+
+
+def test_speed_label_has_no_dot():
+    assert [svc.speed_label(v) for v in (1.5, 1.55, 2, 0.05 + 0.65, 10)] == ["1_5", "1_55", "2_0", "0_7", "10_0"]
+
+
 def test_output_names_have_no_dot_and_never_overwrite(tmp_path):
     video = str(tmp_path / "clip.mkv")
     assert svc.output_path(video, 1.5).endswith("clip_speed1_5x.mp4")
@@ -58,7 +74,7 @@ def test_cpu_and_gpu_commands():
     gpu = svc.build_command("in.mp4", "out.mp4", options, info(), True)
     assert "libx264" in cpu and "-hwaccel" not in cpu
     assert "h264_nvenc" in gpu and gpu[gpu.index("-hwaccel") + 1] == "cuda"
-    assert "setpts=PTS/2,fps=60" in cpu[cpu.index("-vf") + 1]
+    assert "setpts=PTS/2,fps=60/1" in cpu[cpu.index("-vf") + 1]
 
 
 def test_audio_follows_video_by_default():
@@ -173,16 +189,36 @@ def _broken_gpu(real, video, out, options, media, use_gpu):
     return cmd
 
 
+@needs_ffmpeg
+def test_ntsc_source_gives_sane_timestamps(app, tmp_path):
+    # The case that broke: 24000/1001 fps slowed to x0.7 gave a 1/16783217 time base
+    clip = tmp_path / "ntsc.mp4"
+    subprocess.run([get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=24000/1001:duration=3",
+                    "-f", "lavfi", "-i", "sine=duration=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+                    str(clip)], capture_output=True, check=True)
+    ok, output = run_worker(SpeedWorker(str(clip), svc.SpeedOptions(0.7)))
+    assert ok
+    data = json.loads(subprocess.run([get_ffprobe_path(), "-v", "quiet", "-print_format", "json", "-show_streams",
+                                      "-show_format", output], capture_output=True, text=True).stdout)
+    video = next(s for s in data["streams"] if s["codec_type"] == "video")
+    assert int(video["time_base"].split("/")[1]) < 200000
+    assert any(s["codec_type"] == "audio" for s in data["streams"])
+    assert float(data["format"]["duration"]) == pytest.approx(3.0 / 0.7, abs=0.3)
+    check = subprocess.run([get_ffmpeg_path(), "-v", "warning", "-i", output, "-f", "null", "-"],
+                           capture_output=True, text=True)
+    assert "invalid" not in check.stderr.lower()
+
+
 # ---- control block ----
 def test_block_ranges_and_defaults(app):
     from app.ui.components.utils.right_speed_block_widget import RightSpeedBlockWidget
     block = RightSpeedBlockWidget()
-    assert (block.video_slider.minimum(), block.video_slider.maximum()) == (11, 100)
+    assert (block.video_slider.minimum(), block.video_slider.maximum()) == (22, 200)
     assert block.video_speed() == 1.5 and block.audio_speed() is None
     block.rb_slow.setChecked(True)
-    assert (block.video_slider.minimum(), block.video_slider.maximum()) == (1, 10)
+    assert (block.video_slider.minimum(), block.video_slider.maximum()) == (2, 20)
     assert block.video_speed() == 0.5
-    block.video_slider.setValue(10)
+    block.video_slider.setValue(20)
     assert not block.apply_button.isEnabled()  # x1.0 changes nothing
 
 
@@ -193,14 +229,21 @@ def test_audio_slider_follows_video_until_dragged(app):
     assert not block.audio_row.isVisible()
     block.chk_audio.setChecked(False)
     assert block.audio_row.isVisible() and block.audio_speed() == 1.5
-    block.video_slider.setValue(30)
+    block.video_slider.setValue(60)
     assert block.audio_speed() == 3.0            # still following
-    block.audio_slider.setValue(20)              # the user drags it
-    block.video_slider.setValue(50)
+    block.audio_slider.setValue(40)              # the user drags it
+    block.video_slider.setValue(100)
     assert block.audio_speed() == 2.0            # now independent
     block.chk_audio.setChecked(True)
     block.chk_audio.setChecked(False)
     assert block.audio_speed() == 5.0            # follows again after the checkbox is toggled
+
+
+def test_sliders_move_in_steps_of_0_05(app):
+    from app.ui.components.utils.right_speed_block_widget import RightSpeedBlockWidget
+    block = RightSpeedBlockWidget()
+    block.video_slider.setValue(block.video_slider.value() + 1)
+    assert block.video_speed() == 1.55
 
 
 def test_fps_radios_are_independent_of_mode_radios(app):

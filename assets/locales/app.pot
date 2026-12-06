@@ -70,7 +70,7 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33 app/services/speed_service.py:123
+#: app/services/audio_fix_service.py:33 app/services/speed_service.py:145
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -440,15 +440,15 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:100
+#: app/services/speed_service.py:122
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:103
+#: app/services/speed_service.py:125
 msgid "Cannot read the duration of this video."
 msgstr ""
 
-#: app/services/speed_service.py:125
+#: app/services/speed_service.py:147
 msgid "The speed must be different from 1.0."
 msgstr ""
 

@@ -8,7 +8,7 @@ from app.core.i18n import _
 from app.services import speed_service as svc
 from app.ui.components.icon_button import IconButton, action_row
 
-SCALE = 10  # sliders hold integers: 15 means x1.5
+SCALE = round(1 / svc.SPEED_STEP)  # sliders hold integers in steps of 0.05: 30 means x1.5
 DEFAULTS = {"up": 1.5, "slow": 0.5}
 
 
@@ -86,7 +86,9 @@ class RightSpeedBlockWidget(QGroupBox):
         row.addWidget(QLabel(title))
         slider = QSlider(Qt.Orientation.Horizontal)
         label = QLabel()
-        label.setMinimumWidth(48)
+        label.setMinimumWidth(52)
+        slider.setSingleStep(1)
+        slider.setPageStep(2)
         row.addWidget(slider, 1)
         row.addWidget(label)
         layout.addLayout(row)
@@ -122,7 +124,7 @@ class RightSpeedBlockWidget(QGroupBox):
         self._on_video_changed()
 
     def _on_video_changed(self, *args):
-        self.lbl_video.setText(f"x{self.video_speed():.1f}")
+        self.lbl_video.setText(f"x{self.video_speed():.2f}")
         if self._audio_follows_video:
             self._sync_audio_to_video()
         self._update_state()
@@ -131,10 +133,10 @@ class RightSpeedBlockWidget(QGroupBox):
         self._syncing = True
         self.audio_slider.setValue(self.video_slider.value())
         self._syncing = False
-        self.lbl_audio.setText(f"x{self.audio_slider.value() / SCALE:.1f}")
+        self.lbl_audio.setText(f"x{self.audio_slider.value() / SCALE:.2f}")
 
     def _on_audio_changed(self, *args):
-        self.lbl_audio.setText(f"x{self.audio_slider.value() / SCALE:.1f}")
+        self.lbl_audio.setText(f"x{self.audio_slider.value() / SCALE:.2f}")
         # 12062026 Once the user drags it, the audio slider stops following the video slider
         if not self._syncing:
             self._audio_follows_video = False
