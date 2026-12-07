@@ -143,6 +143,9 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
         "-c:a", VIDEO_CODECS.COPY,
         FFMPEG_FLAGS.MAP_METADATA, "0",
         *_smart_cut_track_args(tracks),
+        # 12072026 AAC priming gives the audio negative timestamps; the concat demuxer then squeezes those packets
+        # into 1-sample ones and the Qt player stalls about 1 s at each join. Shift to a zero start instead.
+        FFMPEG_FLAGS.AVOID_NEGATIVE_TS, FFMPEG_FLAGS.MAKE_ZERO,
         FFMPEG_FLAGS.MOVFLAGS, FFMPEG_FLAGS.FASTSTART,
         FFMPEG_FLAGS.DEFAULT_MODE, FFMPEG_FLAGS.INFER_NO_SUBS,
         FFMPEG_FLAGS.IGNORE_UNKNOWN
@@ -174,6 +177,7 @@ def encode_subpart(input_path: str, start_sec: float, duration_sec: float, outpu
         FFMPEG_COMMANDS.VIDEO_BITRATE, bitrate_str,
         FFMPEG_COMMANDS.AUDIO_CODEC, VIDEO_CODECS.COPY,
         FFMPEG_COMMANDS.PROFILE, FFMPEG_CONFIGS["PROFILE_VAL"],
+        FFMPEG_FLAGS.AVOID_NEGATIVE_TS, FFMPEG_FLAGS.MAKE_ZERO,
         FFMPEG_FLAGS.IGNORE_UNKNOWN
     ]
 
