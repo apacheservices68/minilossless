@@ -138,7 +138,7 @@ Click 📂 in **Video Input Source** at the top of any tab. All tabs share the s
 5. **Tracks**: switch video / audio tracks on or off and edit their metadata. **Keep audio** toggles discarding the audio.
 6. 📸 captures the current frame as an image.
 
-Tip: the lossless cut can only start at a keyframe (the markers on the timeline). Use Smart Cut when the exact frame matters.
+Tip: the lossless cut can only start at a keyframe (the markers on the timeline). Use Smart Cut when the exact frame matters. A lossless cut with no keyframe inside it starts at the keyframe before your start, so it can be a little longer than the range you picked.
 
 ### 3. Watermark, text and AI blur (Advance Watermark & AI)
 

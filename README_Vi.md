@@ -141,7 +141,7 @@ Bấm 📂 ở khung **Video Input Source** trên cùng của bất kỳ tab nà
 5. **Tracks**: bật/tắt track video, audio và sửa metadata. **Keep audio** bật/tắt việc bỏ audio.
 6. 📸 chụp khung hình hiện tại thành ảnh.
 
-Mẹo: cắt lossless chỉ bắt đầu được ở keyframe (các vạch trên timeline). Cần đúng từng khung hình thì dùng Smart Cut.
+Mẹo: cắt lossless chỉ bắt đầu được ở keyframe (các vạch trên timeline). Cần đúng từng khung hình thì dùng Smart Cut. Đoạn lossless không có keyframe bên trong sẽ bắt đầu từ keyframe ngay trước điểm đầu, nên có thể dài hơn đoạn đã chọn.
 
 ### 3. Watermark, chữ và làm mờ AI (Advance Watermark & AI)
 
