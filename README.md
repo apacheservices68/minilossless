@@ -189,6 +189,7 @@ The new file is loaded at once in the open tab, and in the other tabs when you o
 ### Troubleshooting
 
 - Nothing happens when you click a button: a job may already be running (the button shows its progress). Wait, or close the video with `Ctrl+W` to cancel it.
+- A tab still shows the time of a closed video: update to 1.0.34 or later (it needed a second `Ctrl+W` before).
 - The result looks wrong: read the log console, and attach `diagnostics.log` when reporting a problem (see [Diagnostics log](#diagnostics-log)).
 
 ## Usage

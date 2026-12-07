@@ -17,6 +17,21 @@ class SafeMediaPlayer(QMediaPlayer):
     state a moment after the call returns, like it already does for loading a source.
     """
 
+    # 12072026 After a source is cleared, the queued setSource has not run yet, and a position update from the old
+    # source can still arrive. The tabs read position() / duration() to draw their time label, so they would draw
+    # the old duration again after the reset (the label stayed at the old total until the next Ctrl+W). Until a new
+    # source is given, a cleared player reports 0 / stopped at once.
+    _cleared = False
+
+    def duration(self) -> int:
+        return 0 if self._cleared else super().duration()
+
+    def position(self) -> int:
+        return 0 if self._cleared else super().position()
+
+    def playbackState(self):
+        return QMediaPlayer.PlaybackState.StoppedState if self._cleared else super().playbackState()
+
     def _queue(self, name: str, *args) -> None:
         QMetaObject.invokeMethod(self, name, Qt.ConnectionType.QueuedConnection, *args)
 
@@ -30,6 +45,7 @@ class SafeMediaPlayer(QMediaPlayer):
         self._queue("stop")
 
     def setSource(self, source: QUrl) -> None:
+        self._cleared = source.isEmpty()
         self._queue("setSource", Q_ARG(QUrl, source))
 
     def setPosition(self, position: int) -> None:

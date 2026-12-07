@@ -6,6 +6,11 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.34] - 2026-12-07
+
+### Fixed
+- After Ctrl+W (close video) a tab that was playing, such as Manual Keyframes Watermark, kept showing the old total time and a stale visible range until you pressed Ctrl+W again. A cleared player now reports 0 / stopped at once, so a late update from the old video can no longer redraw the label (`SafeMediaPlayer`)
+
 ## [1.0.33] - 2026-12-07
 
 ### Changed
