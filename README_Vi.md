@@ -192,6 +192,7 @@ File mới được nạp ngay ở tab đang mở, và ở các tab khác khi b�
 ### Khi gặp sự cố
 
 - Bấm nút mà không có gì xảy ra: có thể đang có một tác vụ chạy (nút hiện tiến trình). Chờ, hoặc đóng video bằng `Ctrl+W` để huỷ.
+- Tab còn hiện thời gian của video đã đóng: cập nhật lên 1.0.34 trở lên (trước đó phải nhấn `Ctrl+W` lần thứ hai mới hết).
 - Kết quả không đúng: xem log console, và đính kèm `diagnostics.log` khi báo lỗi.
 
 ## Cách dùng

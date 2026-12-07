@@ -180,5 +180,6 @@ Video quay màn hình thường có rất ít keyframe nên hiện tượng này
 - **App không phản hồi sau khi xử lý xong**: chờ khoảng 10 giây, rồi xem `diagnostics.log` (mục 11) và báo lỗi kèm file đó. Hãy cập nhật bản mới nhất trước.
 - **Video bị khựng khoảng 1 giây tại chỗ nối khi phát trong player của app** (player khác vẫn mượt): file được tạo bởi Smart Cut / merge của bản cũ. Hãy cắt hoặc ghép lại từ file gốc bằng bản hiện tại.
 - **Phụ đề hoặc chữ sai font**: chọn font trong khối kiểu chữ; mặc định dùng font đi kèm app.
+- **Tab còn hiện thời gian của video đã đóng** (phải nhấn `Ctrl+W` lần thứ hai): đã sửa ở bản 1.0.34, hãy cập nhật.
 - **Kết quả trông sai**: đọc Global Log Console, ở đó có thông báo của FFmpeg.
 - **Báo lỗi**: mở issue tại <https://github.com/apacheservices68/minilossless/issues> kèm phiên bản, các bước, log và `diagnostics.log`.

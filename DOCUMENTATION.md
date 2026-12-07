@@ -180,5 +180,6 @@ Screen recordings often have very few keyframes, which makes this more visible.
 - **The app does not answer after a job**: wait about 10 seconds, then check `diagnostics.log` (see section 11) and report it with that file. Update to the latest release first.
 - **A video stutters for about a second at the joins in the app's player** (other players are fine): the file was made by an older version's Smart Cut / merge. Cut or merge it again from the original with the current version.
 - **Subtitles or text show the wrong font**: pick a font in the style block; the bundled font is used by default.
+- **A tab still shows the time of a closed video** (a second `Ctrl+W` was needed): fixed in 1.0.34, please update.
 - **The result looks wrong**: read the Global Log Console; it shows the FFmpeg messages.
 - **Reporting a problem**: open an issue at <https://github.com/apacheservices68/minilossless/issues> with the version, the steps, the log and `diagnostics.log`.
