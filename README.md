@@ -172,9 +172,9 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 ### 8. Keyframe watermark (Manual Keyframes Watermark)
 
 - 🅣 adds a text layer and 🖼️ a picture layer at the playhead; they show until the end of the video.
-- Move the playhead, then drag the layer on the preview (or type X, Y, Size, Rotation, Opacity): a keyframe is made at that time and the layer glides between keyframes.
+- Move the playhead, then drag the layer on the preview (or type X, Y, Size, Rotation, Opacity): a keyframe is made at that time (a click that changes nothing makes none) and the layer glides between keyframes.
 - The bar shows a diamond per keyframe (red when the playhead is on it). ⏮️ / ⏭️ jump to the previous / next keyframe; the ◆ button adds a keyframe, and becomes ◇ to delete the one under the playhead. The layer stays.
-- *Show from / to* sets when the layer is visible. 🗑️ deletes the whole layer.
+- The bar keeps the diamonds of the selected layer. *Show from / to* sets when the layer is visible. ✂️ deletes the layer from the playhead on (it still shows before that); 🗑️ deletes the whole layer.
 - Click 🎬 to draw the layers into a new `_kf` video. This re-encodes the video, and is slower the more layers move.
 
 ### 9. After processing

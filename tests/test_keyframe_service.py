@@ -137,3 +137,25 @@ def test_saved_end_before_start_is_ignored_and_ids_are_made_when_missing():
     del data[0]["id"]
     layer = kf.from_data(data)[0]
     assert layer.end is None and layer.id
+
+
+# ---- cut at the playhead ----
+def test_cut_in_the_middle_ends_the_layer_there_and_keeps_what_came_before():
+    layer = text_layer((0, 0, 0), (10, 100, 0))
+    assert kf.cut_at(layer, 6) == "cut" and layer.end == 6
+    assert kf.visible_at(layer, 5.99) and not kf.visible_at(layer, 6) and len(layer.keyframes) == 2
+
+
+def test_cut_at_the_start_or_past_the_end_asks_to_remove_the_layer():
+    layer = text_layer((3, 0, 0))
+    assert kf.cut_at(layer, 3.02) == "remove" and kf.cut_at(layer, 1) == "remove" and layer.end is None
+    kf.cut_at(layer, 8)
+    assert kf.cut_at(layer, 9) == "remove" and layer.end == 8
+
+
+def test_a_playhead_a_frame_off_still_counts_as_on_the_keyframe():
+    layer = text_layer((0, 0, 0), (3.088, 5, 5), (6, 9, 9))
+    for playhead in (3.046, 3.088, 3.13):
+        assert kf.keyframe_at(layer, playhead).time == 3.088
+        before, after = kf.neighbour_times(layer, playhead)
+        assert (before, after) == (0, 6)

@@ -28,9 +28,7 @@ class RightLayoutWidget(QWidget):
         self.apply_group = QGroupBox(_("Burn Subtitles"))
         apply_layout = QHBoxLayout(self.apply_group)
         self.apply_button = IconButton("🎬", _("Apply (burn the subtitles into a new video)"))
-        self.lbl_note = QLabel(_("Re-encodes the video (not lossless)"))
-        self.lbl_note.setWordWrap(True)
-        apply_layout.addWidget(self.lbl_note, 1)
+        apply_layout.addStretch()
         apply_layout.addWidget(self.apply_button)
 
         for block in (self.source_block, self.edit_block, self.style_block, self.apply_group):

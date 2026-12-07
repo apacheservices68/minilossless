@@ -97,6 +97,7 @@ class KeyframeTab(QWidget):
         right.layers_block.add_text_requested.connect(self.add_text_layer)
         right.layers_block.add_image_requested.connect(self.add_image_layer)
         right.layers_block.delete_requested.connect(self.delete_layer)
+        right.layers_block.remove_requested.connect(self.remove_layer)
         right.layers_block.move_requested.connect(self.move_layer)
         right.layers_block.selection_changed.connect(self.on_list_selection_changed)
         keys = right.keyframes_block
@@ -233,6 +234,19 @@ class KeyframeTab(QWidget):
         self.request_save()
 
     def delete_layer(self):
+        """Delete from the playhead on: the layer keeps showing up to here. Nothing before here: it goes entirely."""
+        layer = self.selected_layer()
+        if layer is None:
+            return
+        if kf.cut_at(layer, self.playhead_seconds()) == "cut":
+            self.sync_items()
+            self.refresh_panel()
+            self.log_message.emit(_("The layer now ends at the playhead."))
+            self.request_save()
+            return
+        self.remove_layer()
+
+    def remove_layer(self):
         layer = self.selected_layer()
         if layer is None:
             return
@@ -280,9 +294,20 @@ class KeyframeTab(QWidget):
         layer = self._layer_of(item)
         if layer is None or self._syncing:
             return
-        kf.set_keyframe(layer, self.playhead_seconds(), values_from_item(layer, item))
+        t = self.playhead_seconds()
+        values = values_from_item(layer, item)
+        # 12072026 A click that moved nothing is not an edit: no keyframe unless one is already here
+        if kf.keyframe_at(layer, t) is None and not self._differs(layer, t, values):
+            return
+        kf.set_keyframe(layer, t, values)
         self.refresh_panel()
         self.request_save()
+
+    @staticmethod
+    def _differs(layer: kf.Layer, t: float, values: dict) -> bool:
+        current = kf.values_at(layer, t)
+        return any(abs(value - current.get(name, value)) > (0.005 if name == "opacity" else 0.51)
+                   for name, value in values.items())
 
     def toggle_keyframe(self):
         layer = self.selected_layer()
@@ -404,9 +429,12 @@ class KeyframeTab(QWidget):
                     continue
                 self.layers.append(layer)
                 self._attach(layer, item)
-            self._refresh_list(-1)
+            # 12072026 The first layer is selected, so its keyframes show on the bar at once
+            self._refresh_list(0 if self.layers else -1)
         finally:
             self._loading = False
+        if self.layers:
+            self.on_list_selection_changed(0)
         self.on_playhead_moved()
 
     def _clear_layers(self):

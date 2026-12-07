@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtCore import QPoint, QPointF, Qt
 from PyQt6.QtGui import QColor, QImage
 from PyQt6.QtMultimedia import QMediaPlayer
 from PyQt6.QtTest import QTest
@@ -204,7 +204,7 @@ def test_deleting_a_keyframe_keeps_the_layer_and_deleting_the_layer_removes_it(t
     tab.toggle_keyframe()
     tab.toggle_keyframe()
     assert layer in tab.layers
-    tab.delete_layer()
+    tab.remove_layer()
     assert tab.layers == [] and tab.items == {} and item.scene() is None
     assert tab.right_layout.layers_block.list.count() == 0
 
@@ -273,9 +273,11 @@ def test_adding_a_picture_uses_its_corners(tab, tmp_path):
     layer = tab.layers[0]
     assert layer.kind == kf.KIND_IMAGE and len(layer.keyframes[0].values) == 9
     at(tab, 2)
-    drag(tab, layer)  # released without changing anything still records the shape here
-    assert len(layer.keyframes) == 2 and layer.keyframes[1].values == layer.keyframes[0].values
-    assert not kf.is_animated(layer)
+    drag(tab, layer)  # released without changing anything: no keyframe
+    assert len(layer.keyframes) == 1 and not kf.is_animated(layer)
+    tab.items[layer.id].set_quad([QPointF(p.x() + 30, p.y()) for p in tab.items[layer.id].quad()])
+    drag(tab, layer)  # reshaped: now it is one
+    assert len(layer.keyframes) == 2 and kf.is_animated(layer)
 
 
 def test_apply_needs_a_video_and_a_layer(tab):
@@ -357,3 +359,116 @@ def test_opening_another_video_clears_the_layers(window):
     tab.set_state({"layers": kf.to_data([kf.new_text_layer(0, 1, 1)])})
     window.reset_workspace()
     assert tab.layers == [] and tab.items == {}
+
+
+# ---- delete from the playhead on ----
+def test_delete_in_the_middle_cuts_the_layer_at_the_playhead(tab):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 5)
+    tab.toggle_keyframe()  # a keyframe at 5 s, as the user does before deleting
+    tab.delete_layer()
+    assert layer in tab.layers and layer.end == 5 and len(layer.keyframes) == 2
+    item = tab.items[layer.id]
+    at(tab, 3)
+    assert item.isVisible()  # from the first keyframe up to the cut it still shows
+    at(tab, 4.9)
+    assert item.isVisible()
+    at(tab, 5)
+    assert not item.isVisible()  # and it is gone from the cut on
+    at(tab, 8)
+    assert not item.isVisible()
+    assert tab.right_layout.keyframes_block.chk_until_end.isChecked() is False
+
+
+def test_delete_before_the_start_or_after_the_cut_removes_the_whole_layer(tab):
+    at(tab, 2)
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 1)  # before the layer starts: nothing of it to keep
+    tab.delete_layer()
+    assert tab.layers == []
+    at(tab, 2)
+    tab.add_text_layer()
+    at(tab, 6)
+    tab.delete_layer()  # cut at 6
+    assert len(tab.layers) == 1
+    at(tab, 9)
+    tab.delete_layer()  # already gone here: the layer is removed
+    assert tab.layers == []
+
+
+def test_the_cut_layer_comes_back_when_the_end_is_changed_and_is_saved(tab):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 4)
+    tab.delete_layer()
+    state = tab.get_state()
+    assert state["layers"][0]["end"] == 4
+    tab.on_range_changed(0.0, None)  # "until the end" again
+    at(tab, 7)
+    assert tab.items[layer.id].isVisible()
+
+
+def test_the_remove_button_always_removes_the_whole_layer(tab):
+    tab.add_text_layer()
+    at(tab, 6)
+    tab.right_layout.layers_block.btn_remove.click()
+    assert tab.layers == []
+
+
+# ---- clicks, jitter and selection ----
+def test_a_click_that_moves_nothing_adds_no_keyframe_but_a_move_does(tab):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 4)
+    drag(tab, layer)
+    assert len(layer.keyframes) == 1
+    drag(tab, layer, pos=(400, 300))
+    assert [round(key.time, 2) for key in layer.keyframes] == [0, 4]
+    drag(tab, layer)  # standing on a keyframe: it is updated, never duplicated
+    assert len(layer.keyframes) == 2
+
+
+def test_next_and_previous_do_not_get_stuck_when_the_player_lands_off_the_keyframe(tab, monkeypatch):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    kf.set_keyframe(layer, 3.088, {"x": 1})
+    kf.set_keyframe(layer, 6.0, {"x": 2})
+    seen = []
+    monkeypatch.setattr(tab.player, "setPosition", seen.append)
+    at(tab, 3.046)  # a frame earlier than the keyframe: the player stopped there after "next"
+    tab.go_to_neighbour(1)
+    assert seen == [6000]
+    seen.clear()
+    at(tab, 3.13)  # a frame later
+    tab.go_to_neighbour(0)
+    assert seen == [0]
+    assert kf.keyframe_at(layer, 3.046) is layer.keyframes[1]
+
+
+def test_loading_selects_the_first_layer_so_its_keyframes_are_on_the_bar(tab):
+    a = kf.new_text_layer(0, 5, 5, {"text": "a"})
+    kf.set_keyframe(a, 4, {"x": 50})
+    kf.set_keyframe(a, 8, {"x": 90})
+    b = kf.new_text_layer(1, 9, 9, {"text": "b"})
+    tab.set_state({"layers": kf.to_data([a, b])})
+    assert tab.right_layout.layers_block.current_row() == 0
+    assert tab.right_layout.keyframes_block.bar._times == [0, 4, 8]
+
+
+def test_the_bar_keeps_its_diamonds_wherever_the_playhead_goes(tab):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 3)
+    tab.toggle_keyframe()
+    at(tab, 6)
+    tab.toggle_keyframe()
+    for seconds in (0, 1, 4.5, 7, 99):
+        at(tab, seconds)
+        assert tab.right_layout.keyframes_block.bar._times == [0, 3, 6]
+
+
+def test_no_re_encode_note_in_the_keyframe_or_subtitle_tab(window):
+    for tab in (window.keyframe_tab, window.subtitle_tab):
+        assert not hasattr(tab.right_layout, "lbl_note")

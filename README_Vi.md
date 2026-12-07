@@ -175,9 +175,9 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 ### 8. Watermark keyframe (Manual Keyframes Watermark)
 
 - 🅣 thêm layer chữ, 🖼️ thêm layer ảnh tại vị trí đang phát; chúng hiện đến hết video.
-- Đưa playhead tới thời điểm khác, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity): một keyframe được tạo tại đó và layer trượt mượt giữa các keyframe.
+- Đưa playhead tới thời điểm khác, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity): một keyframe được tạo tại đó (bấm mà không đổi gì thì không tạo) và layer trượt mượt giữa các keyframe.
 - Thanh keyframe có một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó). ⏮️ / ⏭️ nhảy tới keyframe trước / sau; nút ◆ thêm keyframe và đổi thành ◇ để xóa keyframe đang đứng. Layer vẫn còn.
-- *Show from / to* đặt thời gian layer được hiện. 🗑️ xóa cả layer.
+- Thanh luôn giữ các hình thoi của layer đang chọn. *Show from / to* đặt thời gian layer được hiện. ✂️ xóa layer từ vị trí playhead trở đi (trước đó vẫn hiện); 🗑️ xóa cả layer.
 - Bấm 🎬 để vẽ các layer vào video mới có hậu tố `_kf`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
 
 ### 9. Sau khi xử lý

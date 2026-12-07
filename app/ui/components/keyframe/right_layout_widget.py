@@ -25,10 +25,8 @@ class RightLayoutWidget(QWidget):
 
         self.apply_group = QGroupBox(_("Export"))
         apply_layout = QHBoxLayout(self.apply_group)
-        self.lbl_note = QLabel(_("Re-encodes the video (not lossless)"))
-        self.lbl_note.setWordWrap(True)
         self.apply_button = IconButton("🎬", _("Apply (draw the layers into a new video)"))
-        apply_layout.addWidget(self.lbl_note, 1)
+        apply_layout.addStretch()
         apply_layout.addWidget(self.apply_button)
 
         for block in (self.layers_block, self.keyframes_block, self.props_block, self.apply_group):

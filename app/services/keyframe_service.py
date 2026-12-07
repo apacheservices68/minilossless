@@ -18,7 +18,9 @@ TEXT_FIELDS = ("x", "y", "font_size", "angle", "opacity")
 IMAGE_FIELDS = tuple(f"q{i}" for i in range(8)) + ("opacity",)
 FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS}
 
-SAME_TIME = 0.02  # seconds; a playhead this close to a keyframe counts as standing on it
+# 12072026 A player stops on frame boundaries, up to about one frame (40 ms at 24 fps) away from the time asked for,
+# so a playhead this close to a keyframe counts as standing on it. Next / previous would otherwise get stuck.
+SAME_TIME = 0.05  # seconds
 MIN_FONT_SIZE = 1.0
 
 TEXT_STATIC_DEFAULTS = {"text": "Text", "font_family": "DejaVu Sans", "color": "#ffffff",
@@ -127,6 +129,18 @@ def remove_keyframe(layer: Layer, t: float, tolerance: float = SAME_TIME) -> boo
         return False
     layer.keyframes.remove(key)
     return True
+
+
+def cut_at(layer: Layer, t: float, tolerance: float = SAME_TIME) -> str:
+    """
+    12072026 Delete a layer from time `t` on: it stays up to `t` and is gone from `t`, like a clip cut at the playhead.
+    Returns "cut" when the layer now ends at `t`, or "remove" when nothing of it would be left before `t`
+    (the playhead is at or before its start, or already past its end) and the whole layer should go.
+    """
+    if t <= layer.start + tolerance or (layer.end is not None and t >= layer.end - tolerance):
+        return "remove"
+    layer.end = t
+    return "cut"
 
 
 def is_animated(layer: Layer) -> bool:
