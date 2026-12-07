@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import pytest
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtWidgets import QApplication
 
 from app.core import user_cache
@@ -40,7 +40,7 @@ def sources(tmp_path_factory):
 
 @pytest.fixture
 def window(app, monkeypatch):
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     window = MainWindow()
     yield window
     window.cancel_all_jobs()
@@ -78,7 +78,16 @@ def start_subtitle(window):
     window.subtitle_tab.on_apply()
 
 
+def start_keyframe(window):
+    from app.services import keyframe_service as kf
+    layer = kf.new_text_layer(0, 10, 10, {"text": "hello"})
+    kf.set_keyframe(layer, 20, {"x": 500})
+    window.keyframe_tab.set_state({"layers": kf.to_data([layer])})
+    window.keyframe_tab.on_apply()
+
+
 JOBS = {
+    "keyframe": start_keyframe,
     "subtitle": start_subtitle,
     "smartcut merge": start_smartcut,
     "smartcut separate": lambda w: start_smartcut(w, "separate"),

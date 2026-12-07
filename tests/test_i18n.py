@@ -8,7 +8,7 @@ import pytest
 from babel.messages.extract import extract_from_dir
 from babel.messages.mofile import read_mo
 from babel.messages.pofile import read_po
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtWidgets import (
     QAbstractButton, QComboBox, QGroupBox, QLabel, QLineEdit, QProgressBar, QSpinBox, QTableWidget, QWidget
 )
@@ -105,7 +105,7 @@ def test_damaged_language_file_asks_again(app, monkeypatch):
 
 @pytest.fixture
 def make_window(app, monkeypatch):
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     windows = []
 
     def make(code):

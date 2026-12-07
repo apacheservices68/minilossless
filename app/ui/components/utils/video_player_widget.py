@@ -2,6 +2,7 @@
 # Add on 08282026
 from PyQt6.QtWidgets import QWidget, QVBoxLayout, QGraphicsView, QGraphicsScene
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtCore import QUrl, Qt, QEvent, QSizeF
 from PyQt6.QtGui import QTransform
@@ -15,7 +16,7 @@ class VideoPlayerWidget(QWidget):
     """
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.player = QMediaPlayer()
+        self.player = SafeMediaPlayer()  # 12072026 see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)

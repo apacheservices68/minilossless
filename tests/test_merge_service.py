@@ -71,11 +71,11 @@ def test_list_dialog_order_and_state(app, tmp_path):
 
 def test_merged_inputs_can_be_deleted(app, tmp_path, monkeypatch):
     import os
-    from PyQt6.QtMultimedia import QMediaPlayer
+    from app.ui.components.safe_media_player import SafeMediaPlayer
     from app.services import original_file_service
     from app.ui.components.delete_original_dialog import DeleteOriginalDialog
     from app.ui.main_window import MainWindow
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     monkeypatch.setattr(original_file_service, "move_to_trash", lambda p: os.remove(p) or True)
     shown = []
     monkeypatch.setattr(DeleteOriginalDialog, "exec",

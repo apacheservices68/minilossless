@@ -9,8 +9,10 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ### Added
 - **Subtitle** tab: type lines with start and end times, or load an `.srt` / `.vtt` file; one style for all lines (font, size, colors, outline); drag the text on the preview to place it; burned into a new `_sub` video (GPU when available)
 - Subtitle lines and style are saved in the project JSON and restored with the video
+- **Manual Keyframes Watermark** tab: text and picture layers with keyframes like Kdenlive (move, resize, rotate, skew, fade; linear in between), a keyframe bar per layer, a visible range, free transform reused from the Watermark tab, export frame by frame into a `_kf` video (GPU when available), layers saved in the project JSON; ✂️ deletes a layer from the playhead on, 🗑️ removes it entirely; the bar keeps the selected layer's keyframes; the select next to the keyframe buttons sets Linear / Discrete / Smooth for the layer, and the export button sits on that row; ▦ adds a pixelate area (red frame you drag and resize, size shown inside; block size X / Y and interpolation chosen once when added), made by an FFmpeg filter in the export
 
 ### Fixed
+- The app could freeze for good ("not responding") right after an export when the original file was kept, or on Ctrl+W: Qt's audio thread waited for Python's GIL while holding a Qt lock the UI thread needed. The players now queue play / pause / stop / setSource / setPosition (`SafeMediaPlayer`)
 - Subtitle burn on NVENC with a fractional fps (e.g. 24000/1001) no longer leaves a negative first DTS, which made players stop a few seconds in
 
 ## [1.0.29] - 2026-12-06

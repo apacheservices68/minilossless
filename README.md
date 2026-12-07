@@ -84,6 +84,15 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Drag the text on the preview to place it anywhere; the position is kept as a fraction of the frame
 - Hard-burned into a new video (re-encodes, GPU when available)
 
+### Manual Keyframes Watermark
+
+- Text and picture layers that change over time, like keyframes in Kdenlive: move, resize, rotate, skew and fade a layer, and it glides between the keyframes
+- A keyframe bar per layer with a diamond for each keyframe, previous / add-or-delete / next buttons, and a visible-from / until range
+- Dragging a layer on the preview, or typing a value, at a new time creates a keyframe there; deleting a keyframe never deletes the layer
+- The free-transform handles of the Watermark tab are reused; that tab is not changed
+- ▦ adds a pixelate area: a red frame on the preview that you drag and resize (its size is shown inside) and that moves and resizes between keyframes. Block Size X / Y and the interpolation are asked once when it is added and cannot be changed later (delete it and add it again)
+- Exported frame by frame into a new video (re-encodes, GPU when available); the layers are saved in the project file
+
 ### Continuous Workflow
 
 - When processing finishes, the result replaces the current video in every tab and the related inputs are reset, so you can carry on in another tab
@@ -103,6 +112,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 
 - Work is saved automatically to `<video_name>.json` next to the video and restored when the video is reopened
 - Subtitle lines and their style (including the position) are saved there too, in a `subtitles` key
+- The layers and keyframes of the keyframe tab are saved in a `keyframe_watermarks` key
 
 <!--
 Adding a feature:
@@ -160,7 +170,15 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 - Set the font, size (% of the video height), colors and outline, then drag the text on the preview to place it.
 - Click 🎬 to burn the subtitles into a new `_sub` video. This re-encodes the video.
 
-### 8. After processing
+### 8. Keyframe watermark (Manual Keyframes Watermark)
+
+- 🅣 adds a text layer and 🖼️ a picture layer at the playhead; they show until the end of the video.
+- Move the playhead, then drag the layer on the preview (or type X, Y, Size, Rotation, Opacity): a keyframe is made at that time (a click that changes nothing makes none) and the layer glides between keyframes.
+- The bar shows a diamond per keyframe (red when the playhead is on it). ⏮️ / ⏭️ jump to the previous / next keyframe; the ◆ button adds a keyframe, and becomes ◇ to delete the one under the playhead. The layer stays.
+- The bar keeps the diamonds of the selected layer. *Show from / to* sets when the layer is visible. ✂️ deletes the layer from the playhead on (it still shows before that); 🗑️ deletes the whole layer.
+- Click 🎬 to draw the layers into a new `_kf` video. This re-encodes the video, and is slower the more layers move.
+
+### 9. After processing
 
 The new file is loaded automatically in every tab. A window asks whether to delete the original (it goes to the system trash); tick *Remember my choice* to stop being asked, and use **Clear Cache** to ask again. Output files are written next to the source with a suffix such as `_vol`, `_nogif` or `_smart_mute`, and an existing file is never overwritten.
 
@@ -182,6 +200,7 @@ The new file is loaded automatically in every tab. A window asks whether to dele
 | Crop Video              | Crop the picture area                           |
 | Resize & Rotate         | Change resolution or orientation                |
 | Subtitle                | Type or load subtitles and burn them in         |
+| Manual Keyframes Watermark | Text and pictures that move or fade over time |
 
 3. Run the export. Progress and messages appear in the log console.
 4. Continue with the processed video, which is loaded automatically.

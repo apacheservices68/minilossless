@@ -2,7 +2,7 @@
 """Subtitle tab widgets: source table, edit block, style block, drag preview and the main window hook."""
 import pytest
 from PyQt6.QtCore import QPoint, Qt
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QGraphicsScene, QGraphicsView
 
@@ -213,7 +213,7 @@ def test_preview_cannot_be_dragged_out_of_the_frame(app):
 # ---- main window ----
 @pytest.fixture
 def window(app, monkeypatch):
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     window = MainWindow()
     yield window
     window.cancel_all_jobs()

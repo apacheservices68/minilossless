@@ -86,6 +86,15 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
 - Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
 
+### Watermark keyframe thủ công
+
+- Layer chữ và ảnh thay đổi theo thời gian giống keyframe của Kdenlive: di chuyển, đổi cỡ, xoay, méo và mờ dần, layer tự trượt mượt giữa các keyframe
+- Mỗi layer có thanh keyframe với hình thoi cho từng keyframe, nút keyframe trước / thêm hoặc xóa / sau, và khoảng hiển thị
+- Kéo layer trên khung xem trước, hoặc gõ giá trị, ở một thời điểm mới thì tạo keyframe tại đó; xóa keyframe không xóa layer
+- Dùng lại các tay kéo biến đổi tự do của tab Watermark; tab đó không bị thay đổi
+- ▦ thêm vùng làm nhòe (pixelate): khung đỏ trên khung xem trước, kéo và đổi cỡ được (kích thước hiện trong khung), di chuyển và đổi cỡ giữa các keyframe. Block Size X / Y và kiểu nội suy được hỏi một lần khi thêm, không đổi được sau đó (xóa rồi thêm lại)
+- Xuất từng frame ra video mới (mã hoá lại, dùng GPU khi có); các layer được lưu trong file dự án
+
 ### Làm việc liên tục
 
 - Xử lý xong, video kết quả thay video hiện tại ở mọi tab và các ô nhập liên quan được reset, để bạn làm tiếp ở tab khác
@@ -105,6 +114,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 - Công việc được tự động lưu vào `<tên_video>.json` cạnh video và khôi phục khi mở lại video
 - Các dòng phụ đề và kiểu chữ (cả vị trí) cũng được lưu ở đó, trong khoá `subtitles`
+- Các layer và keyframe của tab keyframe được lưu trong khoá `keyframe_watermarks`
 
 <!--
 # 12052026 Adding a feature:
@@ -163,7 +173,15 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 - Chọn phông, cỡ chữ (% chiều cao video), màu và viền, rồi kéo chữ trên khung xem trước để đặt vị trí.
 - Bấm 🎬 để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
 
-### 8. Sau khi xử lý
+### 8. Watermark keyframe (Manual Keyframes Watermark)
+
+- 🅣 thêm layer chữ, 🖼️ thêm layer ảnh tại vị trí đang phát; chúng hiện đến hết video.
+- Đưa playhead tới thời điểm khác, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity): một keyframe được tạo tại đó (bấm mà không đổi gì thì không tạo) và layer trượt mượt giữa các keyframe.
+- Thanh keyframe có một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó). ⏮️ / ⏭️ nhảy tới keyframe trước / sau; nút ◆ thêm keyframe và đổi thành ◇ để xóa keyframe đang đứng. Layer vẫn còn.
+- Thanh luôn giữ các hình thoi của layer đang chọn. *Show from / to* đặt thời gian layer được hiện. ✂️ xóa layer từ vị trí playhead trở đi (trước đó vẫn hiện); 🗑️ xóa cả layer.
+- Bấm 🎬 để vẽ các layer vào video mới có hậu tố `_kf`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
+
+### 9. Sau khi xử lý
 
 File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
 
@@ -185,6 +203,7 @@ File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá f
 | Crop Video              | Cắt khung hình                                     |
 | Resize & Rotate         | Đổi độ phân giải hoặc hướng video                  |
 | Subtitle                | Nhập hoặc mở phụ đề rồi chèn cứng vào video        |
+| Manual Keyframes Watermark | Chữ và ảnh chuyển động hoặc mờ dần theo thời gian |
 
 3. Chạy export. Tiến trình và thông báo hiện ở khung log.
 4. Làm tiếp với video vừa xử lý, được tự động nạp vào.
