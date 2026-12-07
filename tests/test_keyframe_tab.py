@@ -5,7 +5,7 @@ import json
 import pytest
 from PyQt6.QtCore import QPoint, QPointF, Qt
 from PyQt6.QtGui import QColor, QImage
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtTest import QTest
 
 from app.services import keyframe_service as kf
@@ -104,7 +104,7 @@ def test_visibility_range_edits_are_sent(app):
 # ---- the tab ----
 @pytest.fixture
 def window(app, monkeypatch):
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     window = MainWindow()
     yield window
     window.cancel_all_jobs()

@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QSlider, QLabel, QPushButton
 )
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtCore import Qt, QUrl
 
@@ -34,7 +35,7 @@ class VideoPlayerWidget(QWidget):
         self.video_widget.setStyleSheet("background-color: black;")
         player_layout.addWidget(self.video_widget, 1)
 
-        self.player = QMediaPlayer()
+        self.player = SafeMediaPlayer()  # 12072026 see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
         self.player.setVideoOutput(self.video_widget)

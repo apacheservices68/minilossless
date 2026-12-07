@@ -4,7 +4,7 @@ import json
 import subprocess
 
 import pytest
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
 from app.services import audio_fix_service as svc
@@ -98,7 +98,7 @@ def test_cancel_removes_partial_output(app, silent_video):
 def test_tab_runs_fix_and_keeps_job_tracked(app, tmp_path, silent_video, monkeypatch):
     from app.ui.main_window import MainWindow
     from app.core import user_cache
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     user_cache.save_delete_choice(False, False)
     window = MainWindow()
     try:

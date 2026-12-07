@@ -4,7 +4,7 @@ import os
 import subprocess
 
 import pytest
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtWidgets import QApplication, QDialog
 
 from app.core import user_cache
@@ -45,7 +45,7 @@ def clip(tmp_path):
 @pytest.fixture
 def window(app, monkeypatch):
     # 12052026 Playback is not under test, and Qt can deadlock when real players are reset quickly
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     window = MainWindow()
     yield window
     window.reset_workspace()

@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import pytest
-from PyQt6.QtMultimedia import QMediaPlayer
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from PyQt6.QtWidgets import QApplication
 
 from app.core import user_cache
@@ -40,7 +40,7 @@ def sources(tmp_path_factory):
 
 @pytest.fixture
 def window(app, monkeypatch):
-    monkeypatch.setattr(QMediaPlayer, "setSource", lambda player, url: None)
+    monkeypatch.setattr(SafeMediaPlayer, "setSource", lambda player, url: None)
     window = MainWindow()
     yield window
     window.cancel_all_jobs()
