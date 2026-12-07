@@ -221,10 +221,13 @@ class SubtitleTab(QWidget):
                 self.video_processed.emit(source_path, [result_msg])
 
     # ---- video ----
+    def load_player(self, file_path):
+        self.left_layout.video_player_widget.load_video(file_path)
+        return self.left_layout.video_player_widget.player
+
     def set_video_path(self, file_path):
         self.current_video_path = file_path
         self.left_layout.video_source_widget.set_video_path(file_path)
-        self.left_layout.video_player_widget.load_video(file_path)
         self.refresh_preview()
 
     def update_time_label(self, *_args):

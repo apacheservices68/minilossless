@@ -94,6 +94,7 @@ def test_audio_timeline_shares_keyframes_and_clears_on_close(app, tmp_path):
     path = make_keyframe_video(tmp_path / "clip.mp4")
     window = MainWindow()
     timeline = window.audio_tab.segment_timeline
+    window.tabs.setCurrentWidget(window.audio_tab)  # 12072026 a tab's player gets the video when the tab is open
     window.set_active_video(path)
     wait_until(lambda: len(timeline.keyframes) == 3 and timeline.duration_ms > 0)
 
@@ -104,5 +105,8 @@ def test_audio_timeline_shares_keyframes_and_clears_on_close(app, tmp_path):
     # Reopening the same video (same duration) must bring the timeline back
     for _ in range(2):
         window.set_active_video(path)
-        wait_until(lambda: timeline.duration_ms == window.basic_tab.segment_timeline.duration_ms == 3000)
+        wait_until(lambda: timeline.duration_ms == 3000)
+        window.tabs.setCurrentWidget(window.basic_tab)  # its player gets the video when its tab opens
+        wait_until(lambda: window.basic_tab.segment_timeline.duration_ms == 3000)
+        window.tabs.setCurrentWidget(window.audio_tab)
     window.close()

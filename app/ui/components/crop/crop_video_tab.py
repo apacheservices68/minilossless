@@ -249,6 +249,10 @@ class CropVideoTab(QWidget):
         self.video_player_widget.player.audioOutput().setVolume(value / 100.0)
 
 
+    def load_player(self, file_path):
+        self.video_player_widget.load_video(file_path)
+        return self.video_player_widget.player
+
     def set_video_path_only(self, file_path):
         # 100626 stop worker safety
         if self.crop_worker and self.crop_worker.isRunning():
@@ -259,7 +263,6 @@ class CropVideoTab(QWidget):
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path(file_path)
         self.log_message.emit(_("Crop tab received video: {file_path}").format(file_path=file_path))
-        self.video_player_widget.load_video(file_path)
         try:
             info = get_media_info(file_path)
             video_stream = next((s for s in info["streams"] if s["codec_type"] == "video"), None)

@@ -107,6 +107,10 @@ class AdvanceWatermarkTab(QWidget):
         self.video_player_widget.set_video(path)
         self._clear_overlay_items()
 
+    def load_player(self, path):
+        self.video_player_widget.load_source(path)
+        return self.video_player_widget.player
+
     # --- The list of overlays ---
     def _clear_overlay_items(self):
         for item in self.overlay_items:

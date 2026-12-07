@@ -486,10 +486,13 @@ class KeyframeTab(QWidget):
             return False
         return True
 
+    def load_player(self, file_path):
+        self.left_layout.video_player_widget.load_video(file_path)
+        return self.left_layout.video_player_widget.player
+
     def set_video_path(self, file_path):
         self.current_video_path = file_path
         self.left_layout.video_source_widget.set_video_path(file_path)
-        self.left_layout.video_player_widget.load_video(file_path)
 
     def update_time_label(self, *_args):
         player = self.player
