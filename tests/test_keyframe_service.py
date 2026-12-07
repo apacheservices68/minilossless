@@ -159,3 +159,43 @@ def test_a_playhead_a_frame_off_still_counts_as_on_the_keyframe():
         assert kf.keyframe_at(layer, playhead).time == 3.088
         before, after = kf.neighbour_times(layer, playhead)
         assert (before, after) == (0, 6)
+
+
+# ---- interpolation kinds ----
+def test_discrete_holds_the_value_until_the_next_keyframe():
+    layer = text_layer((0, 0, 0), (10, 100, 200))
+    layer.interp = kf.INTERP_DISCRETE
+    assert kf.values_at(layer, 9.99)["x"] == 0 and kf.values_at(layer, 10)["x"] == 100
+
+
+def test_smooth_passes_through_the_keyframes_and_eases_between_them():
+    layer = text_layer((0, 0, 0), (10, 100, 0), (20, 100, 0))
+    layer.interp = kf.INTERP_SMOOTH
+    for t, x in ((0, 0), (10, 100), (20, 100)):
+        assert kf.values_at(layer, t)["x"] == pytest.approx(x)
+    assert kf.values_at(layer, 5)["x"] != pytest.approx(50)  # not a straight line
+    assert 0 < kf.values_at(layer, 5)["x"] < 100
+    two = text_layer((0, 0, 0), (10, 100, 0))
+    two.interp = kf.INTERP_SMOOTH
+    assert kf.values_at(two, 5)["x"] == pytest.approx(50)
+
+
+def test_smooth_keeps_opacity_and_size_in_range():
+    layer = kf.new_text_layer(0, 0, 0)
+    layer.interp = kf.INTERP_SMOOTH
+    for t, opacity in ((2, 1.0), (4, 0.0), (6, 1.0)):
+        kf.set_keyframe(layer, t, {"opacity": opacity, "font_size": 5})
+    for i in range(0, 60):
+        values = kf.values_at(layer, i / 10)
+        assert 0 <= values["opacity"] <= 1 and values["font_size"] >= kf.MIN_FONT_SIZE
+
+
+def test_interpolation_is_saved_and_a_bad_one_falls_back_to_linear():
+    layer = text_layer((0, 0, 0), (5, 1, 1))
+    layer.interp = kf.INTERP_SMOOTH
+    data = json.loads(json.dumps(kf.to_data([layer])))
+    assert kf.from_data(data)[0].interp == kf.INTERP_SMOOTH
+    data[0]["interp"] = "wobbly"
+    assert kf.from_data(data)[0].interp == kf.INTERP_LINEAR
+    del data[0]["interp"]
+    assert kf.from_data(data)[0].interp == kf.INTERP_LINEAR

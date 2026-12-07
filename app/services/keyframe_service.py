@@ -23,6 +23,12 @@ FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS}
 SAME_TIME = 0.05  # seconds
 MIN_FONT_SIZE = 1.0
 
+# 12072026 How the values change between two keyframes; one choice for the whole layer
+INTERP_LINEAR = "linear"
+INTERP_DISCRETE = "discrete"  # holds the value until the next keyframe, then jumps
+INTERP_SMOOTH = "smooth"  # a smooth curve through the keyframes
+INTERPOLATIONS = (INTERP_LINEAR, INTERP_DISCRETE, INTERP_SMOOTH)
+
 TEXT_STATIC_DEFAULTS = {"text": "Text", "font_family": "DejaVu Sans", "color": "#ffffff",
                         "border_color": "#000000", "border": 12}
 
@@ -41,6 +47,7 @@ class Layer:
     keyframes: list = field(default_factory=list)  # always sorted by time
     start: float = 0.0  # visible from this second
     end: float = None  # until this second; None means the end of the video
+    interp: str = INTERP_LINEAR
 
 
 def new_id() -> str:
@@ -82,7 +89,33 @@ def values_at(layer: Layer, t: float) -> dict:
     index = bisect.bisect_right([key.time for key in keys], t)
     before, after = keys[index - 1], keys[index]
     amount = (t - before.time) / (after.time - before.time)
+    if layer.interp == INTERP_DISCRETE:
+        return dict(before.values)
+    if layer.interp == INTERP_SMOOTH:
+        return _smooth(keys, index - 1, amount)
     return {name: _lerp(value, after.values.get(name, value), amount) for name, value in before.values.items()}
+
+
+def _smooth(keys: list, i: int, amount: float) -> dict:
+    """12072026 Cubic Hermite between keys[i] and keys[i + 1]; the slope at a keyframe follows its two neighbours."""
+    a, b = keys[i], keys[i + 1]
+    span = b.time - a.time
+    h00, h10 = 2 * amount ** 3 - 3 * amount ** 2 + 1, amount ** 3 - 2 * amount ** 2 + amount
+    h01, h11 = -2 * amount ** 3 + 3 * amount ** 2, amount ** 3 - amount ** 2
+
+    def slope(index: int, name: str) -> float:
+        low, high = keys[max(0, index - 1)], keys[min(len(keys) - 1, index + 1)]
+        return (high.values.get(name, 0.0) - low.values.get(name, 0.0)) / (high.time - low.time)
+
+    result = {}
+    for name, start in a.values.items():
+        end = b.values.get(name, start)
+        result[name] = h00 * start + h10 * span * slope(i, name) + h01 * end + h11 * span * slope(i + 1, name)
+    if "opacity" in result:  # a curve can overshoot
+        result["opacity"] = min(1.0, max(0.0, result["opacity"]))
+    if "font_size" in result:
+        result["font_size"] = max(MIN_FONT_SIZE, result["font_size"])
+    return result
 
 
 def visible_at(layer: Layer, t: float) -> bool:
@@ -222,6 +255,7 @@ def to_data(layers: list) -> list:
         "static": dict(layer.static),
         "start": round(layer.start, 3),
         "end": None if layer.end is None else round(layer.end, 3),
+        "interp": layer.interp,
         "keyframes": [{"time": round(key.time, 3), "values": {k: round(v, 4) for k, v in key.values.items()}}
                       for key in layer.keyframes],
     } for layer in layers]
@@ -257,6 +291,7 @@ def from_data(data) -> list:
         start = _number(item.get("start"), 0.0)
         end = _number(item.get("end"))
         layer_id = item.get("id") if isinstance(item.get("id"), str) and item["id"] else new_id()
+        interp = item.get("interp") if item.get("interp") in INTERPOLATIONS else INTERP_LINEAR
         layers.append(Layer(layer_id, kind, dict(item["static"]), keys, max(0.0, start),
-                            end if end is not None and end > start else None))
+                            end if end is not None and end > start else None, interp))
     return layers

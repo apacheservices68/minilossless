@@ -74,7 +74,7 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:194
+#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:227
 #: app/services/speed_service.py:145 app/services/subtitle_service.py:370
 #: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
@@ -282,7 +282,7 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr ""
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
-#: app/ui/components/keyframe/keyframe_tab.py:214
+#: app/ui/components/keyframe/keyframe_tab.py:215
 msgid "The image cannot be read."
 msgstr ""
 
@@ -302,7 +302,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
 #: app/services/keyframe_export_worker.py:61
-#: app/ui/components/keyframe/keyframe_tab.py:427
+#: app/ui/components/keyframe/keyframe_tab.py:438
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr ""
@@ -313,7 +313,7 @@ msgstr ""
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
-#: app/services/keyframe_service.py:184
+#: app/services/keyframe_service.py:217
 msgid "Add at least one text or picture layer."
 msgstr ""
 
@@ -613,7 +613,7 @@ msgid ""
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:131
-#: app/ui/components/keyframe/keyframe_tab.py:198
+#: app/ui/components/keyframe/keyframe_tab.py:199
 #, python-brace-format
 msgid "Text {number}"
 msgstr ""
@@ -625,18 +625,18 @@ msgstr ""
 
 #: app/ui/advance_watermark_tab.py:143
 #: app/ui/components/img_watermark_widget.py:71
-#: app/ui/components/keyframe/keyframe_tab.py:206
+#: app/ui/components/keyframe/keyframe_tab.py:207
 msgid "Select Watermark Image"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:144
-#: app/ui/components/keyframe/keyframe_tab.py:206
+#: app/ui/components/keyframe/keyframe_tab.py:207
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:151
-#: app/ui/components/keyframe/keyframe_tab.py:214
+#: app/ui/components/keyframe/keyframe_tab.py:215
 msgid "Invalid Image"
 msgstr ""
 
@@ -1037,7 +1037,7 @@ msgid "Pos Y"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:38
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/subtitle/right_style_block_widget.py:47
 msgid "Size"
 msgstr ""
@@ -1114,9 +1114,9 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/keyframe/keyframe_tab.py:393
-#: app/ui/components/keyframe/right_layout_widget.py:35
-#: app/ui/components/keyframe/right_layout_widget.py:49
+#: app/ui/components/keyframe/keyframe_tab.py:404
+#: app/ui/components/keyframe/right_layout_widget.py:30
+#: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:37
 #: app/ui/components/subtitle/right_layout_widget.py:51
 #: app/ui/components/subtitle/subtitle_tab.py:208
@@ -1140,20 +1140,20 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:233
+#: app/ui/components/keyframe/keyframe_tab.py:234
 #, python-brace-format
 msgid "Added layer: {name}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:244
+#: app/ui/components/keyframe/keyframe_tab.py:245
 msgid "The layer now ends at the playhead."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:258
+#: app/ui/components/keyframe/keyframe_tab.py:259
 msgid "Deleted the selected layer."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:379
+#: app/ui/components/keyframe/keyframe_tab.py:390
 #: app/ui/components/subtitle/subtitle_tab.py:194
 #: app/ui/components/utils/resize_rotate_tab.py:84
 #: app/ui/components/utils/resize_rotate_tab.py:117
@@ -1161,14 +1161,14 @@ msgstr ""
 msgid "Processing..."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:389
+#: app/ui/components/keyframe/keyframe_tab.py:400
 #: app/ui/components/subtitle/subtitle_tab.py:204
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:395
+#: app/ui/components/keyframe/keyframe_tab.py:406
 #: app/ui/components/subtitle/subtitle_tab.py:210
 #: app/ui/components/utils/resize_rotate_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:192
@@ -1176,7 +1176,7 @@ msgstr ""
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:397
+#: app/ui/components/keyframe/keyframe_tab.py:408
 #: app/ui/components/subtitle/subtitle_tab.py:212
 #: app/ui/components/utils/resize_rotate_tab.py:165
 #: app/ui/components/utils/resize_rotate_tab.py:194
@@ -1184,7 +1184,7 @@ msgstr ""
 msgid "Process failed: {result_msg}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:449
+#: app/ui/components/keyframe/keyframe_tab.py:460
 #: app/ui/components/subtitle/subtitle_tab.py:91
 #: app/ui/components/subtitle/subtitle_tab.py:180
 #: app/ui/components/utils/resize_rotate_tab.py:69
@@ -1193,68 +1193,80 @@ msgstr ""
 msgid "Please select a video file first."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:469
+#: app/ui/components/keyframe/keyframe_tab.py:480
 msgid "Terminating Keyframe Tab..."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:478
+#: app/ui/components/keyframe/keyframe_tab.py:489
 msgid "Keyframe export cancelled."
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "X"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "Y"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "Rotation"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:31
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:33
 msgid "Opacity %"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:34
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:36
 msgid "Keyframes"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:45
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:47
 msgid "Go to the previous keyframe"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:46
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:127
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:48
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:139
 msgid "Add a keyframe at the playhead"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:47
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:49
 msgid "Go to the next keyframe"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:49
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:51
 msgid "Linear"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:50
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:52
+msgid "Discrete"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:53
+msgid "Smooth"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:54
 msgid "How the values change between two keyframes"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:85
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:55
+msgid "Apply (draw the layers into a new video)"
+msgstr ""
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:91
 msgid "Until the end"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:87
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:93
 msgid "Show from"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:89
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:95
 msgid "to"
 msgstr ""
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:126
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:138
 msgid "Delete the keyframe at the playhead"
 msgstr ""
 
@@ -1284,14 +1296,6 @@ msgstr ""
 
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
 msgid "Move the layer down"
-msgstr ""
-
-#: app/ui/components/keyframe/right_layout_widget.py:26
-msgid "Export"
-msgstr ""
-
-#: app/ui/components/keyframe/right_layout_widget.py:28
-msgid "Apply (draw the layers into a new video)"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:16

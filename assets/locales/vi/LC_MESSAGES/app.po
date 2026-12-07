@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-07 09:00+0700\n"
+"POT-Creation-Date: 2026-12-07 09:26+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -94,7 +94,7 @@ msgstr "Giữa trái"
 msgid "Middle Right"
 msgstr "Giữa phải"
 
-#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:194
+#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:227
 #: app/services/speed_service.py:145 app/services/subtitle_service.py:370
 #: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
@@ -318,7 +318,7 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr "Đây không phải ảnh được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc BMP."
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:151
-#: app/ui/components/keyframe/keyframe_tab.py:214
+#: app/ui/components/keyframe/keyframe_tab.py:215
 msgid "The image cannot be read."
 msgstr "Không đọc được ảnh."
 
@@ -338,7 +338,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
 #: app/services/keyframe_export_worker.py:61
-#: app/ui/components/keyframe/keyframe_tab.py:427
+#: app/ui/components/keyframe/keyframe_tab.py:438
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
@@ -349,7 +349,7 @@ msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr "FFmpeg thất bại với mã {returncode}"
 
-#: app/services/keyframe_service.py:184
+#: app/services/keyframe_service.py:217
 msgid "Add at least one text or picture layer."
 msgstr "Hãy thêm ít nhất một layer chữ hoặc ảnh."
 
@@ -653,7 +653,7 @@ msgid ""
 msgstr "Không phát hiện GPU NVIDIA hỗ trợ CUDA. Chuyển về chế độ CPU."
 
 #: app/ui/advance_watermark_tab.py:131
-#: app/ui/components/keyframe/keyframe_tab.py:198
+#: app/ui/components/keyframe/keyframe_tab.py:199
 #, python-brace-format
 msgid "Text {number}"
 msgstr "Chữ {number}"
@@ -665,18 +665,18 @@ msgstr "Đã thêm lớp chữ: '{text_val}'"
 
 #: app/ui/advance_watermark_tab.py:143
 #: app/ui/components/img_watermark_widget.py:71
-#: app/ui/components/keyframe/keyframe_tab.py:206
+#: app/ui/components/keyframe/keyframe_tab.py:207
 msgid "Select Watermark Image"
 msgstr "Chọn ảnh watermark"
 
 #: app/ui/advance_watermark_tab.py:144
-#: app/ui/components/keyframe/keyframe_tab.py:206
+#: app/ui/components/keyframe/keyframe_tab.py:207
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr "Tệp ảnh ({patterns})"
 
 #: app/ui/advance_watermark_tab.py:151
-#: app/ui/components/keyframe/keyframe_tab.py:214
+#: app/ui/components/keyframe/keyframe_tab.py:215
 msgid "Invalid Image"
 msgstr "Ảnh không hợp lệ"
 
@@ -1077,7 +1077,7 @@ msgid "Pos Y"
 msgstr "Vị trí Y"
 
 #: app/ui/components/crop/right_layout_widget.py:38
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/subtitle/right_style_block_widget.py:47
 msgid "Size"
 msgstr "Kích thước"
@@ -1161,9 +1161,9 @@ msgstr "Tiến độ: %p%"
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/keyframe/keyframe_tab.py:393
-#: app/ui/components/keyframe/right_layout_widget.py:35
-#: app/ui/components/keyframe/right_layout_widget.py:49
+#: app/ui/components/keyframe/keyframe_tab.py:404
+#: app/ui/components/keyframe/right_layout_widget.py:30
+#: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:37
 #: app/ui/components/subtitle/right_layout_widget.py:51
 #: app/ui/components/subtitle/subtitle_tab.py:208
@@ -1187,20 +1187,20 @@ msgstr "Dùng ảnh làm watermark"
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr "File ảnh (*.png *.jpg *.jpeg *.bmp)"
 
-#: app/ui/components/keyframe/keyframe_tab.py:233
+#: app/ui/components/keyframe/keyframe_tab.py:234
 #, python-brace-format
 msgid "Added layer: {name}"
 msgstr "Đã thêm layer: {name}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:244
+#: app/ui/components/keyframe/keyframe_tab.py:245
 msgid "The layer now ends at the playhead."
 msgstr "Layer sẽ kết thúc tại vị trí đầu phát."
 
-#: app/ui/components/keyframe/keyframe_tab.py:258
+#: app/ui/components/keyframe/keyframe_tab.py:259
 msgid "Deleted the selected layer."
 msgstr "Đã xóa layer đang chọn."
 
-#: app/ui/components/keyframe/keyframe_tab.py:379
+#: app/ui/components/keyframe/keyframe_tab.py:390
 #: app/ui/components/subtitle/subtitle_tab.py:194
 #: app/ui/components/utils/resize_rotate_tab.py:84
 #: app/ui/components/utils/resize_rotate_tab.py:117
@@ -1208,14 +1208,14 @@ msgstr "Đã xóa layer đang chọn."
 msgid "Processing..."
 msgstr "Đang xử lý..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:389
+#: app/ui/components/keyframe/keyframe_tab.py:400
 #: app/ui/components/subtitle/subtitle_tab.py:204
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr "Đang xử lý... {percent}%"
 
-#: app/ui/components/keyframe/keyframe_tab.py:395
+#: app/ui/components/keyframe/keyframe_tab.py:406
 #: app/ui/components/subtitle/subtitle_tab.py:210
 #: app/ui/components/utils/resize_rotate_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:192
@@ -1223,7 +1223,7 @@ msgstr "Đang xử lý... {percent}%"
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:397
+#: app/ui/components/keyframe/keyframe_tab.py:408
 #: app/ui/components/subtitle/subtitle_tab.py:212
 #: app/ui/components/utils/resize_rotate_tab.py:165
 #: app/ui/components/utils/resize_rotate_tab.py:194
@@ -1231,7 +1231,7 @@ msgstr "Xử lý thành công! File kết quả: {result_msg}"
 msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:449
+#: app/ui/components/keyframe/keyframe_tab.py:460
 #: app/ui/components/subtitle/subtitle_tab.py:91
 #: app/ui/components/subtitle/subtitle_tab.py:180
 #: app/ui/components/utils/resize_rotate_tab.py:69
@@ -1240,68 +1240,80 @@ msgstr "Xử lý thất bại: {result_msg}"
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
-#: app/ui/components/keyframe/keyframe_tab.py:469
+#: app/ui/components/keyframe/keyframe_tab.py:480
 msgid "Terminating Keyframe Tab..."
 msgstr "Đang đóng tab Keyframe..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:478
+#: app/ui/components/keyframe/keyframe_tab.py:489
 msgid "Keyframe export cancelled."
 msgstr "Đã hủy xuất keyframe."
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "X"
 msgstr "X"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "Y"
 msgstr "Y"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:30
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 msgid "Rotation"
 msgstr "Xoay"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:31
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:33
 msgid "Opacity %"
 msgstr "Độ mờ %"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:34
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:36
 msgid "Keyframes"
 msgstr "Keyframe"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:45
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:47
 msgid "Go to the previous keyframe"
 msgstr "Tới keyframe trước"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:46
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:127
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:48
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:139
 msgid "Add a keyframe at the playhead"
 msgstr "Thêm keyframe tại vị trí đang phát"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:47
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:49
 msgid "Go to the next keyframe"
 msgstr "Tới keyframe sau"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:49
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:51
 msgid "Linear"
 msgstr "Tuyến tính"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:50
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:52
+msgid "Discrete"
+msgstr "Rời rạc"
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:53
+msgid "Smooth"
+msgstr "Mượt"
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:54
 msgid "How the values change between two keyframes"
 msgstr "Cách giá trị thay đổi giữa hai keyframe"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:85
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:55
+msgid "Apply (draw the layers into a new video)"
+msgstr "Áp dụng (vẽ các layer vào video mới)"
+
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:91
 msgid "Until the end"
 msgstr "Đến hết video"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:87
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:93
 msgid "Show from"
 msgstr "Hiện từ"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:89
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:95
 msgid "to"
 msgstr "đến"
 
-#: app/ui/components/keyframe/right_keyframes_block_widget.py:126
+#: app/ui/components/keyframe/right_keyframes_block_widget.py:138
 msgid "Delete the keyframe at the playhead"
 msgstr "Xóa keyframe tại vị trí đang phát"
 
@@ -1332,14 +1344,6 @@ msgstr "Đưa layer lên trên"
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
 msgid "Move the layer down"
 msgstr "Đưa layer xuống dưới"
-
-#: app/ui/components/keyframe/right_layout_widget.py:26
-msgid "Export"
-msgstr "Xuất video"
-
-#: app/ui/components/keyframe/right_layout_widget.py:28
-msgid "Apply (draw the layers into a new video)"
-msgstr "Áp dụng (vẽ các layer vào video mới)"
 
 #: app/ui/components/keyframe/right_props_block_widget.py:16
 msgid "Layer Properties"

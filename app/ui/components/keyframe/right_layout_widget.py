@@ -1,10 +1,9 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from app.core.constants import UI_LAYOUT
 from app.core.i18n import _
-from app.ui.components.icon_button import IconButton
 
 from .right_keyframes_block_widget import RightKeyframesBlockWidget
 from .right_layers_block_widget import RightLayersBlockWidget
@@ -12,7 +11,7 @@ from .right_props_block_widget import RightPropsBlockWidget
 
 
 class RightLayoutWidget(QWidget):
-    """Function column of the keyframe tab: layers, keyframes, properties, export, then the log console."""
+    """Function column of the keyframe tab: layers, keyframes, properties, then the log console."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -23,13 +22,9 @@ class RightLayoutWidget(QWidget):
         self.keyframes_block = RightKeyframesBlockWidget()
         self.props_block = RightPropsBlockWidget()
 
-        self.apply_group = QGroupBox(_("Export"))
-        apply_layout = QHBoxLayout(self.apply_group)
-        self.apply_button = IconButton("🎬", _("Apply (draw the layers into a new video)"))
-        apply_layout.addStretch()
-        apply_layout.addWidget(self.apply_button)
+        self.apply_button = self.keyframes_block.btn_apply  # 12072026 The export button is on the keyframe row
 
-        for block in (self.layers_block, self.keyframes_block, self.props_block, self.apply_group):
+        for block in (self.layers_block, self.keyframes_block, self.props_block):
             main_layout.addWidget(block)
 
         self.lbl_progress_status = QLabel(_("Idle"))

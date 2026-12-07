@@ -107,8 +107,9 @@ class KeyframeTab(QWidget):
         keys.toggle_requested.connect(self.toggle_keyframe)
         keys.value_edited.connect(self.on_value_edited)
         keys.range_changed.connect(self.on_range_changed)
+        keys.interpolation_changed.connect(self.on_interpolation_changed)
+        keys.apply_requested.connect(self.on_apply)
         right.props_block.changed.connect(self.on_props_changed)
-        right.apply_button.clicked.connect(self.on_apply)
 
     # ---- playhead ----
     def playhead_seconds(self) -> float:
@@ -336,6 +337,16 @@ class KeyframeTab(QWidget):
         if layer is None or name not in kf.FIELDS[layer.kind]:
             return
         kf.set_keyframe(layer, self.playhead_seconds(), {name: value})
+        self.sync_items()
+        self.refresh_panel()
+        self.request_save()
+
+    def on_interpolation_changed(self, interp: str):
+        """12072026 Picked in the combo: it takes effect on the preview and the export at once."""
+        layer = self.selected_layer()
+        if layer is None or interp not in kf.INTERPOLATIONS:
+            return
+        layer.interp = interp
         self.sync_items()
         self.refresh_panel()
         self.request_save()

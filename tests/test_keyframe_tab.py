@@ -472,3 +472,28 @@ def test_the_bar_keeps_its_diamonds_wherever_the_playhead_goes(tab):
 def test_no_re_encode_note_in_the_keyframe_or_subtitle_tab(window):
     for tab in (window.keyframe_tab, window.subtitle_tab):
         assert not hasattr(tab.right_layout, "lbl_note")
+
+
+# ---- interpolation select and the export button ----
+def test_the_interpolation_select_applies_at_once_and_is_saved(tab):
+    tab.add_text_layer()
+    layer = tab.layers[0]
+    at(tab, 4)
+    tab.right_layout.keyframes_block.btn_toggle.click()
+    kf.set_keyframe(layer, 8, {"x": 100})
+    combo = tab.right_layout.keyframes_block.cb_interpolation
+    assert [combo.itemData(i) for i in range(combo.count())] == ["linear", "discrete", "smooth"]
+    combo.setCurrentIndex(1)
+    combo.activated.emit(1)
+    assert layer.interp == "discrete"
+    at(tab, 7)
+    assert tab.items[layer.id].pos().x() == pytest.approx(kf.values_at(layer, 4)["x"])
+    assert tab.get_state()["layers"][0]["interp"] == "discrete"
+    tab.set_state(tab.get_state())
+    assert combo.currentData() == "discrete"
+
+
+def test_the_export_button_is_on_the_keyframe_row_and_there_is_no_export_block(tab):
+    right = tab.right_layout
+    assert right.apply_button is right.keyframes_block.btn_apply
+    assert not hasattr(right, "apply_group")

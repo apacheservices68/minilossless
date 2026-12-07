@@ -25,6 +25,8 @@ class RightKeyframesBlockWidget(QGroupBox):
     next_requested = pyqtSignal()
     toggle_requested = pyqtSignal()
     value_edited = pyqtSignal(str, float)  # field name, value
+    interpolation_changed = pyqtSignal(str)
+    apply_requested = pyqtSignal()
     range_changed = pyqtSignal(float, object)  # visible from, visible to (None: until the end)
 
     FIELD_LABELS = {"x": N_("X"), "y": N_("Y"), "font_size": N_("Size"), "angle": N_("Rotation"),
@@ -46,12 +48,16 @@ class RightKeyframesBlockWidget(QGroupBox):
         self.btn_toggle = IconButton("◆", _("Add a keyframe at the playhead"))
         self.btn_next = IconButton("⏭️", _("Go to the next keyframe"))
         self.cb_interpolation = QComboBox()
-        self.cb_interpolation.addItem(_("Linear"), "linear")
+        self.cb_interpolation.addItem(_("Linear"), kf.INTERP_LINEAR)
+        self.cb_interpolation.addItem(_("Discrete"), kf.INTERP_DISCRETE)
+        self.cb_interpolation.addItem(_("Smooth"), kf.INTERP_SMOOTH)
         self.cb_interpolation.setToolTip(_("How the values change between two keyframes"))
+        self.btn_apply = IconButton("🎬", _("Apply (draw the layers into a new video)"))
         buttons.addWidget(self.btn_previous)
         buttons.addWidget(self.btn_toggle)
         buttons.addWidget(self.btn_next)
         buttons.addWidget(self.cb_interpolation, 1)
+        buttons.addWidget(self.btn_apply)
         layout.addLayout(buttons)
 
         grid = QGridLayout()
@@ -95,6 +101,9 @@ class RightKeyframesBlockWidget(QGroupBox):
         self.btn_previous.clicked.connect(self.previous_requested.emit)
         self.btn_next.clicked.connect(self.next_requested.emit)
         self.btn_toggle.clicked.connect(self.toggle_requested.emit)
+        self.btn_apply.clicked.connect(self.apply_requested.emit)
+        self.cb_interpolation.activated.connect(
+            lambda _index: self.interpolation_changed.emit(self.cb_interpolation.currentData()))
         self.time_from.timeChanged.connect(lambda _time: self._range_edited())
         self.time_to.timeChanged.connect(lambda _time: self._range_edited())
         self.chk_until_end.toggled.connect(lambda _checked: self._range_edited())
@@ -122,6 +131,9 @@ class RightKeyframesBlockWidget(QGroupBox):
                 widget.setEnabled(has_layer)
             self.btn_previous.setEnabled(has_layer and previous is not None)
             self.btn_next.setEnabled(has_layer and following is not None)
+            self.cb_interpolation.setEnabled(has_layer)
+            if has_layer:
+                self.cb_interpolation.setCurrentIndex(max(0, self.cb_interpolation.findData(layer.interp)))
             self.btn_toggle.setText("◇" if on_keyframe else "◆")
             self.btn_toggle.setToolTip(_("Delete the keyframe at the playhead") if on_keyframe
                                        else _("Add a keyframe at the playhead"))
