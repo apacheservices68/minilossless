@@ -104,12 +104,14 @@ def get_ffmpeg_cut_cmd(input_path: str, output_path: str, start_time: str, end_t
     if not FFMPEG_PATH:
         raise FileNotFoundError("FFmpeg executable not found. Please install it and add to your PATH.")
 
-    cmd = [FFMPEG_PATH, FFMPEG_COMMANDS.OVERWRITE_OUTPUT, FFMPEG_COMMANDS.INPUT, input_path]
+    cmd = [FFMPEG_PATH, FFMPEG_COMMANDS.OVERWRITE_OUTPUT]
 
-    # "-ss 0" after "-i" with stream copy drops the first keyframe (negative DTS due to B-frames), losing the whole first GOP
+    # "-ss 0" with stream copy drops the first keyframe (negative DTS due to B-frames), losing the whole first GOP
+    # 12072026 Seek and stop are input options: with the seek after "-i", a cut with no keyframe inside it
+    # (long GOP) came out with no video stream at all; now it starts from the keyframe before the start
     if not _is_zero_time(start_time):
         cmd.extend([FFMPEG_COMMANDS.SEEK, start_time])
-    cmd.extend([FFMPEG_COMMANDS.TO, end_time])
+    cmd.extend([FFMPEG_COMMANDS.TO, end_time, FFMPEG_COMMANDS.INPUT, input_path])
 
     if tracks:
         cmd.extend(build_track_args(tracks))
