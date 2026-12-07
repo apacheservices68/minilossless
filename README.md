@@ -90,6 +90,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - A keyframe bar per layer with a diamond for each keyframe, previous / add-or-delete / next buttons, and a visible-from / until range
 - Dragging a layer on the preview, or typing a value, at a new time creates a keyframe there; deleting a keyframe never deletes the layer
 - The free-transform handles of the Watermark tab are reused; that tab is not changed
+- ▦ adds a pixelate area: a red frame on the preview that you drag and resize (its size is shown inside) and that moves and resizes between keyframes. Block Size X / Y and the interpolation are asked once when it is added and cannot be changed later (delete it and add it again)
 - Exported frame by frame into a new video (re-encodes, GPU when available); the layers are saved in the project file
 
 ### Continuous Workflow

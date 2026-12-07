@@ -1,6 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import pyqtSignal
-from PyQt6.QtWidgets import QDoubleSpinBox, QGridLayout, QGroupBox, QLabel, QLineEdit
+from PyQt6.QtWidgets import QDoubleSpinBox, QGridLayout, QGroupBox, QLabel, QLineEdit, QSpinBox
 
 from app.core.i18n import _
 from app.services import keyframe_service as kf
@@ -36,6 +36,19 @@ class RightPropsBlockWidget(QGroupBox):
         layout.addWidget(self.btn_border, 1, 3)
         layout.addWidget(self.spin_border, 1, 4)
         layout.addWidget(self.lbl_picture, 2, 0, 1, 6)
+        # 12072026 The strength of a pixelate area: shown only for one, and fixed once the area is added
+        self.spin_block_x = QSpinBox()
+        self.spin_block_y = QSpinBox()
+        self.pixelate_widgets = [QLabel(_("Block Size X")), self.spin_block_x, QLabel(_("Block Size Y")),
+                                 self.spin_block_y]
+        for spin in (self.spin_block_x, self.spin_block_y):
+            spin.setRange(kf.MIN_BLOCK, kf.MAX_BLOCK)
+            spin.setEnabled(False)
+            spin.setToolTip(_("Fixed when the area was added. Delete it and add it again to change it."))
+        layout.addWidget(self.pixelate_widgets[0], 3, 0)
+        layout.addWidget(self.spin_block_x, 3, 1)
+        layout.addWidget(self.pixelate_widgets[2], 3, 2)
+        layout.addWidget(self.spin_block_y, 3, 3)
         layout.setColumnStretch(5, 1)
 
         self.txt_text.textEdited.connect(lambda text: self._emit({"text": text}))
@@ -55,7 +68,13 @@ class RightPropsBlockWidget(QGroupBox):
             is_text = layer is not None and layer.kind == kf.KIND_TEXT
             for widget in self.text_widgets:
                 widget.setVisible(is_text)
-            self.lbl_picture.setVisible(layer is not None and not is_text)
+            is_pixelate = layer is not None and layer.kind == kf.KIND_PIXELATE
+            for widget in self.pixelate_widgets:
+                widget.setVisible(is_pixelate)
+            self.lbl_picture.setVisible(layer is not None and layer.kind == kf.KIND_IMAGE)
+            if is_pixelate:
+                self.spin_block_x.setValue(layer.static.get("block_x", kf.DEFAULT_BLOCK))
+                self.spin_block_y.setValue(layer.static.get("block_y", kf.DEFAULT_BLOCK))
             self.setEnabled(layer is not None)
             if is_text:
                 static = {**kf.TEXT_STATIC_DEFAULTS, **layer.static}
@@ -64,7 +83,7 @@ class RightPropsBlockWidget(QGroupBox):
                 self.btn_color.set_color(static["color"])
                 self.btn_border.set_color(static["border_color"])
                 self.spin_border.setValue(static["border"])
-            elif layer is not None:
+            elif layer is not None and layer.kind == kf.KIND_IMAGE:
                 self.lbl_picture.setText(layer.static.get("path", ""))
         finally:
             self._loading = False

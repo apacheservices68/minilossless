@@ -12,11 +12,15 @@ from app.services import speed_service
 
 KIND_TEXT = "text"
 KIND_IMAGE = "image"
+KIND_PIXELATE = "pixelate"  # 12072026 An area of the video made blocky; it has no picture of its own
 
 # 12062026 The numbers a keyframe holds. A picture keeps its four corners as q0..q7 (x0, y0, x1, y1 ...).
 TEXT_FIELDS = ("x", "y", "font_size", "angle", "opacity")
 IMAGE_FIELDS = tuple(f"q{i}" for i in range(8)) + ("opacity",)
-FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS}
+PIXELATE_FIELDS = ("x", "y", "w", "h")
+FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS, KIND_PIXELATE: PIXELATE_FIELDS}
+MIN_BOX = 8.0  # smallest width or height of a pixelate area
+MIN_BLOCK, MAX_BLOCK, DEFAULT_BLOCK = 2, 500, 16  # block size in pixels
 
 # 12072026 A player stops on frame boundaries, up to about one frame (40 ms at 24 fps) away from the time asked for,
 # so a playhead this close to a keyframe counts as standing on it. Next / previous would otherwise get stuck.
@@ -69,6 +73,23 @@ def new_image_layer(at: float, path: str, quad: list, opacity: float = 1.0) -> L
     return layer
 
 
+def new_pixelate_layer(at: float, rect: tuple, block_x: int = DEFAULT_BLOCK, block_y: int = DEFAULT_BLOCK,
+                       interp: str = INTERP_LINEAR) -> Layer:
+    """A pixelate area, rect = (x, y, w, h). The block size and the interpolation are fixed when it is made."""
+    x, y, w, h = rect
+    static = {"block_x": clamp_block(block_x), "block_y": clamp_block(block_y)}
+    layer = Layer(new_id(), KIND_PIXELATE, static, start=max(0.0, at),
+                  interp=interp if interp in INTERPOLATIONS else INTERP_LINEAR)
+    layer.keyframes = [Keyframe(max(0.0, at), {"x": float(x), "y": float(y), "w": max(MIN_BOX, float(w)),
+                                               "h": max(MIN_BOX, float(h))})]
+    return layer
+
+
+def clamp_block(value) -> int:
+    number = _number(value, DEFAULT_BLOCK)
+    return int(min(MAX_BLOCK, max(MIN_BLOCK, round(number))))
+
+
 # ---- reading values ----
 def _lerp(a: float, b: float, amount: float) -> float:
     return a + (b - a) * amount
@@ -115,6 +136,9 @@ def _smooth(keys: list, i: int, amount: float) -> dict:
         result["opacity"] = min(1.0, max(0.0, result["opacity"]))
     if "font_size" in result:
         result["font_size"] = max(MIN_FONT_SIZE, result["font_size"])
+    for name in ("w", "h"):
+        if name in result:
+            result[name] = max(MIN_BOX, result[name])
     return result
 
 
@@ -141,7 +165,11 @@ def set_keyframe(layer: Layer, t: float, values: dict, tolerance: float = SAME_T
     merged = {**values_at(layer, t), **values}
     if layer.kind == KIND_TEXT:
         merged["font_size"] = max(MIN_FONT_SIZE, merged.get("font_size", MIN_FONT_SIZE))
-    merged["opacity"] = min(1.0, max(0.0, merged.get("opacity", 1.0)))
+    if layer.kind == KIND_PIXELATE:
+        merged["w"] = max(MIN_BOX, merged.get("w", MIN_BOX))
+        merged["h"] = max(MIN_BOX, merged.get("h", MIN_BOX))
+    else:
+        merged["opacity"] = min(1.0, max(0.0, merged.get("opacity", 1.0)))
     existing = keyframe_at(layer, t, tolerance)
     if existing is not None:
         existing.values = merged
@@ -212,13 +240,50 @@ def frame_count(duration: float, fps: Fraction) -> int:
     return max(1, int(-(-duration * fps.numerator // fps.denominator)))
 
 
+def pixelate_layers(layers: list) -> list:
+    return [layer for layer in layers if layer.kind == KIND_PIXELATE and layer.keyframes]
+
+
+def drawn_layers(layers: list) -> list:
+    """The text and picture layers, which are drawn onto the overlay frame."""
+    return [layer for layer in layers if layer.kind != KIND_PIXELATE]
+
+
+def pixelate_filter(width: int, height: int, blocks: list) -> str:
+    """
+    12072026 The filter graph. The piped frame is the overlay on top, then one mask picture per pixelate area
+    below it (white where the area is, black elsewhere). For each area the video is made blocky as a whole
+    (shrunk, then enlarged without smoothing) and laid over the video only where its mask is white.
+    `blocks` is [(block_x, block_y)] in the same order as the masks.
+    """
+    parts = []
+    count = len(blocks)
+    if count:
+        parts.append(f"[1:v]split={count + 1}" + "".join(f"[s{i}]" for i in range(count + 1)))
+        parts.append(f"[s0]crop={width}:{height}:0:0[ov]")
+        for i in range(count):
+            parts.append(f"[s{i + 1}]crop={width}:{height}:0:{height * (i + 1)},format=gray[m{i}]")
+    current = "0:v"
+    for i, (block_x, block_y) in enumerate(blocks):
+        small_w, small_h = max(1, round(width / block_x)), max(1, round(height / block_y))
+        parts.append(f"[{current}]split[a{i}][b{i}]")
+        parts.append(f"[b{i}]scale={small_w}:{small_h}:flags=area,scale={width}:{height}:flags=neighbor,"
+                     f"format=yuva420p[p{i}]")
+        parts.append(f"[p{i}][m{i}]alphamerge[q{i}]")
+        parts.append(f"[a{i}][q{i}]overlay=0:0:format=auto[v{i}]")
+        current = f"v{i}"
+    source = "1:v" if not count else "ov"
+    parts.append(f"[{current}][{source}]overlay=0:0:format=auto:eof_action=pass[v]")
+    return ";".join(parts)
+
+
 def validate_layers(layers: list) -> None:
     if not layers:
         raise ValueError(_("Add at least one text or picture layer."))
 
 
 def build_command(video_path: str, out_path: str, width: int, height: int, fps: Fraction,
-                  use_gpu: bool) -> list[str]:
+                  use_gpu: bool, blocks: list = ()) -> list[str]:
     """
     12062026 The layers are drawn frame by frame and sent to FFmpeg as raw BGRA on stdin; FFmpeg lays them over
     the video and encodes. The overlay frames and the video are matched by their position in time.
@@ -226,9 +291,9 @@ def build_command(video_path: str, out_path: str, width: int, height: int, fps: 
     if not FFMPEG_PATH:
         raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
     cmd = [FFMPEG_PATH, "-y", "-i", video_path,
-           "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", f"{width}x{height}",
+           "-f", "rawvideo", "-pix_fmt", "bgra", "-video_size", f"{width}x{height * (1 + len(blocks))}",
            "-framerate", f"{fps.numerator}/{fps.denominator}", "-i", "pipe:0",
-           "-filter_complex", "[0:v][1:v]overlay=0:0:format=auto:eof_action=pass[v]",
+           "-filter_complex", pixelate_filter(width, height, list(blocks)),
            "-map", "[v]", "-map", "0:a?"]
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
@@ -291,7 +356,13 @@ def from_data(data) -> list:
         start = _number(item.get("start"), 0.0)
         end = _number(item.get("end"))
         layer_id = item.get("id") if isinstance(item.get("id"), str) and item["id"] else new_id()
+        static = dict(item["static"])
+        if kind == KIND_PIXELATE:
+            static = {**{k: v for k, v in static.items() if k == "name" and isinstance(v, str)},
+                      "block_x": clamp_block(static.get("block_x")), "block_y": clamp_block(static.get("block_y"))}
+            for key in keys:
+                key.values["w"], key.values["h"] = max(MIN_BOX, key.values["w"]), max(MIN_BOX, key.values["h"])
         interp = item.get("interp") if item.get("interp") in INTERPOLATIONS else INTERP_LINEAR
-        layers.append(Layer(layer_id, kind, dict(item["static"]), keys, max(0.0, start),
+        layers.append(Layer(layer_id, kind, static, keys, max(0.0, start),
                             end if end is not None and end > start else None, interp))
     return layers

@@ -128,3 +128,21 @@ def test_bgra_bytes_are_straight_alpha(app):
     assert len(data) == W * H * 4
     solid = [(data[i], data[i + 1], data[i + 2], data[i + 3]) for i in range(0, len(data), 4) if data[i + 3] > 100]
     assert solid and all(b < 5 and g < 5 and r > 240 for b, g, r, a in solid)  # not darkened by the alpha
+
+
+def test_masks_are_white_where_the_area_is_and_black_when_it_is_hidden(app):
+    area = kf.new_pixelate_layer(0, (10, 20, 50, 30), 8, 8)
+    kf.set_keyframe(area, 10, {"x": 110})
+    area.end = 8
+    frames = renderer.FrameRenderer([area], W, H)
+    assert frames.missing() == [] and len(frames.masks(0)) == W * H * 4
+
+    def white(data, x, y):
+        return data[(y * W + x) * 4] == 255
+
+    start = frames.masks(0)
+    assert white(start, 10, 20) and white(start, 59, 49) and not white(start, 60, 20) and not white(start, 9, 20)
+    middle = frames.masks(5)  # halfway: x = 60
+    assert white(middle, 60, 20) and not white(middle, 20, 20)
+    assert not any(frames.masks(9)[::4][:2000])  # past its end: all black
+    assert frames.render(0).pixelColor(30, 30).alpha() == 0  # nothing drawn on the overlay

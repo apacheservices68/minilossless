@@ -17,6 +17,7 @@ from app.ui.overlay.overlay_item import OverlayItem
 from app.ui.overlay.text_overlay_item import TextOverlayItem
 from app.ui.utils import get_formatted_time_str, toggle_play_pause
 
+from .pixelate_dialog import PixelateDialog
 from .right_layout_widget import RightLayoutWidget
 
 SAVE_DELAY_MS = 500  # wait for editing to pause before the project file is written
@@ -29,6 +30,8 @@ def values_from_item(layer: kf.Layer, item) -> dict:
     if layer.kind == kf.KIND_TEXT:
         return {"x": float(item.pos().x()), "y": float(item.pos().y()), "font_size": float(item.font_size),
                 "angle": float(item.angle), "opacity": float(item.opacity_val)}
+    if layer.kind == kf.KIND_PIXELATE:
+        return item.rect_values()
     values = {f"q{2 * i + axis}": float(point.x() if axis == 0 else point.y())
               for i, point in enumerate(item.quad()) for axis in (0, 1)}
     values["opacity"] = float(item.opacity_val)
@@ -96,6 +99,7 @@ class KeyframeTab(QWidget):
         right = self.right_layout
         right.layers_block.add_text_requested.connect(self.add_text_layer)
         right.layers_block.add_image_requested.connect(self.add_image_layer)
+        right.layers_block.add_pixelate_requested.connect(self.add_pixelate_layer)
         right.layers_block.delete_requested.connect(self.delete_layer)
         right.layers_block.remove_requested.connect(self.remove_layer)
         right.layers_block.move_requested.connect(self.move_layer)
@@ -163,6 +167,8 @@ class KeyframeTab(QWidget):
     def layer_label(self, layer: kf.Layer) -> str:
         if layer.kind == kf.KIND_TEXT:
             return "🅣 " + {**kf.TEXT_STATIC_DEFAULTS, **layer.static}["text"]
+        if layer.kind == kf.KIND_PIXELATE:
+            return "▦ " + layer.static.get("name", _("Pixelate"))
         return "🖼️ " + os.path.basename(layer.static.get("path", ""))
 
     def _refresh_list(self, select: int = -1):
@@ -199,6 +205,25 @@ class KeyframeTab(QWidget):
                                   {"text": _("Text {number}").format(number=count + 1),
                                    "font_family": self.app_font_family}, font_size=size)
         self._add_layer(layer)
+
+    def add_pixelate_layer(self):
+        """Ask for the block size and interpolation (they stay as chosen), then add the area."""
+        if not self._require_video():
+            return
+        dialog = PixelateDialog(self)
+        if dialog.exec():
+            self.add_pixelate(*dialog.values())
+
+    def add_pixelate(self, block_x: int, block_y: int, interp: str) -> kf.Layer:
+        width, height = self.frame_size()
+        width, height = (width or 1280), (height or 720)
+        box_w, box_h = round(width * 0.3), round(height * 0.2)
+        layer = kf.new_pixelate_layer(self.playhead_seconds(), ((width - box_w) / 2, (height - box_h) / 2, box_w, box_h),
+                                      block_x, block_y, interp)
+        count = len(kf.pixelate_layers(self.layers)) + 1
+        layer.static["name"] = _("Pixelate {number}").format(number=count)
+        self._add_layer(layer)
+        return layer
 
     def add_image_layer(self):
         if not self._require_video():

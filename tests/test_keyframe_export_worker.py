@@ -125,7 +125,7 @@ def test_gpu_failure_falls_back_to_cpu(app, tmp_path, monkeypatch):
     import app.services.keyframe_export_worker as worker_module
     monkeypatch.setattr(worker_module, "check_cuda_support", lambda: True)  # claims a GPU that is not there
     real = kf.build_command
-    monkeypatch.setattr(kf, "build_command", lambda v, o, w, h, fps, gpu: real(v, o, w, h, fps, False) if not gpu
+    monkeypatch.setattr(kf, "build_command", lambda v, o, w, h, fps, gpu, blocks=(): real(v, o, w, h, fps, False, blocks) if not gpu
                         else ["false"])
     clip = make_clip(tmp_path / "clip.mp4")
     messages = []
@@ -158,3 +158,64 @@ def test_ntsc_source_keeps_sane_timestamps(app, tmp_path):
     out = subprocess.run([get_ffprobe_path(), "-v", "quiet", "-select_streams", "v:0", "-show_entries",
                           "packet=dts_time", "-print_format", "json", output], capture_output=True, text=True).stdout
     assert min(float(p["dts_time"]) for p in json.loads(out)["packets"]) > -1.0
+
+
+# ---- pixelate areas ----
+def detail_clip(path, seconds=3):
+    cmd = [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", f"testsrc2=size={W}x{H}:rate=20:duration={seconds}",
+           "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "12", str(path)]
+    subprocess.run(cmd, capture_output=True, check=True)
+    return str(path)
+
+
+def gray_frame(path, at):
+    return subprocess.run([get_ffmpeg_path(), "-v", "quiet", "-ss", str(at), "-i", path, "-frames:v", "1",
+                           "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+
+
+def roughness(raw, left, right):
+    """Mean difference between neighbouring pixels in a column range: high on detail, low inside blocks."""
+    total = count = 0
+    for y in range(0, H, 3):
+        for x in range(left, right - 1):
+            total += abs(raw[y * W + x] - raw[y * W + x + 1])
+            count += 1
+    return total / count
+
+
+@needs_ffmpeg
+def test_a_pixelate_area_blurs_only_its_own_part_of_the_frame(tmp_path):
+    clip = detail_clip(tmp_path / "in.mp4")
+    area = kf.new_pixelate_layer(0, (160, 0, 160, 180), 40, 40)
+    worker = KeyframeExportWorker(clip, [area])
+    ok, result = run_worker(worker)
+    assert ok, result
+    original, made = gray_frame(clip, 1), gray_frame(result, 1)
+    assert roughness(made, 5, 150) == pytest.approx(roughness(original, 5, 150), rel=0.3)  # untouched
+    assert roughness(made, 165, 315) < roughness(original, 165, 315) / 2  # blocky
+
+
+@needs_ffmpeg
+def test_the_pixelate_area_follows_its_keyframes_and_is_hidden_outside_its_range(tmp_path):
+    clip = detail_clip(tmp_path / "in.mp4")
+    area = kf.new_pixelate_layer(0, (0, 0, 120, 180), 40, 40)
+    kf.set_keyframe(area, 2, {"x": 200})
+    area.end = 2.5
+    ok, result = run_worker(KeyframeExportWorker(clip, [area]))
+    assert ok, result
+    start, late, after = gray_frame(result, 0.1), gray_frame(result, 2.0), gray_frame(result, 2.8)
+    plain = gray_frame(clip, 0.1)
+    assert roughness(start, 5, 110) < roughness(plain, 5, 110) / 2 and \
+        roughness(start, 205, 315) == pytest.approx(roughness(plain, 205, 315), rel=0.3)
+    assert roughness(late, 205, 315) < roughness(gray_frame(clip, 2.0), 205, 315) / 2
+    assert roughness(after, 5, 315) == pytest.approx(roughness(gray_frame(clip, 2.8), 5, 315), rel=0.3)  # gone
+
+
+@needs_ffmpeg
+def test_pixelate_and_a_text_layer_together(tmp_path):
+    clip = make_clip(tmp_path / "black.mp4", audio=False)
+    text = kf.new_text_layer(0, 10, 60, {"text": "HHHH", "border": 0}, font_size=40)
+    area = kf.new_pixelate_layer(0, (0, 0, 100, 100), 20, 20)
+    ok, result = run_worker(KeyframeExportWorker(clip, [area, text]))
+    assert ok, result
+    assert bright_center(result, 1) is not None  # the text is still drawn over the video

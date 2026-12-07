@@ -199,3 +199,50 @@ def test_interpolation_is_saved_and_a_bad_one_falls_back_to_linear():
     assert kf.from_data(data)[0].interp == kf.INTERP_LINEAR
     del data[0]["interp"]
     assert kf.from_data(data)[0].interp == kf.INTERP_LINEAR
+
+
+# ---- pixelate ----
+def test_pixelate_layer_keeps_its_area_block_size_and_interpolation():
+    layer = kf.new_pixelate_layer(2, (10, 20, 300, 100), 70, 100, kf.INTERP_SMOOTH)
+    assert layer.kind == kf.KIND_PIXELATE and layer.interp == kf.INTERP_SMOOTH
+    assert layer.static == {"block_x": 70, "block_y": 100}
+    assert layer.keyframes[0].values == {"x": 10, "y": 20, "w": 300, "h": 100}
+    assert "opacity" not in kf.set_keyframe(layer, 5, {"x": 50, "w": 1}).values
+    assert kf.values_at(layer, 5)["w"] == kf.MIN_BOX  # never smaller than a handle
+
+
+def test_pixelate_area_moves_and_resizes_between_keyframes():
+    layer = kf.new_pixelate_layer(0, (0, 0, 100, 50))
+    kf.set_keyframe(layer, 10, {"x": 200, "w": 300})
+    middle = kf.values_at(layer, 5)
+    assert middle["x"] == pytest.approx(100) and middle["w"] == pytest.approx(200) and middle["h"] == 50
+
+
+def test_block_size_is_kept_in_range_and_pixelate_round_trips():
+    assert kf.clamp_block(0) == kf.MIN_BLOCK and kf.clamp_block(9999) == kf.MAX_BLOCK
+    assert kf.clamp_block("x") == kf.DEFAULT_BLOCK and kf.clamp_block(33.4) == 33
+    layer = kf.new_pixelate_layer(1, (5, 6, 70, 80), 12, 14)
+    layer.static["name"] = "Pixelate 1"
+    back = kf.from_data(json.loads(json.dumps(kf.to_data([layer]))))[0]
+    assert back.static == {"name": "Pixelate 1", "block_x": 12, "block_y": 14}
+    data = kf.to_data([layer])
+    data[0]["static"] = {"block_x": "lots"}
+    assert kf.from_data(data)[0].static == {"block_x": kf.DEFAULT_BLOCK, "block_y": kf.DEFAULT_BLOCK}
+
+
+def test_filter_graph_is_the_old_one_without_pixelate_and_stacks_masks_with_it():
+    assert kf.pixelate_filter(640, 360, []) == "[0:v][1:v]overlay=0:0:format=auto:eof_action=pass[v]"
+    graph = kf.pixelate_filter(640, 360, [(64, 36), (16, 16)])
+    assert "split=3" in graph and "crop=640:360:0:360,format=gray[m0]" in graph
+    assert "crop=640:360:0:720,format=gray[m1]" in graph
+    assert "scale=10:10:flags=area,scale=640:360:flags=neighbor" in graph and graph.endswith("[v]")
+    assert graph.count("alphamerge") == 2
+
+
+def test_command_asks_for_a_taller_piped_frame_when_there_are_areas(monkeypatch):
+    from fractions import Fraction
+    monkeypatch.setattr(kf, "FFMPEG_PATH", "ffmpeg")
+    plain = kf.build_command("a.mp4", "o.mp4", 640, 360, Fraction(30), False)
+    assert "640x360" in plain
+    areas = kf.build_command("a.mp4", "o.mp4", 640, 360, Fraction(30), False, [(8, 8)])
+    assert "640x720" in areas

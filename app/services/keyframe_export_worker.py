@@ -60,13 +60,14 @@ class KeyframeExportWorker(QThread):
         for layer in frames.missing():
             self.log_signal.emit(_("Skipped a layer whose picture cannot be read: {path}").format(
                 path=layer.static.get("path", "")))
+        blocks = [(layer.static["block_x"], layer.static["block_y"]) for layer in frames.pixelate]
         cmd = keyframe_service.build_command(self.input_path, self.output_path, size.width, size.height,
-                                             size.fps, use_gpu)
+                                             size.fps, use_gpu, blocks)
         # 12062026 The error text goes to a file, not a pipe: nothing has to read it while the frames are written
         log = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
         process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)
         total = keyframe_service.frame_count(size.duration, size.fps)
-        blank = bytes(size.width * size.height * 4)
+        blank = bytes(size.width * size.height * 4 * (1 + len(blocks)))  # the overlay and one mask per area
         last_signature, last_bytes = None, blank
         try:
             for index in range(total):
@@ -75,7 +76,8 @@ class KeyframeExportWorker(QThread):
                 signature = keyframe_service.signature(self.layers, t)
                 if signature != last_signature:
                     # An empty picture and an unchanged picture are not drawn again
-                    last_bytes = keyframe_renderer.to_bgra_bytes(frames.render(t)) if signature else blank
+                    last_bytes = (keyframe_renderer.to_bgra_bytes(frames.render(t)) + frames.masks(t)
+                                  if signature else blank)
                     last_signature = signature
                 try:
                     process.stdin.write(last_bytes)

@@ -29,8 +29,9 @@ class RightKeyframesBlockWidget(QGroupBox):
     apply_requested = pyqtSignal()
     range_changed = pyqtSignal(float, object)  # visible from, visible to (None: until the end)
 
-    FIELD_LABELS = {"x": N_("X"), "y": N_("Y"), "font_size": N_("Size"), "angle": N_("Rotation"),
-                    "opacity": N_("Opacity %")}
+    FIELD_LABELS = {"x": N_("X"), "y": N_("Y"), "w": N_("Width"), "h": N_("Height"), "font_size": N_("Size"),
+                    "angle": N_("Rotation"), "opacity": N_("Opacity %")}
+    FIELD_ORDER = ("x", "y", "w", "h", "font_size", "angle", "opacity")
 
     def __init__(self, parent=None):
         super().__init__(_("Keyframes"), parent)
@@ -62,9 +63,10 @@ class RightKeyframesBlockWidget(QGroupBox):
 
         grid = QGridLayout()
         self.labels, self.spins = {}, {}
-        ranges = {"x": (-20000, 20000, 1, 0), "y": (-20000, 20000, 1, 0), "font_size": (1, 1000, 1, 0),
+        ranges = {"x": (-20000, 20000, 1, 0), "y": (-20000, 20000, 1, 0), "w": (kf.MIN_BOX, 20000, 1, 0),
+                  "h": (kf.MIN_BOX, 20000, 1, 0), "font_size": (1, 1000, 1, 0),
                   "angle": (-3600, 3600, 1, 1), "opacity": (0, 100, 5, 0)}
-        for row, name in enumerate(kf.TEXT_FIELDS):
+        for row, name in enumerate(self.FIELD_ORDER):
             low, high, step, decimals = ranges[name]
             spin = QDoubleSpinBox()
             spin.setRange(low, high)
@@ -117,10 +119,10 @@ class RightKeyframesBlockWidget(QGroupBox):
             has_layer = layer is not None
             kind = layer.kind if has_layer else kf.KIND_TEXT
             shown = kf.FIELDS[kind] if has_layer else ()
-            for name in kf.TEXT_FIELDS:
+            for name in self.FIELD_ORDER:
                 active = has_layer and name in shown and name in (values or {})
-                self.labels[name].setVisible(has_layer and (kind == kf.KIND_TEXT or name == "opacity"))
-                self.spins[name].setVisible(has_layer and (kind == kf.KIND_TEXT or name == "opacity"))
+                self.labels[name].setVisible(has_layer and name in shown and (kind != kf.KIND_IMAGE or name == "opacity"))
+                self.spins[name].setVisible(has_layer and name in shown and (kind != kf.KIND_IMAGE or name == "opacity"))
                 self.spins[name].setEnabled(has_layer)
                 self.spins[name].setStyleSheet("" if on_keyframe else DIM_STYLE)
                 if active:
@@ -131,7 +133,8 @@ class RightKeyframesBlockWidget(QGroupBox):
                 widget.setEnabled(has_layer)
             self.btn_previous.setEnabled(has_layer and previous is not None)
             self.btn_next.setEnabled(has_layer and following is not None)
-            self.cb_interpolation.setEnabled(has_layer)
+            # 12072026 A pixelate area keeps the interpolation it was added with
+            self.cb_interpolation.setEnabled(has_layer and kind != kf.KIND_PIXELATE)
             if has_layer:
                 self.cb_interpolation.setCurrentIndex(max(0, self.cb_interpolation.findData(layer.interp)))
             self.btn_toggle.setText("◇" if on_keyframe else "◆")

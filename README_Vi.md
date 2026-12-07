@@ -92,6 +92,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Mỗi layer có thanh keyframe với hình thoi cho từng keyframe, nút keyframe trước / thêm hoặc xóa / sau, và khoảng hiển thị
 - Kéo layer trên khung xem trước, hoặc gõ giá trị, ở một thời điểm mới thì tạo keyframe tại đó; xóa keyframe không xóa layer
 - Dùng lại các tay kéo biến đổi tự do của tab Watermark; tab đó không bị thay đổi
+- ▦ thêm vùng làm nhòe (pixelate): khung đỏ trên khung xem trước, kéo và đổi cỡ được (kích thước hiện trong khung), di chuyển và đổi cỡ giữa các keyframe. Block Size X / Y và kiểu nội suy được hỏi một lần khi thêm, không đổi được sau đó (xóa rồi thêm lại)
 - Xuất từng frame ra video mới (mã hoá lại, dùng GPU khi có); các layer được lưu trong file dự án
 
 ### Làm việc liên tục

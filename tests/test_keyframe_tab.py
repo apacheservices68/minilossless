@@ -497,3 +497,104 @@ def test_the_export_button_is_on_the_keyframe_row_and_there_is_no_export_block(t
     right = tab.right_layout
     assert right.apply_button is right.keyframes_block.btn_apply
     assert not hasattr(right, "apply_group")
+
+
+# ---- pixelate ----
+def test_adding_a_pixelate_area_keeps_block_size_and_interpolation_and_hides_nothing_else(tab):
+    layer = tab.add_pixelate(70, 100, "smooth")
+    assert tab.layers == [layer] and layer.static["block_x"] == 70 and layer.interp == "smooth"
+    assert tab.right_layout.layers_block.list.item(0).text().startswith("▦")
+    block = tab.right_layout.keyframes_block
+    assert not block.cb_interpolation.isEnabled() and block.cb_interpolation.currentData() == "smooth"
+    props = tab.right_layout.props_block
+    assert all(not widget.isHidden() for widget in props.pixelate_widgets)
+    assert (props.spin_block_x.value(), props.spin_block_y.value()) == (70, 100)
+    assert not props.spin_block_x.isEnabled() and not props.spin_block_y.isEnabled()
+    assert props.txt_text.isHidden() and props.lbl_picture.isHidden()
+    assert block.spins["w"].isVisible() is not None and not block.spins["w"].isHidden()
+    assert block.spins["opacity"].isHidden() and block.spins["font_size"].isHidden()
+
+
+def test_block_options_are_hidden_for_text_and_the_interpolation_select_is_open(tab):
+    tab.add_pixelate(8, 8, "linear")
+    tab.add_text_layer()
+    props = tab.right_layout.props_block
+    assert all(widget.isHidden() for widget in props.pixelate_widgets)
+    assert tab.right_layout.keyframes_block.cb_interpolation.isEnabled()
+
+
+def test_dragging_and_resizing_the_pixelate_area_makes_keyframes(tab):
+    layer = tab.add_pixelate(16, 16, "linear")
+    item = tab.items[layer.id]
+    at(tab, 3)
+    start = item.rect_values()
+    item.set_rect(start["x"] + 40, start["y"], start["w"] + 60, start["h"])
+    tab.on_item_changed(item)
+    assert [round(key.time) for key in layer.keyframes] == [0, 3]
+    assert layer.keyframes[1].values["w"] == pytest.approx(start["w"] + 60)
+    at(tab, 1.5)
+    assert item.rect_values()["w"] == pytest.approx(start["w"] + 30)
+    tab.on_item_changed(item)  # released without a change here: still nothing new
+    assert len(layer.keyframes) == 2
+
+
+def test_the_pixelate_frame_resizes_from_a_corner_and_shows_its_size(tab):
+    from PyQt6.QtCore import QPointF
+    layer = tab.add_pixelate(16, 16, "linear")
+    item = tab.items[layer.id]
+    item.set_rect(100, 100, 200, 100)
+    item._corner = 2  # the bottom right corner is being pulled
+    item._anchor = QPointF(100, 100)
+
+    class Event:
+        def scenePos(self):
+            return QPointF(400, 250)
+
+    item.mouseMoveEvent(Event())
+    assert item.rect_values() == {"x": 100, "y": 100, "w": 300, "h": 150}
+    item.set_rect(0, 0, 1, 1)  # never smaller than a handle
+    assert item.rect_values()["w"] >= 8
+
+
+def test_pixelate_area_typed_values_and_saved_state(tab):
+    layer = tab.add_pixelate(30, 40, "discrete")
+    at(tab, 2)
+    tab.on_value_edited("w", 500)
+    assert layer.keyframes[-1].values["w"] == 500
+    state = tab.get_state()
+    tab.set_state(state)
+    back = tab.layers[0]
+    assert back.kind == "pixelate" and back.static["block_x"] == 30 and back.interp == "discrete"
+    assert tab.items[back.id].rect_values()["w"] == pytest.approx(500)  # the playhead is still at 2 s
+
+
+def test_the_add_pixelate_button_asks_for_the_options_and_cancel_adds_nothing(tab, monkeypatch):
+    from app.ui.components.keyframe import keyframe_tab as module
+
+    class Dialog:
+        accept = True
+
+        def __init__(self, parent):
+            pass
+
+        def exec(self):
+            return Dialog.accept
+
+        def values(self):
+            return 5, 6, "discrete"
+
+    monkeypatch.setattr(module, "PixelateDialog", Dialog)
+    tab.right_layout.layers_block.btn_add_pixelate.click()
+    assert tab.layers[0].static["block_x"] == 5 and tab.layers[0].interp == "discrete"
+    Dialog.accept = False
+    tab.right_layout.layers_block.btn_add_pixelate.click()
+    assert len(tab.layers) == 1
+
+
+def test_the_real_dialog_gives_its_values(app):
+    from app.ui.components.keyframe.pixelate_dialog import PixelateDialog
+    dialog = PixelateDialog()
+    dialog.spin_x.setValue(70)
+    dialog.spin_y.setValue(100)
+    dialog.cb_interpolation.setCurrentIndex(2)
+    assert dialog.values() == (70, 100, "smooth")

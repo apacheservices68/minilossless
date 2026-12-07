@@ -11,6 +11,7 @@ class RightLayersBlockWidget(QGroupBox):
 
     add_text_requested = pyqtSignal()
     add_image_requested = pyqtSignal()
+    add_pixelate_requested = pyqtSignal()
     delete_requested = pyqtSignal()  # from the playhead on
     remove_requested = pyqtSignal()  # the whole layer
     move_requested = pyqtSignal(int)  # -1 up the list, +1 down
@@ -27,11 +28,12 @@ class RightLayersBlockWidget(QGroupBox):
         buttons = QHBoxLayout()
         self.btn_add_text = IconButton("🅣", _("Add a text layer at the playhead"))
         self.btn_add_image = IconButton("🖼️", _("Add a picture layer at the playhead"))
+        self.btn_add_pixelate = IconButton("▦", _("Add a pixelate area at the playhead"))
         self.btn_delete = IconButton("✂️", _("Delete the layer from the playhead on"))
         self.btn_remove = IconButton("🗑️", _("Remove the whole layer"))
         self.btn_up = IconButton("▲", _("Move the layer up"))
         self.btn_down = IconButton("▼", _("Move the layer down"))
-        for button in (self.btn_add_text, self.btn_add_image, self.btn_delete, self.btn_remove, self.btn_up,
+        for button in (self.btn_add_text, self.btn_add_image, self.btn_add_pixelate, self.btn_delete, self.btn_remove, self.btn_up,
                        self.btn_down):
             buttons.addWidget(button)
         buttons.addStretch()
@@ -39,6 +41,7 @@ class RightLayersBlockWidget(QGroupBox):
 
         self.btn_add_text.clicked.connect(self.add_text_requested.emit)
         self.btn_add_image.clicked.connect(self.add_image_requested.emit)
+        self.btn_add_pixelate.clicked.connect(self.add_pixelate_requested.emit)
         self.btn_delete.clicked.connect(lambda: self.delete_requested.emit())
         self.btn_remove.clicked.connect(lambda: self.remove_requested.emit())
         self.btn_up.clicked.connect(lambda: self.move_requested.emit(-1))
