@@ -1,0 +1,184 @@
+<!-- Author: Banh Vinh (@apacheservices68) -->
+# Mini LosslessCut — Tài liệu cho người dùng
+
+English: [DOCUMENTATION.md](DOCUMENTATION.md) · Tổng quan và tải về: [README_Vi.md](README_Vi.md) · Các phiên bản: [CHANGELOG.md](CHANGELOG.md)
+
+Tài liệu này dành cho người dùng app. Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải cửa sổ.
+
+## Mục lục
+
+1. [Cơ bản](#1-cơ-bản)
+2. [Basic Cut / Main](#2-basic-cut--main)
+3. [Advance Watermark & AI](#3-advance-watermark--ai)
+4. [Audio Processing](#4-audio-processing)
+5. [Crop Video](#5-crop-video)
+6. [Resize & Rotate](#6-resize--rotate)
+7. [Subtitle](#7-subtitle)
+8. [Manual Keyframes Watermark](#8-manual-keyframes-watermark)
+9. [Sau khi xử lý xong](#9-sau-khi-xử-lý-xong)
+10. [File đầu ra](#10-file-đầu-ra)
+11. [File dự án và cài đặt đã lưu](#11-file-dự-án-và-cài-đặt-đã-lưu)
+12. [Bàn phím và chuột](#12-bàn-phím-và-chuột)
+13. [Cắt lossless hay mã hoá lại?](#13-cắt-lossless-hay-mã-hoá-lại)
+14. [Xử lý sự cố](#14-xử-lý-sự-cố)
+
+## 1. Cơ bản
+
+- **Cài đặt**: tải gói cho hệ điều hành của bạn ở trang Releases, giải nén rồi chạy `minilossless.exe` (Windows) hoặc `./minilossless` (Linux). FFmpeg và model AI đã đi kèm.
+- **Mở video**: bấm 📂 ở *Video Input Source* phía trên của bất kỳ tab nào. Mọi tab dùng chung một video, mỗi tab tự nạp video để xem trước.
+- **Đóng video**: `Ctrl+W` (`Cmd+W` trên macOS). Việc này cũng huỷ các tác vụ đang chạy của video đó.
+- **GPU**: card NVIDIA là tuỳ chọn. Khi có, các công cụ mã hoá lại dùng NVENC / CUDA, và tự chuyển sang CPU nếu GPU lỗi.
+- **Ngôn ngữ**: tiếng Anh hoặc tiếng Việt. Dùng 🌐 (góc trên bên phải) để đổi; app sẽ đề nghị khởi động lại.
+- **Clear Cache** (góc trên bên phải) xoá câu trả lời "xoá file gốc?" đã nhớ và đặt lại ngôn ngữ đã lưu.
+
+## 2. Basic Cut / Main
+
+![Tab Basic Cut / Main](docs/images/basic-cut.png)
+
+Cắt các đoạn video **không mã hoá lại**, nên nhanh và giữ nguyên chất lượng.
+
+1. Phát video. Bấm `[` tại điểm bắt đầu và `]` tại điểm kết thúc, hoặc gõ thời gian vào ô Start / End.
+2. Bấm ➕ để thêm đoạn. Chọn một đoạn để cập nhật (✏️) hoặc xoá (🗑️). Kéo mép đoạn trên timeline để chỉnh.
+3. Bấm ⚡ để xuất. Chọn **từng file riêng**, hoặc **ghép** các đoạn thành một file.
+4. Bật **Smart Cut** khi cần đúng điểm cắt (xem [mục 13](#13-cắt-lossless-hay-mã-hoá-lại)).
+
+Các công cụ khác trong tab:
+
+- **Merge Videos (🔗)**: chọn nhiều file cùng định dạng và đặt thứ tự. App kiểm tra chúng tương thích trước khi ghép. Kết quả được nạp luôn, không hỏi xoá file gốc.
+- **Tracks**: bật / tắt track video, audio và sửa metadata (tiêu đề, ngôn ngữ). **Keep audio** bật / tắt việc bỏ audio.
+- **Snapshot (📸)**: lưu khung hình hiện tại thành PNG hoặc JPG. Video hiện tại vẫn giữ nguyên.
+- **Watermark nhanh**: chèn chữ hoặc ảnh lên toàn bộ video (mã hoá lại).
+- Timeline hiện các vạch keyframe; lăn chuột để phóng to / thu nhỏ, `Shift` + lăn chuột để cuộn.
+
+## 3. Advance Watermark & AI
+
+![Tab Advance Watermark & AI](docs/images/advance-ai.png)
+
+Mã hoá lại video kèm lớp phủ và làm mờ riêng tư.
+
+- **Chữ (➕)**: gõ chữ, đặt cỡ, góc xoay, độ mờ, màu và viền. Kéo trên khung xem trước để đặt vị trí.
+- **Ảnh (🖼️)**: chọn file ảnh. Bấm ❓ để xem cách di chuyển, đổi cỡ, xoay và nghiêng.
+- **AI Filters**: *Face blur* (vuông, elip hoặc thay bằng ảnh; kiểu Gaussian, pixel, box hoặc che kín; độ mạnh; % phần trên của khuôn mặt cần che) và *Background blur*. Có thể dùng cùng lúc.
+- Bấm 🚀 để render. Kết quả là `<tên>_watermark_output.mp4`.
+
+## 4. Audio Processing
+
+![Tab Audio Processing](docs/images/audio.png)
+
+- **Mute / Audio Controls**: tick *Mute All*, hoặc thêm đoạn trong Segments Manager để chỉ tắt tiếng các đoạn đó. *Smart Mute* tự tìm đoạn có tiếng nói (chỉnh ngưỡng, thời lượng tối thiểu và padding). *Beep* thay phần bị tắt bằng tiếng bíp. Bấm 🚀 (`_smart_mute`).
+- **Volume (dB)**: kéo thanh trượt hoặc gõ giá trị từ 0.001 đến 30 dB. Chỉ tăng, và bộ giới hạn chặn đỉnh âm thanh không bị méo, nên video đã to có thể tăng ít hơn số bạn gõ. Bấm 🔊 (`_vol`).
+- **Audio Fix**: *Prevent GIF* thêm một track audio im lặng; *Replace with audio* dùng file bạn chọn (lặp lại nếu ngắn hơn video). Bấm 🎞️. Telegram biến video không có tiếng thành GIF, đó là lý do có chức năng này. Hình ảnh được sao chép, không mã hoá lại.
+
+## 5. Crop Video
+
+![Tab Crop Video](docs/images/crop.png)
+
+Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều rộng, chiều cao. Thước hiện kích thước video và tô sáng vùng crop. ↩️ đặt lại khung, ✂️ crop (`_cropped`).
+
+## 6. Resize & Rotate
+
+![Tab Resize & Rotate](docs/images/resize-rotate.png)
+
+- **Resize**: đặt rộng và cao (🔒 *Keep Ratio* giữ tỉ lệ), bấm 📐 (`_resized`).
+- **Rotate**: chọn 90°, 180°, 270° hoặc lật. 👁️ xem trước, 🔄 áp dụng (`_rotated`).
+- **Speed up / Slow down**: chọn hướng và tốc độ video. Tick *Speed audio too* để audio chạy theo video, bỏ tick để đặt tốc độ audio riêng. fps đầu ra bằng fps gốc nhân tốc độ (trong khoảng 1 đến 60), hoặc tự đặt. Bấm ⏩.
+
+## 7. Subtitle
+
+![Tab Subtitle](docs/images/subtitle.png)
+
+- **Gõ chữ**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
+- **Nạp file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
+- **Kiểu chữ** (chung cho mọi dòng): font, cỡ (% chiều cao video), màu, viền. Kéo chữ trên khung xem trước để đặt vị trí.
+- Bấm 🎬 để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
+
+## 8. Manual Keyframes Watermark
+
+![Tab Manual Keyframes Watermark: một layer chữ và một vùng pixelate (khung đỏ)](docs/images/keyframes.png)
+
+Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặc mờ dần theo thời gian, như keyframe trong phần mềm dựng video.
+
+**Layer**
+
+- 🅣 thêm layer chữ, 🖼️ layer ảnh, ▦ vùng pixelate, đều tại vị trí đang phát. Chúng hiện đến hết video, trừ khi bạn đặt *Show from / to*.
+- Danh sách layer chọn layer đang sửa và thứ tự chồng lớp.
+- ✂️ xoá layer từ vị trí playhead trở đi (trước đó vẫn hiện); 🗑️ xoá cả layer.
+
+**Keyframe**
+
+1. Đưa playhead tới một thời điểm, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity). Một keyframe được tạo tại đó. Bấm mà không đổi gì thì không tạo.
+2. Giữa hai keyframe, layer trượt mượt. Di chuyển playhead để xem.
+3. Thanh hiện một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó) của layer đang chọn. ⏮️ / ⏭️ nhảy tới keyframe trước / sau. Nút ◆ thêm keyframe; khi đang đứng trên keyframe nó đổi thành ◇ và xoá keyframe đó. Layer luôn còn lại.
+4. Ô chọn cạnh các nút keyframe đặt kiểu nội suy của layer, áp dụng ngay: **Linear** (đều), **Discrete** (nhảy tại mỗi keyframe), **Smooth** (đường cong mượt).
+
+**Vùng pixelate (▦)**
+
+- Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ; kích thước hiện trong khung. X, Y, Width, Height có keyframe như layer khác.
+- Khi thêm, một cửa sổ nhỏ hỏi **Block Size X / Y** (độ thô của mosaic) và kiểu nội suy. Không đổi được sau đó: xoá vùng rồi thêm lại.
+- Block Size chỉ hiện khi đang chọn vùng pixelate.
+
+**Xuất**: bấm 🎬 (nút cuối của hàng keyframe). Các layer được vẽ từng khung hình vào `<tên>_kf.mp4`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
+
+## 9. Sau khi xử lý xong
+
+- File mới được nạp ở mọi tab, và các ô nhập của công cụ vừa chạy được đặt lại để bạn làm tiếp ở tab khác.
+- Một cửa sổ hỏi có xoá file gốc không (có thể kèm dữ liệu dự án). File được chuyển vào **thùng rác hệ thống**, không bị xoá hẳn. Tick *Remember my choice* để không bị hỏi nữa; **Clear Cache** để hỏi lại.
+- Video hiện tại **không** bị thay sau: Basic Cut xuất từng file riêng, snapshot, hoặc khi bạn đã mở video khác trong lúc chờ.
+- Tác vụ đang chạy hiện ngay trên nút của nó và không thể chạy hai lần.
+- Đóng app khi đang xử lý sẽ hỏi xác nhận, dừng FFmpeg và xoá các file ghi dở.
+
+## 10. File đầu ra
+
+Được ghi cạnh video gốc; file đã có không bao giờ bị ghi đè (app thêm số vào tên).
+
+| Công cụ | Đầu ra |
+| --- | --- |
+| Cắt lossless, từng file | `<tên>_<n>_<start>_<end>.mp4` |
+| Cắt lossless, ghép | `<tên>_merged.mp4` |
+| Smart Cut | `<tên>_seg<n>_<start>_<end>.mp4` / `<tên>_smartcut_merged.mp4` |
+| Advance Watermark & AI | `<tên>_watermark_output.mp4` |
+| Smart Mute | `<tên>_smart_mute.mp4` |
+| Volume | `<tên>_vol.mp4` |
+| Crop / Resize / Rotate | `_cropped` / `_resized` / `_rotated` |
+| Subtitle | `<tên>_sub.mp4` |
+| Keyframe watermark | `<tên>_kf.mp4` |
+
+## 11. File dự án và cài đặt đã lưu
+
+- Công việc được tự động lưu vào `<tên_video>.json` cạnh video và khôi phục khi mở lại video. File giữ các đoạn, lớp phủ, dòng phụ đề cùng kiểu chữ, và các layer keyframe.
+- Câu trả lời đã nhớ (`delete_original.json`) và ngôn ngữ (`language.json`) nằm ở `%LOCALAPPDATA%\minilossless\` (Windows), `~/.cache/minilossless/` (Linux) hoặc `~/Library/Caches/minilossless/` (macOS).
+- Nếu app đơ hoặc crash, nó ghi `diagnostics.log` vào thư mục đó (app đơ được ghi sau khoảng 8 giây). Hãy đính kèm file này khi báo lỗi.
+
+## 12. Bàn phím và chuột
+
+| Điều khiển | Tác dụng | Ở đâu |
+| --- | --- | --- |
+| `Space` | Phát / tạm dừng | Basic Cut, Audio Processing |
+| `[` / `]` | Đặt điểm đầu / cuối đoạn | Basic Cut, Audio Processing |
+| `←` / `→` | Tua 5 giây | Các player |
+| `↑` / `↓` | Tăng / giảm âm lượng | Các player |
+| `Ctrl+W` / `Cmd+W` | Đóng video, dừng tác vụ | Toàn app |
+| Lăn chuột | Phóng to / thu nhỏ timeline | Timeline đoạn |
+| `Shift` + lăn chuột | Cuộn timeline | Timeline đoạn |
+| Kéo mép đoạn | Chỉnh điểm đầu / cuối | Timeline đoạn |
+
+## 13. Cắt lossless hay mã hoá lại?
+
+| | Cắt lossless | Smart Cut | Công cụ mã hoá lại |
+| --- | --- | --- | --- |
+| Tốc độ | Rất nhanh | Nhanh (chỉ mã hoá lại hai đầu) | Chậm hơn |
+| Chất lượng | Giữ nguyên | Giữ nguyên trừ hai đầu | Mã hoá lại |
+| Điểm cắt | Chỉ ở keyframe | Đúng từng khung hình | — |
+
+Cắt lossless chỉ bắt đầu được ở keyframe (các vạch trên timeline). Nếu trong đoạn bạn chọn không có keyframe nào, đoạn cắt bắt đầu từ keyframe **ngay trước** điểm đầu, nên file có thể dài hơn đoạn đã chọn một chút. Cần đúng từng khung hình thì dùng Smart Cut.
+
+Video quay màn hình thường có rất ít keyframe nên hiện tượng này rõ hơn.
+
+## 14. Xử lý sự cố
+
+- **Bấm nút mà không thấy gì**: có thể đang có tác vụ chạy (nút hiện tiến trình). Chờ, hoặc nhấn `Ctrl+W` để huỷ.
+- **App không phản hồi sau khi xử lý xong**: chờ khoảng 10 giây, rồi xem `diagnostics.log` (mục 11) và báo lỗi kèm file đó. Hãy cập nhật bản mới nhất trước.
+- **Video bị khựng khoảng 1 giây tại chỗ nối khi phát trong player của app** (player khác vẫn mượt): file được tạo bởi Smart Cut / merge của bản cũ. Hãy cắt hoặc ghép lại từ file gốc bằng bản hiện tại.
+- **Phụ đề hoặc chữ sai font**: chọn font trong khối kiểu chữ; mặc định dùng font đi kèm app.
+- **Kết quả trông sai**: đọc Global Log Console, ở đó có thông báo của FFmpeg.
+- **Báo lỗi**: mở issue tại <https://github.com/apacheservices68/minilossless/issues> kèm phiên bản, các bước, log và `diagnostics.log`.

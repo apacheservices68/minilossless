@@ -24,3 +24,4 @@ build/
 *.png
 # Personal Claude Code settings
 .claude/settings.local.json
+!docs/images/*.png

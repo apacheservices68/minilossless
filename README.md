@@ -15,6 +15,7 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 - [How to Use](#how-to-use)
 - [Usage](#usage)
 - [Changelog](CHANGELOG.md)
+- [User Documentation](DOCUMENTATION.md)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
 - [Your Files and Data](#your-files-and-data)
 - [Build from Source](#build-from-source)
@@ -123,7 +124,7 @@ Adding a feature:
 
 ## How to Use
 
-The app has no manual inside, so this is the short version. Every button shows only an icon: **hover it to see its name**. Progress and errors appear in the **Global Log Console** at the bottom right.
+The app has no manual inside, so this is the short version (the full guide is in [DOCUMENTATION.md](DOCUMENTATION.md)). Every button shows only an icon: **hover it to see its name**. Progress and errors appear in the **Global Log Console** at the bottom right.
 
 ### 1. Open a video
 
@@ -176,7 +177,9 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 - Move the playhead, then drag the layer on the preview (or type X, Y, Size, Rotation, Opacity): a keyframe is made at that time (a click that changes nothing makes none) and the layer glides between keyframes.
 - The bar shows a diamond per keyframe (red when the playhead is on it). ⏮️ / ⏭️ jump to the previous / next keyframe; the ◆ button adds a keyframe, and becomes ◇ to delete the one under the playhead. The layer stays.
 - The bar keeps the diamonds of the selected layer. *Show from / to* sets when the layer is visible. ✂️ deletes the layer from the playhead on (it still shows before that); 🗑️ deletes the whole layer.
-- Click 🎬 to draw the layers into a new `_kf` video. This re-encodes the video, and is slower the more layers move.
+- ▦ adds a pixelate area (a red frame you drag and resize, with its size shown inside). A small window asks for Block Size X / Y and the interpolation once; to change them, delete the area and add it again. It follows keyframes like any other layer.
+- The select next to the keyframe buttons sets how the layer moves between keyframes: *Linear*, *Discrete* (jumps at each keyframe) or *Smooth* (eased curve). It applies at once.
+- Click 🎬 (the last button of the keyframe row) to draw the layers into a new `_kf` video. This re-encodes the video, and is slower the more layers move.
 
 ### 9. After processing
 

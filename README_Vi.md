@@ -17,6 +17,7 @@ Bộ công cụ video trên desktop: cắt và ghép lossless, chèn watermark, 
 - [Hướng dẫn sử dụng](#hướng-dẫn-sử-dụng)
 - [Cách dùng](#cách-dùng)
 - [Lịch sử thay đổi](CHANGELOG.md)
+- [Tài liệu người dùng](DOCUMENTATION_Vi.md)
 - [Phím tắt và thao tác chuột](#phím-tắt-và-thao-tác-chuột)
 - [File và dữ liệu của bạn](#file-và-dữ-liệu-của-bạn)
 - [Chạy từ mã nguồn](#chạy-từ-mã-nguồn)
@@ -126,7 +127,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 ## Hướng dẫn sử dụng
 
-App không có hướng dẫn bên trong, nên đây là bản tóm tắt. Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải.
+App không có hướng dẫn bên trong, nên đây là bản tóm tắt (hướng dẫn đầy đủ ở [DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md)). Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải.
 
 ### 1. Mở video
 
@@ -179,7 +180,9 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 - Đưa playhead tới thời điểm khác, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity): một keyframe được tạo tại đó (bấm mà không đổi gì thì không tạo) và layer trượt mượt giữa các keyframe.
 - Thanh keyframe có một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó). ⏮️ / ⏭️ nhảy tới keyframe trước / sau; nút ◆ thêm keyframe và đổi thành ◇ để xóa keyframe đang đứng. Layer vẫn còn.
 - Thanh luôn giữ các hình thoi của layer đang chọn. *Show from / to* đặt thời gian layer được hiện. ✂️ xóa layer từ vị trí playhead trở đi (trước đó vẫn hiện); 🗑️ xóa cả layer.
-- Bấm 🎬 để vẽ các layer vào video mới có hậu tố `_kf`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
+- ▦ thêm vùng pixelate (khung đỏ kéo và đổi cỡ được, kích thước hiện trong khung). Một cửa sổ nhỏ hỏi Block Size X / Y và kiểu nội suy một lần; muốn đổi thì xóa vùng rồi thêm lại. Vùng này cũng chạy theo keyframe như layer khác.
+- Ô chọn cạnh các nút keyframe đặt cách layer chuyển giữa hai keyframe: *Linear* (đều), *Discrete* (nhảy tại mỗi keyframe) hoặc *Smooth* (đường cong mượt). Áp dụng ngay khi chọn.
+- Bấm 🎬 (nút cuối của hàng keyframe) để vẽ các layer vào video mới có hậu tố `_kf`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
 
 ### 9. Sau khi xử lý
 

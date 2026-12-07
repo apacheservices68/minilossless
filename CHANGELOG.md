@@ -9,6 +9,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ## [1.0.32] - 2026-12-07
 
 ### Added
+- User documentation with screenshots: `DOCUMENTATION.md` and `DOCUMENTATION_Vi.md`; the readmes link to it and the keyframe how-to now covers pixelate and the interpolation select
+
+### Added
 - **Subtitle** tab: type lines with start and end times, or load an `.srt` / `.vtt` file; one style for all lines (font, size, colors, outline); drag the text on the preview to place it; burned into a new `_sub` video (GPU when available)
 - Subtitle lines and style are saved in the project JSON and restored with the video
 - **Manual Keyframes Watermark** tab: text and picture layers with keyframes like Kdenlive (move, resize, rotate, skew, fade; linear in between), a keyframe bar per layer, a visible range, free transform reused from the Watermark tab, export frame by frame into a `_kf` video (GPU when available), layers saved in the project JSON; ✂️ deletes a layer from the playhead on, 🗑️ removes it entirely; the bar keeps the selected layer's keyframes; the select next to the keyframe buttons sets Linear / Discrete / Smooth for the layer, and the export button sits on that row; ▦ adds a pixelate area (red frame you drag and resize, size shown inside; block size X / Y and interpolation chosen once when added), made by an FFmpeg filter in the export
