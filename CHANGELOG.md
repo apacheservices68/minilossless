@@ -6,6 +6,11 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.33] - 2026-12-07
+
+### Changed
+- The video is loaded into a tab's player only when that tab is open. Other tabs get it the first time you open them (or when they still hold an older video), with a spinner until the player has the full data (shown for a whole number of seconds, one at least, so it can always be seen); a tab that already has the current video is left alone. With only the Basic tab open the app uses about 95 threads and 450 MB instead of 220 threads and 1.25 GB
+
 ## [1.0.32] - 2026-12-07
 
 ### Added

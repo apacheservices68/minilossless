@@ -293,7 +293,10 @@ class AudioProcessingTab(QWidget):
         self.video_path = video_path
         if hasattr(self, 'video_source_widget'):
             self.video_source_widget.set_video_path(video_path)
+
+    def load_player(self, video_path):
         self.left_widget.set_video(video_path)
+        return self.left_widget.video_player.player
 
     def reset_ui(self):
         self.video_path = None

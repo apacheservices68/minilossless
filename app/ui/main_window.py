@@ -24,6 +24,7 @@ from app.core.watermark_constants import WATERMARK_POSITIONS
 # Added on 08132026: Import modules for image watermark feature
 from app.services.text_watermark_service import WatermarkWorker
 from app.services.watermark_service import UniversalWatermarkWorker
+from app.ui.components.lazy_player import LazyPlayers
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 
 import app.services.track_metadata_service as track_service
@@ -199,12 +200,16 @@ class BasicCutTab(QWidget):
     def set_video_path_only(self, file_path):
         # self.lbl_video_path.setText(f"Selected: {os.path.basename(file_path)}\nFull Path: {file_path}")
         self.video_source_widget.set_video_path(file_path)
-        self.video_player_widget.player.setSource(QUrl.fromLocalFile(file_path))
-        show_first_frame(self.video_player_widget.player)
         self.segments = []
         self.update_segments_table_without_save()
         self.clear_keyframes()
         self.keyframe_loader.load(file_path)
+
+    def load_player(self, file_path):
+        """12072026 Called when this tab is open (see LazyPlayers)."""
+        self.video_player_widget.player.setSource(QUrl.fromLocalFile(file_path))
+        show_first_frame(self.video_player_widget.player)
+        return self.video_player_widget.player
 
     def clear_keyframes(self):
         self.keyframe_loader.stop()
@@ -850,6 +855,10 @@ class MainWindow(QMainWindow):
 
         self.tabs.currentChanged.connect(self.place_log_console)
         self.place_log_console()
+        # 12072026 The video goes into a tab's player only when that tab is open
+        self.lazy_players = LazyPlayers(self, [self.basic_tab, self.advance_tab, self.audio_tab, self.crop_tab,
+                                               self.resize_tab, self.subtitle_tab, self.keyframe_tab])
+        self.tabs.currentChanged.connect(lambda _index: self.lazy_players.ensure(self.tabs.currentWidget()))
 
     def place_log_console(self, *_args):
         """Move the console into the right column of the current tab."""
@@ -873,7 +882,9 @@ class MainWindow(QMainWindow):
         self.subtitle_tab.set_video_path(video_path)
         self.keyframe_tab.set_video_path(video_path)
         self.basic_tab.load_metadata()
-        
+        # 12072026 Only the open tab gets the video now; the others get it when they are opened
+        self.lazy_players.ensure(self.tabs.currentWidget(), spinner=False)
+
         # Step 3: Now, attempt to load the project state.
         if restore_project:
             self.load_project_state(video_path)
@@ -1043,6 +1054,7 @@ class MainWindow(QMainWindow):
 
     def reset_workspace(self):
         reset_workspace(self)
+        self.lazy_players.forget_all()
         self.log(_("Workspace reset. Closing player and clearing state."))
 
     def save_project_state(self):

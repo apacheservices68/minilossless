@@ -203,14 +203,16 @@ class ResizeRotateTab(QWidget):
                 self.video_processed.emit(source_path, [result_msg])
 
 
+    def load_player(self, file_path):
+        self.left_layout.video_player_widget.load_video(file_path)
+        return self.left_layout.video_player_widget.player
+
     def set_video_path(self, file_path):
         self.current_video_path = file_path
         if hasattr(self.left_layout, 'video_source_widget'):
             self.left_layout.video_source_widget.set_video_path(file_path)
         
         self.log_message.emit(_("Resize/Rotate tab received video: {file_path}").format(file_path=file_path))
-        self.left_layout.video_player_widget.load_video(file_path)
-        
         try:
             info = get_media_info(file_path)
             video_stream = next((s for s in info["streams"] if s["codec_type"] == "video"), None)

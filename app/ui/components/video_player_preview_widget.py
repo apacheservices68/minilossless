@@ -113,8 +113,6 @@ class VideoPlayerPreviewWidget(QWidget):
             return
 
         self.selected_video_path = path
-        self.player.setSource(QUrl.fromLocalFile(path))
-        show_first_frame(self.player)
 
         # 1. Read the actual video size with OpenCV
         cap = cv2.VideoCapture(path)
@@ -132,6 +130,11 @@ class VideoPlayerPreviewWidget(QWidget):
 
         # 3. Fit the viewport
         self.fit_video_in_view()
+
+    def load_source(self, path):
+        """12072026 The player part of set_video, done when the tab is open (see LazyPlayers)."""
+        self.player.setSource(QUrl.fromLocalFile(path))
+        show_first_frame(self.player)
 
     def reset_video(self):
         self.player.setSource(QUrl())

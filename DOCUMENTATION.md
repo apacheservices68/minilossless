@@ -25,7 +25,7 @@ This guide is for people who use the app. Every button shows only an icon: **hov
 ## 1. Basics
 
 - **Install**: download the package for your system from the Releases page, extract it and run `minilossless.exe` (Windows) or `./minilossless` (Linux). FFmpeg and the AI models are included.
-- **Open a video**: click 📂 in *Video Input Source* at the top of any tab. All tabs share the same video, and each tab loads it for its own preview.
+- **Open a video**: click 📂 in *Video Input Source* at the top of any tab. All tabs share the same video, but each tab loads it into its own player only when you open that tab: the first time you open a tab (or when it still holds an older video) a spinner shows for a second or so, and a tab that already has the video opens at once. This keeps the app light on memory.
 - **Close the video**: `Ctrl+W` (`Cmd+W` on macOS). This also cancels any job that is running for it.
 - **GPU**: an NVIDIA GPU is optional. When it is found, re-encoding tools use NVENC / CUDA, and fall back to the CPU if the GPU fails.
 - **Language**: English or Vietnamese. Use 🌐 (top-right) to switch; the app offers to restart.
@@ -121,7 +121,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 
 ## 9. After a job finishes
 
-- The new file is loaded in every tab, and the inputs of the finished tool are reset so you can carry on in another tab.
+- The new file is loaded in the tab you have open at once, and in the other tabs when you open them (with the spinner). The inputs of the finished tool are reset so you can carry on in another tab.
 - A window asks whether to delete the original file (optionally with its project data). It goes to the **system trash**, never erased permanently. Tick *Remember my choice* to stop being asked; **Clear Cache** asks again.
 - The current video is **not** replaced after: Basic Cut to separate files, snapshots, or when you opened a different video meanwhile.
 - A running job is shown on its button. A job cannot be started twice.

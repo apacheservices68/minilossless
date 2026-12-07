@@ -25,7 +25,7 @@ Tài liệu này dành cho người dùng app. Mọi nút chỉ hiện biểu t�
 ## 1. Cơ bản
 
 - **Cài đặt**: tải gói cho hệ điều hành của bạn ở trang Releases, giải nén rồi chạy `minilossless.exe` (Windows) hoặc `./minilossless` (Linux). FFmpeg và model AI đã đi kèm.
-- **Mở video**: bấm 📂 ở *Video Input Source* phía trên của bất kỳ tab nào. Mọi tab dùng chung một video, mỗi tab tự nạp video để xem trước.
+- **Mở video**: bấm 📂 ở *Video Input Source* phía trên của bất kỳ tab nào. Mọi tab dùng chung một video, nhưng mỗi tab chỉ nạp video vào player của nó khi bạn mở tab đó: lần đầu mở tab (hoặc khi tab còn giữ video cũ) sẽ hiện vòng xoay khoảng một giây, tab đã có video thì mở ngay. Nhờ vậy app tốn ít bộ nhớ hơn.
 - **Đóng video**: `Ctrl+W` (`Cmd+W` trên macOS). Việc này cũng huỷ các tác vụ đang chạy của video đó.
 - **GPU**: card NVIDIA là tuỳ chọn. Khi có, các công cụ mã hoá lại dùng NVENC / CUDA, và tự chuyển sang CPU nếu GPU lỗi.
 - **Ngôn ngữ**: tiếng Anh hoặc tiếng Việt. Dùng 🌐 (góc trên bên phải) để đổi; app sẽ đề nghị khởi động lại.
@@ -121,7 +121,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 
 ## 9. Sau khi xử lý xong
 
-- File mới được nạp ở mọi tab, và các ô nhập của công cụ vừa chạy được đặt lại để bạn làm tiếp ở tab khác.
+- File mới được nạp ngay ở tab đang mở, và ở các tab khác khi bạn mở chúng (có vòng xoay). Các ô nhập của công cụ vừa chạy được đặt lại để bạn làm tiếp ở tab khác.
 - Một cửa sổ hỏi có xoá file gốc không (có thể kèm dữ liệu dự án). File được chuyển vào **thùng rác hệ thống**, không bị xoá hẳn. Tick *Remember my choice* để không bị hỏi nữa; **Clear Cache** để hỏi lại.
 - Video hiện tại **không** bị thay sau: Basic Cut xuất từng file riêng, snapshot, hoặc khi bạn đã mở video khác trong lúc chờ.
 - Tác vụ đang chạy hiện ngay trên nút của nó và không thể chạy hai lần.
