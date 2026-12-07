@@ -6,7 +6,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
-## [1.0.31] - 2026-12-07
+## [1.0.32] - 2026-12-07
 
 ### Added
 - **Subtitle** tab: type lines with start and end times, or load an `.srt` / `.vtt` file; one style for all lines (font, size, colors, outline); drag the text on the preview to place it; burned into a new `_sub` video (GPU when available)
@@ -14,6 +14,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 - **Manual Keyframes Watermark** tab: text and picture layers with keyframes like Kdenlive (move, resize, rotate, skew, fade; linear in between), a keyframe bar per layer, a visible range, free transform reused from the Watermark tab, export frame by frame into a `_kf` video (GPU when available), layers saved in the project JSON; ✂️ deletes a layer from the playhead on, 🗑️ removes it entirely; the bar keeps the selected layer's keyframes; the select next to the keyframe buttons sets Linear / Discrete / Smooth for the layer, and the export button sits on that row; ▦ adds a pixelate area (red frame you drag and resize, size shown inside; block size X / Y and interpolation chosen once when added), made by an FFmpeg filter in the export
 
 ### Fixed
+- Subtitle burn failed on Windows ("Unable to parse option value"): the drive-letter colon of the temp file and font paths was not escaped for the filter graph; the paths are now quoted. (v1.0.31 was tagged but its build failed on this and was never released)
 - Lossless cut: a segment with no keyframe inside it (long GOP, e.g. screen recordings) came out with no video at all. The seek and stop are now input options, so the cut starts from the keyframe before the start (it can be a little longer than the selected range)
 - Smart Cut / merge: the cut parts had AAC audio with negative timestamps, which the merge squeezed into 1-sample packets; the player stalled about 1 s at each join (mpv did not). Parts now start at zero. Files made by older versions keep the stall: cut or merge them again from the original
 - The app could freeze for good ("not responding") right after an export when the original file was kept, or on Ctrl+W: Qt's audio thread waited for Python's GIL while holding a Qt lock the UI thread needed. The players now queue play / pause / stop / setSource / setPosition (`SafeMediaPlayer`)

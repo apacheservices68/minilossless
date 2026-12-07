@@ -159,14 +159,14 @@ def test_build_ass_clamps_position():
 
 # ---- filter + command ----
 def test_escape_filter_path_for_windows_and_special_characters():
-    assert svc.escape_filter_path("C:\\Users\\a b\\x.ass") == "C\\:/Users/a b/x.ass"
-    assert svc.escape_filter_path("/tmp/it's,[a].ass") == "/tmp/it\\'s\\,\\[a\\].ass"
+    assert svc.escape_filter_path("C:\\Users\\a b\\x.ass") == "'C\\:/Users/a b/x.ass'"
+    assert svc.escape_filter_path("/tmp/it's,[a].ass") == "'/tmp/it'\\''s,[a].ass'"
 
 
 def test_build_command_cpu_and_gpu():
     cpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", False)
     assert cpu[-1] == "out.mp4" and "-hwaccel" not in cpu and "libx264" in cpu
-    assert cpu[cpu.index("-vf") + 1] == "ass=filename=/t/s.ass:fontsdir=/f"
+    assert cpu[cpu.index("-vf") + 1] == "ass=filename='/t/s.ass':fontsdir='/f'"
     gpu = svc.build_command("in.mp4", "out.mp4", "/t/s.ass", "/f", True)
     assert "h264_nvenc" in gpu and "-hwaccel" not in gpu
 
@@ -181,8 +181,16 @@ def test_fractional_fps_gpu_has_no_b_frames_and_a_matching_timescale():
     assert "-bf" not in cpu and "-video_track_timescale" in cpu
 
 
+def make_source(path):
+    # 12072026 The tests do not rely on tests/test_video.mp4 (it is git-ignored, so a CI checkout has none)
+    subprocess.run([get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=320x180:rate=25:duration=2",
+                    "-pix_fmt", "yuv420p", "-c:v", "libx264", str(path)], capture_output=True, check=True)
+    return str(path)
+
+
+@needs_ffmpeg
 def test_probe_reads_the_fps(tmp_path):
-    assert svc.probe("tests/test_video.mp4").fps > 0
+    assert svc.probe(make_source(tmp_path / "v.mp4")).fps == 25
 
 
 def test_output_path_never_overwrites(tmp_path):
@@ -196,7 +204,7 @@ def test_output_path_never_overwrites(tmp_path):
 # ---- real encode ----
 @needs_ffmpeg
 def test_real_burn_produces_a_playable_file(tmp_path):
-    source = "tests/test_video.mp4"
+    source = make_source(tmp_path / "src.mp4")
     size = svc.probe(source)
     ass = tmp_path / "s.ass"
     svc.write_ass_file(str(ass), [svc.SubtitleLine(0, 1, "Xin chào")], svc.SubtitleStyle(), size)

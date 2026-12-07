@@ -325,10 +325,13 @@ def write_ass_file(path: str, lines: list, style: SubtitleStyle, size: VideoSize
 
 
 def escape_filter_path(path: str) -> str:
-    """12062026 A path inside an FFmpeg filter value: forward slashes, and the characters that filter syntax uses."""
-    path = path.replace("\\", "/")
-    path = path.replace(":", "\\:").replace("'", "\\'").replace(",", "\\,").replace("[", "\\[").replace("]", "\\]")
-    return path
+    """
+    12072026 A path as an FFmpeg filter option value: forward slashes, wrapped in single quotes. The ":" of a Windows
+    drive letter is still escaped inside the quotes (the option parser reads it), but the quotes keep the filter graph
+    parser from eating that backslash, which made "ass=filename=C\\:/..." fail on Windows ("Unable to parse option value").
+    """
+    path = path.replace("\\", "/").replace(":", "\\:").replace("'", "'\\''")
+    return f"'{path}'"
 
 
 def bundled_fonts_dir() -> str:
