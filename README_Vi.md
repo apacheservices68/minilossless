@@ -99,6 +99,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 ### Làm việc liên tục
 
 - Xử lý xong, video kết quả thay video hiện tại ở mọi tab và các ô nhập liên quan được reset, để bạn làm tiếp ở tab khác
+- Video chỉ được nạp vào player của tab khi bạn mở tab đó (lần đầu, hoặc khi tab còn giữ video cũ, sẽ hiện vòng xoay khoảng một giây); tab đang mở nạp ngay, tab đã có đúng video hiện tại thì giữ nguyên. Nhờ vậy app nhẹ hơn: chỉ mở tab Basic thì dùng khoảng một phần ba bộ nhớ và luồng
 - Ứng dụng hỏi có xoá file gốc không, kèm tuỳ chọn xoá dữ liệu dự án; có thể ghi nhớ câu trả lời
 - Nút **Xóa cache** (Clear Cache, góc trên bên phải) xoá câu trả lời đã ghi nhớ và đặt lại ngôn ngữ đã lưu
 - Tác vụ đang chạy hiển thị ngay trên nút và không bị khởi chạy hai lần
@@ -186,7 +187,7 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 
 ### 9. Sau khi xử lý
 
-File mới tự được nạp vào mọi tab. Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
+File mới được nạp ngay ở tab đang mở, và ở các tab khác khi bạn mở chúng (có vòng xoay). Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
 
 ### Khi gặp sự cố
 

@@ -1,5 +1,8 @@
 # Author: Banh Vinh (@apacheservices68)
 """Loads the video into a tab's player only when that tab is opened, with a spinner until it is ready."""
+import math
+import time
+
 from PyQt6.QtCore import QEvent, QObject, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtMultimedia import QMediaPlayer
@@ -8,8 +11,15 @@ from PyQt6.QtWidgets import QWidget
 from app.core.i18n import _
 
 LOAD_TIMEOUT_MS = 10000
+SPINNER_STEP_MS = 1000  # the spinner stays up for a whole number of seconds, at least one
 READY_STATUSES = (QMediaPlayer.MediaStatus.LoadedMedia, QMediaPlayer.MediaStatus.BufferedMedia,
                   QMediaPlayer.MediaStatus.EndOfMedia)
+
+
+def spinner_rest_ms(elapsed_ms: float) -> float:
+    """How much longer the spinner stays up: the total is the next whole second, and one second at least."""
+    total = max(SPINNER_STEP_MS, math.ceil(elapsed_ms / SPINNER_STEP_MS) * SPINNER_STEP_MS)
+    return total - elapsed_ms
 
 
 class LoadingOverlay(QWidget):
@@ -80,6 +90,7 @@ class LazyPlayers(QObject):
         self.loaded = {}  # tab -> path its player was given
         self.overlays = {tab: LoadingOverlay(tab) for tab in self.tabs}
         self._watch = {}  # tab -> (player, handler, timer)
+        self._pads = set()  # tabs whose video is loaded and whose spinner is only waiting for its last second
 
     def forget_all(self):
         """The workspace was reset: every player is empty again."""
@@ -100,12 +111,16 @@ class LazyPlayers(QObject):
         if spinner and player is not None:
             self._wait(tab, player)
 
+    def _padding(self, tab) -> bool:
+        return tab in self._pads
+
     def _ready(self, player) -> bool:
         return player.mediaStatus() in READY_STATUSES and player.duration() > 0
 
     def _wait(self, tab, player):
         self._finish(tab)
         self.overlays[tab].start()
+        started = time.monotonic()
         timer = QTimer(self)
         timer.setSingleShot(True)
 
@@ -115,8 +130,15 @@ class LazyPlayers(QObject):
             if player.mediaStatus() == QMediaPlayer.MediaStatus.InvalidMedia:
                 self.main_window.log(_("The video could not be loaded into this tab."))
                 self._finish(tab)
-            elif self._ready(player):
-                self._finish(tab)
+            elif self._ready(player) and not self._padding(tab):
+                # 12072026 Loaded: keep the spinner up until the next whole second
+                elapsed_ms = (time.monotonic() - started) * 1000
+                rest = spinner_rest_ms(elapsed_ms)
+                timer.stop()
+                timer.timeout.disconnect()
+                timer.timeout.connect(lambda: self._finish(tab))
+                timer.start(int(rest))
+                self._pads.add(tab)
 
         def timeout():
             self.main_window.log(_("Loading the video into this tab took too long."))
@@ -129,6 +151,7 @@ class LazyPlayers(QObject):
         self._watch[tab] = (player, check, timer)
 
     def _finish(self, tab):
+        self._pads.discard(tab)
         watch = self._watch.pop(tab, None)
         if watch:
             player, check, timer = watch

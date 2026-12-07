@@ -99,6 +99,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - When processing finishes, the result replaces the current video in every tab and the related inputs are reset, so you can carry on in another tab
 - You are asked whether to delete the original file, optionally with its project data; your answer can be remembered
 - **Clear Cache** (top-right corner) forgets the remembered answer and resets the saved language
+- The video is loaded into a tab's player when you open that tab (a spinner shows for a second or so the first time, or when the tab still holds an older video); the open tab loads it at once and a tab that already has the current video is left alone. This keeps the app light: with only the Basic tab open it uses about a third of the memory and threads
 - Running jobs are shown on their buttons and cannot be started twice
 - Closing the app during processing asks for confirmation, stops FFmpeg and removes half-written files; closing the video also cancels its jobs
 
@@ -183,7 +184,7 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 
 ### 9. After processing
 
-The new file is loaded automatically in every tab. A window asks whether to delete the original (it goes to the system trash); tick *Remember my choice* to stop being asked, and use **Clear Cache** to ask again. Output files are written next to the source with a suffix such as `_vol`, `_nogif` or `_smart_mute`, and an existing file is never overwritten.
+The new file is loaded at once in the open tab, and in the other tabs when you open them (with a spinner). A window asks whether to delete the original (it goes to the system trash); tick *Remember my choice* to stop being asked, and use **Clear Cache** to ask again. Output files are written next to the source with a suffix such as `_vol`, `_nogif` or `_smart_mute`, and an existing file is never overwritten.
 
 ### Troubleshooting
 

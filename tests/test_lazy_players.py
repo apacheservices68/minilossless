@@ -1,12 +1,14 @@
 # Author: Banh Vinh (@apacheservices68)
 """A tab's player gets the video only when the tab is open; other tabs get it (with a spinner) when they are opened."""
 import subprocess
+import time
 
 import pytest
 from PyQt6.QtCore import QUrl
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.ui.components.safe_media_player import SafeMediaPlayer
+from app.ui.components.lazy_player import spinner_rest_ms
 from app.ui.main_window import MainWindow
 from tests.helpers import needs_ffmpeg, wait_until
 
@@ -58,7 +60,9 @@ def test_opening_a_tab_loads_it_once_with_a_spinner(window, tmp_path):
     window.tabs.setCurrentWidget(tab)
     overlay = window.lazy_players.overlays[tab]
     assert overlay.isVisible()  # the spinner is up while the player loads
+    started = time.monotonic()
     wait_until(lambda: not overlay.isVisible())
+    assert time.monotonic() - started > 0.5  # a clip that loads at once still shows the spinner for about a second
     assert tab.left_layout.video_player_widget.player.duration() > 0
     count = len(window.source_calls)
     window.tabs.setCurrentWidget(window.basic_tab)
@@ -86,3 +90,8 @@ def test_closing_the_video_forgets_what_was_loaded(window, tmp_path):
     window.lazy_players.loaded[window.basic_tab] = "x.mp4"
     window.reset_workspace()
     assert window.lazy_players.loaded == {}
+
+
+@pytest.mark.parametrize("elapsed,total", [(0, 1000), (300, 1000), (999, 1000), (1000, 1000), (1500, 2000), (2100, 3000)])
+def test_the_spinner_stays_up_for_a_whole_number_of_seconds_at_least_one(elapsed, total):
+    assert elapsed + spinner_rest_ms(elapsed) == total
