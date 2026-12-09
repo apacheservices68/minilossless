@@ -21,6 +21,7 @@ DEFAULT_HIGHLIGHT_COLOR = "#FFCC00"
 DEFAULT_BG_COLOR = "#000000"
 DEFAULT_BG_OPACITY = 0.0  # percent; 0 = no background box
 BG_PADDING_PERCENT = 15.0  # space between the text and the edge of the box, as a percent of the font size
+WRAP_MARGIN_PERCENT = 5.0  # 12092026 Text wraps inside the frame, this much space left on each side (percent of the width)
 MIN_DURATION = 0.05  # seconds
 
 _SRT_TIME = re.compile(
@@ -323,6 +324,40 @@ def font_size_px(style: SubtitleStyle, height: int) -> int:
     return max(1, round(style.size_percent / 100.0 * height))
 
 
+def wrap_rows(text: str, measure, max_width: float) -> list:
+    """
+    12092026 Rows of a text that fit in `max_width` (measure(row) gives a row's width). It breaks between words and
+    keeps the rows about equally wide, like the burned subtitle. A single word wider than the space stays whole.
+    """
+    rows = []
+    for paragraph in text.split("\n"):
+        words = paragraph.split()
+        if not words:
+            rows.append("")
+            continue
+
+        def fit(limit):
+            result, current = [], words[0]
+            for word in words[1:]:
+                if measure(current + " " + word) <= limit:
+                    current += " " + word
+                else:
+                    result.append(current)
+                    current = word
+            return result + [current]
+
+        greedy = fit(max_width)
+        low, high = 0.0, max_width
+        for _step in range(12):  # the narrowest limit that still gives the same number of rows
+            middle = (low + high) / 2
+            if len(fit(middle)) <= len(greedy):
+                high = middle
+            else:
+                low = middle
+        rows.extend(fit(high) if len(greedy) > 1 else greedy)
+    return rows
+
+
 def bg_padding_px(style: SubtitleStyle, height: int) -> float:
     return BG_PADDING_PERCENT / 100.0 * font_size_px(style, height)
 
@@ -379,6 +414,7 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
     pos_y = round(min(1.0, max(0.0, style.pos_y)) * size.height)
     primary = _ass_color(style.color)
     outline = _ass_color(style.outline_color)
+    margin = round(WRAP_MARGIN_PERCENT / 100.0 * size.width)
     font = style.font_family.replace(",", " ")
     bold = -1 if style.bold else 0
     style_format = (
@@ -387,20 +423,20 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
     )
     styles = (f"Style: Default,{font},{font_px},{primary},{primary},{outline},&H00000000,"
-              f"{bold},0,0,0,100,100,0,0,1,{outline_px:g},0,5,10,10,10,1\n")
+              f"{bold},0,0,0,100,100,0,0,1,{outline_px:g},0,5,{margin},{margin},10,1\n")
     boxed = has_background(style)
     if boxed:
         alpha = round((100.0 - min(100.0, style.bg_opacity)) / 100.0 * 255)
         box = _ass_color(style.bg_color, alpha)
         invisible = _ass_color(style.bg_color, 255)
         styles += (f"Style: Box,{font},{font_px},{invisible},{invisible},{box},{box},"
-                   f"{bold},0,0,0,100,100,0,0,3,{round(bg_padding_px(style, size.height), 1):g},0,5,10,10,10,1\n")
+                   f"{bold},0,0,0,100,100,0,0,3,{round(bg_padding_px(style, size.height), 1):g},0,5,{margin},{margin},10,1\n")
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
         f"PlayResX: {size.width}\n"
         f"PlayResY: {size.height}\n"
-        "WrapStyle: 2\n"
+        "WrapStyle: 0\n"
         "ScaledBorderAndShadow: yes\n\n"
         "[V4+ Styles]\n" + style_format + styles + "\n"
         "[Events]\n"

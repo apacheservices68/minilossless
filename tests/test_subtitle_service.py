@@ -235,3 +235,22 @@ def test_style_data_round_trip_keeps_the_background_and_clamps_it():
     assert svc.style_from_data(svc.style_to_data(style)) == style
     assert svc.style_from_data({"bg_opacity": 500, "bg_color": "red"}).bg_opacity == 100
     assert svc.style_from_data({"bg_color": "red"}).bg_color == svc.DEFAULT_BG_COLOR
+
+
+# 12092026 Wrapping inside the frame
+def test_wrap_rows_fit_the_width_and_are_balanced():
+    measure = len  # one unit per character
+    rows = svc.wrap_rows("video tôi quay để test nội dung hello các bạn", measure, 20)
+    assert all(len(row) <= 20 for row in rows) and " ".join(rows) == "video tôi quay để test nội dung hello các bạn"
+    assert max(map(len, rows)) - min(map(len, rows)) < 9  # not one full row and a stub
+
+
+def test_wrap_rows_keeps_short_text_one_row_and_keeps_explicit_breaks():
+    assert svc.wrap_rows("xin chào", len, 50) == ["xin chào"]
+    assert svc.wrap_rows("a\nb", len, 50) == ["a", "b"]
+    assert svc.wrap_rows("supercalifragilistic", len, 5) == ["supercalifragilistic"]  # one wide word stays whole
+
+
+def test_ass_wraps_inside_the_frame_with_side_margins():
+    ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], svc.SubtitleStyle(), svc.VideoSize(720, 1280))
+    assert "WrapStyle: 0" in ass and ",0,5,36,36,10,1" in ass  # 5% of 720 on each side

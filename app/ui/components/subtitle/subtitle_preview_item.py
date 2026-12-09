@@ -48,7 +48,9 @@ class SubtitlePreviewItem(QGraphicsItem):
         font.setPixelSize(font_px)
         font.setBold(style.bold)
         metrics = QFontMetricsF(font)
-        rows = text.split("\n") or [""]
+        # 12092026 Break the text to fit the frame, like the burned subtitle
+        max_width = scene_width * (1 - 2 * subtitle_service.WRAP_MARGIN_PERCENT / 100.0)
+        rows = subtitle_service.wrap_rows(text, metrics.horizontalAdvance, max_width) or [""]
         widest = max(metrics.horizontalAdvance(row) for row in rows)
         path = QPainterPath()
         boxed = subtitle_service.has_background(style)
