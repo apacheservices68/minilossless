@@ -255,6 +255,28 @@ def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0
     return start, end
 
 
+def retext(line: SubtitleLine, text: str) -> SubtitleLine:
+    """
+    12092026 The line with new text. Its word times are kept so the highlight still works after a typo fix: the same
+    number of words keeps every time, another number spreads the words over the same span by their length.
+    """
+    tokens = text.split()
+    if not line.words or not tokens:
+        return replace(line, text=text, words=())
+    old = line.words
+    if len(tokens) == len(old):
+        words = tuple(SubtitleWord(word.start, word.end, token) for word, token in zip(old, tokens))
+    else:
+        start, end = old[0].start, max(old[-1].end, old[0].start + MIN_DURATION)
+        weights = [len(token) + 1 for token in tokens]
+        edges, total, done = [], float(sum(weights)), 0
+        for weight in weights:
+            edges.append((start + (end - start) * done / total, start + (end - start) * (done + weight) / total))
+            done += weight
+        words = tuple(SubtitleWord(first, last, token) for (first, last), token in zip(edges, tokens))
+    return replace(line, text=text, words=words)
+
+
 def retime(line: SubtitleLine, which: str, seconds: float) -> SubtitleLine:
     """
     12062026 The line with its start or end changed. A start moved past the end carries the whole line along

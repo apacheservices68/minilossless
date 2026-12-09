@@ -77,3 +77,57 @@ def test_retime_keeps_the_word_times():
     line = tr.group_words(words((1.0, 1.4, "a"), (1.5, 1.9, "b")))[0]
     moved = sub.retime(line, "start", 0.5)
     assert moved.words == line.words and moved.start == 0.5
+
+
+# 12092026 Word times follow the real sound
+def test_speech_spans_find_the_loud_part_and_ignore_a_short_blip():
+    import numpy as np
+    sr = tr.SAMPLE_RATE
+    audio = np.zeros(sr * 6, dtype="float32")
+    tone = (0.3 * np.sin(np.linspace(0, 2000 * np.pi, sr * 2))).astype("float32")
+    audio[sr * 1:sr * 3] = tone  # speech from 1 s to 3 s
+    audio[sr * 5:sr * 5 + 400] = 0.3  # a 25 ms click
+    spans = tr.speech_spans(audio)
+    assert len(spans) == 1 and abs(spans[0][0] - 1.0) < 0.05 and abs(spans[0][1] - 3.0) < 0.05
+
+
+def test_silent_audio_has_no_spans():
+    import numpy as np
+    assert tr.speech_spans(np.zeros(tr.SAMPLE_RATE * 2, dtype="float32")) == []
+
+
+def test_trim_words_pulls_a_word_into_the_sound_it_overlaps():
+    trimmed = tr.trim_words(words((0.5, 2.4, "xin"), (2.4, 3.0, "chào")), [(1.6, 2.2), (2.6, 3.0)])
+    assert trimmed[0].start == pytest.approx(1.6) and trimmed[0].end == pytest.approx(2.2)
+    assert trimmed[1].start == pytest.approx(2.6) and trimmed[1].end == pytest.approx(3.0)
+
+
+def test_trim_words_leaves_a_word_that_touches_no_sound_and_stays_in_order():
+    trimmed = tr.trim_words(words((5.0, 5.4, "a"), (5.4, 5.8, "b")), [(1.0, 2.0)])
+    assert [(w.start, w.end) for w in trimmed] == [(5.0, 5.4), (5.4, 5.8)]
+    trimmed = tr.trim_words(words((0.0, 1.0, "a"), (0.5, 1.5, "b")), [(0.0, 2.0)])
+    assert trimmed[1].start >= trimmed[0].end
+
+
+# ---- editing a line keeps its word times ----
+def test_retext_with_the_same_word_count_keeps_every_time():
+    line = tr.group_words(words((1.0, 1.4, "om"), (1.5, 1.9, "la")))[0]
+    fixed = sub.retext(line, "ốp la")
+    assert [(w.start, w.end) for w in fixed.words] == [(1.0, 1.4), (1.5, 1.9)]
+    assert [w.text for w in fixed.words] == ["ốp", "la"] and sub.words_match(fixed)
+
+
+def test_retext_with_another_word_count_spreads_the_words_over_the_same_span():
+    line = tr.group_words(words((1.0, 1.4, "om"), (1.5, 2.0, "la")))[0]
+    fixed = sub.retext(line, "ốp la buổi trưa")
+    assert len(fixed.words) == 4 and fixed.words[0].start == pytest.approx(1.0)
+    assert fixed.words[-1].end == pytest.approx(2.0)
+    assert all(a.end <= b.start + 1e-9 for a, b in zip(fixed.words, fixed.words[1:]))
+    assert sub.words_match(fixed)
+
+
+def test_retext_without_words_just_changes_the_text():
+    plain = sub.SubtitleLine(0, 1, "a")
+    assert sub.retext(plain, "b").text == "b" and sub.retext(plain, "b").words == ()
+    line = tr.group_words(words((0, 1, "a")))[0]
+    assert sub.retext(line, "   ").words == ()

@@ -119,9 +119,9 @@ class RightEditBlockWidget(QGroupBox):
             self._emit(self._line.start, self._line.end, text)
 
     def _emit(self, start, end, text):
-        # 12092026 The word times stay only while the text is the same
-        words = self._line.words if self._line is not None and text == self._line.text else ()
-        self._line = subtitle_service.SubtitleLine(start, end, text, words)
+        # 12092026 A text change keeps the word times (spread over the same span), so the highlight survives a typo fix
+        line = subtitle_service.SubtitleLine(start, end, self._line.text, self._line.words)
+        self._line = subtitle_service.retext(line, text) if text != line.text else line
         self._show(self._line)
         self.line_edited.emit(self._row, self._line)
 

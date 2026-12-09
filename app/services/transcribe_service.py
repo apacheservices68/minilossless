@@ -13,6 +13,11 @@ MAX_LINE_CHARS = 32  # short lines read well on a portrait video
 MAX_LINE_SECONDS = 4.0
 MAX_WORD_GAP = 0.7  # a longer silence starts a new line
 SENTENCE_END = (".", "?", "!", "…")
+SAMPLE_RATE = 16000
+FRAME_SECONDS = 0.02
+SPEECH_BRIDGE = 0.2  # a silence shorter than this does not split a stretch of speech
+MIN_SPEECH = 0.06  # a louder blip shorter than this is noise
+MIN_WORD = 0.06
 
 
 class TranscribeCancelled(Exception):
@@ -73,6 +78,55 @@ def _without_overlaps(lines: list) -> list:
     return result
 
 
+def speech_spans(audio, sample_rate: int = SAMPLE_RATE) -> list:
+    """
+    12092026 Where there is sound, as [(start, end)] in seconds, from the loudness of the audio. Whisper's word times
+    often run into the silence around a word, so they are trimmed to these spans afterwards.
+    """
+    import numpy as np
+
+    frame = max(1, int(sample_rate * FRAME_SECONDS))
+    count = len(audio) // frame
+    if count < 2:
+        return []
+    levels = np.sqrt(np.mean(np.square(audio[:count * frame].reshape(count, frame)), axis=1))
+    loud = float(np.percentile(levels, 99))
+    quiet = float(np.percentile(levels, 25))
+    if loud <= 0:
+        return []
+    active = levels > max(loud * 0.06, quiet * 3.0)
+    spans, start = [], None
+    for index, flag in enumerate(list(active) + [False]):
+        if flag and start is None:
+            start = index
+        elif not flag and start is not None:
+            spans.append([start * FRAME_SECONDS, index * FRAME_SECONDS])
+            start = None
+    merged = []
+    for span in spans:
+        if merged and span[0] - merged[-1][1] < SPEECH_BRIDGE:
+            merged[-1][1] = span[1]
+        else:
+            merged.append(span)
+    return [(a, b) for a, b in merged if b - a >= MIN_SPEECH]
+
+
+def trim_words(words: list, spans: list) -> list:
+    """
+    12092026 Pull each word's start and end into the sound it overlaps, so a word does not start in the silence
+    before it or stay lit through the silence after it. A word that touches no sound is left as it is.
+    """
+    result, previous_end = [], 0.0
+    for word in words:
+        inside = [(max(a, word.start), min(b, word.end)) for a, b in spans if a < word.end and b > word.start]
+        start, end = (inside[0][0], inside[-1][1]) if inside else (word.start, word.end)
+        start = max(start, previous_end) if previous_end <= end else start
+        end = max(end, start + MIN_WORD)
+        result.append(SubtitleWord(start, end, word.text))
+        previous_end = end
+    return result
+
+
 def _cuda_available() -> bool:
     try:
         import ctranslate2
@@ -87,8 +141,11 @@ def _collect_words(video_path, model_path, device, on_progress, is_cancelled) ->
     compute_type = "int8_float16" if device == "cuda" else "int8"
     model = WhisperModel(model_path, device=device, compute_type=compute_type,
                          cpu_threads=min(8, os.cpu_count() or 4))
+    from faster_whisper.audio import decode_audio
+
+    audio = decode_audio(video_path, sampling_rate=SAMPLE_RATE)
     segments, info = model.transcribe(
-        video_path, language=LANGUAGE, word_timestamps=True, beam_size=5,
+        audio, language=LANGUAGE, word_timestamps=True, beam_size=5,
         condition_on_previous_text=False, vad_filter=True, vad_parameters={"min_silence_duration_ms": 300})
     words = []
     for segment in segments:
@@ -98,7 +155,7 @@ def _collect_words(video_path, model_path, device, on_progress, is_cancelled) ->
             words.append(SubtitleWord(float(word.start), float(word.end), word.word))
         if info.duration > 0:
             on_progress(min(99, int(segment.end / info.duration * 100)))
-    return words
+    return trim_words(words, speech_spans(audio))
 
 
 def transcribe(video_path: str, model_path: str = "", on_progress=lambda percent: None, on_log=lambda text: None,

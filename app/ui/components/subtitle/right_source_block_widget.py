@@ -185,7 +185,7 @@ class RightSourceBlockWidget(QGroupBox):
                 text = value.replace(ROW_BREAK, "\n").strip()
                 if not text:
                     raise ValueError(_("Line {number} has no text.").format(number=row + 1))
-                line = subtitle_service.SubtitleLine(line.start, line.end, text)
+                line = subtitle_service.retext(line, text)
             else:
                 line = subtitle_service.retime(line, "start" if column == 0 else "end",
                                                subtitle_service.parse_time(value))

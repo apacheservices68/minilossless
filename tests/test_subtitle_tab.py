@@ -163,6 +163,21 @@ def test_edit_block_shows_a_multiline_text_on_one_line_without_rewriting_it(app)
     assert block.txt_text.text() == "a b" and not got
 
 
+def test_fixing_a_typo_keeps_the_word_times(app):
+    # 12092026 Same word count: every time stays, so the highlight survives the fix
+    words = (svc.SubtitleWord(0.0, 0.4, "om"), svc.SubtitleWord(0.5, 0.9, "la"))
+    block = RightEditBlockWidget()
+    got = []
+    block.line_edited.connect(lambda row, l: got.append(l))
+    block.set_line(svc.SubtitleLine(0.0, 1.0, "om la", words), 0)
+    block.txt_text.setText("ốp la")
+    block.txt_text.textEdited.emit("ốp la")
+    assert got[-1].text == "ốp la" and [(w.start, w.end) for w in got[-1].words] == [(0.0, 0.4), (0.5, 0.9)]
+    block.time_start.setTime(block.time_start.time().addMSecs(100))
+    block.time_start.editingFinished.emit()
+    assert got[-1].words and got[-1].words[0].text == "ốp"
+
+
 def test_update_button_takes_typed_text_in_the_time_box(app):
     block = RightEditBlockWidget()
     got = []
