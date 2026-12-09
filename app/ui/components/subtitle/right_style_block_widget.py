@@ -2,7 +2,7 @@
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
-    QCheckBox, QDoubleSpinBox, QFontComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QSlider,
+    QCheckBox, QDoubleSpinBox, QFontComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSlider,
 )
 
 from app.core.i18n import _
@@ -18,9 +18,10 @@ class RightStyleBlockWidget(QGroupBox):
     """One style for every line: font, size, colors and the position (dragged on the player)."""
 
     style_changed = pyqtSignal()
+    apply_all_requested = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(_("Style (all lines)"), parent)
+        super().__init__(_("Style (selected line)"), parent)
         self.pos_x, self.pos_y = subtitle_service.DEFAULT_POS
         self.init_ui()
 
@@ -60,6 +61,8 @@ class RightStyleBlockWidget(QGroupBox):
         self.chk_bold.setChecked(True)
         self.lbl_pos = QLabel()
         self.btn_reset_pos = IconButton("🎯", _("Reset the position"))
+        self.btn_apply_all = QPushButton(_("Apply this style to all lines"))
+        self.btn_apply_all.setToolTip(_("Give every line this look. Each line keeps its own position."))
 
         layout.addWidget(QLabel(_("Font")), 0, 0)
         layout.addWidget(self.cb_font, 0, 1, 1, 3)
@@ -85,6 +88,7 @@ class RightStyleBlockWidget(QGroupBox):
         layout.addWidget(QLabel(_("Position")), 6, 0)
         layout.addWidget(self.lbl_pos, 6, 1, 1, 2)
         layout.addWidget(self.btn_reset_pos, 6, 3)
+        layout.addWidget(self.btn_apply_all, 7, 0, 1, 4)
         layout.setColumnStretch(1, 1)
 
         self.cb_font.currentFontChanged.connect(lambda _font: self.style_changed.emit())
@@ -98,6 +102,7 @@ class RightStyleBlockWidget(QGroupBox):
         self.chk_highlight.toggled.connect(self._on_highlight_toggled)
         self.slider_bg.valueChanged.connect(self._on_opacity_changed)
         self.btn_reset_pos.clicked.connect(self.reset_position)
+        self.btn_apply_all.clicked.connect(self.apply_all_requested.emit)
         self._show_position()
         self._show_opacity()
 

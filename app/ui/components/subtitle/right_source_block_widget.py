@@ -1,4 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
+from dataclasses import replace
+
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView, QButtonGroup, QFileDialog, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
@@ -150,6 +152,27 @@ class RightSourceBlockWidget(QGroupBox):
         self._lines[row] = line
         self._refresh_table(row)
         self.lines_changed.emit()
+
+    def fill_missing_styles(self, style):
+        """12092026 Give a copy of `style` to every line that has none yet (new, loaded or from an old project)."""
+        for index, line in enumerate(self._lines):
+            if line.style is None:
+                self._lines[index] = replace(line, style=replace(style))
+
+    def set_line_style(self, row: int, style):
+        """The look of one line changed. The table shows no style, so it is not rebuilt."""
+        if 0 <= row < len(self._lines):
+            self._lines[row] = replace(self._lines[row], style=replace(style))
+            self.lines_changed.emit()
+
+    def apply_style_to_all(self, style) -> int:
+        """12092026 One look for every line; each line keeps its own position. Returns how many lines changed."""
+        for index, line in enumerate(self._lines):
+            own = line.style or style
+            self._lines[index] = replace(line, style=replace(style, pos_x=own.pos_x, pos_y=own.pos_y))
+        if self._lines:
+            self.lines_changed.emit()
+        return len(self._lines)
 
     def remove_selected(self):
         row = self.selected_row()

@@ -296,14 +296,17 @@ def test_editing_after_the_selection_moved_still_changes_the_right_line(window):
 def test_state_round_trip_through_the_tab(window):
     tab = window.subtitle_tab
     tab.right_layout.source_block.set_lines([line(0, 2, "a"), line(3, 4, "b\nc")])
-    tab.right_layout.style_block.spin_size.setValue(9)
-    tab.right_layout.style_block.set_position(0.25, 0.75)
+    tab.right_layout.source_block.select_row(0)
+    tab.right_layout.style_block.spin_size.setValue(9)  # 12092026 The style belongs to the selected line
+    tab.right_layout.style_block.set_position(0.25, 0.75, notify=True)
     state = tab.get_state()
     window.reset_workspace()
     assert tab.right_layout.source_block.lines() == []
     tab.set_state(state)
-    assert [(l.start, l.end, l.text) for l in tab.right_layout.source_block.lines()] == [(0, 2, "a"), (3, 4, "b\nc")]
-    style = tab.right_layout.style_block.style()
+    lines = tab.right_layout.source_block.lines()
+    assert [(l.start, l.end, l.text) for l in lines] == [(0, 2, "a"), (3, 4, "b\nc")]
+    assert lines[0].style.size_percent == 9 and (lines[0].style.pos_x, lines[0].style.pos_y) == (0.25, 0.75)
+    style = tab.right_layout.style_block.style()  # line 0 is selected again
     assert style.size_percent == 9 and (style.pos_x, style.pos_y) == (0.25, 0.75)
 
 
@@ -335,15 +338,17 @@ def test_project_json_keeps_the_subtitles_and_loads_them_back(window, tmp_path):
     video.write_bytes(b"x")
     window.selected_video_path = str(video)
     tab = window.subtitle_tab
-    tab.right_layout.source_block.set_lines([line(1, 2, "Xin chào")])
-    tab.right_layout.style_block.btn_color.set_color("#ff0000")
+    tab.right_layout.source_block.set_lines([line(1, 2, "Xin chào")], 0)
+    tab.right_layout.style_block.btn_color.set_color("#ff0000", notify=True)
     window.save_project_state()
     saved = json.loads((tmp_path / "clip.json").read_text(encoding="utf-8"))
-    assert saved["subtitles"]["lines"] == [{"start": 1.0, "end": 2.0, "text": "Xin chào"}]
-    assert saved["subtitles"]["style"]["color"] == "#ff0000"
+    saved_line = saved["subtitles"]["lines"][0]
+    assert (saved_line["start"], saved_line["end"], saved_line["text"]) == (1.0, 2.0, "Xin chào")
+    assert saved_line["style"]["color"] == "#ff0000"
+    assert saved["subtitles"]["style"]["color"] == "#ff0000"  # the default for new lines
 
     tab.right_layout.source_block.set_lines([])
-    tab.right_layout.style_block.btn_color.set_color("#00ff00")
+    tab.right_layout.style_block.btn_color.set_color("#00ff00", notify=True)
     tab._save_timer.stop()  # the edits above armed it; only loading must not
     window.load_project_state(str(video))
     assert [l.text for l in tab.right_layout.source_block.lines()] == ["Xin chào"]
@@ -440,3 +445,74 @@ def test_picking_a_background_color_turns_the_box_on_when_it_was_off(app):
     block.slider_bg.setValue(30)
     block.btn_bg.set_color("#ff0000", notify=True)
     assert block.slider_bg.value() == 30  # an opacity the user chose is kept
+
+
+# ---- a style for each line ----
+def _two_lines_tab(window):
+    tab = window.subtitle_tab
+    tab.right_layout.source_block.set_lines([line(0, 5, "một"), line(0, 5, "hai")], 0)
+    return tab
+
+
+def test_changing_the_style_only_changes_the_selected_line(window):
+    tab = _two_lines_tab(window)
+    block, style_block = tab.right_layout.source_block, tab.right_layout.style_block
+    style_block.btn_color.set_color("#00ff00", notify=True)
+    block.select_row(1)
+    assert style_block.style().color != "#00ff00"  # the second line has its own look
+    style_block.btn_color.set_color("#ff0000", notify=True)
+    first, second = block.lines()
+    assert first.style.color == "#00ff00" and second.style.color == "#ff0000"
+    block.select_row(0)
+    assert style_block.btn_color.color().name() == "#00ff00"
+
+
+def test_a_new_line_starts_with_the_look_on_screen_and_does_not_change_the_others(window):
+    tab = _two_lines_tab(window)
+    block, style_block = tab.right_layout.source_block, tab.right_layout.style_block
+    style_block.btn_color.set_color("#00ff00", notify=True)
+    tab.current_video_path = "x.mp4"
+    tab.on_add_line()
+    colors = {l.text: l.style.color for l in block.lines()}
+    assert colors["một"] == "#00ff00" and colors["hai"] == "#FFFFFF"  # the others are untouched
+    new_line = [l for l in block.lines() if l.text not in ("một", "hai")]
+    assert len(new_line) == 1 and new_line[0].style.color == "#00ff00"
+
+
+def test_apply_to_all_copies_the_look_but_keeps_every_position(window):
+    tab = _two_lines_tab(window)
+    block, style_block = tab.right_layout.source_block, tab.right_layout.style_block
+    style_block.set_position(0.2, 0.1, notify=True)
+    block.select_row(1)
+    style_block.set_position(0.7, 0.9, notify=True)
+    style_block.btn_color.set_color("#ff0000", notify=True)
+    style_block.apply_all_requested.emit()
+    first, second = block.lines()
+    assert first.style.color == second.style.color == "#ff0000"
+    assert (first.style.pos_x, first.style.pos_y) == (0.2, 0.1) and (second.style.pos_x, second.style.pos_y) == (0.7, 0.9)
+
+
+def test_text_and_time_edits_keep_the_line_style(window):
+    tab = _two_lines_tab(window)
+    block, edit = tab.right_layout.source_block, tab.right_layout.edit_block
+    tab.right_layout.style_block.btn_color.set_color("#00ff00", notify=True)
+    edit.txt_text.setText("mới")
+    edit.txt_text.textEdited.emit("mới")
+    assert block.lines()[0].text == "mới" and block.lines()[0].style.color == "#00ff00"
+
+
+def test_old_project_lines_without_a_style_all_get_the_saved_default(window):
+    tab = window.subtitle_tab
+    tab.set_state({"lines": [{"start": 0, "end": 1, "text": "a"}, {"start": 1, "end": 2, "text": "b"}],
+                   "style": {"color": "#123456"}})
+    assert [l.style.color for l in tab.right_layout.source_block.lines()] == ["#123456", "#123456"]
+
+
+def test_dragging_a_shown_line_selects_it_and_moves_only_that_line(window):
+    tab = _two_lines_tab(window)
+    block = tab.right_layout.source_block
+    tab._preview_rows = [0, 1]
+    tab.on_preview_moved(1, 0.3, 0.4)
+    assert block.selected_row() == 1
+    first, second = block.lines()
+    assert (second.style.pos_x, second.style.pos_y) == (0.3, 0.4) and first.style.pos_y != 0.4

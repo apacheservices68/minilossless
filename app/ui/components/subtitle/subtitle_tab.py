@@ -1,4 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
+from dataclasses import replace
+
 from PyQt6.QtCore import QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer
 from PyQt6.QtWidgets import QHBoxLayout, QMessageBox, QWidget
@@ -29,6 +31,8 @@ class SubtitleTab(QWidget):
         self.current_video_path = None
         self.worker = None
         self.transcriber = None  # 12092026 Auto caption job
+        self.default_style = subtitle_service.SubtitleStyle()  # 12092026 The look new lines start with
+        self._preview_row = -1  # row of the line the preview shows
         self._loading = False
         self._show_selected = False  # 12062026 Show the selected line while paused, only once the user works on lines
         self._save_timer = QTimer(self)
@@ -51,9 +55,10 @@ class SubtitleTab(QWidget):
         self.log_slot = self.right_layout.log_slot
 
         # 12062026 The preview lives in the video scene, so it keeps its place when the view is resized
-        self.preview = SubtitlePreviewItem(self.on_preview_moved)
-        self.preview.setVisible(False)
-        self.left_layout.video_player_widget.scene.addItem(self.preview)
+        # 12092026 One item for each line shown at the same time; `preview` is the first one
+        self.previews = []
+        self._preview_rows = []
+        self.preview = self._new_preview()
 
     def connect_signals(self):
         player = self.left_layout.video_player_widget.player
@@ -70,6 +75,7 @@ class SubtitleTab(QWidget):
 
         right = self.right_layout
         right.source_block.add_requested.connect(self.on_add_line)
+        right.source_block.lines_changed.connect(self._ensure_styles)  # first, so the others see every style
         right.source_block.lines_changed.connect(self.refresh_preview)
         right.source_block.lines_changed.connect(self.request_save)
         right.source_block.selection_changed.connect(self.on_selection_changed)
@@ -77,8 +83,8 @@ class SubtitleTab(QWidget):
         right.source_block.log_message.connect(self.log_message.emit)
         right.edit_block.line_edited.connect(self.on_line_edited)
         right.edit_block.playhead_requested.connect(self.on_playhead_requested)
-        right.style_block.style_changed.connect(self.refresh_preview)
-        right.style_block.style_changed.connect(self.request_save)
+        right.style_block.style_changed.connect(self.on_style_changed)
+        right.style_block.apply_all_requested.connect(self.on_apply_style_to_all)
         right.apply_button.clicked.connect(self.on_apply)
         right.source_block.auto_widget.generate_requested.connect(self.on_generate_captions)
         right.source_block.auto_widget.cancel_requested.connect(self.cancel_transcription)
@@ -97,7 +103,8 @@ class SubtitleTab(QWidget):
         start, end = subtitle_service.free_slot(
             self.right_layout.source_block.lines(), self.playhead_seconds(), self.duration_seconds(),
             DEFAULT_LINE_SECONDS)
-        line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"))
+        line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"),
+                                             style=replace(self.right_layout.style_block.style()))
         self._show_selected = True
         row = self.right_layout.source_block.add_line(line)
         self.right_layout.source_block.select_row(row)
@@ -107,6 +114,9 @@ class SubtitleTab(QWidget):
         lines = self.right_layout.source_block.lines()
         valid = 0 <= row < len(lines)
         self.right_layout.edit_block.set_line(lines[row] if valid else None, row)
+        # 12092026 The style block shows the selected line's look (or the default one when no line is selected)
+        look = lines[row].style if valid and lines[row].style is not None else self.default_style
+        self.right_layout.style_block.set_style(look)
         self.refresh_preview()
 
     def on_row_clicked(self, _index):
@@ -114,42 +124,83 @@ class SubtitleTab(QWidget):
         self.refresh_preview()
 
     def on_line_edited(self, row, line):
+        # 12092026 The edit block does not know the style, so the line keeps the one it has in the table
+        lines = self.right_layout.source_block.lines()
+        if 0 <= row < len(lines):
+            line = replace(line, style=lines[row].style)
         self.right_layout.source_block.update_line(row, line)
+
+    def _ensure_styles(self):
+        self.right_layout.source_block.fill_missing_styles(self.default_style)
+
+    def on_style_changed(self):
+        """12092026 A style control changed: it belongs to the selected line (or is the default when none is)."""
+        style = self.right_layout.style_block.style()
+        self.default_style = style
+        row = self.right_layout.source_block.selected_row()
+        if row >= 0:
+            self.right_layout.source_block.set_line_style(row, style)  # refreshes the preview and saves
+        else:
+            self.refresh_preview()
+            self.request_save()
+
+    def on_apply_style_to_all(self):
+        count = self.right_layout.source_block.apply_style_to_all(self.right_layout.style_block.style())
+        if count:
+            self.log_message.emit(_("Applied the style to {count} lines (positions kept).").format(count=count))
 
     def on_playhead_requested(self, which):
         self.right_layout.edit_block.set_time(which, self.playhead_seconds())
 
     # ---- preview ----
-    def active_line(self):
-        now = self.playhead_seconds()
-        return next((line for line in self.right_layout.source_block.lines() if line.start <= now < line.end), None)
+    def _new_preview(self):
+        index = len(self.previews)
+        item = SubtitlePreviewItem(lambda x, y, which=index: self.on_preview_moved(which, x, y))
+        item.setVisible(False)
+        self.left_layout.video_player_widget.scene.addItem(item)
+        self.previews.append(item)
+        return item
+
+    def _hide_previews(self):
+        for item in self.previews:
+            item.setVisible(False)
+        self._preview_rows = []
 
     def refresh_preview(self, *_args):
         video_item = self.left_layout.video_player_widget.video_item
         size = video_item.size()
         if not self.current_video_path or size.isEmpty():
-            self.preview.setVisible(False)
+            self._hide_previews()
             return
-        text, ghost = None, False
-        active = self.active_line()
-        if active is not None:
-            text = active.text
-        elif self.left_layout.video_player_widget.player.playbackState() != QMediaPlayer.PlaybackState.PlayingState:
+        lines = self.right_layout.source_block.lines()
+        now = self.playhead_seconds()
+        shown = [(row, False) for row, line in enumerate(lines) if line.start <= now < line.end]
+        if not shown and (self.left_layout.video_player_widget.player.playbackState()
+                          != QMediaPlayer.PlaybackState.PlayingState):
             # 12062026 Paused outside every line: show the selected one (faint) so it can still be dragged.
             # Nothing is shown after a video or project is loaded, only once a line is added or clicked.
-            lines = self.right_layout.source_block.lines()
             row = self.right_layout.source_block.selected_row()
             if self._show_selected and 0 <= row < len(lines):
-                text, ghost = lines[row].text, True
-        if not text or not text.strip():
-            self.preview.setVisible(False)
-            return
-        self.preview.set_content(text, self.right_layout.style_block.style(), size.width(), size.height(), ghost)
-        self.preview.setVisible(True)
+                shown = [(row, True)]
+        shown = [(row, ghost) for row, ghost in shown if lines[row].text.strip()]
+        while len(self.previews) < len(shown):
+            self._new_preview()
+        fallback = self.right_layout.style_block.style()
+        for item, (row, ghost) in zip(self.previews, shown):
+            item.set_content(lines[row].text, lines[row].style or fallback, size.width(), size.height(), ghost)
+            item.setVisible(True)
+        for item in self.previews[len(shown):]:
+            item.setVisible(False)
+        self._preview_rows = [row for row, _ghost in shown]
 
-    def on_preview_moved(self, x, y):
-        self.right_layout.style_block.set_position(x, y)
-        self.request_save()
+    def on_preview_moved(self, which, x, y):
+        """12092026 A shown line was dragged: select it (so the style block is its own) and store the new position."""
+        row = self._preview_rows[which] if 0 <= which < len(self._preview_rows) else -1
+        if row < 0:
+            return
+        if row != self.right_layout.source_block.selected_row():
+            self.right_layout.source_block.select_row(row)
+        self.right_layout.style_block.set_position(x, y, notify=True)
 
     # ---- project file ----
     def request_save(self, *_args):
@@ -160,7 +211,7 @@ class SubtitleTab(QWidget):
     def get_state(self) -> dict:
         return {
             "lines": subtitle_service.lines_to_data(self.right_layout.source_block.lines()),
-            "style": subtitle_service.style_to_data(self.right_layout.style_block.style()),
+            "style": subtitle_service.style_to_data(self.default_style),
         }
 
     def set_state(self, state: dict):
@@ -170,7 +221,8 @@ class SubtitleTab(QWidget):
         self._loading = True
         self._show_selected = False
         try:
-            self.right_layout.style_block.set_style(subtitle_service.style_from_data(state.get("style")))
+            self.default_style = subtitle_service.style_from_data(state.get("style"))
+            self.right_layout.style_block.set_style(self.default_style)
             self.right_layout.source_block.set_lines(subtitle_service.lines_from_data(state.get("lines")), 0)
         finally:
             self._loading = False
@@ -276,6 +328,7 @@ class SubtitleTab(QWidget):
             self.log_message.emit(_("Auto caption failed: {error}").format(error=result))
             return
         self._show_selected = True
+        self.default_style = self.right_layout.style_block.style()  # the new lines start with the look on screen
         self.right_layout.source_block.set_lines(result, 0)
         self.log_message.emit(_("Auto caption made {count} lines. Check them, then burn the subtitles.").format(count=len(result)))
 
@@ -325,7 +378,8 @@ class SubtitleTab(QWidget):
             self.transcriber.wait()
         self.transcriber = None
         self.current_video_path = None
-        self.preview.setVisible(False)
+        self._hide_previews()
+        self.default_style = subtitle_service.SubtitleStyle()
         self.left_layout.reset_ui()
         self._loading = True  # clearing the table is not an edit to save
         self._show_selected = False
