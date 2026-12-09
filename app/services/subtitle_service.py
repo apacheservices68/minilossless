@@ -2,7 +2,7 @@
 """Burn typed or loaded subtitles into a video (hard sub). No Qt in this module."""
 import os
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from fractions import Fraction
 
 from app.core.constants import DEFAULT_FONT_PATH
@@ -17,6 +17,7 @@ DEFAULT_POS = (0.5, 0.85)  # centre of the text, as a fraction of the frame
 DEFAULT_COLOR = "#FFFFFF"
 DEFAULT_OUTLINE_COLOR = "#000000"
 DEFAULT_OUTLINE_WIDTH = 6.0  # outline thickness as a percent of the font size
+DEFAULT_HIGHLIGHT_COLOR = "#FFCC00"
 DEFAULT_BG_COLOR = "#000000"
 DEFAULT_BG_OPACITY = 0.0  # percent; 0 = no background box
 BG_PADDING_PERCENT = 15.0  # space between the text and the edge of the box, as a percent of the font size
@@ -27,10 +28,19 @@ _SRT_TIME = re.compile(
 
 
 @dataclass
+class SubtitleWord:
+    start: float  # seconds
+    end: float
+    text: str
+
+
+@dataclass
 class SubtitleLine:
     start: float  # seconds
     end: float
     text: str
+    # 12092026 Per-word times from Auto caption; only used for the word highlight while they still match the text
+    words: tuple = ()
 
 
 @dataclass
@@ -41,6 +51,8 @@ class SubtitleStyle:
     outline_color: str = DEFAULT_OUTLINE_COLOR
     outline_width: float = DEFAULT_OUTLINE_WIDTH
     bold: bool = True
+    highlight: bool = False  # 12092026 Colour the word being spoken (needs word times)
+    highlight_color: str = DEFAULT_HIGHLIGHT_COLOR
     bg_color: str = DEFAULT_BG_COLOR  # 12092026 Box behind the text
     bg_opacity: float = DEFAULT_BG_OPACITY
     pos_x: float = DEFAULT_POS[0]
@@ -155,7 +167,22 @@ def load_subtitle_file(path: str) -> list:
 
 def lines_to_data(lines: list) -> list:
     """12062026 Lines as plain JSON data; times are seconds rounded to a millisecond."""
-    return [{"start": round(line.start, 3), "end": round(line.end, 3), "text": line.text} for line in lines]
+    data = []
+    for line in lines:
+        item = {"start": round(line.start, 3), "end": round(line.end, 3), "text": line.text}
+        if line.words:
+            item["words"] = [[round(word.start, 3), round(word.end, 3), word.text] for word in line.words]
+        data.append(item)
+    return data
+
+
+def _words_from_data(data) -> tuple:
+    """Word times from saved data; anything damaged means no words at all (the line is still kept)."""
+    try:
+        words = tuple(SubtitleWord(float(start), float(end), str(text)) for start, end, text in data)
+    except (TypeError, ValueError):
+        return ()
+    return words if all(word.start >= 0 and word.end >= word.start for word in words) else ()
 
 
 def lines_from_data(data) -> list:
@@ -167,7 +194,7 @@ def lines_from_data(data) -> list:
         except (KeyError, TypeError, ValueError):
             continue
         if text.strip() and start >= 0 and end - start >= MIN_DURATION:
-            lines.append(SubtitleLine(start, end, text))
+            lines.append(SubtitleLine(start, end, text, _words_from_data(item.get("words") or [])))
     return lines
 
 
@@ -197,6 +224,8 @@ def style_from_data(data) -> SubtitleStyle:
     style.color = color("color", style.color)
     style.outline_color = color("outline_color", style.outline_color)
     style.outline_width = number("outline_width", 0.0, 30.0, style.outline_width)
+    style.highlight = bool(data["highlight"]) if isinstance(data.get("highlight"), bool) else style.highlight
+    style.highlight_color = color("highlight_color", style.highlight_color)
     style.bg_color = color("bg_color", style.bg_color)
     style.bg_opacity = number("bg_opacity", 0.0, 100.0, style.bg_opacity)
     style.bold = bool(data["bold"]) if isinstance(data.get("bold"), bool) else style.bold
@@ -235,8 +264,8 @@ def retime(line: SubtitleLine, which: str, seconds: float) -> SubtitleLine:
         end = line.end
         if end - seconds < MIN_DURATION:
             end = seconds + max(line.end - line.start, MIN_DURATION)
-        return SubtitleLine(seconds, end, line.text)
-    return SubtitleLine(line.start, max(seconds, line.start + MIN_DURATION), line.text)
+        return replace(line, start=seconds, end=end)
+    return replace(line, end=max(seconds, line.start + MIN_DURATION))
 
 
 def move_text(lines: list, source: int, target: int) -> list:
@@ -302,6 +331,42 @@ def has_background(style: SubtitleStyle) -> bool:
     return style.bg_opacity > 0
 
 
+def _normal_words(text: str) -> str:
+    return " ".join(text.split())
+
+
+def words_match(line: SubtitleLine) -> bool:
+    """True when the word times still describe the text (it was not edited after Auto caption)."""
+    return bool(line.words) and _normal_words(" ".join(word.text for word in line.words)) == _normal_words(line.text)
+
+
+def _ass_tag_color(color: str) -> str:
+    """#RRGGBB -> the "&HBBGGRR&" form used inside an override tag."""
+    return "&H" + _ass_color(color)[4:] + "&"
+
+
+def _highlight_events(line: SubtitleLine, style: SubtitleStyle, layer: int, place: str) -> list:
+    """
+    12092026 One event per word: the whole line is drawn each time and only the word being spoken is coloured, so
+    the text never moves. A word stays lit until the next one starts.
+    """
+    on, off = _ass_tag_color(style.highlight_color), _ass_tag_color(style.color)
+    words = [_ass_text(word.text) for word in line.words]
+    bounds = [line.start]
+    for word in line.words[1:]:
+        bounds.append(min(line.end, max(bounds[-1], word.start)))
+    bounds.append(line.end)
+    events = []
+    for index in range(len(words)):
+        start, end = bounds[index], bounds[index + 1]
+        if _ass_time(end) == _ass_time(start):
+            continue
+        marked = [f"{{\\1c{on}}}{text}{{\\1c{off}}}" if i == index else text for i, text in enumerate(words)]
+        events.append(f"Dialogue: {layer},{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,"
+                      f"{{{place}}}{' '.join(marked)}\n")
+    return events
+
+
 def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
     """
     ASS script in video pixels. The text is centred (\\an5) on the dragged position.
@@ -344,10 +409,14 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
     events = []
     for line in lines:
         times = f"{_ass_time(line.start)},{_ass_time(line.end)}"
-        text = f"{{\\an5\\pos({pos_x},{pos_y})}}{_ass_text(line.text)}\n"
+        place = f"\\an5\\pos({pos_x},{pos_y})"
         if boxed:
-            events.append(f"Dialogue: 0,{times},Box,,0,0,0,,{text}")
-        events.append(f"Dialogue: {1 if boxed else 0},{times},Default,,0,0,0,,{text}")
+            events.append(f"Dialogue: 0,{times},Box,,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
+        layer = 1 if boxed else 0
+        if style.highlight and words_match(line):
+            events.extend(_highlight_events(line, style, layer, place))
+        else:
+            events.append(f"Dialogue: {layer},{times},Default,,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
     return header + "".join(events)
 
 

@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
 from app.core.i18n import _
 from app.services import subtitle_service
 from app.ui.components.icon_button import IconButton
+from .right_auto_caption_widget import AutoCaptionWidget
 
 
 ROW_BREAK = " ⏎ "  # shown in the table instead of a new line
@@ -49,12 +50,15 @@ class RightSourceBlockWidget(QGroupBox):
         mode_row = QHBoxLayout()
         self.radio_type = QRadioButton(_("Type text"))
         self.radio_file = QRadioButton(_("Load file"))
+        self.radio_auto = QRadioButton(_("Auto caption"))
         self.radio_type.setChecked(True)
         group = QButtonGroup(self)
         group.addButton(self.radio_type)
         group.addButton(self.radio_file)
+        group.addButton(self.radio_auto)
         mode_row.addWidget(self.radio_type)
         mode_row.addWidget(self.radio_file)
+        mode_row.addWidget(self.radio_auto)
         mode_row.addStretch()
         layout.addLayout(mode_row)
 
@@ -69,6 +73,10 @@ class RightSourceBlockWidget(QGroupBox):
         file_layout.addWidget(self.btn_browse)
         self.file_row.setVisible(False)
         layout.addWidget(self.file_row)
+
+        self.auto_widget = AutoCaptionWidget()
+        self.auto_widget.setVisible(False)
+        layout.addWidget(self.auto_widget)
 
         self.table = LineTable(0, 3)
         self.table.setHorizontalHeaderLabels([_("Start"), _("End"), _("Text")])
@@ -99,6 +107,7 @@ class RightSourceBlockWidget(QGroupBox):
         layout.addLayout(buttons)
 
         self.radio_file.toggled.connect(self.file_row.setVisible)
+        self.radio_auto.toggled.connect(self.auto_widget.setVisible)
         self.btn_browse.clicked.connect(self.browse_file)
         self.btn_add.clicked.connect(self.add_requested.emit)
         self.btn_delete.clicked.connect(self.remove_selected)
@@ -226,5 +235,6 @@ class RightSourceBlockWidget(QGroupBox):
 
     def reset_ui(self):
         self.radio_type.setChecked(True)
+        self.auto_widget.reset_ui()
         self.txt_file.clear()
         self.set_lines([])

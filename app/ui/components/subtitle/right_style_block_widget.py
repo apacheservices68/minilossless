@@ -48,6 +48,11 @@ class RightStyleBlockWidget(QGroupBox):
         self.lbl_bg = QLabel()
         self.lbl_bg.setMinimumWidth(40)
         self.lbl_bg.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        # 12092026 Colour the word being spoken (only for lines made by Auto caption)
+        self.btn_highlight = ColorPickerButton(subtitle_service.DEFAULT_HIGHLIGHT_COLOR, _("Highlight color"))
+        self.chk_highlight = QCheckBox(_("Word by word"))
+        self.chk_highlight.setToolTip(_("Colour each word while it is spoken (needs lines from Auto caption)"))
+        self.btn_highlight.setEnabled(False)
         self.chk_bold = QCheckBox(_("Bold"))
         self.chk_bold.setChecked(True)
         self.lbl_pos = QLabel()
@@ -71,9 +76,12 @@ class RightStyleBlockWidget(QGroupBox):
         opacity_row.addWidget(self.slider_bg, 1)
         opacity_row.addWidget(self.lbl_bg)
         layout.addLayout(opacity_row, 4, 1, 1, 3)
-        layout.addWidget(QLabel(_("Position")), 5, 0)
-        layout.addWidget(self.lbl_pos, 5, 1, 1, 2)
-        layout.addWidget(self.btn_reset_pos, 5, 3)
+        layout.addWidget(QLabel(_("Highlight")), 5, 0)
+        layout.addWidget(self.btn_highlight, 5, 1)
+        layout.addWidget(self.chk_highlight, 5, 2, 1, 2)
+        layout.addWidget(QLabel(_("Position")), 6, 0)
+        layout.addWidget(self.lbl_pos, 6, 1, 1, 2)
+        layout.addWidget(self.btn_reset_pos, 6, 3)
         layout.setColumnStretch(1, 1)
 
         self.cb_font.currentFontChanged.connect(lambda _font: self.style_changed.emit())
@@ -83,6 +91,8 @@ class RightStyleBlockWidget(QGroupBox):
         self.btn_color.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_outline.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_bg.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.btn_highlight.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.chk_highlight.toggled.connect(self._on_highlight_toggled)
         self.slider_bg.valueChanged.connect(self._on_opacity_changed)
         self.btn_reset_pos.clicked.connect(self.reset_position)
         self._show_position()
@@ -96,6 +106,8 @@ class RightStyleBlockWidget(QGroupBox):
             outline_color=self.btn_outline.color().name(),
             outline_width=self.spin_outline.value(),
             bold=self.chk_bold.isChecked(),
+            highlight=self.chk_highlight.isChecked(),
+            highlight_color=self.btn_highlight.color().name(),
             bg_color=self.btn_bg.color().name(),
             bg_opacity=float(self.slider_bg.value()),
             pos_x=self.pos_x,
@@ -105,7 +117,7 @@ class RightStyleBlockWidget(QGroupBox):
     def set_style(self, style: subtitle_service.SubtitleStyle):
         """Show a saved style. No signal is sent."""
         widgets = (self.cb_font, self.spin_size, self.spin_outline, self.chk_bold, self.btn_color, self.btn_outline,
-                   self.btn_bg, self.slider_bg)
+                   self.btn_bg, self.slider_bg, self.btn_highlight, self.chk_highlight)
         for widget in widgets:
             widget.blockSignals(True)
         self.cb_font.setCurrentFont(QFont(style.font_family))
@@ -115,6 +127,9 @@ class RightStyleBlockWidget(QGroupBox):
         self.btn_color.set_color(style.color)
         self.btn_outline.set_color(style.outline_color)
         self.btn_bg.set_color(style.bg_color)
+        self.btn_highlight.set_color(style.highlight_color)
+        self.chk_highlight.setChecked(style.highlight)
+        self.btn_highlight.setEnabled(style.highlight)
         self.slider_bg.setValue(round(style.bg_opacity))
         for widget in widgets:
             widget.blockSignals(False)
@@ -129,6 +144,10 @@ class RightStyleBlockWidget(QGroupBox):
 
     def reset_position(self):
         self.set_position(*subtitle_service.DEFAULT_POS, notify=True)
+
+    def _on_highlight_toggled(self, checked):
+        self.btn_highlight.setEnabled(checked)
+        self.style_changed.emit()
 
     def _on_opacity_changed(self, _value):
         self._show_opacity()

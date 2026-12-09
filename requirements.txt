@@ -9,3 +9,4 @@ onnxruntime
 numpy
 soundfile
 cython
+faster-whisper>=1.1.0

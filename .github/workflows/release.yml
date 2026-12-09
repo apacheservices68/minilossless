@@ -98,6 +98,8 @@ jobs:
             --collect-all PIL \
             --collect-all cv2 \
             --collect-all mediapipe \
+            --collect-all faster_whisper \
+            --collect-all ctranslate2 \
             --exclude-module tkinter \
             --exclude-module sympy \
             --exclude-module fontTools \

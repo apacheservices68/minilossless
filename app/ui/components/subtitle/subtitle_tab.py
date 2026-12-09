@@ -1,12 +1,13 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer
-from PyQt6.QtWidgets import QHBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QMessageBox, QWidget
 
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
-from app.services import subtitle_service
+from app.services import subtitle_service, transcribe_service
 from app.services.subtitle_worker import SubtitleWorker
+from app.services.transcribe_worker import TranscribeWorker
 from app.ui.components.utils.left_layout_widget import LeftLayoutWidget
 from app.ui.utils import get_formatted_time_str, toggle_play_pause
 
@@ -27,6 +28,7 @@ class SubtitleTab(QWidget):
         self.main_window = main_window
         self.current_video_path = None
         self.worker = None
+        self.transcriber = None  # 12092026 Auto caption job
         self._loading = False
         self._show_selected = False  # 12062026 Show the selected line while paused, only once the user works on lines
         self._save_timer = QTimer(self)
@@ -78,6 +80,8 @@ class SubtitleTab(QWidget):
         right.style_block.style_changed.connect(self.refresh_preview)
         right.style_block.style_changed.connect(self.request_save)
         right.apply_button.clicked.connect(self.on_apply)
+        right.source_block.auto_widget.generate_requested.connect(self.on_generate_captions)
+        right.source_block.auto_widget.cancel_requested.connect(self.cancel_transcription)
 
     # ---- lines ----
     def playhead_seconds(self) -> float:
@@ -176,6 +180,9 @@ class SubtitleTab(QWidget):
     def on_apply(self):
         if self.worker is not None and self.worker.isRunning():
             return
+        if self.transcriber is not None:
+            self.log_message.emit(_("Wait for the captions to finish first."))
+            return
         if not self.current_video_path:
             self.log_message.emit(_("Please select a video file first."))
             return
@@ -220,6 +227,58 @@ class SubtitleTab(QWidget):
             if success:
                 self.video_processed.emit(source_path, [result_msg])
 
+    # ---- auto caption ----
+    def on_generate_captions(self):
+        """12092026 Recognize the speech of the video and put it in the table (asks first if lines would be lost)."""
+        if self.transcriber is not None:
+            return
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        if not transcribe_service.is_model_ready():
+            self.right_layout.source_block.auto_widget.refresh_model()
+            self.log_message.emit(_("The speech model is missing: {path}").format(path=transcribe_service.default_model_dir()))
+            return
+        count = len(self.right_layout.source_block.lines())
+        if count and QMessageBox.question(
+                self, _("Auto caption"),
+                _("The table has {count} lines. Replace them with the recognized speech?").format(count=count),
+        ) != QMessageBox.StandardButton.Yes:
+            return
+        self.left_layout.video_player_widget.player.pause()
+        auto = self.right_layout.source_block.auto_widget
+        auto.set_running(True)
+        self.right_layout.apply_button.setEnabled(False)
+        self.right_layout.lbl_progress_status.setText(_("Recognizing speech..."))
+        worker = TranscribeWorker(self.current_video_path)
+        worker.log_signal.connect(self.log_message.emit)
+        worker.progress.connect(auto.set_progress)
+        worker.finished_signal.connect(self.on_transcribe_finished)
+        self.transcriber = worker
+        worker.start()
+
+    def cancel_transcription(self):
+        if self.transcriber is not None:
+            self.transcriber.cancel()
+            self.log_message.emit(_("Cancelling the speech recognition..."))
+
+    def on_transcribe_finished(self, success, result):
+        auto = self.right_layout.source_block.auto_widget
+        auto.set_running(False)
+        self.right_layout.apply_button.setEnabled(True)
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
+        worker = self.transcriber
+        if worker is not None:
+            worker.wait()
+            worker.deleteLater()
+            self.transcriber = None
+        if not success:
+            self.log_message.emit(_("Auto caption failed: {error}").format(error=result))
+            return
+        self._show_selected = True
+        self.right_layout.source_block.set_lines(result, 0)
+        self.log_message.emit(_("Auto caption made {count} lines. Check them, then burn the subtitles.").format(count=len(result)))
+
     # ---- video ----
     def load_player(self, file_path):
         self.left_layout.video_player_widget.load_video(file_path)
@@ -245,18 +304,26 @@ class SubtitleTab(QWidget):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
+        if self.transcriber and self.transcriber.isRunning():
+            self.transcriber.cancel()
+            self.transcriber.wait()
         self.left_layout.video_player_widget.player.stop()
 
     def cancel(self):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.log_message.emit(_("Subtitle operation cancelled."))
+        self.cancel_transcription()
 
     def reset_ui(self):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
             self.worker = None
+        if self.transcriber and self.transcriber.isRunning():
+            self.transcriber.cancel()
+            self.transcriber.wait()
+        self.transcriber = None
         self.current_video_path = None
         self.preview.setVisible(False)
         self.left_layout.reset_ui()
