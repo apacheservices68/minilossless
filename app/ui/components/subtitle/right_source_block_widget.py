@@ -165,6 +165,14 @@ class RightSourceBlockWidget(QGroupBox):
             self._lines[row] = replace(self._lines[row], style=replace(style))
             self.lines_changed.emit()
 
+    def set_highlight_for_all(self, enabled: bool, color: str):
+        """12092026 The word highlight is one choice for the whole video, so it goes to every line."""
+        for index, line in enumerate(self._lines):
+            if line.style is not None:
+                self._lines[index] = replace(line, style=replace(line.style, highlight=enabled, highlight_color=color))
+        if self._lines:
+            self.lines_changed.emit()
+
     def apply_style_to_all(self, style) -> int:
         """12092026 One look for every line; each line keeps its own position. Returns how many lines changed."""
         for index, line in enumerate(self._lines):

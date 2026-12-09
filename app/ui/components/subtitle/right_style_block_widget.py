@@ -19,6 +19,7 @@ class RightStyleBlockWidget(QGroupBox):
 
     style_changed = pyqtSignal()
     apply_all_requested = pyqtSignal()
+    highlight_changed = pyqtSignal()  # 12092026 The word highlight (on/off or its color) is for the whole video
 
     def __init__(self, parent=None):
         super().__init__(_("Style (selected line)"), parent)
@@ -55,7 +56,8 @@ class RightStyleBlockWidget(QGroupBox):
         # 12092026 Colour the word being spoken (only for lines made by Auto caption)
         self.btn_highlight = ColorPickerButton(subtitle_service.DEFAULT_HIGHLIGHT_COLOR, _("Highlight color"))
         self.chk_highlight = QCheckBox(_("Word by word"))
-        self.chk_highlight.setToolTip(_("Colour each word while it is spoken (needs lines from Auto caption)"))
+        self.chk_highlight.setToolTip(
+            _("Colour each word while it is spoken (needs lines from Auto caption). Applies to all lines."))
         self.btn_highlight.setEnabled(False)
         self.chk_bold = QCheckBox(_("Bold"))
         self.chk_bold.setChecked(True)
@@ -98,7 +100,7 @@ class RightStyleBlockWidget(QGroupBox):
         self.btn_color.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_outline.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_bg.color_changed.connect(self._on_bg_color_changed)
-        self.btn_highlight.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.btn_highlight.color_changed.connect(self._on_highlight_color_changed)
         self.chk_highlight.toggled.connect(self._on_highlight_toggled)
         self.slider_bg.valueChanged.connect(self._on_opacity_changed)
         self.btn_reset_pos.clicked.connect(self.reset_position)
@@ -163,6 +165,11 @@ class RightStyleBlockWidget(QGroupBox):
     def _on_highlight_toggled(self, checked):
         self.btn_highlight.setEnabled(checked)
         self.style_changed.emit()
+        self.highlight_changed.emit()
+
+    def _on_highlight_color_changed(self, _color):
+        self.style_changed.emit()
+        self.highlight_changed.emit()
 
     def _on_opacity_changed(self, _value):
         self._show_opacity()

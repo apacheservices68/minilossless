@@ -85,6 +85,7 @@ class SubtitleTab(QWidget):
         right.edit_block.playhead_requested.connect(self.on_playhead_requested)
         right.style_block.style_changed.connect(self.on_style_changed)
         right.style_block.apply_all_requested.connect(self.on_apply_style_to_all)
+        right.style_block.highlight_changed.connect(self.on_highlight_changed)
         right.apply_button.clicked.connect(self.on_apply)
         right.source_block.auto_widget.generate_requested.connect(self.on_generate_captions)
         right.source_block.auto_widget.cancel_requested.connect(self.cancel_transcription)
@@ -143,6 +144,12 @@ class SubtitleTab(QWidget):
         else:
             self.refresh_preview()
             self.request_save()
+
+    def on_highlight_changed(self):
+        """12092026 Word by word (and its color) is for the whole video, not just the selected line."""
+        style = self.right_layout.style_block.style()
+        self.default_style = replace(self.default_style, highlight=style.highlight, highlight_color=style.highlight_color)
+        self.right_layout.source_block.set_highlight_for_all(style.highlight, style.highlight_color)
 
     def on_apply_style_to_all(self):
         count = self.right_layout.source_block.apply_style_to_all(self.right_layout.style_block.style())

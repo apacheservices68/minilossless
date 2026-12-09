@@ -516,3 +516,33 @@ def test_dragging_a_shown_line_selects_it_and_moves_only_that_line(window):
     assert block.selected_row() == 1
     first, second = block.lines()
     assert (second.style.pos_x, second.style.pos_y) == (0.3, 0.4) and first.style.pos_y != 0.4
+
+
+def test_word_by_word_and_its_color_apply_to_every_line(window):
+    tab = _two_lines_tab(window)
+    block, style_block = tab.right_layout.source_block, tab.right_layout.style_block
+    style_block.chk_highlight.setChecked(True)  # with line 1 selected
+    assert [l.style.highlight for l in block.lines()] == [True, True]
+    style_block.btn_highlight.set_color("#ff00ff", notify=True)
+    assert [l.style.highlight_color for l in block.lines()] == ["#ff00ff", "#ff00ff"]
+    style_block.chk_highlight.setChecked(False)
+    assert [l.style.highlight for l in block.lines()] == [False, False]
+
+
+def test_word_by_word_does_not_touch_the_other_looks_of_the_lines(window):
+    tab = _two_lines_tab(window)
+    block, style_block = tab.right_layout.source_block, tab.right_layout.style_block
+    style_block.btn_color.set_color("#00ff00", notify=True)  # line 1 green
+    block.select_row(1)
+    style_block.chk_highlight.setChecked(True)
+    first, second = block.lines()
+    assert first.style.color == "#00ff00" and second.style.color != "#00ff00"
+    assert first.style.highlight and second.style.highlight
+
+
+def test_new_lines_follow_the_highlight_choice(window):
+    tab = _two_lines_tab(window)
+    tab.right_layout.style_block.chk_highlight.setChecked(True)
+    tab.current_video_path = "x.mp4"
+    tab.on_add_line()
+    assert all(l.style.highlight for l in tab.right_layout.source_block.lines())
