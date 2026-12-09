@@ -254,3 +254,62 @@ def test_wrap_rows_keeps_short_text_one_row_and_keeps_explicit_breaks():
 def test_ass_wraps_inside_the_frame_with_side_margins():
     ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], svc.SubtitleStyle(), svc.VideoSize(720, 1280))
     assert "WrapStyle: 0" in ass and ",0,5,36,36,10,1" in ass  # 5% of 720 on each side
+
+
+# 12092026 A style for each line
+def _two_looks():
+    green = svc.SubtitleStyle(color="#00FF00", pos_x=0.5, pos_y=0.2)
+    red = svc.SubtitleStyle(color="#FF0000", bg_opacity=50, bg_color="#000000", pos_x=0.3, pos_y=0.8)
+    return [svc.SubtitleLine(0, 1, "một", style=green), svc.SubtitleLine(2, 3, "hai", style=red)]
+
+
+def test_each_line_gets_its_own_ass_style_and_position():
+    ass = svc.build_ass(_two_looks(), svc.SubtitleStyle(), svc.VideoSize(1000, 2000))
+    assert "Style: Default,DejaVu Sans" in ass and "Style: Default1,DejaVu Sans" in ass and "Style: Default2," in ass
+    assert "Style: Box2," in ass and "Style: Box1," not in ass  # only the red one has a background
+    first = [row for row in ass.splitlines() if row.startswith("Dialogue") and "một" in row][0]
+    second = [row for row in ass.splitlines() if row.startswith("Dialogue") and row.endswith("hai")]
+    assert "Default1," in first and "\\pos(500,400)" in first and "&H00FF00&" not in first
+    assert any("Default2," in row and "\\pos(300,1600)" in row for row in second)
+    assert any("Box2," in row for row in second)
+
+
+def test_lines_that_look_the_same_share_one_ass_style_even_at_other_positions():
+    a = svc.SubtitleStyle(color="#123456", pos_y=0.2)
+    b = svc.SubtitleStyle(color="#123456", pos_y=0.9)
+    lines = [svc.SubtitleLine(0, 1, "a", style=a), svc.SubtitleLine(2, 3, "b", style=b)]
+    ass = svc.build_ass(lines, svc.SubtitleStyle(), svc.VideoSize(1000, 2000))
+    assert ass.count("Style: Default") == 2  # the fallback and the shared one
+    assert "\\pos(500,400)" in ass and "\\pos(500,1800)" in ass
+
+
+def test_a_line_without_a_style_uses_the_default_one():
+    fallback = svc.SubtitleStyle(color="#ABCDEF")
+    ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], fallback, svc.VideoSize(720, 1280))
+    assert "Default,0,0" not in ass and "Dialogue: 0,0:00:00.00,0:00:01.00,Default," in ass and ass.count("Style: Default") == 1
+
+
+def test_highlight_follows_each_lines_own_style():
+    words = (svc.SubtitleWord(0, 0.5, "a"), svc.SubtitleWord(0.5, 1, "b"))
+    on = svc.SubtitleLine(0, 1, "a b", words, svc.SubtitleStyle(highlight=True))
+    off = svc.SubtitleLine(2, 3, "a b", words, svc.SubtitleStyle(highlight=False))
+    ass = svc.build_ass([on, off], svc.SubtitleStyle(), svc.VideoSize(720, 1280))
+    dialogue = [row for row in ass.splitlines() if row.startswith("Dialogue")]
+    assert len(dialogue) == 3  # two words for the first line, one for the second
+
+
+def test_line_style_survives_save_load_and_old_data_has_none():
+    lines = _two_looks()
+    assert svc.lines_from_data(svc.lines_to_data(lines)) == lines
+    old = svc.lines_from_data([{"start": 0, "end": 1, "text": "x"}])
+    assert old[0].style is None
+    bad = svc.lines_from_data([{"start": 0, "end": 1, "text": "x", "style": {"color": "nope", "size_percent": 999}}])
+    assert bad[0].style.color == svc.DEFAULT_COLOR and bad[0].style.size_percent == 30.0
+
+
+def test_edits_keep_the_line_style_and_a_move_keeps_the_slots_style():
+    first, second = _two_looks()
+    assert svc.retime(first, "end", 2.0).style == first.style
+    assert svc.retext(first, "mới").style == first.style
+    moved = svc.move_text([first, second], 0, 1)
+    assert [line.text for line in moved] == ["hai", "một"] and [line.style for line in moved] == [first.style, second.style]

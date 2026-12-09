@@ -42,6 +42,8 @@ class SubtitleLine:
     text: str
     # 12092026 Per-word times from Auto caption; only used for the word highlight while they still match the text
     words: tuple = ()
+    # 12092026 The look of this line (None = the default style given to build_ass); the position is part of it
+    style: object = None
 
 
 @dataclass
@@ -173,6 +175,8 @@ def lines_to_data(lines: list) -> list:
         item = {"start": round(line.start, 3), "end": round(line.end, 3), "text": line.text}
         if line.words:
             item["words"] = [[round(word.start, 3), round(word.end, 3), word.text] for word in line.words]
+        if line.style is not None:
+            item["style"] = style_to_data(line.style)
         data.append(item)
     return data
 
@@ -195,7 +199,8 @@ def lines_from_data(data) -> list:
         except (KeyError, TypeError, ValueError):
             continue
         if text.strip() and start >= 0 and end - start >= MIN_DURATION:
-            lines.append(SubtitleLine(start, end, text, _words_from_data(item.get("words") or [])))
+            style = style_from_data(item["style"]) if isinstance(item.get("style"), dict) else None
+            lines.append(SubtitleLine(start, end, text, _words_from_data(item.get("words") or []), style))
     return lines
 
 
@@ -300,7 +305,8 @@ def move_text(lines: list, source: int, target: int) -> list:
         return list(lines)
     texts = [line.text for line in lines]
     texts.insert(target, texts.pop(source))
-    return [SubtitleLine(line.start, line.end, text) for line, text in zip(lines, texts)]
+    # 12092026 The look stays with the time slot (its position on screen), only the text moves
+    return [replace(line, text=text, words=()) for line, text in zip(lines, texts)]
 
 
 def find_overlaps(lines: list) -> list:
@@ -402,7 +408,8 @@ def _ass_tag_color(color: str) -> str:
     return "&H" + _ass_color(color)[4:] + "&"
 
 
-def _highlight_events(line: SubtitleLine, style: SubtitleStyle, layer: int, place: str) -> list:
+def _highlight_events(line: SubtitleLine, style: SubtitleStyle, layer: int, place: str,
+                      style_name: str = "Default") -> list:
     """
     12092026 One event per word: the whole line is drawn each time and only the word being spoken is coloured, so
     the text never moves. A word stays lit until the next one starts.
@@ -419,9 +426,36 @@ def _highlight_events(line: SubtitleLine, style: SubtitleStyle, layer: int, plac
         if _ass_time(end) == _ass_time(start):
             continue
         marked = [f"{{\\1c{on}}}{text}{{\\1c{off}}}" if i == index else text for i, text in enumerate(words)]
-        events.append(f"Dialogue: {layer},{_ass_time(start)},{_ass_time(end)},Default,,0,0,0,,"
+        events.append(f"Dialogue: {layer},{_ass_time(start)},{_ass_time(end)},{style_name},,0,0,0,,"
                       f"{{{place}}}{' '.join(marked)}\n")
     return events
+
+
+def _style_key(style: SubtitleStyle) -> tuple:
+    """What makes two styles need two ASS styles: everything but the position, which is set on each line."""
+    return (style.font_family, style.size_percent, style.color, style.outline_color, style.outline_width, style.bold,
+            style.highlight, style.highlight_color, style.bg_color, style.bg_opacity)
+
+
+def _ass_style_rows(suffix: str, style: SubtitleStyle, size: VideoSize) -> str:
+    """12092026 The ASS "Default<suffix>" style, and "Box<suffix>" when the style has a background."""
+    font_px = font_size_px(style, size.height)
+    outline_px = round(max(0.0, style.outline_width) / 100.0 * font_px, 1)
+    primary = _ass_color(style.color)
+    outline = _ass_color(style.outline_color)
+    margin = round(WRAP_MARGIN_PERCENT / 100.0 * size.width)
+    font = style.font_family.replace(",", " ")
+    bold = -1 if style.bold else 0
+    rows = (f"Style: Default{suffix},{font},{font_px},{primary},{primary},{outline},&H00000000,"
+            f"{bold},0,0,0,100,100,0,0,1,{outline_px:g},0,5,{margin},{margin},10,1\n")
+    if has_background(style):
+        alpha = round((100.0 - min(100.0, style.bg_opacity)) / 100.0 * 255)
+        box = _ass_color(style.bg_color, alpha)
+        invisible = _ass_color(style.bg_color, 255)
+        rows += (f"Style: Box{suffix},{font},{font_px},{invisible},{invisible},{box},{box},"
+                 f"{bold},0,0,0,100,100,0,0,3,{round(bg_padding_px(style, size.height), 1):g},0,5,"
+                 f"{margin},{margin},10,1\n")
+    return rows
 
 
 def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
@@ -429,30 +463,42 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
     ASS script in video pixels. The text is centred (\\an5) on the dragged position.
     12092026 A background is a second, lower layer of the same text in an opaque-box style (BorderStyle 3), with
     the text itself invisible, so the normal text keeps its own outline on top.
+    12092026 Each line is drawn with its own style (`line.style`, else `style`); lines that look the same share one
+    ASS style, and only the position is set on the line itself.
     """
-    font_px = font_size_px(style, size.height)
-    outline_px = round(max(0.0, style.outline_width) / 100.0 * font_px, 1)
-    pos_x = round(min(1.0, max(0.0, style.pos_x)) * size.width)
-    pos_y = round(min(1.0, max(0.0, style.pos_y)) * size.height)
-    primary = _ass_color(style.color)
-    outline = _ass_color(style.outline_color)
-    margin = round(WRAP_MARGIN_PERCENT / 100.0 * size.width)
-    font = style.font_family.replace(",", " ")
-    bold = -1 if style.bold else 0
+    registry = {}  # style key -> suffix
+    rows = ""
+
+    def register(line_style):
+        nonlocal rows
+        key = _style_key(line_style)
+        if key not in registry:
+            registry[key] = "" if not registry else str(len(registry))
+            rows += _ass_style_rows(registry[key], line_style, size)
+        return registry[key]
+
+    register(style)  # "Default" is always the fallback style
     style_format = (
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
     )
-    styles = (f"Style: Default,{font},{font_px},{primary},{primary},{outline},&H00000000,"
-              f"{bold},0,0,0,100,100,0,0,1,{outline_px:g},0,5,{margin},{margin},10,1\n")
-    boxed = has_background(style)
-    if boxed:
-        alpha = round((100.0 - min(100.0, style.bg_opacity)) / 100.0 * 255)
-        box = _ass_color(style.bg_color, alpha)
-        invisible = _ass_color(style.bg_color, 255)
-        styles += (f"Style: Box,{font},{font_px},{invisible},{invisible},{box},{box},"
-                   f"{bold},0,0,0,100,100,0,0,3,{round(bg_padding_px(style, size.height), 1):g},0,5,{margin},{margin},10,1\n")
+    events = []
+    for line in lines:
+        look = line.style or style
+        suffix = register(look)
+        pos_x = round(min(1.0, max(0.0, look.pos_x)) * size.width)
+        pos_y = round(min(1.0, max(0.0, look.pos_y)) * size.height)
+        times = f"{_ass_time(line.start)},{_ass_time(line.end)}"
+        place = f"\\an5\\pos({pos_x},{pos_y})"
+        boxed = has_background(look)
+        if boxed:
+            events.append(f"Dialogue: 0,{times},Box{suffix},,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
+        layer = 1 if boxed else 0
+        if look.highlight and words_match(line):
+            events.extend(_highlight_events(line, look, layer, place, f"Default{suffix}"))
+        else:
+            events.append(f"Dialogue: {layer},{times},Default{suffix},,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -460,21 +506,10 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
         f"PlayResY: {size.height}\n"
         "WrapStyle: 0\n"
         "ScaledBorderAndShadow: yes\n\n"
-        "[V4+ Styles]\n" + style_format + styles + "\n"
+        "[V4+ Styles]\n" + style_format + rows + "\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
-    events = []
-    for line in lines:
-        times = f"{_ass_time(line.start)},{_ass_time(line.end)}"
-        place = f"\\an5\\pos({pos_x},{pos_y})"
-        if boxed:
-            events.append(f"Dialogue: 0,{times},Box,,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
-        layer = 1 if boxed else 0
-        if style.highlight and words_match(line):
-            events.extend(_highlight_events(line, style, layer, place))
-        else:
-            events.append(f"Dialogue: {layer},{times},Default,,0,0,0,,{{{place}}}{_ass_text(line.text)}\n")
     return header + "".join(events)
 
 
