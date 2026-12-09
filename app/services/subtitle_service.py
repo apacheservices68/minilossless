@@ -17,6 +17,9 @@ DEFAULT_POS = (0.5, 0.85)  # centre of the text, as a fraction of the frame
 DEFAULT_COLOR = "#FFFFFF"
 DEFAULT_OUTLINE_COLOR = "#000000"
 DEFAULT_OUTLINE_WIDTH = 6.0  # outline thickness as a percent of the font size
+DEFAULT_BG_COLOR = "#000000"
+DEFAULT_BG_OPACITY = 0.0  # percent; 0 = no background box
+BG_PADDING_PERCENT = 15.0  # space between the text and the edge of the box, as a percent of the font size
 MIN_DURATION = 0.05  # seconds
 
 _SRT_TIME = re.compile(
@@ -38,6 +41,8 @@ class SubtitleStyle:
     outline_color: str = DEFAULT_OUTLINE_COLOR
     outline_width: float = DEFAULT_OUTLINE_WIDTH
     bold: bool = True
+    bg_color: str = DEFAULT_BG_COLOR  # 12092026 Box behind the text
+    bg_opacity: float = DEFAULT_BG_OPACITY
     pos_x: float = DEFAULT_POS[0]
     pos_y: float = DEFAULT_POS[1]
 
@@ -192,6 +197,8 @@ def style_from_data(data) -> SubtitleStyle:
     style.color = color("color", style.color)
     style.outline_color = color("outline_color", style.outline_color)
     style.outline_width = number("outline_width", 0.0, 30.0, style.outline_width)
+    style.bg_color = color("bg_color", style.bg_color)
+    style.bg_opacity = number("bg_opacity", 0.0, 100.0, style.bg_opacity)
     style.bold = bool(data["bold"]) if isinstance(data.get("bold"), bool) else style.bold
     style.pos_x = number("pos_x", 0.0, 1.0, style.pos_x)
     style.pos_y = number("pos_y", 0.0, 1.0, style.pos_y)
@@ -268,13 +275,13 @@ def _ass_time(seconds: float) -> str:
     return f"{hours}:{minutes:02d}:{secs:02d}.{cs:02d}"
 
 
-def _ass_color(color: str) -> str:
-    """#RRGGBB -> ASS &H00BBGGRR."""
+def _ass_color(color: str, alpha: int = 0) -> str:
+    """#RRGGBB -> ASS &HAABBGGRR (alpha 0 = opaque, 255 = invisible)."""
     color = color.lstrip("#")
     if not re.fullmatch(r"[0-9a-fA-F]{6}", color):
         raise ValueError(_("Invalid color: {color}").format(color=color))
     red, green, blue = color[0:2], color[2:4], color[4:6]
-    return f"&H00{blue}{green}{red}".upper()
+    return f"&H{alpha:02X}{blue}{green}{red}".upper()
 
 
 def _ass_text(text: str) -> str:
@@ -287,14 +294,42 @@ def font_size_px(style: SubtitleStyle, height: int) -> int:
     return max(1, round(style.size_percent / 100.0 * height))
 
 
+def bg_padding_px(style: SubtitleStyle, height: int) -> float:
+    return BG_PADDING_PERCENT / 100.0 * font_size_px(style, height)
+
+
+def has_background(style: SubtitleStyle) -> bool:
+    return style.bg_opacity > 0
+
+
 def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
-    """ASS script in video pixels. The text is centred (\\an5) on the dragged position."""
+    """
+    ASS script in video pixels. The text is centred (\\an5) on the dragged position.
+    12092026 A background is a second, lower layer of the same text in an opaque-box style (BorderStyle 3), with
+    the text itself invisible, so the normal text keeps its own outline on top.
+    """
     font_px = font_size_px(style, size.height)
     outline_px = round(max(0.0, style.outline_width) / 100.0 * font_px, 1)
     pos_x = round(min(1.0, max(0.0, style.pos_x)) * size.width)
     pos_y = round(min(1.0, max(0.0, style.pos_y)) * size.height)
     primary = _ass_color(style.color)
     outline = _ass_color(style.outline_color)
+    font = style.font_family.replace(",", " ")
+    bold = -1 if style.bold else 0
+    style_format = (
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+    )
+    styles = (f"Style: Default,{font},{font_px},{primary},{primary},{outline},&H00000000,"
+              f"{bold},0,0,0,100,100,0,0,1,{outline_px:g},0,5,10,10,10,1\n")
+    boxed = has_background(style)
+    if boxed:
+        alpha = round((100.0 - min(100.0, style.bg_opacity)) / 100.0 * 255)
+        box = _ass_color(style.bg_color, alpha)
+        invisible = _ass_color(style.bg_color, 255)
+        styles += (f"Style: Box,{font},{font_px},{invisible},{invisible},{box},{box},"
+                   f"{bold},0,0,0,100,100,0,0,3,{round(bg_padding_px(style, size.height), 1):g},0,5,10,10,10,1\n")
     header = (
         "[Script Info]\n"
         "ScriptType: v4.00+\n"
@@ -302,21 +337,18 @@ def build_ass(lines: list, style: SubtitleStyle, size: VideoSize) -> str:
         f"PlayResY: {size.height}\n"
         "WrapStyle: 2\n"
         "ScaledBorderAndShadow: yes\n\n"
-        "[V4+ Styles]\n"
-        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
-        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
-        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        f"Style: Default,{style.font_family.replace(',', ' ')},{font_px},{primary},{primary},{outline},&H00000000,"
-        f"{-1 if style.bold else 0},0,0,0,100,100,0,0,1,{outline_px:g},0,5,10,10,10,1\n\n"
+        "[V4+ Styles]\n" + style_format + styles + "\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
     )
-    events = "".join(
-        f"Dialogue: 0,{_ass_time(line.start)},{_ass_time(line.end)},Default,,0,0,0,,"
-        f"{{\\an5\\pos({pos_x},{pos_y})}}{_ass_text(line.text)}\n"
-        for line in lines
-    )
-    return header + events
+    events = []
+    for line in lines:
+        times = f"{_ass_time(line.start)},{_ass_time(line.end)}"
+        text = f"{{\\an5\\pos({pos_x},{pos_y})}}{_ass_text(line.text)}\n"
+        if boxed:
+            events.append(f"Dialogue: 0,{times},Box,,0,0,0,,{text}")
+        events.append(f"Dialogue: {1 if boxed else 0},{times},Default,,0,0,0,,{text}")
+    return header + "".join(events)
 
 
 def write_ass_file(path: str, lines: list, style: SubtitleStyle, size: VideoSize) -> None:

@@ -75,7 +75,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
-#: app/services/speed_service.py:145 app/services/subtitle_service.py:373
+#: app/services/speed_service.py:145 app/services/subtitle_service.py:405
 #: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
@@ -474,11 +474,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:353
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:385
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:360
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:392
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -491,40 +491,40 @@ msgstr ""
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/subtitle_service.py:86
+#: app/services/subtitle_service.py:91
 msgid "Empty time."
 msgstr ""
 
-#: app/services/subtitle_service.py:89 app/services/subtitle_service.py:93
-#: app/services/subtitle_service.py:95
+#: app/services/subtitle_service.py:94 app/services/subtitle_service.py:98
+#: app/services/subtitle_service.py:100
 #, python-brace-format
 msgid "Invalid time: {text}"
 msgstr ""
 
-#: app/services/subtitle_service.py:134
+#: app/services/subtitle_service.py:139
 msgid "Only .srt and .vtt files are supported."
 msgstr ""
 
-#: app/services/subtitle_service.py:147
+#: app/services/subtitle_service.py:152
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:255
+#: app/services/subtitle_service.py:262
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:258
+#: app/services/subtitle_service.py:265
 #: app/ui/components/subtitle/right_source_block_widget.py:178
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:260
+#: app/services/subtitle_service.py:267
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:275
+#: app/services/subtitle_service.py:282
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -1025,7 +1025,7 @@ msgid "Controls"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:26
-#: app/ui/components/subtitle/right_style_block_widget.py:56
+#: app/ui/components/subtitle/right_style_block_widget.py:74
 msgid "Position"
 msgstr ""
 
@@ -1039,7 +1039,7 @@ msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:38
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui/components/subtitle/right_style_block_widget.py:47
+#: app/ui/components/subtitle/right_style_block_widget.py:58
 msgid "Size"
 msgstr ""
 
@@ -1342,17 +1342,17 @@ msgid "Layer Properties"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:20
-#: app/ui/components/subtitle/right_style_block_widget.py:32
+#: app/ui/components/subtitle/right_style_block_widget.py:34
 msgid "Text color"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:21
-#: app/ui/components/subtitle/right_style_block_widget.py:33
+#: app/ui/components/subtitle/right_style_block_widget.py:35
 msgid "Outline color"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:26
-#: app/ui/components/subtitle/right_style_block_widget.py:39
+#: app/ui/components/subtitle/right_style_block_widget.py:41
 msgid "Outline thickness as a percent of the font size"
 msgstr ""
 
@@ -1363,12 +1363,12 @@ msgid "Text"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:29
-#: app/ui/components/subtitle/right_style_block_widget.py:50
+#: app/ui/components/subtitle/right_style_block_widget.py:61
 msgid "Color"
 msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:30
-#: app/ui/components/subtitle/right_style_block_widget.py:52
+#: app/ui/components/subtitle/right_style_block_widget.py:63
 msgid "Outline"
 msgstr ""
 
@@ -1667,28 +1667,48 @@ msgstr ""
 msgid "{count} lines"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:18
+#: app/ui/components/subtitle/right_style_block_widget.py:20
 msgid "Style (all lines)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:31
+#: app/ui/components/subtitle/right_style_block_widget.py:33
 msgid "Font size as a percent of the video height"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:40
+#: app/ui/components/subtitle/right_style_block_widget.py:43
+msgid "Background color"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:47
+msgid "Background opacity (0 = no background)"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:51
 msgid "Bold"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:43
+#: app/ui/components/subtitle/right_style_block_widget.py:54
 msgid "Reset the position"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:45
+#: app/ui/components/subtitle/right_style_block_widget.py:56
 msgid "Font"
 msgstr ""
 
-#: app/ui/components/subtitle/right_style_block_widget.py:54
+#: app/ui/components/subtitle/right_style_block_widget.py:65
 msgid "Thickness"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:67
+msgid "Background"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:69
+msgid "Opacity"
+msgstr ""
+
+#: app/ui/components/subtitle/right_style_block_widget.py:139
+msgid "Off"
 msgstr ""
 
 #: app/ui/components/subtitle/subtitle_tab.py:189

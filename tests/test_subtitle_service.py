@@ -214,3 +214,24 @@ def test_real_burn_produces_a_playable_file(tmp_path):
     assert result.returncode == 0, result.stderr[-500:]
     assert out.stat().st_size > 0
     assert svc.probe(str(out)).width == size.width
+
+
+# 12092026 Background box
+def test_no_background_keeps_one_layer_and_one_style():
+    ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], svc.SubtitleStyle(), svc.VideoSize(720, 1280))
+    assert "Style: Box" not in ass and ass.count("Dialogue: 0,") == 1 and "Dialogue: 1," not in ass
+
+
+def test_background_adds_a_lower_box_layer_with_alpha():
+    style = svc.SubtitleStyle(bg_color="#102030", bg_opacity=50)
+    ass = svc.build_ass([svc.SubtitleLine(0, 1, "a")], style, svc.VideoSize(720, 1280))
+    box_style = [row for row in ass.splitlines() if row.startswith("Style: Box")][0]
+    assert ",3," in box_style and "&H80302010" in box_style  # BorderStyle 3, 50% alpha, BGR order
+    assert "Dialogue: 0,0:00:00.00,0:00:01.00,Box" in ass and "Dialogue: 1,0:00:00.00,0:00:01.00,Default" in ass
+
+
+def test_style_data_round_trip_keeps_the_background_and_clamps_it():
+    style = svc.SubtitleStyle(bg_color="#abcdef", bg_opacity=35)
+    assert svc.style_from_data(svc.style_to_data(style)) == style
+    assert svc.style_from_data({"bg_opacity": 500, "bg_color": "red"}).bg_opacity == 100
+    assert svc.style_from_data({"bg_color": "red"}).bg_color == svc.DEFAULT_BG_COLOR

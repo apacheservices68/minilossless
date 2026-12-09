@@ -384,3 +384,24 @@ def test_new_line_shows_and_clicking_a_row_shows_but_loading_hides(window):
     assert not tab._show_selected and not tab.preview.isVisible()
     tab.on_row_clicked(None)
     assert tab.preview.isVisible()
+
+
+# ---- background box ----
+def test_background_is_off_by_default_and_read_back_when_set(app):
+    block = RightStyleBlockWidget()
+    changes = []
+    block.style_changed.connect(lambda: changes.append(1))
+    assert block.style().bg_opacity == 0 and block.lbl_bg.text() == "Off"
+    block.slider_bg.setValue(60)
+    block.btn_bg.set_color("#112233", notify=True)
+    style = block.style()
+    assert style.bg_opacity == 60 and style.bg_color == "#112233" and len(changes) == 2
+    assert block.lbl_bg.text() == "60%"
+
+
+def test_set_style_shows_the_background_without_a_signal(app):
+    block = RightStyleBlockWidget()
+    changes = []
+    block.style_changed.connect(lambda: changes.append(1))
+    block.set_style(svc.SubtitleStyle(bg_color="#ff0000", bg_opacity=40))
+    assert block.slider_bg.value() == 40 and block.btn_bg.color().name() == "#ff0000" and not changes

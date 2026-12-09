@@ -20,6 +20,8 @@ class SubtitlePreviewItem(QGraphicsItem):
         self._fill = QColor("#ffffff")
         self._outline = QColor("#000000")
         self._outline_px = 0.0
+        self._bg_rects = []  # 12092026 One box per text row, like the burned video
+        self._bg_color = QColor(0, 0, 0, 0)
         self._scene_size = (0.0, 0.0)
         self._center = subtitle_service.DEFAULT_POS
         self._placing = False
@@ -49,14 +51,22 @@ class SubtitlePreviewItem(QGraphicsItem):
         rows = text.split("\n") or [""]
         widest = max(metrics.horizontalAdvance(row) for row in rows)
         path = QPainterPath()
+        boxed = subtitle_service.has_background(style)
+        bg_pad = subtitle_service.bg_padding_px(style, int(scene_height)) if boxed else 0.0
+        self._bg_rects = []
         for index, row in enumerate(rows):
             x = (widest - metrics.horizontalAdvance(row)) / 2
             path.addText(x, index * metrics.height() + metrics.ascent(), font, row)
+            if boxed:
+                self._bg_rects.append(QRectF(x - bg_pad, index * metrics.height() - bg_pad,
+                                             metrics.horizontalAdvance(row) + 2 * bg_pad, metrics.height() + 2 * bg_pad))
         self._path = path
+        self._bg_color = QColor(style.bg_color)
+        self._bg_color.setAlphaF(min(1.0, max(0.0, style.bg_opacity / 100.0)))
         self._outline_px = max(0.0, style.outline_width) / 100.0 * font_px
         self._fill = QColor(style.color)
         self._outline = QColor(style.outline_color)
-        pad = self._outline_px
+        pad = max(self._outline_px, bg_pad)
         self._rect = QRectF(-pad, -pad, widest + 2 * pad, metrics.height() * len(rows) + 2 * pad)
         self._place()
         self.update()
@@ -92,6 +102,8 @@ class SubtitlePreviewItem(QGraphicsItem):
             painter.setOpacity(0.6)
             painter.setPen(QPen(QColor("#00aaff"), 0, Qt.PenStyle.DashLine))
             painter.drawRect(self._rect)
+        for rect in self._bg_rects:
+            painter.fillRect(rect, self._bg_color)
         if self._outline_px > 0:
             pen = QPen(self._outline, self._outline_px * 2)
             pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)

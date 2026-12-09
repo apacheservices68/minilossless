@@ -1,7 +1,9 @@
 # Author: Banh Vinh (@apacheservices68)
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import QCheckBox, QDoubleSpinBox, QFontComboBox, QGridLayout, QGroupBox, QLabel
+from PyQt6.QtWidgets import (
+    QCheckBox, QDoubleSpinBox, QFontComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QSlider,
+)
 
 from app.core.i18n import _
 from app.services import subtitle_service
@@ -37,6 +39,15 @@ class RightStyleBlockWidget(QGroupBox):
         self.spin_outline.setSuffix(" %")
         self.spin_outline.setValue(subtitle_service.DEFAULT_OUTLINE_WIDTH)
         self.spin_outline.setToolTip(_("Outline thickness as a percent of the font size"))
+        # 12092026 Background box behind the text: opacity 0 means no box
+        self.btn_bg = ColorPickerButton(subtitle_service.DEFAULT_BG_COLOR, _("Background color"))
+        self.slider_bg = QSlider(Qt.Orientation.Horizontal)
+        self.slider_bg.setRange(0, 100)
+        self.slider_bg.setValue(int(subtitle_service.DEFAULT_BG_OPACITY))
+        self.slider_bg.setToolTip(_("Background opacity (0 = no background)"))
+        self.lbl_bg = QLabel()
+        self.lbl_bg.setMinimumWidth(40)
+        self.lbl_bg.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.chk_bold = QCheckBox(_("Bold"))
         self.chk_bold.setChecked(True)
         self.lbl_pos = QLabel()
@@ -53,9 +64,16 @@ class RightStyleBlockWidget(QGroupBox):
         layout.addWidget(self.btn_outline, 2, 3)
         layout.addWidget(QLabel(_("Thickness")), 3, 0)
         layout.addWidget(self.spin_outline, 3, 1)
-        layout.addWidget(QLabel(_("Position")), 4, 0)
-        layout.addWidget(self.lbl_pos, 4, 1, 1, 2)
-        layout.addWidget(self.btn_reset_pos, 4, 3)
+        layout.addWidget(QLabel(_("Background")), 3, 2)
+        layout.addWidget(self.btn_bg, 3, 3)
+        layout.addWidget(QLabel(_("Opacity")), 4, 0)
+        opacity_row = QHBoxLayout()
+        opacity_row.addWidget(self.slider_bg, 1)
+        opacity_row.addWidget(self.lbl_bg)
+        layout.addLayout(opacity_row, 4, 1, 1, 3)
+        layout.addWidget(QLabel(_("Position")), 5, 0)
+        layout.addWidget(self.lbl_pos, 5, 1, 1, 2)
+        layout.addWidget(self.btn_reset_pos, 5, 3)
         layout.setColumnStretch(1, 1)
 
         self.cb_font.currentFontChanged.connect(lambda _font: self.style_changed.emit())
@@ -64,8 +82,11 @@ class RightStyleBlockWidget(QGroupBox):
         self.chk_bold.toggled.connect(lambda _checked: self.style_changed.emit())
         self.btn_color.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_outline.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.btn_bg.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.slider_bg.valueChanged.connect(self._on_opacity_changed)
         self.btn_reset_pos.clicked.connect(self.reset_position)
         self._show_position()
+        self._show_opacity()
 
     def style(self) -> subtitle_service.SubtitleStyle:
         return subtitle_service.SubtitleStyle(
@@ -75,13 +96,16 @@ class RightStyleBlockWidget(QGroupBox):
             outline_color=self.btn_outline.color().name(),
             outline_width=self.spin_outline.value(),
             bold=self.chk_bold.isChecked(),
+            bg_color=self.btn_bg.color().name(),
+            bg_opacity=float(self.slider_bg.value()),
             pos_x=self.pos_x,
             pos_y=self.pos_y,
         )
 
     def set_style(self, style: subtitle_service.SubtitleStyle):
         """Show a saved style. No signal is sent."""
-        widgets = (self.cb_font, self.spin_size, self.spin_outline, self.chk_bold, self.btn_color, self.btn_outline)
+        widgets = (self.cb_font, self.spin_size, self.spin_outline, self.chk_bold, self.btn_color, self.btn_outline,
+                   self.btn_bg, self.slider_bg)
         for widget in widgets:
             widget.blockSignals(True)
         self.cb_font.setCurrentFont(QFont(style.font_family))
@@ -90,8 +114,11 @@ class RightStyleBlockWidget(QGroupBox):
         self.chk_bold.setChecked(style.bold)
         self.btn_color.set_color(style.color)
         self.btn_outline.set_color(style.outline_color)
+        self.btn_bg.set_color(style.bg_color)
+        self.slider_bg.setValue(round(style.bg_opacity))
         for widget in widgets:
             widget.blockSignals(False)
+        self._show_opacity()
         self.set_position(style.pos_x, style.pos_y)
 
     def set_position(self, x: float, y: float, notify=False):
@@ -102,6 +129,14 @@ class RightStyleBlockWidget(QGroupBox):
 
     def reset_position(self):
         self.set_position(*subtitle_service.DEFAULT_POS, notify=True)
+
+    def _on_opacity_changed(self, _value):
+        self._show_opacity()
+        self.style_changed.emit()
+
+    def _show_opacity(self):
+        value = self.slider_bg.value()
+        self.lbl_bg.setText(f"{value}%" if value else _("Off"))
 
     def _show_position(self):
         self.lbl_pos.setText(f"X {self.pos_x * 100:.0f}%   Y {self.pos_y * 100:.0f}%")
