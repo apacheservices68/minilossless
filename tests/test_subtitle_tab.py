@@ -149,8 +149,18 @@ def test_edit_block_text_and_disabled_without_a_line(app):
     got = []
     block.line_edited.connect(lambda row, l: got.append((row, l)))
     block.set_line(line(0, 1, "a"), 2)
-    block.txt_text.setPlainText("two\nrows")
-    assert got[-1][0] == 2 and got[-1][1].text == "two\nrows"
+    # 12092026 Single-line input: simulate the user typing
+    block.txt_text.setText("two rows")
+    block.txt_text.textEdited.emit("two rows")
+    assert got[-1][0] == 2 and got[-1][1].text == "two rows"
+
+
+def test_edit_block_shows_a_multiline_text_on_one_line_without_rewriting_it(app):
+    block = RightEditBlockWidget()
+    got = []
+    block.line_edited.connect(lambda row, l: got.append(l))
+    block.set_line(line(0, 1, "a\nb"), 0)
+    assert block.txt_text.text() == "a b" and not got
 
 
 def test_update_button_takes_typed_text_in_the_time_box(app):

@@ -1,6 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import QTime, pyqtSignal
-from PyQt6.QtWidgets import QGridLayout, QGroupBox, QLabel, QPlainTextEdit, QTimeEdit
+from PyQt6.QtWidgets import QGridLayout, QGroupBox, QLabel, QLineEdit, QTimeEdit
 
 from app.core.i18n import _
 from app.services import subtitle_service
@@ -39,9 +39,9 @@ class RightEditBlockWidget(QGroupBox):
         self.time_end = self._make_time_edit()
         self.btn_start_now = IconButton("⏱️", _("Use the playhead as the start"))
         self.btn_end_now = IconButton("⏱️", _("Use the playhead as the end"))
-        self.txt_text = QPlainTextEdit()
-        self.txt_text.setPlaceholderText(_("Subtitle text (Enter makes a new row)"))
-        self.txt_text.setFixedHeight(64)
+        # 12092026 Single-line input: the old multi-line box took too much room
+        self.txt_text = QLineEdit()
+        self.txt_text.setPlaceholderText(_("Subtitle text"))
         self.btn_update = IconButton("✔️", _("Update the line"))
 
         layout.addWidget(QLabel(_("Start")), 0, 0)
@@ -51,13 +51,15 @@ class RightEditBlockWidget(QGroupBox):
         layout.addWidget(self.time_end, 1, 1)
         layout.addWidget(self.btn_end_now, 1, 2)
         layout.addWidget(QLabel(_("Text")), 2, 0)
-        layout.addWidget(self.txt_text, 2, 1, 1, 2)
-        layout.addWidget(self.btn_update, 3, 2)
+        layout.addWidget(self.txt_text, 2, 1)
+        layout.addWidget(self.btn_update, 2, 2)
         layout.setColumnStretch(1, 1)
 
         self.time_start.timeChanged.connect(lambda _time: self._on_time_changed("start"))
         self.time_end.timeChanged.connect(lambda _time: self._on_time_changed("end"))
-        self.txt_text.textChanged.connect(self._commit_text)
+        # 12092026 textEdited fires only on user typing, so showing a line never rewrites it
+        self.txt_text.textEdited.connect(self._commit_text)
+        self.txt_text.returnPressed.connect(self.flush)
         self.btn_start_now.clicked.connect(lambda: self.playhead_requested.emit("start"))
         self.btn_end_now.clicked.connect(lambda: self.playhead_requested.emit("end"))
         self.btn_update.clicked.connect(self.flush)
@@ -85,8 +87,10 @@ class RightEditBlockWidget(QGroupBox):
             widget.blockSignals(True)
         self.time_start.setTime(to_qtime(line.start if line else 0.0))
         self.time_end.setTime(to_qtime(line.end if line else 0.0))
-        if not line or self.txt_text.toPlainText() != line.text:
-            self.txt_text.setPlainText(line.text if line else "")
+        # 12092026 A multi-line text is shown on one line here
+        shown = line.text.replace("\n", " ") if line else ""
+        if self.txt_text.text() != shown:
+            self.txt_text.setText(shown)
         for widget in (self.time_start, self.time_end, self.txt_text):
             widget.blockSignals(False)
 
@@ -110,9 +114,9 @@ class RightEditBlockWidget(QGroupBox):
         line = subtitle_service.retime(self._line, which, to_seconds(edit.time()))
         self._emit(line.start, line.end, line.text)
 
-    def _commit_text(self):
+    def _commit_text(self, text: str):
         if self._line is not None:
-            self._emit(self._line.start, self._line.end, self.txt_text.toPlainText())
+            self._emit(self._line.start, self._line.end, text)
 
     def _emit(self, start, end, text):
         self._line = subtitle_service.SubtitleLine(start, end, text)

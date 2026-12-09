@@ -1,6 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from app.core.constants import UI_LAYOUT
 from app.core.i18n import _
@@ -11,7 +11,7 @@ from .right_style_block_widget import RightStyleBlockWidget
 
 
 class RightLayoutWidget(QWidget):
-    """Function column of the Subtitle tab: source, edit line, style, apply, then the log console."""
+    """Function column of the Subtitle tab: source (with the burn button), edit line, style, then the log console."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -25,13 +25,11 @@ class RightLayoutWidget(QWidget):
         self.edit_block = RightEditBlockWidget()
         self.style_block = RightStyleBlockWidget()
 
-        self.apply_group = QGroupBox(_("Burn Subtitles"))
-        apply_layout = QHBoxLayout(self.apply_group)
+        # 12092026 The burn button sits in the source block's button row, next to the line count
         self.apply_button = IconButton("🎬", _("Apply (burn the subtitles into a new video)"))
-        apply_layout.addStretch()
-        apply_layout.addWidget(self.apply_button)
+        self.source_block.buttons_row.addWidget(self.apply_button)
 
-        for block in (self.source_block, self.edit_block, self.style_block, self.apply_group):
+        for block in (self.source_block, self.edit_block, self.style_block):
             main_layout.addWidget(block)
 
         self.lbl_progress_status = QLabel(_("Idle"))

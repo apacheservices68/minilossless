@@ -1120,8 +1120,8 @@ msgstr ""
 #: app/ui/components/keyframe/keyframe_tab.py:429
 #: app/ui/components/keyframe/right_layout_widget.py:30
 #: app/ui/components/keyframe/right_layout_widget.py:44
-#: app/ui/components/subtitle/right_layout_widget.py:37
-#: app/ui/components/subtitle/right_layout_widget.py:51
+#: app/ui/components/subtitle/right_layout_widget.py:35
+#: app/ui/components/subtitle/right_layout_widget.py:49
 #: app/ui/components/subtitle/subtitle_tab.py:208
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
@@ -1376,15 +1376,15 @@ msgstr ""
 msgid "Fixed when the area was added. Delete it and add it again to change it."
 msgstr ""
 
-#: app/ui/components/lazy_player.py:56
+#: app/ui/components/lazy_player.py:66
 msgid "Loading video..."
 msgstr ""
 
-#: app/ui/components/lazy_player.py:116
+#: app/ui/components/lazy_player.py:131
 msgid "The video could not be loaded into this tab."
 msgstr ""
 
-#: app/ui/components/lazy_player.py:122
+#: app/ui/components/lazy_player.py:144
 msgid "Loading the video into this tab took too long."
 msgstr ""
 
@@ -1589,25 +1589,22 @@ msgstr ""
 msgid "Use the playhead as the end"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:43
-msgid "Subtitle text (Enter makes a new row)"
+#: app/ui/components/subtitle/right_edit_block_widget.py:44
+#: app/ui/components/subtitle/subtitle_tab.py:96
+msgid "Subtitle text"
 msgstr ""
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:45
 msgid "Update the line"
 msgstr ""
 
-#: app/ui/components/subtitle/right_edit_block_widget.py:71
+#: app/ui/components/subtitle/right_edit_block_widget.py:73
 msgid ""
 "Type a time or use the arrows; it is saved when you press Enter or leave "
 "the box"
 msgstr ""
 
-#: app/ui/components/subtitle/right_layout_widget.py:28
-msgid "Burn Subtitles"
-msgstr ""
-
-#: app/ui/components/subtitle/right_layout_widget.py:30
+#: app/ui/components/subtitle/right_layout_widget.py:29
 msgid "Apply (burn the subtitles into a new video)"
 msgstr ""
 
@@ -1692,10 +1689,6 @@ msgstr ""
 
 #: app/ui/components/subtitle/right_style_block_widget.py:54
 msgid "Thickness"
-msgstr ""
-
-#: app/ui/components/subtitle/subtitle_tab.py:96
-msgid "Subtitle text"
 msgstr ""
 
 #: app/ui/components/subtitle/subtitle_tab.py:189

@@ -86,7 +86,7 @@ class RightSourceBlockWidget(QGroupBox):
         self.table.setMinimumHeight(150)
         layout.addWidget(self.table)
 
-        buttons = QHBoxLayout()
+        buttons = self.buttons_row = QHBoxLayout()
         self.btn_add = IconButton("➕", _("Add a line at the playhead"))
         self.btn_delete = IconButton("🗑️", _("Delete the selected line"))
         self.btn_clear = IconButton("🧹", _("Remove all lines"))
