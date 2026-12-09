@@ -420,3 +420,12 @@ def test_set_style_shows_the_background_without_a_signal(app):
     block.style_changed.connect(lambda: changes.append(1))
     block.set_style(svc.SubtitleStyle(bg_color="#ff0000", bg_opacity=40))
     assert block.slider_bg.value() == 40 and block.btn_bg.color().name() == "#ff0000" and not changes
+
+
+def test_auto_caption_hint_is_read_trimmed_and_cleared_on_reset(app):
+    from app.ui.components.subtitle.right_auto_caption_widget import AutoCaptionWidget
+    widget = AutoCaptionWidget()
+    widget.txt_hint.setText("  Aeon Bình Tân ")
+    assert widget.hint() == "Aeon Bình Tân"
+    widget.reset_ui()
+    assert widget.hint() == ""

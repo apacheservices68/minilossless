@@ -1,6 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from app.core.i18n import _
 from app.services import transcribe_service
@@ -26,6 +26,10 @@ class AutoCaptionWidget(QWidget):
         self.lbl_model.setWordWrap(True)
         self.lbl_model.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
+        self.txt_hint = QLineEdit()
+        self.txt_hint.setPlaceholderText(_("Hint words (optional): names, places, rare words"))
+        self.txt_hint.setToolTip(_("Words that appear in the video, so the speech model spells them right"))
+
         row = QHBoxLayout()
         self.btn_generate = QPushButton(_("Generate captions"))
         self.btn_generate.setToolTip(_("Listen to the video and fill the table with the recognized speech"))
@@ -39,11 +43,15 @@ class AutoCaptionWidget(QWidget):
         self.progress.setVisible(False)
 
         layout.addWidget(self.lbl_model)
+        layout.addWidget(self.txt_hint)
         layout.addLayout(row)
         layout.addWidget(self.progress)
 
         self.btn_generate.clicked.connect(self.generate_requested.emit)
         self.btn_cancel.clicked.connect(self.cancel_requested.emit)
+
+    def hint(self) -> str:
+        return self.txt_hint.text().strip()
 
     def refresh_model(self):
         """Show whether the speech model is on this computer."""
@@ -67,4 +75,5 @@ class AutoCaptionWidget(QWidget):
 
     def reset_ui(self):
         self.set_running(False)
+        self.txt_hint.clear()
         self.refresh_model()

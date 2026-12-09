@@ -37,7 +37,7 @@ msgstr ""
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50 app/services/speed_worker.py:33
 #: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
-#: app/services/subtitle_worker.py:60 app/services/transcribe_worker.py:28
+#: app/services/subtitle_worker.py:60 app/services/transcribe_worker.py:30
 #: app/services/volume_service.py:67 app/services/volume_service.py:85
 msgid "Cancelled by user."
 msgstr ""
@@ -75,7 +75,7 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
-#: app/services/speed_service.py:145 app/services/subtitle_service.py:474
+#: app/services/speed_service.py:145 app/services/subtitle_service.py:532
 #: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
@@ -474,11 +474,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:454
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:512
 msgid "No video stream found."
 msgstr ""
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:461
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:519
 msgid "Cannot read the duration of this video."
 msgstr ""
 
@@ -491,40 +491,40 @@ msgstr ""
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/subtitle_service.py:103
+#: app/services/subtitle_service.py:104
 msgid "Empty time."
 msgstr ""
 
-#: app/services/subtitle_service.py:106 app/services/subtitle_service.py:110
-#: app/services/subtitle_service.py:112
+#: app/services/subtitle_service.py:107 app/services/subtitle_service.py:111
+#: app/services/subtitle_service.py:113
 #, python-brace-format
 msgid "Invalid time: {text}"
 msgstr ""
 
-#: app/services/subtitle_service.py:151
+#: app/services/subtitle_service.py:152
 msgid "Only .srt and .vtt files are supported."
 msgstr ""
 
-#: app/services/subtitle_service.py:164
+#: app/services/subtitle_service.py:165
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:291
+#: app/services/subtitle_service.py:314
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:294
+#: app/services/subtitle_service.py:317
 #: app/ui/components/subtitle/right_source_block_widget.py:187
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:296
+#: app/services/subtitle_service.py:319
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:311
+#: app/services/subtitle_service.py:334
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -559,23 +559,23 @@ msgstr ""
 msgid "FFmpeg error probing file: {stderr}"
 msgstr ""
 
-#: app/services/transcribe_service.py:109
+#: app/services/transcribe_service.py:179
 #: app/ui/components/subtitle/subtitle_tab.py:240
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr ""
 
-#: app/services/transcribe_service.py:112
+#: app/services/transcribe_service.py:182
 #, python-brace-format
 msgid "Recognizing speech on: {device}"
 msgstr ""
 
-#: app/services/transcribe_service.py:121
+#: app/services/transcribe_service.py:191
 #, python-brace-format
 msgid "The GPU failed ({error}), trying the CPU instead..."
 msgstr ""
 
-#: app/services/transcribe_worker.py:34
+#: app/services/transcribe_worker.py:36
 msgid "No speech was found in this video."
 msgstr ""
 
@@ -1600,18 +1600,26 @@ msgid "Snapshot file name pattern"
 msgstr ""
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:30
-msgid "Generate captions"
+msgid "Hint words (optional): names, places, rare words"
 msgstr ""
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:31
+msgid "Words that appear in the video, so the speech model spells them right"
+msgstr ""
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:34
+msgid "Generate captions"
+msgstr ""
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:35
 msgid "Listen to the video and fill the table with the recognized speech"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:52
+#: app/ui/components/subtitle/right_auto_caption_widget.py:60
 msgid "Speech model: PhoWhisper medium (int8), Vietnamese"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:54
+#: app/ui/components/subtitle/right_auto_caption_widget.py:62
 #, python-brace-format
 msgid ""
 "Speech model not found. Run scripts/convert_phowhisper.sh to create it "
@@ -2542,7 +2550,7 @@ msgid "Save"
 msgstr ""
 
 #: app/ui/components/merge_dialog.py:46 app/ui/components/merge_dialog.py:144
-#: app/ui/components/subtitle/right_auto_caption_widget.py:32
+#: app/ui/components/subtitle/right_auto_caption_widget.py:36
 #: app/ui/tracks_dialog.py:64
 msgid "Cancel"
 msgstr ""

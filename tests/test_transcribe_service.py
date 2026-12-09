@@ -44,8 +44,9 @@ def test_a_line_never_runs_longer_than_the_limit_or_into_the_next_line():
 def test_empty_and_broken_words_are_dropped_or_repaired():
     assert tr.group_words([]) == []
     assert tr.group_words(words((0, 1, "  "))) == []
-    line = tr.group_words(words((1.0, 0.5, "x")))[0]  # end before start
-    assert line.end - line.start >= sub.MIN_DURATION
+    line = tr.group_words(words((0.0, 0.4, "a"), (1.0, 0.5, "x")))[0]  # the second word ends before it starts
+    assert line.end - line.start >= sub.MIN_DURATION and line.text == "a x"
+    assert tr.group_words(words((1.0, 0.5, "x"))) == []  # alone, a word with no time is noise
 
 
 def test_transcribe_without_a_model_says_where_it_looked(tmp_path):
@@ -131,3 +132,22 @@ def test_retext_without_words_just_changes_the_text():
     assert sub.retext(plain, "b").text == "b" and sub.retext(plain, "b").words == ()
     line = tr.group_words(words((0, 1, "a")))[0]
     assert sub.retext(line, "   ").words == ()
+
+
+# 12092026 Hallucination filter and the hint
+def test_a_line_with_impossibly_fast_words_is_dropped():
+    fake = words((31.08, 31.09, "cảm"), (31.09, 31.10, "ơn"), (31.10, 31.11, "và"), (31.11, 31.12, "hẹn"),
+                 (31.12, 31.20, "gặp"), (31.20, 31.22, "lại."))
+    real = words((29.0, 29.4, "cảm"), (29.4, 29.8, "ơn"), (29.8, 30.2, "các"), (30.2, 30.7, "bạn."))
+    lines = tr.group_words(real + fake)
+    assert [line.text for line in lines] == ["cảm ơn các bạn."]
+
+
+def test_a_tiny_fragment_is_dropped_but_a_short_real_word_is_kept():
+    assert tr.group_words(words((31.10, 31.16, "vị."))) == []  # 0.06 s for a word: noise
+    assert len(tr.group_words(words((0.0, 0.3, "à"), (0.4, 0.7, "ừ")))) == 1
+
+
+def test_hint_goes_from_the_box_to_the_worker():
+    from app.services.transcribe_worker import TranscribeWorker
+    assert TranscribeWorker("v.mp4", hint="Aeon Bình Tân").hint == "Aeon Bình Tân"

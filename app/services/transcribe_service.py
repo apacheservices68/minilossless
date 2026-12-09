@@ -18,6 +18,9 @@ FRAME_SECONDS = 0.02
 SPEECH_BRIDGE = 0.2  # a silence shorter than this does not split a stretch of speech
 MIN_SPEECH = 0.06  # a louder blip shorter than this is noise
 MIN_WORD = 0.06
+MAX_WORDS_PER_SECOND = 8.0  # Vietnamese speech is about 4-6 syllables a second; more is the model making words up
+NO_SPEECH_PROB = 0.6  # Whisper's own thresholds for "this segment is not speech"
+LOW_LOGPROB = -1.0
 
 
 class TranscribeCancelled(Exception):
@@ -65,7 +68,12 @@ def group_words(words: list, max_chars: int = MAX_LINE_CHARS, max_seconds: float
                 flush()
         current.append(word)
     flush()
-    return _without_overlaps(lines)
+    return _without_overlaps([line for line in lines if not _too_fast(line)])
+
+
+def _too_fast(line: SubtitleLine) -> bool:
+    """12092026 A line with more words than anyone can say in its time is a hallucination (often at the very end)."""
+    return len(line.words) / max(line.end - line.start, MIN_DURATION) > MAX_WORDS_PER_SECOND
 
 
 def _without_overlaps(lines: list) -> list:
@@ -135,7 +143,7 @@ def _cuda_available() -> bool:
         return False
 
 
-def _collect_words(video_path, model_path, device, on_progress, is_cancelled) -> list:
+def _collect_words(video_path, model_path, device, on_progress, is_cancelled, hint="") -> list:
     from faster_whisper import WhisperModel  # heavy import: only when Auto caption is used
 
     compute_type = "int8_float16" if device == "cuda" else "int8"
@@ -146,11 +154,13 @@ def _collect_words(video_path, model_path, device, on_progress, is_cancelled) ->
     audio = decode_audio(video_path, sampling_rate=SAMPLE_RATE)
     segments, info = model.transcribe(
         audio, language=LANGUAGE, word_timestamps=True, beam_size=5,
-        condition_on_previous_text=False, vad_filter=True, vad_parameters={"min_silence_duration_ms": 300})
+        condition_on_previous_text=False, hotwords=hint.strip() or None, vad_filter=True, vad_parameters={"min_silence_duration_ms": 300})
     words = []
     for segment in segments:
         if is_cancelled():
             raise TranscribeCancelled()
+        if segment.no_speech_prob > NO_SPEECH_PROB and segment.avg_logprob < LOW_LOGPROB:
+            continue  # the model itself doubts there is speech here
         for word in segment.words or []:
             words.append(SubtitleWord(float(word.start), float(word.end), word.word))
         if info.duration > 0:
@@ -159,8 +169,11 @@ def _collect_words(video_path, model_path, device, on_progress, is_cancelled) ->
 
 
 def transcribe(video_path: str, model_path: str = "", on_progress=lambda percent: None, on_log=lambda text: None,
-               is_cancelled=lambda: False) -> list:
-    """Subtitle lines (with word times) for the speech in a video. The GPU is tried first, then the CPU."""
+               is_cancelled=lambda: False, hint: str = "") -> list:
+    """
+    Subtitle lines (with word times) for the speech in a video. The GPU is tried first, then the CPU.
+    `hint` is optional text (names, rare words) that helps the model spell them right.
+    """
     model_path = model_path or default_model_dir()
     if not is_model_ready(model_path):
         raise FileNotFoundError(_("The speech model is missing: {path}").format(path=model_path))
@@ -168,7 +181,7 @@ def transcribe(video_path: str, model_path: str = "", on_progress=lambda percent
     for index, device in enumerate(devices):
         on_log(_("Recognizing speech on: {device}").format(device=device.upper()))
         try:
-            words = _collect_words(video_path, model_path, device, on_progress, is_cancelled)
+            words = _collect_words(video_path, model_path, device, on_progress, is_cancelled, hint)
             break
         except TranscribeCancelled:
             raise

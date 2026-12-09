@@ -250,7 +250,7 @@ class SubtitleTab(QWidget):
         auto.set_running(True)
         self.right_layout.apply_button.setEnabled(False)
         self.right_layout.lbl_progress_status.setText(_("Recognizing speech..."))
-        worker = TranscribeWorker(self.current_video_path)
+        worker = TranscribeWorker(self.current_video_path, hint=auto.hint())
         worker.log_signal.connect(self.log_message.emit)
         worker.progress.connect(auto.set_progress)
         worker.finished_signal.connect(self.on_transcribe_finished)

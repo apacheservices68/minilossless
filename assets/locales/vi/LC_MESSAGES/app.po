@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 22:24+0700\n"
+"POT-Creation-Date: 2026-12-09 23:06+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -57,7 +57,7 @@ msgstr "Đang xuất: {pct}%"
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50 app/services/speed_worker.py:33
 #: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
-#: app/services/subtitle_worker.py:60 app/services/transcribe_worker.py:28
+#: app/services/subtitle_worker.py:60 app/services/transcribe_worker.py:30
 #: app/services/volume_service.py:67 app/services/volume_service.py:85
 msgid "Cancelled by user."
 msgstr "Người dùng đã hủy."
@@ -95,7 +95,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
-#: app/services/speed_service.py:145 app/services/subtitle_service.py:474
+#: app/services/speed_service.py:145 app/services/subtitle_service.py:532
 #: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr "Không tìm thấy FFmpeg. Hãy cài đặt và thêm vào PATH."
@@ -514,11 +514,11 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr "Video đã ghép: {name}"
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:454
+#: app/services/speed_service.py:122 app/services/subtitle_service.py:512
 msgid "No video stream found."
 msgstr "Không tìm thấy luồng video."
 
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:461
+#: app/services/speed_service.py:125 app/services/subtitle_service.py:519
 msgid "Cannot read the duration of this video."
 msgstr "Không đọc được độ dài của video này."
 
@@ -531,40 +531,40 @@ msgstr "Tốc độ phải khác 1.0."
 msgid "Starting speed change using: {mode}"
 msgstr "Bắt đầu đổi tốc độ bằng: {mode}"
 
-#: app/services/subtitle_service.py:103
+#: app/services/subtitle_service.py:104
 msgid "Empty time."
 msgstr "Chưa nhập thời gian."
 
-#: app/services/subtitle_service.py:106 app/services/subtitle_service.py:110
-#: app/services/subtitle_service.py:112
+#: app/services/subtitle_service.py:107 app/services/subtitle_service.py:111
+#: app/services/subtitle_service.py:113
 #, python-brace-format
 msgid "Invalid time: {text}"
 msgstr "Thời gian không hợp lệ: {text}"
 
-#: app/services/subtitle_service.py:151
+#: app/services/subtitle_service.py:152
 msgid "Only .srt and .vtt files are supported."
 msgstr "Chỉ hỗ trợ file .srt và .vtt."
 
-#: app/services/subtitle_service.py:164
+#: app/services/subtitle_service.py:165
 msgid "No subtitle lines found in this file."
 msgstr "Không tìm thấy dòng phụ đề nào trong file này."
 
-#: app/services/subtitle_service.py:291
+#: app/services/subtitle_service.py:314
 msgid "Add at least one subtitle line."
 msgstr "Hãy thêm ít nhất một dòng phụ đề."
 
-#: app/services/subtitle_service.py:294
+#: app/services/subtitle_service.py:317
 #: app/ui/components/subtitle/right_source_block_widget.py:187
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr "Dòng {number} chưa có nội dung."
 
-#: app/services/subtitle_service.py:296
+#: app/services/subtitle_service.py:319
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr "Dòng {number}: thời gian kết thúc phải sau thời gian bắt đầu."
 
-#: app/services/subtitle_service.py:311
+#: app/services/subtitle_service.py:334
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr "Màu không hợp lệ: {color}"
@@ -599,23 +599,23 @@ msgstr "Lỗi FFmpeg khi xóa metadata: {stderr}"
 msgid "FFmpeg error probing file: {stderr}"
 msgstr "Lỗi FFmpeg khi đọc thông tin file: {stderr}"
 
-#: app/services/transcribe_service.py:109
+#: app/services/transcribe_service.py:179
 #: app/ui/components/subtitle/subtitle_tab.py:240
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr "Chưa có model nhận dạng giọng nói: {path}"
 
-#: app/services/transcribe_service.py:112
+#: app/services/transcribe_service.py:182
 #, python-brace-format
 msgid "Recognizing speech on: {device}"
 msgstr "Đang nhận dạng giọng nói bằng: {device}"
 
-#: app/services/transcribe_service.py:121
+#: app/services/transcribe_service.py:191
 #, python-brace-format
 msgid "The GPU failed ({error}), trying the CPU instead..."
 msgstr "GPU bị lỗi ({error}), thử lại bằng CPU..."
 
-#: app/services/transcribe_worker.py:34
+#: app/services/transcribe_worker.py:36
 msgid "No speech was found in this video."
 msgstr "Không tìm thấy giọng nói trong video này."
 
@@ -1653,18 +1653,26 @@ msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:30
+msgid "Hint words (optional): names, places, rare words"
+msgstr "Từ gợi ý (tùy chọn): tên riêng, địa danh, từ lạ"
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:31
+msgid "Words that appear in the video, so the speech model spells them right"
+msgstr "Các từ xuất hiện trong video, để model viết đúng chính tả"
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:34
 msgid "Generate captions"
 msgstr "Tạo phụ đề tự động"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:31
+#: app/ui/components/subtitle/right_auto_caption_widget.py:35
 msgid "Listen to the video and fill the table with the recognized speech"
 msgstr "Nghe video và điền lời nhận dạng được vào bảng"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:52
+#: app/ui/components/subtitle/right_auto_caption_widget.py:60
 msgid "Speech model: PhoWhisper medium (int8), Vietnamese"
 msgstr "Model giọng nói: PhoWhisper medium (int8), tiếng Việt"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:54
+#: app/ui/components/subtitle/right_auto_caption_widget.py:62
 #, python-brace-format
 msgid ""
 "Speech model not found. Run scripts/convert_phowhisper.sh to create it "
@@ -2607,7 +2615,7 @@ msgid "Save"
 msgstr "Lưu"
 
 #: app/ui/components/merge_dialog.py:46 app/ui/components/merge_dialog.py:144
-#: app/ui/components/subtitle/right_auto_caption_widget.py:32
+#: app/ui/components/subtitle/right_auto_caption_widget.py:36
 #: app/ui/tracks_dialog.py:64
 msgid "Cancel"
 msgstr "Hủy"

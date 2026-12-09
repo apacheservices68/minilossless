@@ -11,10 +11,11 @@ class TranscribeWorker(QThread):
     log_signal = pyqtSignal(str)
     finished_signal = pyqtSignal(bool, object)  # success, list of lines or an error text
 
-    def __init__(self, video_path: str, model_path: str = ""):
+    def __init__(self, video_path: str, model_path: str = "", hint: str = ""):
         super().__init__()
         self.video_path = video_path
         self.model_path = model_path
+        self.hint = hint
         self._cancelled = False
 
     def cancel(self):
@@ -23,7 +24,8 @@ class TranscribeWorker(QThread):
     def run(self):
         try:
             lines = transcribe_service.transcribe(
-                self.video_path, self.model_path, self.progress.emit, self.log_signal.emit, lambda: self._cancelled)
+                self.video_path, self.model_path, self.progress.emit, self.log_signal.emit, lambda: self._cancelled,
+                self.hint)
         except transcribe_service.TranscribeCancelled:
             self.finished_signal.emit(False, _("Cancelled by user."))
             return
