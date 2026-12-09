@@ -6,6 +6,24 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.35] - 2026-12-09
+
+### Added
+- **Subtitle: Auto caption** (radio next to Type text / Load file): *Generate captions* listens to the video and fills the table with the recognized speech, with the time of every word. Uses `faster-whisper` with the PhoWhisper medium model (Vietnamese, int8, about 770 MB), on the GPU when it works and the CPU otherwise (about real time on a 12-thread CPU). The model is not bundled: for now create it once with `scripts/convert_phowhisper.sh` (it lands in the per-user cache folder `models/phowhisper-medium-int8`)
+- Auto caption: an optional *Hint words* box (names, places, rare words) so the model spells them right; lines made of impossible speech (more than 8 words a second, or segments the model itself doubts) are dropped, which removes words invented from noise at the end of a video; word times are trimmed to the real sound so a word does not start in the silence before it
+- Subtitle: **Word by word** highlight with its own color (like karaoke): the word being spoken is colored while the rest of the line stays; for lines that have word times, and it follows a typo fix (the times are kept)
+- Subtitle: **background box** behind the text (color + opacity slider, 0 = off; choosing a color turns an Off opacity to 70%), in the preview and in the burned video
+- Subtitle: **a style for each line** (font, size, colors, outline, background, position). The style block edits the selected line, a new line starts with the style on screen, *Apply this style to all lines* copies the look (positions are kept), and several lines shown at the same time are previewed and dragged on their own. Word by word and its color are the exception: they apply to every line. Older projects load with their one style given to every line
+
+### Changed
+- Subtitle layout: the burn button sits next to the line count, and the text of a line is a single-line input with the update button beside it
+- Subtitle text now wraps inside the frame (5% margin on each side) in the burned video and in the preview, instead of running out of a portrait video
+- New dependency: `faster-whisper` (with `ctranslate2`); the release build collects both
+
+### Known issues
+- Auto caption needs the speech model (see above); a download button is not done yet
+- Reported on Windows, not reproduced yet: after minimizing the app it may not come back. If it happens, send `diagnostics.log` from `%LOCALAPPDATA%\minilossless`
+
 ## [1.0.34] - 2026-12-07
 
 ### Fixed

@@ -82,7 +82,8 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 ### Phụ đề
 
 - Nhập từng dòng phụ đề với thời gian bắt đầu và kết thúc (hoặc lấy theo vị trí đang phát), hoặc mở file `.srt` / `.vtt`
-- Một kiểu chữ chung cho mọi dòng: phông, cỡ, màu chữ, màu viền, in đậm
+- Mỗi dòng một kiểu chữ riêng: phông, cỡ, màu chữ, màu viền, in đậm, nền chữ (màu và độ đậm); nút *Apply this style to all lines* áp kiểu cho mọi dòng
+- **Phụ đề tự động** (tiếng Việt): nhận dạng giọng nói trong video và điền vào bảng các dòng có thời gian (faster-whisper + PhoWhisper); **Word by word** tô màu chữ đang được đọc, như karaoke
 - Bấm đúp vào ô trong bảng để sửa; kéo một dòng để chuyển nội dung của nó sang khung thời gian khác
 - Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
 - Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
@@ -115,7 +116,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 ### File dự án
 
 - Công việc được tự động lưu vào `<tên_video>.json` cạnh video và khôi phục khi mở lại video
-- Các dòng phụ đề và kiểu chữ (cả vị trí) cũng được lưu ở đó, trong khoá `subtitles`
+- Các dòng phụ đề và kiểu chữ của từng dòng (cả vị trí) cũng được lưu ở đó, trong khoá `subtitles`
 - Các layer và keyframe của tab keyframe được lưu trong khoá `keyframe_watermarks`
 
 <!--
@@ -172,8 +173,10 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 
 - **Type text**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
 - **Load file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
-- Chọn phông, cỡ chữ (% chiều cao video), màu và viền, rồi kéo chữ trên khung xem trước để đặt vị trí.
-- Bấm 🎬 để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
+- **Auto caption**: gõ từ gợi ý nếu muốn (tên riêng, từ lạ), bấm *Generate captions*, rồi sửa các chữ sai trong bảng. Cần model giọng nói, chưa đi kèm app: chạy `scripts/convert_phowhisper.sh` một lần (tải khoảng 3 GB, kết quả 770 MB).
+- Chọn một dòng rồi đặt phông, cỡ chữ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm), kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Apply this style to all lines* áp kiểu cho mọi dòng.
+- Tick **Word by word** (và chọn màu) để tô màu từng chữ khi được đọc; áp dụng cho mọi dòng và cần các dòng từ Auto caption.
+- Bấm 🎬 (cạnh số dòng) để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
 
 ### 8. Watermark keyframe (Manual Keyframes Watermark)
 

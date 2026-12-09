@@ -89,8 +89,10 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 - **Gõ chữ**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
 - **Nạp file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
-- **Kiểu chữ** (chung cho mọi dòng): font, cỡ (% chiều cao video), màu, viền. Kéo chữ trên khung xem trước để đặt vị trí.
-- Bấm 🎬 để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
+- **Auto caption**: chọn cạnh *Gõ chữ* / *Nạp file*, gõ từ gợi ý nếu muốn (tên riêng, từ lạ), rồi bấm *Generate captions*. App nhận dạng giọng nói (tiếng Việt) và điền bảng các dòng có thời gian; chữ nào sai thì sửa tay. Cần model giọng nói, chưa đi kèm app: chạy `scripts/convert_phowhisper.sh` một lần (tải khoảng 3 GB, kết quả 770 MB).
+- **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Apply this style to all lines* áp kiểu cho mọi dòng (giữ nguyên vị trí).
+- **Word by word**: tô màu từng chữ khi được đọc, bằng màu Highlight. Áp dụng cho mọi dòng và cần các dòng từ Auto caption.
+- Bấm 🎬 (cạnh số dòng) để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
 
 ## 8. Manual Keyframes Watermark
 

@@ -80,7 +80,8 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 ### Subtitles
 
 - Type subtitle lines with a start and end time (or take the time from the playhead), or load an `.srt` / `.vtt` file
-- One style for all lines: font, size, text and outline color, bold
+- A style for each line: font, size, text and outline color, bold, a background box (color and opacity); *Apply this style to all lines* copies the look
+- **Auto caption** (Vietnamese): recognizes the speech of the video and fills the table with timed lines (faster-whisper + PhoWhisper); **Word by word** colors the word being spoken, like karaoke
 - Double-click a cell in the table to edit it; drag a row to move its text to another time slot
 - Drag the text on the preview to place it anywhere; the position is kept as a fraction of the frame
 - Hard-burned into a new video (re-encodes, GPU when available)
@@ -113,7 +114,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 ### Project Files
 
 - Work is saved automatically to `<video_name>.json` next to the video and restored when the video is reopened
-- Subtitle lines and their style (including the position) are saved there too, in a `subtitles` key
+- Subtitle lines and their styles (including the positions) are saved there too, in a `subtitles` key
 - The layers and keyframes of the keyframe tab are saved in a `keyframe_watermarks` key
 
 <!--
@@ -169,8 +170,10 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 
 - **Type text**: ➕ adds a line at the playhead; edit its start, end and text below the table (⏱️ takes the playhead time).
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and can still be edited.
-- Set the font, size (% of the video height), colors and outline, then drag the text on the preview to place it.
-- Click 🎬 to burn the subtitles into a new `_sub` video. This re-encodes the video.
+- **Auto caption**: type optional hint words (names, rare words), click *Generate captions*, then fix any wrong words in the table. It needs the speech model, which is not bundled yet: run `scripts/convert_phowhisper.sh` once (about 3 GB download, 770 MB result).
+- Pick a line, then set its font, size (% of the video height), colors, outline and background (choose a color, then the opacity), and drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line.
+- Tick **Word by word** (and pick its color) to color each word while it is spoken; this applies to every line and needs lines from Auto caption.
+- Click 🎬 (next to the line count) to burn the subtitles into a new `_sub` video. This re-encodes the video.
 
 ### 8. Keyframe watermark (Manual Keyframes Watermark)
 
