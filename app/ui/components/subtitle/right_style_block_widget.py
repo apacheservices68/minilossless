@@ -11,6 +11,9 @@ from app.ui.components.color_picker_button import ColorPickerButton
 from app.ui.components.icon_button import IconButton
 
 
+BG_OPACITY_ON_PICK = 70  # percent
+
+
 class RightStyleBlockWidget(QGroupBox):
     """One style for every line: font, size, colors and the position (dragged on the player)."""
 
@@ -90,7 +93,7 @@ class RightStyleBlockWidget(QGroupBox):
         self.chk_bold.toggled.connect(lambda _checked: self.style_changed.emit())
         self.btn_color.color_changed.connect(lambda _color: self.style_changed.emit())
         self.btn_outline.color_changed.connect(lambda _color: self.style_changed.emit())
-        self.btn_bg.color_changed.connect(lambda _color: self.style_changed.emit())
+        self.btn_bg.color_changed.connect(self._on_bg_color_changed)
         self.btn_highlight.color_changed.connect(lambda _color: self.style_changed.emit())
         self.chk_highlight.toggled.connect(self._on_highlight_toggled)
         self.slider_bg.valueChanged.connect(self._on_opacity_changed)
@@ -144,6 +147,13 @@ class RightStyleBlockWidget(QGroupBox):
 
     def reset_position(self):
         self.set_position(*subtitle_service.DEFAULT_POS, notify=True)
+
+    def _on_bg_color_changed(self, _color):
+        # 12092026 Picking a color means the user wants the box, so an "Off" opacity is raised to a visible value
+        if self.slider_bg.value() == 0:
+            self.slider_bg.setValue(BG_OPACITY_ON_PICK)  # sends style_changed through the slider
+        else:
+            self.style_changed.emit()
 
     def _on_highlight_toggled(self, checked):
         self.btn_highlight.setEnabled(checked)

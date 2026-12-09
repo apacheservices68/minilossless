@@ -429,3 +429,14 @@ def test_auto_caption_hint_is_read_trimmed_and_cleared_on_reset(app):
     assert widget.hint() == "Aeon Bình Tân"
     widget.reset_ui()
     assert widget.hint() == ""
+
+
+def test_picking_a_background_color_turns_the_box_on_when_it_was_off(app):
+    block = RightStyleBlockWidget()
+    changes = []
+    block.style_changed.connect(lambda: changes.append(1))
+    block.btn_bg.set_color("#34c759", notify=True)
+    assert block.slider_bg.value() == 70 and block.style().bg_opacity == 70 and changes
+    block.slider_bg.setValue(30)
+    block.btn_bg.set_color("#ff0000", notify=True)
+    assert block.slider_bg.value() == 30  # an opacity the user chose is kept
