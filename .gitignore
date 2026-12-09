@@ -22,6 +22,7 @@ build/
 *.log
 *.jpg 
 *.png
-# Personal Claude Code settings
-.claude/settings.local.json
+# Personal Claude Code files, never pushed
+CLAUDE.md
+.claude/
 !docs/images/*.png
