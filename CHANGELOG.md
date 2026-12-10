@@ -6,6 +6,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.40] - 2026-12-10
+
 ### Fixed
 - Windows: opening several tabs could black out the screen for a few seconds and crash the app (`Qt6Gui.dll`). The players now decode video on the CPU; exports still use the GPU
 - The builds ship the Qt version the app is developed with (6.11) instead of the newest one
