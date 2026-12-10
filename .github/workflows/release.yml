@@ -107,6 +107,13 @@ jobs:
             --add-data "assets:assets" \
             main.py
 
+      # 12102026 A small public model, only for the smoke test: it proves Auto caption runs inside the packaged app
+      - name: Download Smoke Test Speech Model
+        shell: bash
+        run: |
+          python -c "import os; from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-tiny', local_dir=os.path.join(os.environ['RUNNER_TEMP'], 'smoke-model'))"
+          echo "MINILOSSLESS_SMOKE_MODEL=$RUNNER_TEMP/smoke-model" >> "$GITHUB_ENV"
+
       # Run from a folder with accented characters and spaces, as on users' machines
       - name: Smoke Test Executable (Windows)
         if: runner.os == 'Windows'

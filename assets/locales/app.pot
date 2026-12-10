@@ -559,24 +559,24 @@ msgstr ""
 msgid "FFmpeg error probing file: {stderr}"
 msgstr ""
 
-#: app/services/transcribe_service.py:179
+#: app/services/transcribe_service.py:31
+msgid "No speech was found in this video."
+msgstr ""
+
+#: app/services/transcribe_service.py:183
 #: app/ui/components/subtitle/subtitle_tab.py:299
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr ""
 
-#: app/services/transcribe_service.py:182
+#: app/services/transcribe_service.py:186
 #, python-brace-format
 msgid "Recognizing speech on: {device}"
 msgstr ""
 
-#: app/services/transcribe_service.py:191
+#: app/services/transcribe_service.py:195
 #, python-brace-format
 msgid "The GPU failed ({error}), trying the CPU instead..."
-msgstr ""
-
-#: app/services/transcribe_worker.py:36
-msgid "No speech was found in this video."
 msgstr ""
 
 #: app/services/util_worker.py:40

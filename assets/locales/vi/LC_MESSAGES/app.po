@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 23:28+0700\n"
+"POT-Creation-Date: 2026-12-10 10:21+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -599,25 +599,25 @@ msgstr "Lỗi FFmpeg khi xóa metadata: {stderr}"
 msgid "FFmpeg error probing file: {stderr}"
 msgstr "Lỗi FFmpeg khi đọc thông tin file: {stderr}"
 
-#: app/services/transcribe_service.py:179
+#: app/services/transcribe_service.py:31
+msgid "No speech was found in this video."
+msgstr "Không tìm thấy giọng nói trong video này."
+
+#: app/services/transcribe_service.py:183
 #: app/ui/components/subtitle/subtitle_tab.py:299
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr "Chưa có model nhận dạng giọng nói: {path}"
 
-#: app/services/transcribe_service.py:182
+#: app/services/transcribe_service.py:186
 #, python-brace-format
 msgid "Recognizing speech on: {device}"
 msgstr "Đang nhận dạng giọng nói bằng: {device}"
 
-#: app/services/transcribe_service.py:191
+#: app/services/transcribe_service.py:195
 #, python-brace-format
 msgid "The GPU failed ({error}), trying the CPU instead..."
 msgstr "GPU bị lỗi ({error}), thử lại bằng CPU..."
-
-#: app/services/transcribe_worker.py:36
-msgid "No speech was found in this video."
-msgstr "Không tìm thấy giọng nói trong video này."
 
 #: app/services/util_worker.py:40
 #, python-brace-format

@@ -1,6 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 """Self-test of the packaged build: `minilossless --smoke-test report.txt` (exit code 0 means pass)."""
 import os
+import shutil
 import subprocess
 import tempfile
 import traceback
@@ -14,7 +15,8 @@ from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
-from app.services import ffmpeg_service, fps_service
+from app.services import ffmpeg_service, fps_service, transcribe_service
+from app.services.transcribe_worker import TranscribeWorker
 from app.ui.main_window import MainWindow
 
 
@@ -61,6 +63,52 @@ def _check_ui():
     window.close()
 
 
+def _check_auto_caption():
+    """
+    12102026 The speech libraries must work inside the packaged app. With MINILOSSLESS_SMOKE_MODEL set to a
+    faster-whisper model folder, a real recognition runs too, from a model path with accented characters.
+    """
+    import ctranslate2
+    from faster_whisper import WhisperModel
+    from faster_whisper.audio import decode_audio
+    from faster_whisper.vad import get_speech_timestamps
+
+    assert ctranslate2.get_supported_compute_types("cpu")
+    with tempfile.TemporaryDirectory(prefix="phụ đề ") as folder:
+        source = os.path.join(folder, "âm thanh.mp4")
+        subprocess.run(
+            [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "sine=frequency=300:duration=3", "-c:a", "aac", source],
+            capture_output=True, check=True,
+        )
+        audio = decode_audio(source, sampling_rate=transcribe_service.SAMPLE_RATE)
+        assert len(audio) > 0
+        get_speech_timestamps(audio)  # loads the VAD model shipped inside faster_whisper
+
+        model_source = os.environ.get("MINILOSSLESS_SMOKE_MODEL")
+        if not model_source:
+            return
+        model_dir = os.path.join(folder, "mô hình")
+        shutil.copytree(model_source, model_dir)
+        assert transcribe_service.is_model_ready(model_dir), "model folder is incomplete"
+
+        # 12102026 The VAD filter would drop the tone, so one direct run makes sure the model really decodes
+        model = WhisperModel(model_dir, device="cpu", compute_type="int8")
+        segments, _info = model.transcribe(audio, language="vi", word_timestamps=True, vad_filter=False)
+        list(segments)
+        del model
+
+        # 12102026 The same way the app does it: in the worker thread, with the UI libraries already loaded
+        results = []
+        worker = TranscribeWorker(source, model_dir)
+        worker.finished_signal.connect(lambda ok, result: results.append((ok, result)))
+        worker.start()
+        assert worker.wait(240000), "speech recognition did not finish"
+        QApplication.processEvents()
+        assert results, "the worker reported nothing"
+        ok, result = results[0]
+        assert ok or result == transcribe_service.no_speech_message(), result
+
+
 CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
     ("cut+probe", _check_cut_and_probe),
@@ -68,6 +116,7 @@ CHECKS = [
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
     ("ui", _check_ui),
+    ("auto caption", _check_auto_caption),
 ]
 
 

@@ -27,6 +27,10 @@ class TranscribeCancelled(Exception):
     pass
 
 
+def no_speech_message() -> str:
+    return _("No speech was found in this video.")
+
+
 def models_dir() -> str:
     return os.path.join(user_cache.cache_dir(), "models")
 

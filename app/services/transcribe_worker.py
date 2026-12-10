@@ -33,7 +33,7 @@ class TranscribeWorker(QThread):
             self.finished_signal.emit(False, str(error))
             return
         if not lines:
-            self.finished_signal.emit(False, _("No speech was found in this video."))
+            self.finished_signal.emit(False, transcribe_service.no_speech_message())
             return
         self.progress.emit(100)
         self.finished_signal.emit(True, lines)
