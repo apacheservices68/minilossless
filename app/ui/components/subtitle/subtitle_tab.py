@@ -13,6 +13,7 @@ from app.services.transcribe_worker import TranscribeWorker
 from app.ui.components.utils.left_layout_widget import LeftLayoutWidget
 from app.ui.utils import get_formatted_time_str, toggle_play_pause
 
+from .model_download_dialog import ModelDownloadDialog
 from .right_layout_widget import RightLayoutWidget
 from .subtitle_preview_item import SubtitlePreviewItem
 
@@ -31,6 +32,7 @@ class SubtitleTab(QWidget):
         self.current_video_path = None
         self.worker = None
         self.transcriber = None  # 12092026 Auto caption job
+        self.download_dialog = None  # 12102026 First-use speech model download
         self.default_style = subtitle_service.SubtitleStyle()  # 12092026 The look new lines start with
         self._preview_row = -1  # row of the line the preview shows
         self._loading = False
@@ -89,6 +91,10 @@ class SubtitleTab(QWidget):
         right.apply_button.clicked.connect(self.on_apply)
         right.source_block.auto_widget.generate_requested.connect(self.on_generate_captions)
         right.source_block.auto_widget.cancel_requested.connect(self.cancel_transcription)
+        right.source_block.auto_widget.download_requested.connect(self.offer_model_download)
+        # 12102026 Queued, so the Auto caption controls are on screen before the dialog opens
+        right.source_block.radio_auto.toggled.connect(
+            lambda checked: QTimer.singleShot(0, self.offer_model_download) if checked else None)
 
     # ---- lines ----
     def playhead_seconds(self) -> float:
@@ -339,6 +345,31 @@ class SubtitleTab(QWidget):
         self.right_layout.source_block.set_lines(result, 0)
         self.log_message.emit(_("Auto caption made {count} lines. Check them, then burn the subtitles.").format(count=len(result)))
 
+    # ---- speech model ----
+    def offer_model_download(self):
+        """12102026 Download the speech model when Auto caption is used without it."""
+        if self.download_dialog is not None or transcribe_service.is_model_ready():
+            self.right_layout.source_block.auto_widget.refresh_model()
+            return
+        self.download_dialog = ModelDownloadDialog(self)
+        self.download_dialog.finished.connect(self.on_download_closed)
+        self.download_dialog.open()
+        self.download_dialog.start()
+
+    def on_download_closed(self, result):
+        dialog, self.download_dialog = self.download_dialog, None
+        if dialog is not None:
+            dialog.deleteLater()
+        self.right_layout.source_block.auto_widget.refresh_model()
+        if result == ModelDownloadDialog.DialogCode.Accepted:
+            self.log_message.emit(_("The speech model is ready. Click Generate captions."))
+        else:
+            self.log_message.emit(_("Auto caption cannot be used without the speech model."))
+
+    def abort_model_download(self):
+        if self.download_dialog is not None:
+            self.download_dialog.abort()
+
     # ---- video ----
     def load_player(self, file_path):
         self.left_layout.video_player_widget.load_video(file_path)
@@ -361,6 +392,7 @@ class SubtitleTab(QWidget):
 
     def terminate(self):
         self.log_message.emit(_("Terminating Subtitle Tab..."))
+        self.abort_model_download()
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()

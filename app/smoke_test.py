@@ -15,7 +15,7 @@ from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
-from app.services import ffmpeg_service, fps_service, transcribe_service
+from app.services import ffmpeg_service, fps_service, model_download_service, transcribe_service
 from app.services.transcribe_worker import TranscribeWorker
 from app.ui.main_window import MainWindow
 
@@ -87,6 +87,10 @@ def _check_auto_caption():
         model_source = os.environ.get("MINILOSSLESS_SMOKE_MODEL")
         if not model_source:
             return
+        # 12102026 HTTPS to the release from inside the packaged app (every file but the big model.bin)
+        model_download_service.download_model(
+            os.path.join(folder, "tải về"), files=model_download_service.FILES[:-1])
+
         model_dir = os.path.join(folder, "mô hình")
         shutil.copytree(model_source, model_dir)
         assert transcribe_service.is_model_ready(model_dir), "model folder is incomplete"

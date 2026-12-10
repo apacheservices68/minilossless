@@ -1,0 +1,43 @@
+# Author: Banh Vinh (@apacheservices68)
+# 12102026 Publishes the Auto caption speech model the app downloads on first use. Run by pushing a model-* tag.
+name: Publish Speech Model
+
+on:
+  push:
+    tags:
+      - 'model-*'
+
+jobs:
+  publish:
+    permissions:
+      contents: write
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Convert PhoWhisper medium to CTranslate2 int8
+        run: ./scripts/convert_phowhisper.sh "$RUNNER_TEMP/model"
+
+      - name: Show checksums
+        run: |
+          cd "$RUNNER_TEMP/model"
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          echo "::notice::$(awk '{printf "%s %s%%0A", $1, $2}' SHA256SUMS.txt)"
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Speech model for Auto caption (PhoWhisper medium, int8)
+          make_latest: 'false'
+          body: |
+            Downloaded by the app itself on the first use of Auto caption. You do not need to download it by hand.
+
+            Converted without changes in weights other than int8 quantization from
+            [vinai/PhoWhisper-medium](https://huggingface.co/vinai/PhoWhisper-medium) by VinAI Research,
+            released under the BSD 3-Clause License.
+          files: ${{ runner.temp }}/model/*

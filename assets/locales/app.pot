@@ -364,6 +364,19 @@ msgstr ""
 msgid "Merging {count} videos..."
 msgstr ""
 
+#: app/services/model_download_service.py:91
+#, python-brace-format
+msgid "Not enough free disk space: {size} MB are needed in {path}"
+msgstr ""
+
+#: app/services/model_download_service.py:123
+msgid "The download stopped before the end. Please try again."
+msgstr ""
+
+#: app/services/model_download_service.py:126
+msgid "The downloaded file is damaged. Please try again."
+msgstr ""
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -564,7 +577,7 @@ msgid "No speech was found in this video."
 msgstr ""
 
 #: app/services/transcribe_service.py:183
-#: app/ui/components/subtitle/subtitle_tab.py:299
+#: app/ui/components/subtitle/subtitle_tab.py:305
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr ""
@@ -1142,8 +1155,8 @@ msgstr ""
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
 #: app/ui/components/subtitle/right_layout_widget.py:49
-#: app/ui/components/subtitle/subtitle_tab.py:274
-#: app/ui/components/subtitle/subtitle_tab.py:328
+#: app/ui/components/subtitle/subtitle_tab.py:280
+#: app/ui/components/subtitle/subtitle_tab.py:334
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
 #: app/ui/components/utils/right_layout_widget.py:33
@@ -1183,7 +1196,7 @@ msgid "Deleted the selected layer."
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:415
-#: app/ui/components/subtitle/subtitle_tab.py:260
+#: app/ui/components/subtitle/subtitle_tab.py:266
 #: app/ui/components/utils/resize_rotate_tab.py:84
 #: app/ui/components/utils/resize_rotate_tab.py:117
 #: app/ui/components/utils/resize_rotate_tab.py:147
@@ -1191,14 +1204,14 @@ msgid "Processing..."
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:425
-#: app/ui/components/subtitle/subtitle_tab.py:270
+#: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:431
-#: app/ui/components/subtitle/subtitle_tab.py:276
+#: app/ui/components/subtitle/subtitle_tab.py:282
 #: app/ui/components/utils/resize_rotate_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:192
 #, python-brace-format
@@ -1206,7 +1219,7 @@ msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:433
-#: app/ui/components/subtitle/subtitle_tab.py:278
+#: app/ui/components/subtitle/subtitle_tab.py:284
 #: app/ui/components/utils/resize_rotate_tab.py:165
 #: app/ui/components/utils/resize_rotate_tab.py:194
 #, python-brace-format
@@ -1214,9 +1227,9 @@ msgid "Process failed: {result_msg}"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:485
-#: app/ui/components/subtitle/subtitle_tab.py:102
-#: app/ui/components/subtitle/subtitle_tab.py:246
-#: app/ui/components/subtitle/subtitle_tab.py:295
+#: app/ui/components/subtitle/subtitle_tab.py:108
+#: app/ui/components/subtitle/subtitle_tab.py:252
+#: app/ui/components/subtitle/subtitle_tab.py:301
 #: app/ui/components/utils/resize_rotate_tab.py:69
 #: app/ui/components/utils/resize_rotate_tab.py:102
 #: app/ui/components/utils/resize_rotate_tab.py:137
@@ -1599,31 +1612,71 @@ msgstr ""
 msgid "Snapshot file name pattern"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:30
-msgid "Hint words (optional): names, places, rare words"
+#: app/ui/components/subtitle/model_download_dialog.py:21
+msgid "Downloading the speech model"
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:27
+#, python-brace-format
+msgid ""
+"Auto caption needs a speech model. It is being downloaded now (about "
+"{size} MB, only once). Please keep this window open."
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:36
+msgid "Try again"
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:58
+msgid "Connecting..."
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:67
+#, python-brace-format
+msgid "{done} of {total} MB"
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:76
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:94
+msgid "Stop the download?"
+msgstr ""
+
+#: app/ui/components/subtitle/model_download_dialog.py:95
+msgid ""
+"If you close this window, you will not be able to use Auto caption. Stop "
+"the download?"
 msgstr ""
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:31
+msgid "Hint words (optional): names, places, rare words"
+msgstr ""
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:32
 msgid "Words that appear in the video, so the speech model spells them right"
 msgstr ""
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:34
+msgid "Download the speech model"
+msgstr ""
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:37
 msgid "Generate captions"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:35
+#: app/ui/components/subtitle/right_auto_caption_widget.py:38
 msgid "Listen to the video and fill the table with the recognized speech"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:60
+#: app/ui/components/subtitle/right_auto_caption_widget.py:65
 msgid "Speech model: PhoWhisper medium (int8), Vietnamese"
 msgstr ""
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:62
-#, python-brace-format
-msgid ""
-"Speech model not found. Run scripts/convert_phowhisper.sh to create it "
-"in: {path}"
+#: app/ui/components/subtitle/right_auto_caption_widget.py:67
+msgid "The speech model is not downloaded yet. Auto caption needs it."
 msgstr ""
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:30
@@ -1639,7 +1692,7 @@ msgid "Use the playhead as the end"
 msgstr ""
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:44
-#: app/ui/components/subtitle/subtitle_tab.py:107
+#: app/ui/components/subtitle/subtitle_tab.py:113
 msgid "Subtitle text"
 msgstr ""
 
@@ -1670,7 +1723,7 @@ msgid "Load file"
 msgstr ""
 
 #: app/ui/components/subtitle/right_source_block_widget.py:55
-#: app/ui/components/subtitle/subtitle_tab.py:303
+#: app/ui/components/subtitle/subtitle_tab.py:309
 msgid "Auto caption"
 msgstr ""
 
@@ -1791,50 +1844,58 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:157
+#: app/ui/components/subtitle/subtitle_tab.py:163
 #, python-brace-format
 msgid "Applied the style to {count} lines (positions kept)."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:243
+#: app/ui/components/subtitle/subtitle_tab.py:249
 msgid "Wait for the captions to finish first."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:255
+#: app/ui/components/subtitle/subtitle_tab.py:261
 #, python-brace-format
 msgid ""
 "Warning: lines {first} and {second} overlap in time, so their text is "
 "drawn on top of each other."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:304
+#: app/ui/components/subtitle/subtitle_tab.py:310
 #, python-brace-format
 msgid "The table has {count} lines. Replace them with the recognized speech?"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:311
+#: app/ui/components/subtitle/subtitle_tab.py:317
 msgid "Recognizing speech..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:322
+#: app/ui/components/subtitle/subtitle_tab.py:328
 msgid "Cancelling the speech recognition..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:335
+#: app/ui/components/subtitle/subtitle_tab.py:341
 #, python-brace-format
 msgid "Auto caption failed: {error}"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:340
+#: app/ui/components/subtitle/subtitle_tab.py:346
 #, python-brace-format
 msgid "Auto caption made {count} lines. Check them, then burn the subtitles."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:363
+#: app/ui/components/subtitle/subtitle_tab.py:365
+msgid "The speech model is ready. Click Generate captions."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:367
+msgid "Auto caption cannot be used without the speech model."
+msgstr ""
+
+#: app/ui/components/subtitle/subtitle_tab.py:394
 msgid "Terminating Subtitle Tab..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:375
+#: app/ui/components/subtitle/subtitle_tab.py:407
 msgid "Subtitle operation cancelled."
 msgstr ""
 
@@ -2565,7 +2626,8 @@ msgid "Save"
 msgstr ""
 
 #: app/ui/components/merge_dialog.py:46 app/ui/components/merge_dialog.py:144
-#: app/ui/components/subtitle/right_auto_caption_widget.py:36
+#: app/ui/components/subtitle/model_download_dialog.py:38
+#: app/ui/components/subtitle/right_auto_caption_widget.py:39
 #: app/ui/tracks_dialog.py:64
 msgid "Cancel"
 msgstr ""

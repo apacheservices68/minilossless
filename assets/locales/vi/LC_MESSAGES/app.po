@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 10:21+0700\n"
+"POT-Creation-Date: 2026-12-10 11:00+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -400,6 +400,19 @@ msgstr "{key}: {value} (file đầu: {expected})"
 msgid "Merging {count} videos..."
 msgstr "Đang ghép {count} video..."
 
+#: app/services/model_download_service.py:91
+#, python-brace-format
+msgid "Not enough free disk space: {size} MB are needed in {path}"
+msgstr "Không đủ dung lượng đĩa trống: cần {size} MB tại {path}"
+
+#: app/services/model_download_service.py:123
+msgid "The download stopped before the end. Please try again."
+msgstr "Tải bị dừng giữa chừng. Vui lòng thử lại."
+
+#: app/services/model_download_service.py:126
+msgid "The downloaded file is damaged. Please try again."
+msgstr "File tải về bị hỏng. Vui lòng thử lại."
+
 #: app/services/smartcut_service.py:25
 #, python-brace-format
 msgid "Starting Smartcut in '{export_mode}' mode..."
@@ -604,7 +617,7 @@ msgid "No speech was found in this video."
 msgstr "Không tìm thấy giọng nói trong video này."
 
 #: app/services/transcribe_service.py:183
-#: app/ui/components/subtitle/subtitle_tab.py:299
+#: app/ui/components/subtitle/subtitle_tab.py:305
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr "Chưa có model nhận dạng giọng nói: {path}"
@@ -1189,8 +1202,8 @@ msgstr "Tiến độ: %p%"
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
 #: app/ui/components/subtitle/right_layout_widget.py:49
-#: app/ui/components/subtitle/subtitle_tab.py:274
-#: app/ui/components/subtitle/subtitle_tab.py:328
+#: app/ui/components/subtitle/subtitle_tab.py:280
+#: app/ui/components/subtitle/subtitle_tab.py:334
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
 #: app/ui/components/utils/right_layout_widget.py:33
@@ -1230,7 +1243,7 @@ msgid "Deleted the selected layer."
 msgstr "Đã xóa layer đang chọn."
 
 #: app/ui/components/keyframe/keyframe_tab.py:415
-#: app/ui/components/subtitle/subtitle_tab.py:260
+#: app/ui/components/subtitle/subtitle_tab.py:266
 #: app/ui/components/utils/resize_rotate_tab.py:84
 #: app/ui/components/utils/resize_rotate_tab.py:117
 #: app/ui/components/utils/resize_rotate_tab.py:147
@@ -1238,14 +1251,14 @@ msgid "Processing..."
 msgstr "Đang xử lý..."
 
 #: app/ui/components/keyframe/keyframe_tab.py:425
-#: app/ui/components/subtitle/subtitle_tab.py:270
+#: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr "Đang xử lý... {percent}%"
 
 #: app/ui/components/keyframe/keyframe_tab.py:431
-#: app/ui/components/subtitle/subtitle_tab.py:276
+#: app/ui/components/subtitle/subtitle_tab.py:282
 #: app/ui/components/utils/resize_rotate_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:192
 #, python-brace-format
@@ -1253,7 +1266,7 @@ msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
 
 #: app/ui/components/keyframe/keyframe_tab.py:433
-#: app/ui/components/subtitle/subtitle_tab.py:278
+#: app/ui/components/subtitle/subtitle_tab.py:284
 #: app/ui/components/utils/resize_rotate_tab.py:165
 #: app/ui/components/utils/resize_rotate_tab.py:194
 #, python-brace-format
@@ -1261,9 +1274,9 @@ msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
 
 #: app/ui/components/keyframe/keyframe_tab.py:485
-#: app/ui/components/subtitle/subtitle_tab.py:102
-#: app/ui/components/subtitle/subtitle_tab.py:246
-#: app/ui/components/subtitle/subtitle_tab.py:295
+#: app/ui/components/subtitle/subtitle_tab.py:108
+#: app/ui/components/subtitle/subtitle_tab.py:252
+#: app/ui/components/subtitle/subtitle_tab.py:301
 #: app/ui/components/utils/resize_rotate_tab.py:69
 #: app/ui/components/utils/resize_rotate_tab.py:102
 #: app/ui/components/utils/resize_rotate_tab.py:137
@@ -1652,34 +1665,76 @@ msgstr "Định dạng ảnh chụp"
 msgid "Snapshot file name pattern"
 msgstr "Mẫu tên file ảnh chụp"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:30
+#: app/ui/components/subtitle/model_download_dialog.py:21
+msgid "Downloading the speech model"
+msgstr "Đang tải model giọng nói"
+
+#: app/ui/components/subtitle/model_download_dialog.py:27
+#, python-brace-format
+msgid ""
+"Auto caption needs a speech model. It is being downloaded now (about "
+"{size} MB, only once). Please keep this window open."
+msgstr ""
+"Phụ đề tự động cần model giọng nói. App đang tải về (khoảng {size} MB, "
+"chỉ một lần). Vui lòng không đóng cửa sổ này."
+
+#: app/ui/components/subtitle/model_download_dialog.py:36
+msgid "Try again"
+msgstr "Thử lại"
+
+#: app/ui/components/subtitle/model_download_dialog.py:58
+msgid "Connecting..."
+msgstr "Đang kết nối..."
+
+#: app/ui/components/subtitle/model_download_dialog.py:67
+#, python-brace-format
+msgid "{done} of {total} MB"
+msgstr "{done} / {total} MB"
+
+#: app/ui/components/subtitle/model_download_dialog.py:76
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Tải thất bại: {error}"
+
+#: app/ui/components/subtitle/model_download_dialog.py:94
+msgid "Stop the download?"
+msgstr "Dừng tải?"
+
+#: app/ui/components/subtitle/model_download_dialog.py:95
+msgid ""
+"If you close this window, you will not be able to use Auto caption. Stop "
+"the download?"
+msgstr ""
+"Nếu bạn tắt cửa sổ này, bạn sẽ không thể sử dụng tính năng phụ đề tự "
+"động. Dừng tải?"
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:31
 msgid "Hint words (optional): names, places, rare words"
 msgstr "Từ gợi ý (tùy chọn): tên riêng, địa danh, từ lạ"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:31
+#: app/ui/components/subtitle/right_auto_caption_widget.py:32
 msgid "Words that appear in the video, so the speech model spells them right"
 msgstr "Các từ xuất hiện trong video, để model viết đúng chính tả"
 
 #: app/ui/components/subtitle/right_auto_caption_widget.py:34
+msgid "Download the speech model"
+msgstr "Tải model giọng nói"
+
+#: app/ui/components/subtitle/right_auto_caption_widget.py:37
 msgid "Generate captions"
 msgstr "Tạo phụ đề tự động"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:35
+#: app/ui/components/subtitle/right_auto_caption_widget.py:38
 msgid "Listen to the video and fill the table with the recognized speech"
 msgstr "Nghe video và điền lời nhận dạng được vào bảng"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:60
+#: app/ui/components/subtitle/right_auto_caption_widget.py:65
 msgid "Speech model: PhoWhisper medium (int8), Vietnamese"
 msgstr "Model giọng nói: PhoWhisper medium (int8), tiếng Việt"
 
-#: app/ui/components/subtitle/right_auto_caption_widget.py:62
-#, python-brace-format
-msgid ""
-"Speech model not found. Run scripts/convert_phowhisper.sh to create it "
-"in: {path}"
-msgstr ""
-"Chưa có model giọng nói. Chạy scripts/convert_phowhisper.sh để tạo tại: "
-"{path}"
+#: app/ui/components/subtitle/right_auto_caption_widget.py:67
+msgid "The speech model is not downloaded yet. Auto caption needs it."
+msgstr "Chưa tải model giọng nói. Phụ đề tự động cần model này."
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:30
 msgid "Edit Line"
@@ -1694,7 +1749,7 @@ msgid "Use the playhead as the end"
 msgstr "Lấy vị trí đang phát làm thời điểm kết thúc"
 
 #: app/ui/components/subtitle/right_edit_block_widget.py:44
-#: app/ui/components/subtitle/subtitle_tab.py:107
+#: app/ui/components/subtitle/subtitle_tab.py:113
 msgid "Subtitle text"
 msgstr "Nội dung phụ đề"
 
@@ -1727,7 +1782,7 @@ msgid "Load file"
 msgstr "Mở file"
 
 #: app/ui/components/subtitle/right_source_block_widget.py:55
-#: app/ui/components/subtitle/subtitle_tab.py:303
+#: app/ui/components/subtitle/subtitle_tab.py:309
 msgid "Auto caption"
 msgstr "Phụ đề tự động"
 
@@ -1850,16 +1905,16 @@ msgstr "Tô chữ"
 msgid "Off"
 msgstr "Tắt"
 
-#: app/ui/components/subtitle/subtitle_tab.py:157
+#: app/ui/components/subtitle/subtitle_tab.py:163
 #, python-brace-format
 msgid "Applied the style to {count} lines (positions kept)."
 msgstr "Đã áp kiểu cho {count} dòng (giữ nguyên vị trí)."
 
-#: app/ui/components/subtitle/subtitle_tab.py:243
+#: app/ui/components/subtitle/subtitle_tab.py:249
 msgid "Wait for the captions to finish first."
 msgstr "Hãy đợi tạo phụ đề tự động xong đã."
 
-#: app/ui/components/subtitle/subtitle_tab.py:255
+#: app/ui/components/subtitle/subtitle_tab.py:261
 #, python-brace-format
 msgid ""
 "Warning: lines {first} and {second} overlap in time, so their text is "
@@ -1868,34 +1923,42 @@ msgstr ""
 "Cảnh báo: dòng {first} và dòng {second} trùng thời gian nên chữ sẽ bị vẽ "
 "chồng lên nhau."
 
-#: app/ui/components/subtitle/subtitle_tab.py:304
+#: app/ui/components/subtitle/subtitle_tab.py:310
 #, python-brace-format
 msgid "The table has {count} lines. Replace them with the recognized speech?"
 msgstr "Bảng đang có {count} dòng. Thay bằng lời nhận dạng được?"
 
-#: app/ui/components/subtitle/subtitle_tab.py:311
+#: app/ui/components/subtitle/subtitle_tab.py:317
 msgid "Recognizing speech..."
 msgstr "Đang nhận dạng giọng nói..."
 
-#: app/ui/components/subtitle/subtitle_tab.py:322
+#: app/ui/components/subtitle/subtitle_tab.py:328
 msgid "Cancelling the speech recognition..."
 msgstr "Đang hủy nhận dạng giọng nói..."
 
-#: app/ui/components/subtitle/subtitle_tab.py:335
+#: app/ui/components/subtitle/subtitle_tab.py:341
 #, python-brace-format
 msgid "Auto caption failed: {error}"
 msgstr "Phụ đề tự động thất bại: {error}"
 
-#: app/ui/components/subtitle/subtitle_tab.py:340
+#: app/ui/components/subtitle/subtitle_tab.py:346
 #, python-brace-format
 msgid "Auto caption made {count} lines. Check them, then burn the subtitles."
 msgstr "Phụ đề tự động đã tạo {count} dòng. Kiểm tra lại rồi ghi phụ đề vào video."
 
-#: app/ui/components/subtitle/subtitle_tab.py:363
+#: app/ui/components/subtitle/subtitle_tab.py:365
+msgid "The speech model is ready. Click Generate captions."
+msgstr "Model giọng nói đã sẵn sàng. Bấm Tạo phụ đề tự động."
+
+#: app/ui/components/subtitle/subtitle_tab.py:367
+msgid "Auto caption cannot be used without the speech model."
+msgstr "Không thể dùng phụ đề tự động khi chưa có model giọng nói."
+
+#: app/ui/components/subtitle/subtitle_tab.py:394
 msgid "Terminating Subtitle Tab..."
 msgstr "Đang đóng tab Phụ đề..."
 
-#: app/ui/components/subtitle/subtitle_tab.py:375
+#: app/ui/components/subtitle/subtitle_tab.py:407
 msgid "Subtitle operation cancelled."
 msgstr "Đã hủy chèn phụ đề."
 
@@ -2632,7 +2695,8 @@ msgid "Save"
 msgstr "Lưu"
 
 #: app/ui/components/merge_dialog.py:46 app/ui/components/merge_dialog.py:144
-#: app/ui/components/subtitle/right_auto_caption_widget.py:36
+#: app/ui/components/subtitle/model_download_dialog.py:38
+#: app/ui/components/subtitle/right_auto_caption_widget.py:39
 #: app/ui/tracks_dialog.py:64
 msgid "Cancel"
 msgstr "Hủy"

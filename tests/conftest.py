@@ -51,6 +51,12 @@ def isolated_user_cache(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_model_download(monkeypatch):
+    """12102026 Tests must never download the real speech model."""
+    monkeypatch.setattr("app.services.model_download_service.BASE_URL", "http://127.0.0.1:9")
+
+
+@pytest.fixture(autouse=True)
 def english_ui():
     """12052026 A test that switches language must not leak into the next one."""
     yield

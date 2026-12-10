@@ -11,6 +11,7 @@ class AutoCaptionWidget(QWidget):
 
     generate_requested = pyqtSignal()
     cancel_requested = pyqtSignal()
+    download_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -30,6 +31,8 @@ class AutoCaptionWidget(QWidget):
         self.txt_hint.setPlaceholderText(_("Hint words (optional): names, places, rare words"))
         self.txt_hint.setToolTip(_("Words that appear in the video, so the speech model spells them right"))
 
+        self.btn_download = QPushButton(_("Download the speech model"))
+
         row = QHBoxLayout()
         self.btn_generate = QPushButton(_("Generate captions"))
         self.btn_generate.setToolTip(_("Listen to the video and fill the table with the recognized speech"))
@@ -43,12 +46,14 @@ class AutoCaptionWidget(QWidget):
         self.progress.setVisible(False)
 
         layout.addWidget(self.lbl_model)
+        layout.addWidget(self.btn_download)
         layout.addWidget(self.txt_hint)
         layout.addLayout(row)
         layout.addWidget(self.progress)
 
         self.btn_generate.clicked.connect(self.generate_requested.emit)
         self.btn_cancel.clicked.connect(self.cancel_requested.emit)
+        self.btn_download.clicked.connect(self.download_requested.emit)
 
     def hint(self) -> str:
         return self.txt_hint.text().strip()
@@ -59,8 +64,8 @@ class AutoCaptionWidget(QWidget):
         if ready:
             self.lbl_model.setText(_("Speech model: PhoWhisper medium (int8), Vietnamese"))
         else:
-            self.lbl_model.setText(_("Speech model not found. Run scripts/convert_phowhisper.sh to create it in: {path}")
-                                   .format(path=transcribe_service.default_model_dir()))
+            self.lbl_model.setText(_("The speech model is not downloaded yet. Auto caption needs it."))
+        self.btn_download.setVisible(not ready)
         self.btn_generate.setEnabled(ready and not self._running)
 
     def set_running(self, running: bool):
