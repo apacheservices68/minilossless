@@ -109,3 +109,11 @@ def test_burn_command_uses_the_source_bitrate_and_copies_the_audio(tmp_path):
         cmd = svc.build_command(source, "out.mp4", "a.ass", "", use_gpu)
         assert cmd[cmd.index("-b:v") + 1] == str(bitrate) and cmd[cmd.index("-c:a") + 1] == "copy"
         assert "-cq" not in cmd and "-crf" not in cmd
+
+
+def test_burn_command_uses_fixed_quality_only_without_a_source_bitrate(monkeypatch):
+    monkeypatch.setattr(svc, "get_source_streams", lambda path: (0, []))
+    gpu = svc.build_command("in.mp4", "out.mp4", "a.ass", "", True)
+    cpu = svc.build_command("in.mp4", "out.mp4", "a.ass", "", False)
+    assert gpu[gpu.index("-cq") + 1] == "26" and cpu[cpu.index("-crf") + 1] == "26"
+    assert "-maxrate" not in gpu + cpu

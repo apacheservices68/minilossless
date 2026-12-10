@@ -7,7 +7,7 @@ from fractions import Fraction
 
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
-from app.core.helpers import MP4_AUDIO_CODECS, get_display_size, get_source_streams
+from app.core.helpers import FALLBACK_QUALITY, MP4_AUDIO_CODECS, get_display_size, get_source_streams
 from app.core.i18n import _
 from app.services import ffmpeg_service, speed_service
 
@@ -559,13 +559,15 @@ def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str,
     rate = ["-b:v", str(bitrate), "-maxrate", str(bitrate * 3 // 2), "-bufsize", str(bitrate * 2)]
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
-                "-rc", FFMPEG_CONFIGS["RC_VALUE"], *rate]
+                "-rc", FFMPEG_CONFIGS["RC_VALUE"]]
+        cmd += rate if bitrate else ["-cq", FALLBACK_QUALITY, "-b:v", "0"]
         if fps.denominator != 1:
             # 12062026 With a fractional fps (e.g. 24000/1001) NVENC B-frames push the first DTS back by about two
             # minutes, and the player then stops a few seconds in. No B-frames keeps DTS == PTS.
             cmd += ["-bf", "0"]
     else:
-        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"], *rate]
+        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"]]
+        cmd += rate if bitrate else ["-crf", FALLBACK_QUALITY]
     cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
     if fps.denominator != 1:
         # 12062026 A timescale that is a multiple of the fps numerator, so every frame lasts a whole number of ticks
