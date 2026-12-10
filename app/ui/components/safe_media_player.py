@@ -3,6 +3,8 @@
 from PyQt6.QtCore import Q_ARG, QMetaObject, Qt, QUrl
 from PyQt6.QtMultimedia import QMediaPlayer
 
+from app.services import preview_service
+
 
 class SafeMediaPlayer(QMediaPlayer):
     """
@@ -46,6 +48,9 @@ class SafeMediaPlayer(QMediaPlayer):
 
     def setSource(self, source: QUrl) -> None:
         self._cleared = source.isEmpty()
+        # 12102026 A video Qt cannot decode is played from its H.264 copy
+        if source.isLocalFile():
+            source = QUrl.fromLocalFile(preview_service.playback_path(source.toLocalFile()))
         self._queue("setSource", Q_ARG(QUrl, source))
 
     def setPosition(self, position: int) -> None:

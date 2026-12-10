@@ -15,7 +15,7 @@ from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
-from app.services import ffmpeg_service, fps_service, model_download_service, transcribe_service
+from app.services import ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
 from app.services.transcribe_worker import TranscribeWorker
 from app.ui.main_window import MainWindow
 
@@ -113,6 +113,21 @@ def _check_auto_caption():
         assert ok or result == transcribe_service.no_speech_message(), result
 
 
+def _check_av1_preview():
+    """12102026 An AV1 video gets an H.264 copy for the players, made with the bundled FFmpeg."""
+    with tempfile.TemporaryDirectory(prefix="xem trước ") as folder:
+        source = os.path.join(folder, "nguồn av1.mp4")
+        subprocess.run(
+            [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc=size=128x72:rate=10:duration=1",
+             "-pix_fmt", "yuv420p", "-c:v", "libsvtav1", source],
+            capture_output=True, check=True,
+        )
+        assert preview_service.needs_preview(source)
+        preview = preview_service.build_preview(source)
+        assert not preview_service.needs_preview(preview)
+        os.remove(preview)
+
+
 CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
     ("cut+probe", _check_cut_and_probe),
@@ -120,6 +135,7 @@ CHECKS = [
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
     ("ui", _check_ui),
+    ("av1 preview", _check_av1_preview),
     ("auto caption", _check_auto_caption),
 ]
 

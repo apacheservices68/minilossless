@@ -6,6 +6,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Fixed
+- AV1 videos (common from Facebook and YouTube) showed a black picture on computers whose GPU cannot decode AV1. The app now makes an H.264 copy for playback, behind a progress dialog; cutting and exporting still use the original file
+
 ## [1.0.38] - 2026-12-10
 
 ### Fixed

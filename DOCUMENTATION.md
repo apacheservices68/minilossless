@@ -27,6 +27,7 @@ This guide is for people who use the app. Every button shows only an icon: **hov
 
 - **Install**: download the package for your system from the Releases page, extract it and run `minilossless.exe` (Windows) or `./minilossless` (Linux). FFmpeg and the AI models are included.
 - **Open a video**: click 📂 in *Video Input Source* at the top of any tab. All tabs share the same video, but each tab loads it into its own player only when you open that tab: the first time you open a tab (or when it still holds an older video) a spinner shows for a second or so, and a tab that already has the video opens at once. This keeps the app light on memory.
+- **AV1 videos** (common from Facebook and YouTube): the app first makes a copy for playback, with a progress bar. Cutting and exporting still use your original file.
 - **Close the video**: `Ctrl+W` (`Cmd+W` on macOS). This also cancels any job that is running for it.
 - **GPU**: an NVIDIA GPU is optional. When it is found, re-encoding tools use NVENC / CUDA, and fall back to the CPU if the GPU fails.
 - **Language**: English or Vietnamese. Use 🌐 (top-right) to switch; the app offers to restart.

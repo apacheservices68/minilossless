@@ -24,6 +24,7 @@ from app.core.watermark_constants import WATERMARK_POSITIONS
 # Added on 08132026: Import modules for image watermark feature
 from app.services.text_watermark_service import WatermarkWorker
 from app.services.watermark_service import UniversalWatermarkWorker
+from app.ui.components.preview_dialog import prepare_preview
 from app.ui.components.lazy_player import LazyPlayers
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 
@@ -870,6 +871,8 @@ class MainWindow(QMainWindow):
         self._load_video(video_path)
 
     def _load_video(self, video_path, restore_project=True):
+        # 12102026 AV1 needs a preview copy before any player opens the file
+        prepare_preview(self, video_path, self.log)
         # Step 2: Set the new video path and load it into the player.
         self.selected_video_path = video_path
         self.log(_("Loaded active video: {path}").format(path=video_path))
