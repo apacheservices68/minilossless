@@ -173,10 +173,25 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 
 - **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
 - **Mở file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
-- **Phụ đề tự động**: gõ từ gợi ý nếu muốn (tên riêng, từ lạ), bấm *Tạo phụ đề tự động*, rồi sửa các chữ sai trong bảng. Cần model giọng nói, chưa đi kèm app: cài một lần (Linux, macOS, Windows): [hướng dẫn](DOCUMENTATION_Vi.md#phụ-đề-tự-động-cài-model-giọng-nói-một-lần).
+- **Phụ đề tự động**: app tự viết phụ đề từ lời nói, xem bên dưới.
 - Chọn một dòng rồi đặt phông, cỡ chữ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm), kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng.
 - Tick **Từng chữ** (và chọn màu) để tô màu từng chữ khi được đọc; áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
 - Bấm 🎬 (cạnh số dòng) để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
+
+#### Phụ đề tự động: tạo phụ đề từ giọng nói
+
+App nghe video, viết lời nói tiếng Việt thành các dòng có thời gian và có thể tô màu chữ đang được đọc.
+
+![Phụ đề tự động trong tab Phụ đề](docs/images/auto-caption-vi.png)
+
+1. Làm một lần: tạo model giọng nói ([Windows, Linux, macOS](DOCUMENTATION_Vi.md#bước-1-cài-model-giọng-nói-làm-một-lần); gói tải về không kèm model).
+2. Tab Phụ đề → **Phụ đề tự động** → gõ từ gợi ý nếu muốn → **Tạo phụ đề tự động**.
+3. Sửa chữ sai trong bảng, chọn kiểu chữ, tick **Từng chữ** nếu thích.
+4. Bấm 🎬 để ghi vào video.
+
+![Kết quả: chữ đang đọc được tô màu](docs/images/auto-caption-result.png)
+
+Hướng dẫn đầy đủ: [Phụ đề tự động](DOCUMENTATION_Vi.md#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói).
 
 ### 8. Watermark keyframe (Manual Keyframes Watermark)
 

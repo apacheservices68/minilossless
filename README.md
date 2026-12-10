@@ -170,10 +170,25 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 
 - **Type text**: ➕ adds a line at the playhead; edit its start, end and text below the table (⏱️ takes the playhead time).
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and can still be edited.
-- **Auto caption**: type optional hint words (names, rare words), click *Generate captions*, then fix any wrong words in the table. It needs the speech model, which is not bundled yet: set it up once (Linux, macOS, Windows): [instructions](DOCUMENTATION.md#auto-caption-set-up-the-speech-model-once).
+- **Auto caption**: the app writes the subtitles from the speech, see below.
 - Pick a line, then set its font, size (% of the video height), colors, outline and background (choose a color, then the opacity), and drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line.
 - Tick **Word by word** (and pick its color) to color each word while it is spoken; this applies to every line and needs lines from Auto caption.
 - Click 🎬 (next to the line count) to burn the subtitles into a new `_sub` video. This re-encodes the video.
+
+#### Auto caption: subtitles from speech
+
+The app listens to the video, writes the Vietnamese speech as timed lines and can color each word while it is spoken.
+
+![Auto caption in the Subtitle tab](docs/images/auto-caption.png)
+
+1. Once: create the speech model ([Windows, Linux, macOS](DOCUMENTATION.md#step-1-set-up-the-speech-model-once); it is not in the download).
+2. Subtitle tab → **Auto caption** → optional hint words → **Generate captions**.
+3. Fix wrong words in the table, choose the style, tick **Word by word** if you like.
+4. Click 🎬 to burn them in.
+
+![Result: the spoken word is highlighted](docs/images/auto-caption-result.png)
+
+Full guide: [Auto caption](DOCUMENTATION.md#auto-caption-subtitles-from-speech).
 
 ### 8. Keyframe watermark (Manual Keyframes Watermark)
 

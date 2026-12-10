@@ -14,6 +14,7 @@ Tài liệu này dành cho người dùng app. Mọi nút chỉ hiện biểu t�
 5. [Crop Video](#5-crop-video)
 6. [Resize & Rotate](#6-resize--rotate)
 7. [Subtitle](#7-subtitle)
+    - [Phụ đề tự động (tạo phụ đề từ giọng nói)](#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói)
 8. [Manual Keyframes Watermark](#8-manual-keyframes-watermark)
 9. [Sau khi xử lý xong](#9-sau-khi-xử-lý-xong)
 10. [File đầu ra](#10-file-đầu-ra)
@@ -89,18 +90,22 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 - **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
 - **Mở file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
-- **Phụ đề tự động**: chọn cạnh *Nhập văn bản* / *Mở file*, gõ từ gợi ý nếu muốn (tên riêng, từ lạ), rồi bấm *Tạo phụ đề tự động*. App nhận dạng giọng nói (tiếng Việt) và điền bảng các dòng có thời gian; chữ nào sai thì sửa tay. Cần model giọng nói, chưa đi kèm app: xem phần cài model bên dưới.
+- **Phụ đề tự động**: app tự viết phụ đề từ lời nói trong video. Xem [Phụ đề tự động](#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói) bên dưới.
 - **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng (giữ nguyên vị trí).
 - **Từng chữ**: tô màu từng chữ khi được đọc, bằng *Màu chữ đang đọc*. Áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
 - Bấm 🎬 (cạnh số dòng) để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
 
-### Phụ đề tự động: cài model giọng nói (một lần)
+### Phụ đề tự động (tạo phụ đề từ giọng nói)
 
-Bản phát hành không kèm model. Cần Python 3, khoảng 6 GB RAM trống và tải khoảng 3 GB; kết quả khoảng 770 MB. Sau đó nhận dạng chạy không cần mạng.
+App nghe video, viết lại lời nói và gắn thời gian cho từng chữ. Chỉ nhận **tiếng Việt**.
 
-- **Linux**: chạy [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) trong mã nguồn.
-- **macOS**: chạy script đó kèm đường dẫn: `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
-- **Windows** (PowerShell):
+![Tab Phụ đề ở chế độ Phụ đề tự động: các dòng đã nhận dạng, khung xem trước và khối kiểu chữ](docs/images/auto-caption-vi.png)
+
+#### Bước 1: cài model giọng nói (làm một lần)
+
+Gói tải về **không kèm** model giọng nói, nên bạn tạo nó một lần trên máy. Cần [Python 3](https://www.python.org/downloads/), khoảng 6 GB RAM trống và mạng (tải khoảng 3 GB). Model chiếm khoảng 770 MB. Sau đó nhận dạng chạy không cần mạng.
+
+**Windows**: cài Python từ python.org, mở **PowerShell** và chạy lần lượt bốn dòng này:
 
 ```powershell
 py -3 -m venv ct2
@@ -109,14 +114,48 @@ ct2\Scripts\pip install transformers ctranslate2 sentencepiece
 ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
 ```
 
-Khi còn thiếu model, app hiện thư mục cần đặt ngay dưới mục *Phụ đề tự động*. Xong có thể xóa thư mục `ct2`.
+**Linux**: tải [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) rồi chạy `bash convert_phowhisper.sh`.
 
-### Phụ đề tự động: nên biết
+**macOS** (chạy từ mã nguồn): `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
 
-- Chỉ nhận tiếng Việt. Mỗi dòng được giữ ngắn (khoảng 32 ký tự, 4 giây) cho hợp video dọc.
-- Dùng GPU Nvidia khi chạy được, không thì dùng CPU (lâu xấp xỉ độ dài video trên CPU 12 luồng). Bấm **Hủy** để dừng.
-- Nếu bảng đã có dòng, app hỏi trước khi thay thế.
-- Chữ model có vẻ tự bịa ra từ tiếng ồn sẽ bị bỏ. Luôn kiểm tra lại kết quả.
+Sau đó đóng và mở lại app. Dưới mục *Phụ đề tự động* sẽ hiện *Model giọng nói: PhoWhisper medium (int8), tiếng Việt*. Nếu báo không tìm thấy model, app hiện luôn thư mục cần đặt model.
+
+Trên Windows, xong có thể xóa thư mục `ct2`.
+
+#### Bước 2: tạo phụ đề
+
+1. Mở video (📂) và vào tab **Phụ đề**.
+2. Chọn **Phụ đề tự động** (cạnh *Nhập văn bản* và *Mở file*).
+3. Không bắt buộc: gõ **từ gợi ý** vào ô, ví dụ tên người, địa danh, tên sản phẩm có trong video, cách nhau bằng dấu phẩy. App sẽ viết đúng chính tả hơn.
+4. Bấm **Tạo phụ đề tự động**. Thanh tiến trình chạy trong lúc app nghe; bấm **Hủy** để dừng. Nếu bảng đã có dòng, app hỏi trước khi thay.
+
+Có GPU NVIDIA chạy được thì dùng GPU. Dùng CPU thì mất khoảng bằng độ dài video (CPU 12 luồng).
+
+#### Bước 3: kiểm tra và sửa chữ
+
+- Bảng được điền các dòng ngắn (khoảng 32 ký tự, 4 giây) kèm thời gian bắt đầu và kết thúc.
+- Bấm một dòng để xem trên video. Sửa chữ sai bằng cách bấm đúp vào ô, hoặc sửa ở *Sửa dòng* rồi bấm ✔️. Sửa chữ không làm mất hiệu ứng tô từng chữ.
+- Thêm (➕), xóa (🗑️), kéo dòng như phụ đề gõ tay. Luôn kiểm tra lại: tiếng ồn hoặc nhạc có thể bị nghe thành chữ.
+
+#### Bước 4: chỉnh kiểu chữ
+
+- Chọn một dòng, rồi đặt phông, cỡ, màu, viền và **nền chữ** (chọn màu rồi chỉnh độ đậm). Kéo chữ trên khung xem trước để đổi vị trí.
+- **Áp kiểu này cho tất cả các dòng** cho mọi dòng cùng một kiểu (giữ nguyên vị trí).
+- Tick **Từng chữ** và chọn màu **Tô chữ** để chữ đang được đọc đổi màu, như karaoke. Áp dụng cho mọi dòng. Dòng gõ tay hoặc mở từ file không có thời gian từng chữ nên không được tô.
+- Chữ đổi màu **không hiện ở khung xem trước**, chỉ có trong video xuất ra.
+
+#### Bước 5: ghi phụ đề vào video
+
+Bấm 🎬 cạnh số dòng. Kết quả là file mới `<tên>_sub.mp4` (video được mã hoá lại):
+
+![Một khung hình kết quả: chữ đang đọc được tô vàng trên nền tối](docs/images/auto-caption-result.png)
+
+#### Khi gặp lỗi
+
+- **Nút Tạo phụ đề tự động bị mờ**: chưa có model. Xem lại bước 1 rồi mở lại app.
+- **Báo không tìm thấy lời nói**: kiểm tra video có tiếng người nói tiếng Việt.
+- **GPU lỗi**: app tự chạy tiếp bằng CPU.
+- **Lỗi khác**: gửi kèm nội dung log và file `diagnostics.log` (xem [mục 11](#11-file-dự-án-và-cài-đặt-đã-lưu)).
 
 ## 8. Manual Keyframes Watermark
 

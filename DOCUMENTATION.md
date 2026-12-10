@@ -14,6 +14,7 @@ This guide is for people who use the app. Every button shows only an icon: **hov
 5. [Crop Video](#5-crop-video)
 6. [Resize & Rotate](#6-resize--rotate)
 7. [Subtitle](#7-subtitle)
+    - [Auto caption (subtitles from speech)](#auto-caption-subtitles-from-speech)
 8. [Manual Keyframes Watermark](#8-manual-keyframes-watermark)
 9. [After a job finishes](#9-after-a-job-finishes)
 10. [Output files](#10-output-files)
@@ -89,18 +90,22 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 - **Type text**: ➕ adds a line at the playhead. Edit its start, end and text under the table (⏱️ takes the playhead time). Double-click a cell to edit it.
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and stay editable.
-- **Auto caption**: pick it next to *Type text* / *Load file*, optionally type hint words (names, rare words), and click *Generate captions*. The speech is recognized (Vietnamese) and the table fills with timed lines; fix any wrong words by hand. It needs the speech model, which is not bundled yet: see [set up the speech model](#auto-caption-set-up-the-speech-model-once) below.
+- **Auto caption**: the app writes the subtitles from the speech in the video. See [Auto caption](#auto-caption-subtitles-from-speech) below.
 - **Style** (for the selected line): font, size (% of the video height), colors, outline and a background box (choose a color, then the opacity; 0 = off). Drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line (positions are kept).
 - **Word by word**: colors each word while it is spoken, in the Highlight color. It applies to every line and needs lines from Auto caption.
 - Click 🎬 (next to the line count) to burn the subtitles into a new `<name>_sub.mp4`. This re-encodes the video.
 
-### Auto caption: set up the speech model (once)
+### Auto caption (subtitles from speech)
 
-The release builds do not include the model. It needs Python 3, about 6 GB of free RAM and about 3 GB of download; the result is about 770 MB. After that, recognition works offline.
+Auto caption listens to the video, writes what is said and times every word. It understands **Vietnamese only**.
 
-- **Linux**: run [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) from the source repository.
-- **macOS**: pass the folder to the same script: `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
-- **Windows** (PowerShell):
+![Subtitle tab in Auto caption mode: the recognized lines, the preview and the style block](docs/images/auto-caption.png)
+
+#### Step 1: set up the speech model (once)
+
+The download of the app does **not** include the speech model, so you create it once on your computer. You need [Python 3](https://www.python.org/downloads/), about 6 GB of free RAM and an internet connection (about 3 GB of download). The model takes about 770 MB. After this, recognition works offline.
+
+**Windows**: install Python from python.org, open **PowerShell** and run these four lines one after another:
 
 ```powershell
 py -3 -m venv ct2
@@ -109,14 +114,48 @@ ct2\Scripts\pip install transformers ctranslate2 sentencepiece
 ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
 ```
 
-The app shows the expected folder under *Auto caption* while the model is missing. The `ct2` folder can be deleted afterwards.
+**Linux**: download [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh), then run `bash convert_phowhisper.sh`.
 
-### Auto caption: good to know
+**macOS** (from the source code): `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
 
-- Vietnamese only. Lines are kept short (about 32 characters, 4 seconds) for portrait videos.
-- It uses an Nvidia GPU when that works and the CPU otherwise (about as long as the video on a 12-thread CPU). **Cancel** stops the job.
-- If the table already has lines, the app asks before replacing them.
-- Words the model seems to have invented from noise are dropped. Always check the result.
+Then close and reopen the app. Under *Auto caption* you should see *Speech model: PhoWhisper medium (int8), Vietnamese*. If it says the model is not found, it also shows the folder the model must be in.
+
+On Windows you can delete the `ct2` folder afterwards.
+
+#### Step 2: make the captions
+
+1. Open the video (📂) and go to the **Subtitle** tab.
+2. Choose **Auto caption** (next to *Type text* and *Load file*).
+3. Optional: type **hint words** in the box, such as names, places or product names that are said in the video, separated by commas. They help the spelling.
+4. Click **Generate captions**. The progress bar moves while the app listens; **Cancel** stops it. If the table already has lines, the app asks before replacing them.
+
+An NVIDIA GPU is used when it works. On the CPU it takes about as long as the video (12-thread CPU).
+
+#### Step 3: check and fix the text
+
+- The table fills with short lines (about 32 characters, 4 seconds) with their start and end times.
+- Click a line to see it on the video. Fix a wrong word by double-clicking the cell, or in *Edit Line* and then ✔️. Fixing the text keeps the word highlight.
+- Add (➕), delete (🗑️) or drag rows as with typed subtitles. Always check the result: noise or music can be heard as words.
+
+#### Step 4: style it
+
+- Pick a line, then set the font, size, colors, outline and **background box** (choose a color, then the opacity). Drag the text on the preview to move it.
+- **Apply this style to all lines** gives every line the same look (positions are kept).
+- Tick **Word by word** and pick the **Highlight** color to color each word while it is spoken, like karaoke. It applies to all lines. Lines you typed yourself or loaded from a file have no word times, so they are not highlighted.
+- The colored word is **not shown in the preview**, only in the burned video.
+
+#### Step 5: burn the subtitles
+
+Click 🎬 next to the line count. The result is a new file `<name>_sub.mp4` (the video is re-encoded):
+
+![A frame of the result: the word being spoken is colored yellow on a dark background box](docs/images/auto-caption-result.png)
+
+#### If something goes wrong
+
+- **Generate captions is greyed out**: the model is missing. Check step 1 and restart the app.
+- **"No speech was found in this video"**: check that the video has sound with someone speaking Vietnamese.
+- **The GPU failed**: the app carries on with the CPU by itself.
+- **Another error**: report it with the log text and `diagnostics.log` (see [section 11](#11-project-files-and-saved-settings)).
 
 ## 8. Manual Keyframes Watermark
 
