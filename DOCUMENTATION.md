@@ -124,7 +124,7 @@ An NVIDIA GPU is used when it works. On the CPU it takes about as long as the vi
 
 - The table fills with short lines (about 32 characters, 4 seconds) with their start and end times.
 - Click a line to see it on the video. Fix a wrong word by double-clicking the cell, or in *Edit Line* and then ✔️. Fixing the text keeps the word highlight.
-- Add (➕), delete (🗑️) or drag rows as with typed subtitles. Always check the result: noise or music can be heard as words.
+- Add (➕) or delete (🗑️) lines as with typed subtitles. A line keeps its time until you change it. Always check the result: noise or music can be heard as words.
 
 #### Step 4: style it
 

@@ -16,23 +16,6 @@ from .right_auto_caption_widget import AutoCaptionWidget
 ROW_BREAK = " ⏎ "  # shown in the table instead of a new line
 
 
-class LineTable(QTableWidget):
-    """12062026 The line table. A drop only reports the two rows; the block moves the data itself."""
-
-    row_moved = pyqtSignal(int, int)  # from row, to row
-
-    def dropEvent(self, event):
-        source = self.currentRow()
-        target = self.rowAt(int(event.position().y()))
-        if target < 0:
-            target = self.rowCount() - 1
-        # Ignored on purpose: Qt would otherwise move or delete the cells itself
-        event.setDropAction(Qt.DropAction.IgnoreAction)
-        event.accept()
-        if source >= 0:
-            self.row_moved.emit(source, target)
-
-
 class RightSourceBlockWidget(QGroupBox):
     """Where the subtitle lines come from: typed in the table, or loaded from an .srt / .vtt file."""
 
@@ -80,17 +63,13 @@ class RightSourceBlockWidget(QGroupBox):
         self.auto_widget.setVisible(False)
         layout.addWidget(self.auto_widget)
 
-        self.table = LineTable(0, 3)
+        self.table = QTableWidget(0, 3)
         self.table.setHorizontalHeaderLabels([_("Start"), _("End"), _("Text")])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        # 12062026 Double-click a cell to edit it; drag a row to move it
+        # 12102026 No row dragging: rows are in time order, and a line keeps its time until the user edits it
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked)
-        self.table.setDragEnabled(True)
-        self.table.setAcceptDrops(True)
-        self.table.setDropIndicatorShown(True)
-        self.table.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
-        self.table.setToolTip(_("Double-click a cell to edit it, drag a row to move its text"))
+        self.table.setToolTip(_("Double-click a cell to edit it"))
         self.table.verticalHeader().setVisible(False)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.table.setMinimumHeight(150)
@@ -115,7 +94,6 @@ class RightSourceBlockWidget(QGroupBox):
         self.btn_delete.clicked.connect(self.remove_selected)
         self.btn_clear.clicked.connect(self.clear)
         self.table.itemChanged.connect(self._on_cell_edited)
-        self.table.row_moved.connect(self.move_row)
         self.table.itemSelectionChanged.connect(lambda: self.selection_changed.emit(self.selected_row()))
         self._update_state()
 
@@ -140,7 +118,7 @@ class RightSourceBlockWidget(QGroupBox):
 
     def add_line(self, line) -> int:
         """Insert in time order; returns the row of the new line."""
-        row = next((i for i, other in enumerate(self._lines) if other.start > line.start), len(self._lines))
+        row = next((i for i, other in enumerate(self._lines) if other.start >= line.start), len(self._lines))
         self._lines.insert(row, line)
         self._refresh_table(row)
         self.lines_changed.emit()
@@ -150,7 +128,9 @@ class RightSourceBlockWidget(QGroupBox):
         if not 0 <= row < len(self._lines):
             return
         self._lines[row] = line
-        self._refresh_table(row)
+        # 12102026 A new start time can change the order; the edited line stays selected
+        self._lines.sort(key=lambda other: other.start)
+        self._refresh_table(next(index for index, other in enumerate(self._lines) if other is line))
         self.lines_changed.emit()
 
     def fill_missing_styles(self, style):
@@ -196,11 +176,6 @@ class RightSourceBlockWidget(QGroupBox):
         self._lines = []
         self._refresh_table(-1)
         self.lines_changed.emit()
-
-    def move_row(self, source: int, target: int):
-        moved = subtitle_service.move_text(self._lines, source, target)
-        if moved != self._lines:
-            self.set_lines(moved, target)
 
     def _on_cell_edited(self, item):
         """12062026 A typed cell becomes a line change. It runs after the signal, since it rebuilds the table."""

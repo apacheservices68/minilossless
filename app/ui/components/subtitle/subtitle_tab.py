@@ -18,6 +18,7 @@ from .right_layout_widget import RightLayoutWidget
 from .subtitle_preview_item import SubtitlePreviewItem
 
 DEFAULT_LINE_SECONDS = 2.0
+OVERLAP_STEP = 0.1  # of the frame height
 SAVE_DELAY_MS = 500  # wait for typing to pause before the project file is written
 
 
@@ -110,8 +111,15 @@ class SubtitleTab(QWidget):
         start, end = subtitle_service.free_slot(
             self.right_layout.source_block.lines(), self.playhead_seconds(), self.duration_seconds(),
             DEFAULT_LINE_SECONDS)
-        line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"),
-                                             style=replace(self.right_layout.style_block.style()))
+        style = replace(self.right_layout.style_block.style())
+        # 12102026 Text of lines shown at the same time must not sit on top of each other
+        taken = [other.style.pos_y for other in self.right_layout.source_block.lines()
+                 if other.style is not None and other.start < end and start < other.end]
+        while style.pos_y > OVERLAP_STEP and any(abs(style.pos_y - used) < OVERLAP_STEP / 2 for used in taken):
+            style.pos_y = round(style.pos_y - OVERLAP_STEP, 4)
+        line = subtitle_service.SubtitleLine(start, end, _("Subtitle text"), style=style)
+        if taken:
+            self.log_message.emit(_("The new line shows at the same time as another line; change its times if needed."))
         self._show_selected = True
         row = self.right_layout.source_block.add_line(line)
         self.right_layout.source_block.select_row(row)

@@ -242,16 +242,13 @@ def style_from_data(data) -> SubtitleStyle:
 
 def free_slot(lines: list, at: float, duration: float = 0.0, length: float = 2.0) -> tuple:
     """
-    12062026 Start and end for a new line: from `at`, moved past any line that covers it,
-    and cut short so it does not run into the next line or past the end of the video.
+    12102026 Start and end for a new line: it starts at `at`, even over another line, so it appears where the
+    user is looking. It is cut short so it does not run into the next line or past the end of the video.
     """
     start = max(0.0, at)
-    for line in sorted(lines, key=lambda other: other.start):
-        if line.start <= start < line.end:
-            start = line.end
     end = start + length
-    following = [line.start for line in lines if line.start > start]
-    if following and min(following) - start >= MIN_DURATION:
+    following = [line.start for line in lines if line.start - start >= MIN_DURATION]
+    if following:
         end = min(end, min(following))
     if duration > 0 and (end > duration or start >= duration - MIN_DURATION):
         end = duration
@@ -289,24 +286,14 @@ def retime(line: SubtitleLine, which: str, seconds: float) -> SubtitleLine:
     """
     seconds = max(0.0, seconds)
     if which == "start":
-        end = line.end
+        end, words = line.end, line.words
         if end - seconds < MIN_DURATION:
             end = seconds + max(line.end - line.start, MIN_DURATION)
-        return replace(line, start=seconds, end=end)
+            # 12102026 The whole line moved, so the word times move with it
+            shift = seconds - line.start
+            words = tuple(SubtitleWord(word.start + shift, word.end + shift, word.text) for word in words)
+        return replace(line, start=seconds, end=end, words=words)
     return replace(line, end=max(seconds, line.start + MIN_DURATION))
-
-
-def move_text(lines: list, source: int, target: int) -> list:
-    """
-    12062026 Drag a row to another place: its text moves there and the other texts shift by one,
-    while the time slots stay where they are, so the new order is also the order on screen.
-    """
-    if not (0 <= source < len(lines) and 0 <= target < len(lines)) or source == target:
-        return list(lines)
-    texts = [line.text for line in lines]
-    texts.insert(target, texts.pop(source))
-    # 12092026 The look stays with the time slot (its position on screen), only the text moves
-    return [replace(line, text=text, words=()) for line, text in zip(lines, texts)]
 
 
 def find_overlaps(lines: list) -> list:

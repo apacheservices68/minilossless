@@ -124,7 +124,7 @@ Có GPU NVIDIA chạy được thì dùng GPU. Dùng CPU thì mất khoảng b�
 
 - Bảng được điền các dòng ngắn (khoảng 32 ký tự, 4 giây) kèm thời gian bắt đầu và kết thúc.
 - Bấm một dòng để xem trên video. Sửa chữ sai bằng cách bấm đúp vào ô, hoặc sửa ở *Sửa dòng* rồi bấm ✔️. Sửa chữ không làm mất hiệu ứng tô từng chữ.
-- Thêm (➕), xóa (🗑️), kéo dòng như phụ đề gõ tay. Luôn kiểm tra lại: tiếng ồn hoặc nhạc có thể bị nghe thành chữ.
+- Thêm (➕), xóa (🗑️) dòng như phụ đề gõ tay. Thời gian của một dòng chỉ đổi khi bạn tự sửa. Luôn kiểm tra lại: tiếng ồn hoặc nhạc có thể bị nghe thành chữ.
 
 #### Bước 4: chỉnh kiểu chữ
 

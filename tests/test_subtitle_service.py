@@ -69,17 +69,17 @@ def test_validate_lines():
 
 
 # ---- placing lines ----
-def test_free_slot_skips_a_covered_start_and_stops_at_the_next_line():
+def test_free_slot_starts_at_the_playhead_and_stops_at_the_next_line():
     lines = [svc.SubtitleLine(0, 2, "a"), svc.SubtitleLine(2, 4, "b"), svc.SubtitleLine(5, 6, "c")]
-    assert svc.free_slot(lines, 1.0, 20) == (4, 5)  # moved past a and b, cut at c
+    assert svc.free_slot(lines, 1.0, 20) == (1, 2)  # starts under a, cut at b
     assert svc.free_slot(lines, 8.0, 20) == (8, 10)
     assert svc.free_slot([], 3.0, 20) == (3, 5)
 
 
 def test_free_slot_stays_inside_the_video():
     assert svc.free_slot([], 9.5, 10) == (9.5, 10)
-    start, end = svc.free_slot([svc.SubtitleLine(0, 10, "a")], 1.0, 10)
-    assert end == 10 and start < end
+    assert svc.free_slot([svc.SubtitleLine(0, 10, "a")], 1.0, 10) == (1.0, 3.0)
+    assert svc.free_slot([], 10.0, 10) == (8.0, 10)  # a playhead at the very end still gives a real line
 
 
 def test_find_overlaps():
@@ -95,15 +95,6 @@ def test_retime_rules():
     end = svc.retime(base, "end", 0)
     assert end.start == 1 and end.end == pytest.approx(1 + svc.MIN_DURATION)
     assert svc.retime(base, "start", -4).start == 0
-
-
-def test_move_text_keeps_the_time_slots():
-    lines = [svc.SubtitleLine(0, 1, "a"), svc.SubtitleLine(2, 3, "b"), svc.SubtitleLine(4, 6, "c")]
-    moved = svc.move_text(lines, 2, 0)
-    assert [(l.start, l.end, l.text) for l in moved] == [(0, 1, "c"), (2, 3, "a"), (4, 6, "b")]
-    assert [l.text for l in svc.move_text(lines, 0, 2)] == ["b", "c", "a"]
-    assert svc.move_text(lines, 1, 1) == lines and svc.move_text(lines, 5, 0) == lines
-    assert [l.text for l in lines] == ["a", "b", "c"]  # the input is not changed
 
 
 # ---- saved data ----
@@ -307,9 +298,13 @@ def test_line_style_survives_save_load_and_old_data_has_none():
     assert bad[0].style.color == svc.DEFAULT_COLOR and bad[0].style.size_percent == 30.0
 
 
-def test_edits_keep_the_line_style_and_a_move_keeps_the_slots_style():
+def test_edits_keep_the_line_style():
     first, second = _two_looks()
     assert svc.retime(first, "end", 2.0).style == first.style
     assert svc.retext(first, "mới").style == first.style
-    moved = svc.move_text([first, second], 0, 1)
-    assert [line.text for line in moved] == ["hai", "một"] and [line.style for line in moved] == [first.style, second.style]
+
+
+def test_moving_a_whole_line_moves_its_word_times():
+    words = (svc.SubtitleWord(1.0, 1.5, "a"), svc.SubtitleWord(1.5, 2.0, "b"))
+    moved = svc.retime(svc.SubtitleLine(1, 2, "a b", words), "start", 10.0)
+    assert [(w.start, w.end) for w in moved.words] == [(10.0, 10.5), (10.5, 11.0)]

@@ -82,7 +82,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Type subtitle lines with a start and end time (or take the time from the playhead), or load an `.srt` / `.vtt` file
 - A style for each line: font, size, text and outline color, bold, a background box (color and opacity); *Apply this style to all lines* copies the look
 - **Auto caption** (Vietnamese): recognizes the speech of the video and fills the table with timed lines (faster-whisper + PhoWhisper); **Word by word** colors the word being spoken, like karaoke
-- Double-click a cell in the table to edit it; drag a row to move its text to another time slot
+- Double-click a cell in the table to edit it; rows follow the start time, and a line keeps its time until you change it
 - Drag the text on the preview to place it anywhere; the position is kept as a fraction of the frame
 - Hard-burned into a new video (re-encodes, GPU when available)
 

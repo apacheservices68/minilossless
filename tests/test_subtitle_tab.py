@@ -97,20 +97,6 @@ def test_multi_row_text_survives_a_cell_round_trip(app):
     assert block.lines()[0].text == "one\ntwo"
 
 
-def test_dropping_a_row_moves_its_text_and_selects_it(app):
-    from PyQt6.QtCore import QMimeData, QPointF
-    from PyQt6.QtGui import QDropEvent
-    block = RightSourceBlockWidget()
-    block.set_lines([line(0, 1, "a"), line(2, 3, "b"), line(4, 5, "c")], 2)
-    block.show()
-    target_y = block.table.rowViewportPosition(0) + 5
-    event = QDropEvent(QPointF(20, target_y), Qt.DropAction.MoveAction, QMimeData(),
-                       Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
-    block.table.dropEvent(event)
-    assert [(l.start, l.text) for l in block.lines()] == [(0, "c"), (2, "a"), (4, "b")]
-    assert block.selected_row() == 0 and block.table.rowCount() == 3
-
-
 # ---- edit block ----
 def times(block):
     return block.time_start.time().msecsSinceStartOfDay() / 1000, block.time_end.time().msecsSinceStartOfDay() / 1000
@@ -271,14 +257,14 @@ def test_new_video_resets_the_subtitle_tab(window):
     assert tab.right_layout.source_block.lines() == []
 
 
-def test_adding_a_line_does_not_overlap_the_others(window):
+def test_adding_a_line_puts_it_at_the_playhead(window):
     tab = window.subtitle_tab
     block = tab.right_layout.source_block
     tab.current_video_path = "x.mp4"
     block.set_lines([line(0, 2, "a"), line(2, 4, "b"), line(4, 6, "c")])
-    tab.on_add_line()  # the playhead is at 0, which is taken
-    new = [l for l in block.lines() if l.text != "a" and l.text != "b" and l.text != "c"]
-    assert len(new) == 1 and new[0].start == 6 and svc.find_overlaps(block.lines()) == []
+    tab.on_add_line()  # the playhead is at 0, under "a"
+    new = [l for l in block.lines() if l.text not in ("a", "b", "c")]
+    assert len(new) == 1 and (new[0].start, new[0].end) == (0, 2) and block.selected_row() == 0
 
 
 def test_editing_after_the_selection_moved_still_changes_the_right_line(window):
@@ -546,3 +532,28 @@ def test_new_lines_follow_the_highlight_choice(window):
     tab.current_video_path = "x.mp4"
     tab.on_add_line()
     assert all(l.style.highlight for l in tab.right_layout.source_block.lines())
+
+
+# 12102026 The reported case: adding twice at the same playhead, with captions already in the table
+def test_adding_lines_never_changes_the_other_lines(window):
+    tab = window.subtitle_tab
+    tab.current_video_path = "x.mp4"
+    block = tab.right_layout.source_block
+    captions = [line(1.76, 5.58, "xin chao"), line(5.58, 7.36, "quay"), line(9.04, 12.28, "hello")]
+    block.set_lines(captions, 0)
+    before = [(l.start, l.end, l.text) for l in block.lines()]
+    tab.on_add_line()
+    tab.on_add_line()
+    assert block.selected_row() == 0 and [l.start for l in block.lines()[:2]] == [0, 0]
+    assert [(l.start, l.end, l.text) for l in block.lines()[2:]] == before
+    first, second = block.lines()[:2]
+    assert first.style.pos_y != second.style.pos_y  # both readable
+
+
+def test_changing_a_start_time_reorders_rows_and_keeps_the_line_selected(app):
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 1, "a"), line(2, 3, "b")], 1)
+    block.update_line(1, svc.retime(block.lines()[1], "start", 0.0))
+    block.update_line(0, svc.retime(block.lines()[0], "start", 5.0))
+    assert [l.text for l in block.lines()] == ["b", "a"] and block.selected_row() == 1
+    assert block.table.dragDropMode() == block.table.DragDropMode.NoDragDrop
