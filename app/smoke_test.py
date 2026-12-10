@@ -3,10 +3,12 @@
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import traceback
 
 import numpy as np
+from PyQt6.QtCore import qVersion
 from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import QApplication
 
@@ -15,6 +17,7 @@ from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
+from app.core.platform_setup import HW_DECODE_VARIABLE
 from app.services import ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
 from app.services.transcribe_worker import TranscribeWorker
 from app.ui.main_window import MainWindow
@@ -53,6 +56,13 @@ def _check_mediapipe():
     segmenter = get_selfie_segmenter()
     segmenter.segment(image)
     segmenter.close()
+
+
+def _check_qt_runtime():
+    """12102026 The build must ship the pinned Qt, and on Windows the players must not decode on the GPU."""
+    assert qVersion().startswith("6.11."), f"sai phiên bản Qt: {qVersion()}"
+    if sys.platform == "win32":
+        assert os.environ.get(HW_DECODE_VARIABLE), "chưa tắt giải mã GPU của trình phát"
 
 
 def _check_ui():
@@ -130,6 +140,7 @@ def _check_av1_preview():
 
 CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
+    ("qt runtime", _check_qt_runtime),
     ("cut+probe", _check_cut_and_probe),
     ("models", _check_models),
     ("mediapipe", _check_mediapipe),

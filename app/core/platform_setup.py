@@ -9,6 +9,7 @@ from app.core.ffmpeg_resolver import get_ffmpeg_path
 
 CREATE_NO_WINDOW = 0x08000000
 LOG_FILE_NAME = "app.log"
+HW_DECODE_VARIABLE = "QT_FFMPEG_DECODING_HW_DEVICE_TYPES"
 
 
 def _default_log_dir() -> str:
@@ -52,9 +53,19 @@ def hide_console_windows(module=subprocess) -> None:
     module.Popen = NoConsolePopen
 
 
+def disable_player_hw_decoding() -> None:
+    """
+    12102026 The players decode on the CPU on Windows: with several tabs holding a video, GPU decoding blacked the
+    screen out and crashed Qt6Gui.dll. FFmpeg exports still use the GPU. A value set by the user is kept.
+    """
+    if sys.platform == "win32":
+        os.environ.setdefault(HW_DECODE_VARIABLE, "none")  # an unknown name leaves Qt no hardware device
+
+
 def setup_runtime() -> None:
     ensure_std_streams()
     if sys.platform == "win32" and getattr(sys, "frozen", False):
         hide_console_windows()
+    disable_player_hw_decoding()  # before Qt Multimedia opens a video
     # Add assets/bin to PATH for bare "ffmpeg"/"ffprobe" calls
     get_ffmpeg_path()

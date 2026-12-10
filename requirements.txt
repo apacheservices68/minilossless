@@ -1,4 +1,6 @@
-PyQt6>=6.4.0
+# 12102026 Pinned to the Qt that is developed and tested with: CI used to take the newest one into the builds
+PyQt6==6.11.0
+PyQt6-Qt6==6.11.1
 ffmpeg-python>=0.2.0
 Pillow>=10.0.0
 opencv-python-headless>=4.8.0
