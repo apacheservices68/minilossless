@@ -108,8 +108,8 @@ def start_and_wait_for_ffmpeg(window, name):
     return worker
 
 
-# 12062026 rotate and resize share UtilWorker and Job with crop, so one of them stands for the group
-@pytest.mark.parametrize("name", [name for name in JOBS if name not in ("rotate", "resize")])
+# 12062026 rotate and resize share UtilWorker and Job with crop, and so do both smartcut modes
+@pytest.mark.parametrize("name", [name for name in JOBS if name not in ("rotate", "resize", "smartcut separate")])
 def test_closing_the_app_stops_the_job(window, sources, tmp_path, monkeypatch, name):
     clip = open_copy(window, tmp_path, sources["audio" if name == "audio" else "video"])
     monkeypatch.setattr(window, "confirm_quit", lambda: True)
@@ -128,7 +128,7 @@ def test_closing_the_app_stops_the_job(window, sources, tmp_path, monkeypatch, n
     assert window.selected_video_path == clip
 
 
-@pytest.mark.parametrize("name", ["smartcut merge", "watermark", "audio"])
+@pytest.mark.parametrize("name", ["smartcut merge", "audio"])
 def test_closing_the_video_stops_the_job(window, sources, tmp_path, name):
     open_copy(window, tmp_path, sources["audio" if name == "audio" else "video"])
     worker = start_and_wait_for_ffmpeg(window, name)

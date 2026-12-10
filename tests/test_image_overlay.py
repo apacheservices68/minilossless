@@ -32,44 +32,36 @@ def size(quad):
     return geometry.length(quad[1] - quad[0]), geometry.length(quad[3] - quad[0])
 
 
-# --- Geometry ---
-def test_quad_validity():
+def test_quad_geometry():
+    # quad validity
     assert geometry.is_valid(geometry.rect_quad(0, 0, 100, 50))
     mirrored = [QPointF(100, 0), QPointF(0, 0), QPointF(0, 50), QPointF(100, 50)]
     assert not geometry.is_valid(mirrored)
     bow_tie = [QPointF(0, 0), QPointF(100, 50), QPointF(100, 0), QPointF(0, 50)]
     assert not geometry.is_valid(bow_tie)
     assert not geometry.is_valid(geometry.rect_quad(0, 0, 3, 50))
-
-
-def test_rotation_keeps_the_size():
+    # rotation keeps the size
     quad = geometry.rect_quad(10, 20, 100, 50)
     turned = geometry.rotate(quad, geometry.centroid(quad), math.pi / 2)
     assert size(turned) == pytest.approx((100, 50))
     assert turned[1].y() > turned[0].y() and abs(turned[1].x() - turned[0].x()) < 1e-6
-
-
-def test_scale_about_a_corner_keeps_that_corner():
+    # scale about a corner keeps that corner
     quad = geometry.rect_quad(10, 10, 100, 50)
     bigger = geometry.scale_uniform(quad, quad[0], 2)
     assert (bigger[0].x(), bigger[0].y()) == (10, 10)
     assert size(bigger) == pytest.approx((200, 100))
-
-
-def test_scale_in_axes():
+    # scale in axes
     quad = geometry.rect_quad(0, 0, 100, 50)
     u, v = geometry.axes(quad)
     result = geometry.scale_axes(quad, quad[0], u, v, 2, 3)
     assert size(result) == pytest.approx((200, 150))
 
 
-# --- Validation of the chosen file ---
-def test_a_normal_picture_is_accepted(app, tmp_path):
+def test_chosen_file_validation(app, tmp_path, monkeypatch):
+    # a normal picture is accepted
     assert image_validation.validate_overlay_image(make_png(tmp_path)) is None
     assert image_validation.validate_overlay_image(make_png(tmp_path, "photo.jpg")) is None
-
-
-def test_missing_oversized_and_non_image_files_are_rejected(app, tmp_path, monkeypatch):
+    # missing oversized and non image files are rejected
     assert image_validation.validate_overlay_image(str(tmp_path / "nothing.png"))
     assert image_validation.validate_overlay_image("")
 
@@ -81,9 +73,8 @@ def test_missing_oversized_and_non_image_files_are_rejected(app, tmp_path, monke
     monkeypatch.setattr(image_validation, "MAX_IMAGE_BYTES", 10)
     big.write_bytes(open(make_png(tmp_path), "rb").read())
     assert "MB" in image_validation.validate_overlay_image(str(big))
-
-
-def test_a_gif_and_a_huge_side_are_rejected(app, tmp_path):
+    monkeypatch.undo()  # the real size limit again for the cases below
+    # a gif and a huge side are rejected
     gif = tmp_path / "anim.gif"
     gif.write_bytes(b"GIF89a" + bytes(40))
     assert image_validation.validate_overlay_image(str(gif))
@@ -92,8 +83,8 @@ def test_a_gif_and_a_huge_side_are_rejected(app, tmp_path):
     assert image_validation.validate_overlay_image(wide)
 
 
-# --- The item ---
-def test_item_is_placed_inside_the_frame_and_keeps_its_proportions(app, tmp_path):
+def test_item_placement_shape_and_state(app, tmp_path):
+    # item is placed inside the frame and keeps its proportions
     item = ImageOverlayItem.from_file(make_png(tmp_path))
     item.place_in(QRectF(0, 0, 1280, 720))
 
@@ -102,16 +93,12 @@ def test_item_is_placed_inside_the_frame_and_keeps_its_proportions(app, tmp_path
     assert width <= 1280 * 0.3 + 1e-6
     center = geometry.centroid(item.quad())
     assert (center.x(), center.y()) == pytest.approx((640, 360))
-
-
-def test_item_rejects_a_bad_shape_and_keeps_the_old_one(app, tmp_path):
+    # item rejects a bad shape and keeps the old one
     item = ImageOverlayItem.from_file(make_png(tmp_path))
     before = item.quad()
     assert not item.set_quad([QPointF(0, 0), QPointF(5, 5), QPointF(0, 5), QPointF(5, 0)])
     assert [(p.x(), p.y()) for p in item.quad()] == [(p.x(), p.y()) for p in before]
-
-
-def test_item_state_round_trip(app, tmp_path):
+    # item state round trip
     item = ImageOverlayItem.from_file(make_png(tmp_path))
     item.set_quad([QPointF(10, 10), QPointF(210, 30), QPointF(190, 120), QPointF(0, 100)])
     item.apply_properties({"opacity": 0.4})
@@ -120,9 +107,7 @@ def test_item_state_round_trip(app, tmp_path):
 
     assert [(p.x(), p.y()) for p in restored.quad()] == [(p.x(), p.y()) for p in item.quad()]
     assert restored.opacity_val == 0.4 and restored.opacity() == 0.4
-
-
-def test_item_from_a_missing_file_is_none(app, tmp_path):
+    # item from a missing file is none
     assert ImageOverlayItem.from_state({"path": str(tmp_path / "gone.png")}) is None
 
 
@@ -136,7 +121,8 @@ def export_with(item, width=640, height=360):
     return render_overlay_image([item], video_item, width, height)
 
 
-def test_export_draws_the_picture_at_its_corners(app, tmp_path):
+def test_export_draws_the_picture(app, tmp_path):
+    # export draws the picture at its corners
     item = ImageOverlayItem.from_file(make_png(tmp_path, color="#ff0000"))
     item.set_quad(geometry.rect_quad(100, 100, 200, 100))
 
@@ -145,9 +131,7 @@ def test_export_draws_the_picture_at_its_corners(app, tmp_path):
     assert image.pixelColor(200, 150) == QColor("#ff0000")
     assert image.pixelColor(50, 50).alpha() == 0
     assert image.pixelColor(350, 150).alpha() == 0
-
-
-def test_export_follows_a_skewed_and_faded_picture(app, tmp_path):
+    # export follows a skewed and faded picture
     item = ImageOverlayItem.from_file(make_png(tmp_path, color="#00ff00"))
     item.set_quad([QPointF(100, 100), QPointF(300, 100), QPointF(400, 200), QPointF(200, 200)])
     item.apply_properties({"opacity": 0.5})
@@ -176,43 +160,37 @@ def drag(box, hit, dx, dy, modifiers=NO_KEYS):
     return box.transformed_quad(hit, start, press, press + QPointF(dx, dy), modifiers)
 
 
-def test_dragging_a_corner_keeps_the_proportions(box_item):
+def test_corner_and_edge_drags(box_item):
+    # dragging a corner keeps the proportions
     item, box = box_item
     quad = drag(box, Hit(CORNER, 2), 100, 10)   # bottom-right, pulled mostly sideways
     width, height = size(quad)
     assert width / height == pytest.approx(2.0)
     assert (quad[0].x(), quad[0].y()) == pytest.approx((400, 300))   # the opposite corner stays
-
-
-def test_shift_drag_of_a_corner_resizes_freely(box_item):
+    # shift drag of a corner resizes freely
     item, box = box_item
     quad = drag(box, Hit(CORNER, 2), 100, 0, SHIFT)
     assert size(quad) == pytest.approx((300, 100))
-
-
-def test_ctrl_drag_of_a_corner_moves_only_that_corner(box_item):
+    # ctrl drag of a corner moves only that corner
     item, box = box_item
     start = item.quad()
     quad = drag(box, Hit(CORNER, 2), 30, -20, CTRL)
     assert (quad[2].x(), quad[2].y()) == pytest.approx((630, 380))
     for index in (0, 1, 3):
         assert (quad[index].x(), quad[index].y()) == (start[index].x(), start[index].y())
-
-
-def test_dragging_an_edge_stretches_one_direction(box_item):
+    # dragging an edge stretches one direction
     item, box = box_item
     quad = drag(box, Hit(EDGE, 1), 50, 40)       # right edge: only the width follows
     assert size(quad) == pytest.approx((250, 100))
-
-
-def test_ctrl_shift_drag_of_an_edge_skews(box_item):
+    # ctrl shift drag of an edge skews
     item, box = box_item
     quad = drag(box, Hit(EDGE, 0), 40, 0, CTRL | SHIFT)   # top edge slides sideways
     assert quad[0].x() == pytest.approx(440) and quad[1].x() == pytest.approx(640)
     assert (quad[3].x(), quad[3].y()) == (400, 400)
 
 
-def test_rotating_turns_the_picture_about_its_center(box_item):
+def test_rotate_flip_and_hit_test(box_item):
+    # rotating turns the picture about its center
     item, box = box_item
     center = geometry.centroid(item.quad())
     start = item.quad()
@@ -224,16 +202,12 @@ def test_rotating_turns_the_picture_about_its_center(box_item):
                                    QPointF(center.x() + 100, center.y() + 30), SHIFT)
     assert math.degrees(math.atan2(snapped[1].y() - snapped[0].y(), snapped[1].x() - snapped[0].x())) \
         == pytest.approx(15)
-
-
-def test_the_box_refuses_to_flip_the_picture(box_item):
+    # the box refuses to flip the picture
     item, box = box_item
     assert drag(box, Hit(CORNER, 2), -400, -400) is None or not geometry.is_valid(
         drag(box, Hit(CORNER, 2), -400, -400))
     assert not item.set_quad(drag(box, Hit(CORNER, 2), -400, -400) or [])
-
-
-def test_hit_test_finds_the_parts(box_item):
+    # hit test finds the parts
     item, box = box_item
     assert box.hit_test(QPointF(500, 350)) == Hit(BODY)
     assert box.hit_test(QPointF(400, 300)) == Hit(CORNER, 0)
@@ -288,7 +262,8 @@ def choose_file(monkeypatch, path):
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *args, **kwargs: (path, ""))
 
 
-def test_adding_an_image_puts_it_in_the_shared_list(tab, tmp_path, monkeypatch):
+def test_adding_selecting_and_deleting_an_image(tab, tmp_path, monkeypatch):
+    # adding an image puts it in the shared list
     choose_file(monkeypatch, make_png(tmp_path, "logo.png"))
     tab.text_editor_widget.txt_overlay_text.setText("Title")
     tab.add_new_text_overlay()
@@ -300,9 +275,9 @@ def test_adding_an_image_puts_it_in_the_shared_list(tab, tmp_path, monkeypatch):
     assert tab.selected_item is tab.overlay_items[1] and editor.get_selected_row() == 1
     assert not tab.composing_new_text
     assert not tab.warnings
-
-
-def test_a_selected_image_shows_only_its_opacity(tab, tmp_path, monkeypatch):
+    tab.reset_tab()
+    tab.warnings.clear()
+    # a selected image shows only its opacity
     choose_file(monkeypatch, make_png(tmp_path))
     tab.add_new_image_overlay()
     editor = tab.text_editor_widget
@@ -316,9 +291,22 @@ def test_a_selected_image_shows_only_its_opacity(tab, tmp_path, monkeypatch):
 
     tab.clear_text_selection()
     assert editor.edit_form.isRowVisible(editor.slider_rotation)
+    tab.reset_tab()
+    tab.warnings.clear()
+    # an image can be deleted
+    choose_file(monkeypatch, make_png(tmp_path))
+    tab.add_new_image_overlay()
+    tab.delete_selected_text()
+    assert tab.overlay_items == [] and tab.text_editor_widget.count() == 0
+    assert tab.video_player_widget.scene.items() == [tab.video_player_widget.video_item]
 
 
-def test_an_invalid_file_is_refused_with_a_message(tab, tmp_path, monkeypatch):
+def test_refused_or_cancelled_file_adds_nothing(tab, monkeypatch, tmp_path):
+    # cancelling the file dialog adds nothing
+    choose_file(monkeypatch, "")
+    tab.add_new_image_overlay()
+    assert tab.overlay_items == [] and tab.warnings == []
+    # an invalid file is refused with a message
     fake = tmp_path / "fake.png"
     fake.write_text("not a picture")
     choose_file(monkeypatch, str(fake))
@@ -328,21 +316,8 @@ def test_an_invalid_file_is_refused_with_a_message(tab, tmp_path, monkeypatch):
     assert tab.overlay_items == [] and len(tab.warnings) == 1
 
 
-def test_cancelling_the_file_dialog_adds_nothing(tab, monkeypatch):
-    choose_file(monkeypatch, "")
-    tab.add_new_image_overlay()
-    assert tab.overlay_items == [] and tab.warnings == []
-
-
-def test_an_image_can_be_deleted(tab, tmp_path, monkeypatch):
-    choose_file(monkeypatch, make_png(tmp_path))
-    tab.add_new_image_overlay()
-    tab.delete_selected_text()
-    assert tab.overlay_items == [] and tab.text_editor_widget.count() == 0
-    assert tab.video_player_widget.scene.items() == [tab.video_player_widget.video_item]
-
-
-def test_texts_and_images_come_back_in_the_same_order(tab, tmp_path, monkeypatch):
+def test_saved_images_load_back(tab, tmp_path, monkeypatch):
+    # texts and images come back in the same order
     choose_file(monkeypatch, make_png(tmp_path, "logo.png"))
     tab.add_new_image_overlay()
     tab.text_editor_widget.txt_overlay_text.setText("Over the logo")
@@ -355,14 +330,12 @@ def test_texts_and_images_come_back_in_the_same_order(tab, tmp_path, monkeypatch
 
     assert [item.kind for item in other.overlay_items] == ["image", "text"]
     assert [other.text_editor_widget.item(i).text() for i in range(2)][1] == "Over the logo"
-
-
-def test_a_project_without_images_still_loads(tab):
+    tab.reset_tab()
+    # a project without images still loads
     tab.set_state({"texts": [{"text": "A"}, {"text": "B"}]})
     assert [item.toPlainText() for item in tab.overlay_items] == ["A", "B"]
-
-
-def test_a_missing_image_file_is_skipped_with_a_log_line(tab, tmp_path):
+    tab.reset_tab()
+    # a missing image file is skipped with a log line
     logged = []
     tab.log_message.connect(logged.append)
     tab.set_state({"texts": [{"text": "A"}], "images": [{"path": str(tmp_path / "gone.png")}]})

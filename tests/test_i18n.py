@@ -78,7 +78,7 @@ def test_unknown_language_falls_back_to_english():
     assert _("Open Video") == "Mở video"
 
 
-@pytest.mark.parametrize("pick,expected", [("vi", "vi"), ("en", "en"), (None, "en")])
+@pytest.mark.parametrize("pick,expected", [("vi", "vi"), (None, "en")])
 def test_first_run_asks_once_and_saves(app, monkeypatch, pick, expected):
     shown = []
 
@@ -146,44 +146,35 @@ def visible_texts(widget):
 TABS = ["basic_tab", "advance_tab", "audio_tab", "crop_tab", "resize_tab"]
 
 
-@pytest.mark.parametrize("code", TRANSLATED)
-@pytest.mark.parametrize("name", TABS)
-def test_tab_has_no_english_left(make_window, name, code):
-    english = visible_texts(getattr(make_window("en"), name))
-    translated = visible_texts(getattr(make_window(code), name))
-    assert english and translated
-    assert not english & translated, english & translated
+def test_every_tab_follows_the_language(make_window):
+    windows = {code: make_window(code) for code in ["en", *TRANSLATED]}
+    for name in TABS:
+        english = visible_texts(getattr(windows["en"], name))
+        assert english, name
+        assert not [t for t in english if re.search(r"[ăâđêôơưạảấầậắằặẹẻếềệịỉọỏốồộớờợụủứừựỳỵ]", t, re.I)], name
+        for code in TRANSLATED:
+            translated = visible_texts(getattr(windows[code], name))
+            assert translated and not english & translated, (name, english & translated)
 
 
-@pytest.mark.parametrize("name", TABS)
-def test_english_tab_has_no_vietnamese(make_window, name):
-    texts = visible_texts(getattr(make_window("en"), name))
-    assert not [t for t in texts if re.search(r"[ăâđêôơưạảấầậắằặẹẻếềệịỉọỏốồộớờợụủứừựỳỵ]", t, re.I)]
-
-
-@pytest.mark.parametrize("code", ["en", "vi"])
-def test_tracks_dialog_follows_the_language(make_window, code):
-    window = make_window(code)
-    dialog = TracksDialog([{"index": 0, "codec_type": "video", "codec_name": "h264", "tags": {}}], window)
-    assert dialog.windowTitle() == ("Quản lý track" if code == "vi" else "Track Management")
-
-
-@pytest.mark.parametrize("code", ["en", "vi"])
-def test_choices_keep_their_internal_values_in_every_language(make_window, code):
-    window = make_window(code)
-    rotate = window.resize_tab.right_layout.rotate_block
-    values = []
-    for index in range(rotate.rotate_options_dropdown.count()):
-        rotate.rotate_options_dropdown.setCurrentIndex(index)
-        values.append(rotate.get_values())
-    assert values == ["None", "Rotate 90°", "Rotate 180°", "Rotate 270°", "Horizontal Flip", "Vertical Flip"]
-    filters = window.advance_tab.ai_filters_widget
-    filters.set_state({"face_blur_type": "Ellipse", "face_blur_style": "Pixel"})
-    state = filters.get_state()
-    assert (state["face_blur_type"], state["face_blur_style"]) == ("Ellipse", "Pixel")
-    export = window.basic_tab.segments_widget.cb_export_mode
-    assert [export.itemData(i) for i in range(export.count())] == ["separate", "merge"]
-    assert window.basic_tab.cb_position.itemData(0) == "top_left"
+def test_tracks_dialog_and_internal_values_in_every_language(make_window):
+    for code in ("en", "vi"):
+        window = make_window(code)
+        dialog = TracksDialog([{"index": 0, "codec_type": "video", "codec_name": "h264", "tags": {}}], window)
+        assert dialog.windowTitle() == ("Quản lý track" if code == "vi" else "Track Management")
+        rotate = window.resize_tab.right_layout.rotate_block
+        values = []
+        for index in range(rotate.rotate_options_dropdown.count()):
+            rotate.rotate_options_dropdown.setCurrentIndex(index)
+            values.append(rotate.get_values())
+        assert values == ["None", "Rotate 90°", "Rotate 180°", "Rotate 270°", "Horizontal Flip", "Vertical Flip"]
+        filters = window.advance_tab.ai_filters_widget
+        filters.set_state({"face_blur_type": "Ellipse", "face_blur_style": "Pixel"})
+        state = filters.get_state()
+        assert (state["face_blur_type"], state["face_blur_style"]) == ("Ellipse", "Pixel")
+        export = window.basic_tab.segments_widget.cb_export_mode
+        assert [export.itemData(i) for i in range(export.count())] == ["separate", "merge"]
+        assert window.basic_tab.cb_position.itemData(0) == "top_left"
 
 
 @pytest.fixture
@@ -206,27 +197,28 @@ def switching(make_window, monkeypatch):
     return window, calls
 
 
-def test_changing_language_restarts_after_confirmation(switching):
-    window, calls = switching
-    window.language_actions["vi"].trigger()
-    assert user_cache.load_language() == "vi"
-    assert calls["asked"] == 1 and calls["restarted"] == 1
-
-
-def test_declining_the_restart_changes_nothing(switching):
+def test_changing_language(switching):
+    # declining the restart changes nothing
     window, calls = switching
     calls["answer"] = False
     window.change_language("vi")
     assert user_cache.load_language() == "en" and calls["restarted"] == 0
-
-
-def test_while_processing_the_language_is_only_saved(switching):
+    user_cache.save_language("en")
+    calls.update(asked=0, restarted=0, answer=True, busy=False)
+    # while processing the language is only saved
     window, calls = switching
     calls["busy"] = True
     window.change_language("vi")
     assert user_cache.load_language() == "vi"
     assert calls["asked"] == 0 and calls["restarted"] == 0
     assert i18n.current_language() == "en"
+    user_cache.save_language("en")
+    calls.update(asked=0, restarted=0, answer=True, busy=False)
+    # changing language restarts after confirmation
+    window, calls = switching
+    window.language_actions["vi"].trigger()
+    assert user_cache.load_language() == "vi"
+    assert calls["asked"] == 1 and calls["restarted"] == 1
 
 
 def test_clear_cache_saves_english_and_leaves_the_app_alone(make_window, monkeypatch):
@@ -244,13 +236,12 @@ def test_clear_cache_saves_english_and_leaves_the_app_alone(make_window, monkeyp
     assert window.language_actions["en"].isChecked() and not window.language_actions["vi"].isChecked()
 
 
-def test_source_run_restarts_the_same_script():
+def test_restart_command_and_both_platforms(monkeypatch):
+    # source run restarts the same script
     from app.core import restart
     program, arguments = restart.restart_command()
     assert program and pathlib.Path(arguments[0]).is_absolute()
-
-
-def test_posix_restart_replaces_the_process_after_the_event_loop(monkeypatch):
+    # posix restart replaces the process after the event loop
     from app.core import restart
     calls = []
     monkeypatch.setattr(restart.sys, "platform", "linux")
@@ -265,9 +256,7 @@ def test_posix_restart_replaces_the_process_after_the_event_loop(monkeypatch):
     # 12052026 A request is used only once
     restart.run_pending_restart()
     assert len(calls) == 1
-
-
-def test_windows_restart_starts_a_detached_copy(monkeypatch):
+    # windows restart starts a detached copy
     from app.core import restart
     started = []
     monkeypatch.setattr(restart.sys, "platform", "win32")

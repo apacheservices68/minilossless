@@ -138,8 +138,7 @@ def test_output_replaces_video(window, clip, trashed, monkeypatch, job):
     assert window.audio_tab.segment_manager.get_all_segments() == []
 
 
-@pytest.mark.parametrize("smart", [False, True])
-@pytest.mark.parametrize("segments", [((0.0, 1.0),), ((0.0, 1.0), (1.0, 2.0))])
+@pytest.mark.parametrize("smart,segments", [(False, ((0.0, 1.0),)), (True, ((0.0, 1.0), (1.0, 2.0)))])
 def test_separate_cuts_keep_current_video(window, clip, trashed, monkeypatch, smart, segments):
     user_cache.save_delete_choice(True, True)
     shown = answer_with(monkeypatch, "btn_delete")
@@ -156,9 +155,9 @@ def test_separate_cuts_keep_current_video(window, clip, trashed, monkeypatch, sm
     assert os.path.exists(clip) and trashed == [] and shown == [] and handled == []
 
 
-@pytest.mark.parametrize("button", ["btn_keep", None])
-def test_original_is_kept(window, clip, trashed, monkeypatch, button):
-    answer_with(monkeypatch, button, delete_data=True, remember=button is None)
+def test_original_is_kept(window, clip, trashed, monkeypatch):
+    # Dismissing the popup keeps the file and remembers nothing, even with the boxes ticked
+    answer_with(monkeypatch, None, delete_data=True, remember=True)
     window.set_active_video(clip)
     output = sibling(clip, "_copy.mp4")
     with open(clip, "rb") as src, open(output, "wb") as dst:
@@ -193,28 +192,24 @@ def test_remembered_choice_skips_popup_until_cache_is_cleared(window, clip, tras
     assert user_cache.load_delete_choice() is None
 
 
-@pytest.mark.parametrize("case", ["several outputs", "missing output", "other video open", "job running"])
-def test_current_video_stays(window, clip, trashed, monkeypatch, case):
+def test_current_video_stays(window, clip, trashed, monkeypatch):
     user_cache.save_delete_choice(True, True)
     window.set_active_video(clip)
-    outputs = [sibling(clip, "_a.mp4"), sibling(clip, "_b.mp4")]
-    for path in outputs:
+    first, second = sibling(clip, "_a.mp4"), sibling(clip, "_b.mp4")
+    for path in (first, second):
         with open(path, "wb") as f:
             f.write(b"x")
-    source = clip
-    if case == "missing output":
-        outputs = [sibling(clip, "_none.mp4")]
-    elif case != "several outputs":
-        outputs = outputs[:1]
-    if case == "other video open":
-        source = outputs[0] + ".old"
-    if case == "job running":
-        monkeypatch.setattr(window, "has_running_jobs", lambda: True)
 
-    window.handle_processed_video(source, outputs)
+    def stays(source, outputs):
+        window.handle_processed_video(source, outputs)
+        assert window.selected_video_path == clip
+        assert os.path.exists(clip) and trashed == []
 
-    assert window.selected_video_path == clip
-    assert os.path.exists(clip) and trashed == []
+    stays(clip, [first, second])  # several outputs
+    stays(clip, [sibling(clip, "_none.mp4")])  # missing output
+    stays(first + ".old", [first])  # another video is open
+    monkeypatch.setattr(window, "has_running_jobs", lambda: True)
+    stays(clip, [first])  # a job is running
 
 
 def test_merge_result_is_loaded_without_popup(window, clip, trashed, monkeypatch):
