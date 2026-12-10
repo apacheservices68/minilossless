@@ -6,6 +6,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.39] - 2026-12-10
+
 ### Changed
 - Burning subtitles keeps the source video bitrate and copies the audio, so the file stays about the size of the original instead of several times larger
 
