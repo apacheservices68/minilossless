@@ -94,7 +94,7 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 - **Phụ đề tự động**: app tự viết phụ đề từ lời nói trong video. Xem [Phụ đề tự động](#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói) bên dưới.
 - **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng (giữ nguyên vị trí).
 - **Từng chữ**: tô màu từng chữ khi được đọc, bằng *Màu chữ đang đọc*. Áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
-- Bấm 🎬 (cạnh số dòng) để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
+- Bấm 🎬 (cạnh số dòng) để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video với bitrate video gốc; âm thanh được copy nguyên.
 
 ### Phụ đề tự động (tạo phụ đề từ giọng nói)
 

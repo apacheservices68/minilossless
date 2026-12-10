@@ -94,7 +94,7 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 - **Auto caption**: the app writes the subtitles from the speech in the video. See [Auto caption](#auto-caption-subtitles-from-speech) below.
 - **Style** (for the selected line): font, size (% of the video height), colors, outline and a background box (choose a color, then the opacity; 0 = off). Drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line (positions are kept).
 - **Word by word**: colors each word while it is spoken, in the Highlight color. It applies to every line and needs lines from Auto caption.
-- Click 🎬 (next to the line count) to burn the subtitles into a new `<name>_sub.mp4`. This re-encodes the video.
+- Click 🎬 (next to the line count) to burn the subtitles into a new `<name>_sub.mp4`. This re-encodes the video at the original video bitrate; the audio is copied.
 
 ### Auto caption (subtitles from speech)
 

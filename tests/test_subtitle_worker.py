@@ -94,3 +94,18 @@ def test_ntsc_source_gives_sane_timestamps(app, tmp_path):
     out = subprocess.run([get_ffprobe_path(), "-v", "quiet", "-select_streams", "v:0", "-show_entries",
                           "packet=dts_time", "-print_format", "json", output], capture_output=True, text=True).stdout
     assert min(float(p["dts_time"]) for p in json.loads(out)["packets"]) > -1.0
+
+
+# 12102026 The burned file keeps the source's video bitrate and gets its audio untouched
+def test_burn_command_uses_the_source_bitrate_and_copies_the_audio(tmp_path):
+    from app.core.helpers import get_source_streams
+    source = str(tmp_path / "source.mp4")
+    subprocess.run([get_ffmpeg_path(), "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                    "testsrc=size=320x180:rate=30:duration=2", "-f", "lavfi", "-i", "sine=duration=2",
+                    "-pix_fmt", "yuv420p", "-c:v", "libx264", "-b:v", "400k", "-c:a", "aac", source], check=True)
+    bitrate, audio = get_source_streams(source)
+    assert bitrate > 0 and audio == ["aac"]
+    for use_gpu in (True, False):
+        cmd = svc.build_command(source, "out.mp4", "a.ass", "", use_gpu)
+        assert cmd[cmd.index("-b:v") + 1] == str(bitrate) and cmd[cmd.index("-c:a") + 1] == "copy"
+        assert "-cq" not in cmd and "-crf" not in cmd

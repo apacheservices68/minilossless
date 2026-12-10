@@ -7,11 +7,10 @@ from fractions import Fraction
 
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
-from app.core.helpers import get_display_size
+from app.core.helpers import MP4_AUDIO_CODECS, get_display_size, get_source_streams
 from app.core.i18n import _
 from app.services import ffmpeg_service, speed_service
 
-NVENC_CQ = "23"
 DEFAULT_SIZE_PERCENT = 5.0  # font size as a percent of the video height
 DEFAULT_POS = (0.5, 0.85)  # centre of the text, as a fraction of the frame
 DEFAULT_COLOR = "#FFFFFF"
@@ -555,20 +554,26 @@ def build_command(video_path: str, out_path: str, ass_path: str, fonts_dir: str,
     # 12062026 The filter runs on the CPU, so only the encoder uses the GPU (no -hwaccel cuda decode here)
     cmd = [FFMPEG_PATH, "-y", "-i", video_path, "-map", "0:v:0", "-map", "0:a?",
            "-vf", build_filter(ass_path, fonts_dir)]
+    # 12102026 Same size as the source, so the same video bitrate
+    bitrate, audio_codecs = get_source_streams(video_path)
+    rate = ["-b:v", str(bitrate), "-maxrate", str(bitrate * 3 // 2), "-bufsize", str(bitrate * 2)]
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
-                "-rc", FFMPEG_CONFIGS["RC_VALUE"], "-cq", NVENC_CQ, "-b:v", "0"]
+                "-rc", FFMPEG_CONFIGS["RC_VALUE"], *rate]
         if fps.denominator != 1:
             # 12062026 With a fractional fps (e.g. 24000/1001) NVENC B-frames push the first DTS back by about two
             # minutes, and the player then stops a few seconds in. No B-frames keeps DTS == PTS.
             cmd += ["-bf", "0"]
     else:
-        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"],
-                "-crf", FFMPEG_CONFIGS["CPU_CRF"]]
+        cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"], *rate]
     cmd += ["-pix_fmt", FFMPEG_CONFIGS["PIX_FMT"]]
     if fps.denominator != 1:
         # 12062026 A timescale that is a multiple of the fps numerator, so every frame lasts a whole number of ticks
         cmd += ["-video_track_timescale", str(speed_service.track_timescale(fps))]
-    cmd += ["-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"],
-            "-b:a", FFMPEG_CONFIGS["AUDIO_BITRATE_192K"], "-movflags", "+faststart", out_path]
+    # 12102026 The audio is not touched: copy it, unless the output container cannot hold that codec
+    if all(codec in MP4_AUDIO_CODECS for codec in audio_codecs):
+        cmd += ["-c:a", "copy"]
+    else:
+        cmd += ["-c:a", FFMPEG_CONFIGS["AUDIO_CODEC_AAC"], "-b:a", FFMPEG_CONFIGS["AUDIO_BITRATE_192K"]]
+    cmd += ["-movflags", "+faststart", out_path]
     return cmd
