@@ -9,7 +9,8 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 python3 -m venv "$WORK/venv"
-"$WORK/venv/bin/pip" install -q torch --index-url https://download.pytorch.org/whl/cpu
+# 12102026 PyPI is added for build helpers the PyTorch index lacks; the +cpu build of torch still wins
+"$WORK/venv/bin/pip" install -q torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
 "$WORK/venv/bin/pip" install -q transformers ctranslate2 sentencepiece
 "$WORK/venv/bin/ct2-transformers-converter" \
     --model vinai/PhoWhisper-medium \
