@@ -61,7 +61,8 @@ jobs:
             
           elif [[ "${{ matrix.os }}" == "windows-latest" ]]; then
             curl -fL --retry 5 -o ffmpeg.zip "https://github.com/mifi/ffmpeg-builds/releases/download/6.0/ffmpeg-n6.0-12-ga6dc92968a-win64-gpl-shared-6.0.zip"
-            unzip -q ffmpeg.zip
+            # 12102026 The Windows runner image no longer ships unzip; the built-in bsdtar reads zip files
+            "$SYSTEMROOT/System32/tar.exe" -xf ffmpeg.zip
             cp ffmpeg-*/bin/* . 2>/dev/null || true
             cp ffmpeg-*/lib/* . 2>/dev/null || true
             rm -rf ffmpeg.zip ffmpeg-*
