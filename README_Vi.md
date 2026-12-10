@@ -129,89 +129,22 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 ## Hướng dẫn sử dụng
 
-App không có hướng dẫn bên trong, nên đây là bản tóm tắt (hướng dẫn đầy đủ ở [DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md)). Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải.
+Mở video bằng 📂, chọn tab theo việc cần làm rồi chạy export. Rê chuột vào nút để xem tên. Hướng dẫn từng bước kèm hình ở **[DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md)**.
 
-### 1. Mở video
+| Tôi muốn | Tóm tắt |
+| --- | --- |
+| [Cắt, ghép không mã hoá lại](DOCUMENTATION_Vi.md#2-basic-cut--main) | `[` và `]` đánh dấu đoạn, ➕ thêm, ⚡ xuất |
+| [Chèn chữ, ảnh, làm mờ AI](DOCUMENTATION_Vi.md#3-advance-watermark--ai) | thêm lớp hoặc bộ lọc, bấm 🚀 |
+| [Tắt tiếng, tăng âm lượng](DOCUMENTATION_Vi.md#4-audio-processing) | tắt từng đoạn, Smart Mute, âm lượng, Audio Fix |
+| [Crop](DOCUMENTATION_Vi.md#5-crop-video) | kéo khung, bấm ✂️ |
+| [Đổi kích thước, xoay, tốc độ](DOCUMENTATION_Vi.md#6-resize--rotate) | đặt giá trị rồi áp dụng |
+| [Làm phụ đề](DOCUMENTATION_Vi.md#7-subtitle) | gõ, mở file hoặc Phụ đề tự động, rồi 🎬 |
+| [Chữ, ảnh, pixelate chuyển động](DOCUMENTATION_Vi.md#8-manual-keyframes-watermark) | thêm layer, di chuyển ở các thời điểm, 🎬 |
+| [Khi gặp sự cố](DOCUMENTATION_Vi.md#14-xử-lý-sự-cố) | xem log console và `diagnostics.log` |
 
-Bấm 📂 ở khung **Video Input Source** trên cùng của bất kỳ tab nào. Mọi tab dùng chung một video. Bấm `Ctrl+W` (`Cmd+W`) để đóng video.
-
-### 2. Cắt không mã hoá lại (Basic Cut / Main)
-
-1. Phát video, bấm `[` tại chỗ bắt đầu và `]` tại chỗ kết thúc (hoặc dùng 🟢[ và ]🔴, hoặc gõ thời gian vào ô Start / End).
-2. Bấm ➕ để thêm đoạn. Chọn một đoạn rồi dùng ✏️ để sửa hoặc 🗑️ để xoá. Kéo mép đoạn trên timeline để chỉnh cho chuẩn.
-3. Bấm ⚡ để xuất. Chọn xuất *từng file riêng*, hoặc *ghép* thành một file, và bật Smart Cut khi cần cắt đúng điểm.
-4. **Ghép** (🔗): chọn các file cùng định dạng, sắp thứ tự, app tự kiểm tra có tương thích không.
-5. **Tracks**: bật/tắt track video, audio và sửa metadata. **Keep audio** bật/tắt việc bỏ audio.
-6. 📸 chụp khung hình hiện tại thành ảnh.
-
-Mẹo: cắt lossless chỉ bắt đầu được ở keyframe (các vạch trên timeline). Cần đúng từng khung hình thì dùng Smart Cut. Đoạn lossless không có keyframe bên trong sẽ bắt đầu từ keyframe ngay trước điểm đầu, nên có thể dài hơn đoạn đã chọn.
-
-### 3. Watermark, chữ và làm mờ AI (Advance Watermark & AI)
-
-1. ➕ thêm chữ: gõ nội dung, chỉnh cỡ, góc xoay, độ mờ, màu và viền. Kéo trên khung xem trước để di chuyển.
-2. 🖼️ thêm ảnh watermark. Bấm ❓ để xem cách di chuyển, đổi cỡ, xoay và làm méo.
-3. Ở **AI Filters** chọn làm mờ khuôn mặt, làm mờ hậu cảnh hoặc cả hai, và kiểu làm mờ. CUDA được dùng nếu có.
-4. Bấm 🚀 để render. Bước này mã hoá lại video.
-
-### 4. Âm thanh (Audio Processing)
-
-- **Mute / Audio Controls**: tick *Mute All*, hoặc thêm đoạn trong Segments Manager để chỉ tắt tiếng các đoạn đó. *Smart Mute* tự tìm giọng nói (chỉnh ngưỡng, thời lượng tối thiểu, khoảng đệm); *Beep* thay đoạn tắt tiếng bằng tiếng bíp. Bấm 🚀.
-- **Volume (dB)**: kéo thanh trượt hoặc gõ giá trị từ 0.001 đến 30 dB, rồi bấm 🔊. Chỉ tăng âm lượng; kết quả lưu thành `<tên>_vol`.
-- **Audio Fix**: *Prevent GIF* thêm track im lặng, *Replace with audio* dùng file bạn chọn (lặp lại nếu ngắn hơn video). Bấm 🎞️. Telegram biến video không có tiếng thành GIF, đó là lý do có chức năng này.
-
-### 5. Crop (Crop Video)
-
-Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kích thước. Thước hiện kích thước video và tô sáng vùng crop. ↩️ để đặt lại, ✂️ để xử lý.
-
-### 6. Đổi kích thước, xoay, tốc độ (Resize & Rotate)
-
-- **Resize**: đặt kích thước (khoá tỉ lệ để giữ hình dạng), bấm 📐.
-- **Rotate**: 👁️ xem trước, 🔄 áp dụng.
-- **Speed up & Slow down**: chọn hướng và tốc độ video. Tick *Speed audio too* để chỉnh tốc độ audio riêng. Fps ra bằng fps gốc nhân tốc độ nếu bạn không đặt. Bấm ⏩.
-
-### 7. Phụ đề (Subtitle)
-
-- **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
-- **Mở file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
-- **Phụ đề tự động**: app tự viết phụ đề từ lời nói, xem bên dưới.
-- Chọn một dòng rồi đặt phông, cỡ chữ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm), kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng.
-- Tick **Từng chữ** (và chọn màu) để tô màu từng chữ khi được đọc; áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
-- Bấm 🎬 (cạnh số dòng) để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
-
-#### Phụ đề tự động: tạo phụ đề từ giọng nói
-
-App nghe video, viết lời nói tiếng Việt thành các dòng có thời gian và có thể tô màu chữ đang được đọc.
-
-![Phụ đề tự động trong tab Phụ đề](docs/images/auto-caption-vi.png)
-
-1. Tab Phụ đề → **Phụ đề tự động**. Lần đầu, app tự tải model giọng nói (khoảng 740 MB, một lần).
-2. Gõ từ gợi ý nếu muốn, rồi bấm **Tạo phụ đề tự động**.
-3. Sửa chữ sai trong bảng, chọn kiểu chữ, tick **Từng chữ** nếu thích.
-4. Bấm 🎬 để ghi vào video.
+**Phụ đề tự động** viết phụ đề tiếng Việt từ lời nói và tô màu chữ đang được đọc ([hướng dẫn](DOCUMENTATION_Vi.md#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói)).
 
 ![Kết quả: chữ đang đọc được tô màu](docs/images/auto-caption-result.png)
-
-Hướng dẫn đầy đủ: [Phụ đề tự động](DOCUMENTATION_Vi.md#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói).
-
-### 8. Watermark keyframe (Manual Keyframes Watermark)
-
-- 🅣 thêm layer chữ, 🖼️ thêm layer ảnh tại vị trí đang phát; chúng hiện đến hết video.
-- Đưa playhead tới thời điểm khác, rồi kéo layer trên khung xem trước (hoặc gõ X, Y, Size, Rotation, Opacity): một keyframe được tạo tại đó (bấm mà không đổi gì thì không tạo) và layer trượt mượt giữa các keyframe.
-- Thanh keyframe có một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó). ⏮️ / ⏭️ nhảy tới keyframe trước / sau; nút ◆ thêm keyframe và đổi thành ◇ để xóa keyframe đang đứng. Layer vẫn còn.
-- Thanh luôn giữ các hình thoi của layer đang chọn. *Show from / to* đặt thời gian layer được hiện. ✂️ xóa layer từ vị trí playhead trở đi (trước đó vẫn hiện); 🗑️ xóa cả layer.
-- ▦ thêm vùng pixelate (khung đỏ kéo và đổi cỡ được, kích thước hiện trong khung). Một cửa sổ nhỏ hỏi Block Size X / Y và kiểu nội suy một lần; muốn đổi thì xóa vùng rồi thêm lại. Vùng này cũng chạy theo keyframe như layer khác.
-- Ô chọn cạnh các nút keyframe đặt cách layer chuyển giữa hai keyframe: *Linear* (đều), *Discrete* (nhảy tại mỗi keyframe) hoặc *Smooth* (đường cong mượt). Áp dụng ngay khi chọn.
-- Bấm 🎬 (nút cuối của hàng keyframe) để vẽ các layer vào video mới có hậu tố `_kf`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
-
-### 9. Sau khi xử lý
-
-File mới được nạp ngay ở tab đang mở, và ở các tab khác khi bạn mở chúng (có vòng xoay). Một cửa sổ hỏi có xoá file gốc không (file đi vào thùng rác hệ thống); tick *Remember my choice* để khỏi hỏi lại, và dùng **Clear Cache** để hỏi lại. File ra nằm cạnh file nguồn với hậu tố như `_vol`, `_nogif`, `_smart_mute`, và không bao giờ ghi đè file đã có.
-
-### Khi gặp sự cố
-
-- Bấm nút mà không có gì xảy ra: có thể đang có một tác vụ chạy (nút hiện tiến trình). Chờ, hoặc đóng video bằng `Ctrl+W` để huỷ.
-- Tab còn hiện thời gian của video đã đóng: cập nhật lên 1.0.34 trở lên (trước đó phải nhấn `Ctrl+W` lần thứ hai mới hết).
-- Kết quả không đúng: xem log console, và đính kèm `diagnostics.log` khi báo lỗi.
 
 ## Cách dùng
 

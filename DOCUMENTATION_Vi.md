@@ -97,7 +97,7 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 ### Phụ đề tự động (tạo phụ đề từ giọng nói)
 
-App nghe video, viết lại lời nói và gắn thời gian cho từng chữ. Chỉ nhận **tiếng Việt**.
+App nghe video, viết lại lời nói và gắn thời gian cho từng chữ. Chỉ nhận **tiếng Việt**: giọng ngôn ngữ khác (như tiếng Anh) sẽ ra chữ sai, và app không dịch. Khi hai giọng chồng nhau, app thường theo giọng to hơn, nhớ kiểm tra lại.
 
 ![Tab Phụ đề ở chế độ Phụ đề tự động: các dòng đã nhận dạng, khung xem trước và khối kiểu chữ](docs/images/auto-caption-vi.png)
 

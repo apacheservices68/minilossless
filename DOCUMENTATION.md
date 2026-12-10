@@ -97,7 +97,7 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 ### Auto caption (subtitles from speech)
 
-Auto caption listens to the video, writes what is said and times every word. It understands **Vietnamese only**.
+Auto caption listens to the video, writes what is said and times every word. It understands **Vietnamese only**: speech in other languages (such as English) comes out as wrong text, and the app does not translate. With two voices at once the louder one is usually followed, so check the result.
 
 ![Subtitle tab in Auto caption mode: the recognized lines, the preview and the style block](docs/images/auto-caption.png)
 

@@ -6,6 +6,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.38] - 2026-12-10
+
 ### Fixed
 - Subtitle: dragging a table row moved only the text, so other lines appeared to get new times and lost their word highlight. A dragged row now moves the whole line, and editing a time never moves the row
 - Subtitle: ➕ now adds the line above the selected row, starting at the playhead, instead of jumping to the next free gap
