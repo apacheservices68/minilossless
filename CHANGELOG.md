@@ -6,8 +6,11 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.36] - 2026-12-10
+
 ### Fixed
-- Windows release build failed at the FFmpeg download (exit 127): the runner image no longer ships `unzip`, so the zip is now unpacked with the built-in `tar.exe`. v1.0.35 was released for Linux only
+- Windows release build failed at the FFmpeg download (exit 127): the runner image no longer ships `unzip`, so the zip is now unpacked with the built-in `tar.exe`. v1.0.35 was released for Linux only, so this is the first Windows build with Auto caption
+- The smoke test of the packaged app now runs Auto caption (speech libraries and a real recognition with a small model), on Windows and Linux
 
 ### Documentation
 - Auto caption: how to create the speech model on Windows and macOS, and the Vietnamese docs name the controls as the app shows them
