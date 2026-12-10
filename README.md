@@ -170,7 +170,7 @@ Drag the crop box on the preview, or type the exact position and size. The ruler
 
 - **Type text**: ➕ adds a line at the playhead; edit its start, end and text below the table (⏱️ takes the playhead time).
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and can still be edited.
-- **Auto caption**: type optional hint words (names, rare words), click *Generate captions*, then fix any wrong words in the table. It needs the speech model, which is not bundled yet: run `scripts/convert_phowhisper.sh` once (about 3 GB download, 770 MB result).
+- **Auto caption**: type optional hint words (names, rare words), click *Generate captions*, then fix any wrong words in the table. It needs the speech model, which is not bundled yet: set it up once (Linux, macOS, Windows): [instructions](DOCUMENTATION.md#auto-caption-set-up-the-speech-model-once).
 - Pick a line, then set its font, size (% of the video height), colors, outline and background (choose a color, then the opacity), and drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line.
 - Tick **Word by word** (and pick its color) to color each word while it is spoken; this applies to every line and needs lines from Auto caption.
 - Click 🎬 (next to the line count) to burn the subtitles into a new `_sub` video. This re-encodes the video.

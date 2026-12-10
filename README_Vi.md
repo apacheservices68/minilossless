@@ -82,8 +82,8 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 ### Phụ đề
 
 - Nhập từng dòng phụ đề với thời gian bắt đầu và kết thúc (hoặc lấy theo vị trí đang phát), hoặc mở file `.srt` / `.vtt`
-- Mỗi dòng một kiểu chữ riêng: phông, cỡ, màu chữ, màu viền, in đậm, nền chữ (màu và độ đậm); nút *Apply this style to all lines* áp kiểu cho mọi dòng
-- **Phụ đề tự động** (tiếng Việt): nhận dạng giọng nói trong video và điền vào bảng các dòng có thời gian (faster-whisper + PhoWhisper); **Word by word** tô màu chữ đang được đọc, như karaoke
+- Mỗi dòng một kiểu chữ riêng: phông, cỡ, màu chữ, màu viền, in đậm, nền chữ (màu và độ đậm); nút *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng
+- **Phụ đề tự động** (tiếng Việt): nhận dạng giọng nói trong video và điền vào bảng các dòng có thời gian (faster-whisper + PhoWhisper); **Từng chữ** tô màu chữ đang được đọc, như karaoke
 - Bấm đúp vào ô trong bảng để sửa; kéo một dòng để chuyển nội dung của nó sang khung thời gian khác
 - Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
 - Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
@@ -171,11 +171,11 @@ Kéo khung crop trên khung xem trước, hoặc nhập đúng vị trí và kí
 
 ### 7. Phụ đề (Subtitle)
 
-- **Type text**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
-- **Load file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
-- **Auto caption**: gõ từ gợi ý nếu muốn (tên riêng, từ lạ), bấm *Generate captions*, rồi sửa các chữ sai trong bảng. Cần model giọng nói, chưa đi kèm app: chạy `scripts/convert_phowhisper.sh` một lần (tải khoảng 3 GB, kết quả 770 MB).
-- Chọn một dòng rồi đặt phông, cỡ chữ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm), kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Apply this style to all lines* áp kiểu cho mọi dòng.
-- Tick **Word by word** (và chọn màu) để tô màu từng chữ khi được đọc; áp dụng cho mọi dòng và cần các dòng từ Auto caption.
+- **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát; sửa thời gian bắt đầu, kết thúc và nội dung ở khối bên dưới bảng (⏱️ lấy thời gian đang phát).
+- **Mở file**: chọn file `.srt` hoặc `.vtt`; các dòng được nạp vào cùng bảng và vẫn sửa được.
+- **Phụ đề tự động**: gõ từ gợi ý nếu muốn (tên riêng, từ lạ), bấm *Tạo phụ đề tự động*, rồi sửa các chữ sai trong bảng. Cần model giọng nói, chưa đi kèm app: cài một lần (Linux, macOS, Windows): [hướng dẫn](DOCUMENTATION_Vi.md#phụ-đề-tự-động-cài-model-giọng-nói-một-lần).
+- Chọn một dòng rồi đặt phông, cỡ chữ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm), kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng.
+- Tick **Từng chữ** (và chọn màu) để tô màu từng chữ khi được đọc; áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
 - Bấm 🎬 (cạnh số dòng) để chèn phụ đề vào video mới có hậu tố `_sub`. Bước này mã hoá lại video.
 
 ### 8. Watermark keyframe (Manual Keyframes Watermark)

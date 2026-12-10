@@ -89,10 +89,34 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 - **Type text**: ➕ adds a line at the playhead. Edit its start, end and text under the table (⏱️ takes the playhead time). Double-click a cell to edit it.
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and stay editable.
-- **Auto caption**: pick it next to *Type text* / *Load file*, optionally type hint words (names, rare words), and click *Generate captions*. The speech is recognized (Vietnamese) and the table fills with timed lines; fix any wrong words by hand. It needs the speech model, which is not bundled yet: run `scripts/convert_phowhisper.sh` once (about 3 GB download, 770 MB result).
+- **Auto caption**: pick it next to *Type text* / *Load file*, optionally type hint words (names, rare words), and click *Generate captions*. The speech is recognized (Vietnamese) and the table fills with timed lines; fix any wrong words by hand. It needs the speech model, which is not bundled yet: see [set up the speech model](#auto-caption-set-up-the-speech-model-once) below.
 - **Style** (for the selected line): font, size (% of the video height), colors, outline and a background box (choose a color, then the opacity; 0 = off). Drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line (positions are kept).
 - **Word by word**: colors each word while it is spoken, in the Highlight color. It applies to every line and needs lines from Auto caption.
 - Click 🎬 (next to the line count) to burn the subtitles into a new `<name>_sub.mp4`. This re-encodes the video.
+
+### Auto caption: set up the speech model (once)
+
+The release builds do not include the model. It needs Python 3, about 6 GB of free RAM and about 3 GB of download; the result is about 770 MB. After that, recognition works offline.
+
+- **Linux**: run [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) from the source repository.
+- **macOS**: pass the folder to the same script: `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
+- **Windows** (PowerShell):
+
+```powershell
+py -3 -m venv ct2
+ct2\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
+ct2\Scripts\pip install transformers ctranslate2 sentencepiece
+ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
+```
+
+The app shows the expected folder under *Auto caption* while the model is missing. The `ct2` folder can be deleted afterwards.
+
+### Auto caption: good to know
+
+- Vietnamese only. Lines are kept short (about 32 characters, 4 seconds) for portrait videos.
+- It uses an Nvidia GPU when that works and the CPU otherwise (about as long as the video on a 12-thread CPU). **Cancel** stops the job.
+- If the table already has lines, the app asks before replacing them.
+- Words the model seems to have invented from noise are dropped. Always check the result.
 
 ## 8. Manual Keyframes Watermark
 

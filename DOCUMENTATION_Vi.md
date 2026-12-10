@@ -87,12 +87,36 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 ![Tab Subtitle](docs/images/subtitle.png)
 
-- **Gõ chữ**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
-- **Nạp file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
-- **Auto caption**: chọn cạnh *Gõ chữ* / *Nạp file*, gõ từ gợi ý nếu muốn (tên riêng, từ lạ), rồi bấm *Generate captions*. App nhận dạng giọng nói (tiếng Việt) và điền bảng các dòng có thời gian; chữ nào sai thì sửa tay. Cần model giọng nói, chưa đi kèm app: chạy `scripts/convert_phowhisper.sh` một lần (tải khoảng 3 GB, kết quả 770 MB).
-- **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Apply this style to all lines* áp kiểu cho mọi dòng (giữ nguyên vị trí).
-- **Word by word**: tô màu từng chữ khi được đọc, bằng màu Highlight. Áp dụng cho mọi dòng và cần các dòng từ Auto caption.
+- **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
+- **Mở file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
+- **Phụ đề tự động**: chọn cạnh *Nhập văn bản* / *Mở file*, gõ từ gợi ý nếu muốn (tên riêng, từ lạ), rồi bấm *Tạo phụ đề tự động*. App nhận dạng giọng nói (tiếng Việt) và điền bảng các dòng có thời gian; chữ nào sai thì sửa tay. Cần model giọng nói, chưa đi kèm app: xem phần cài model bên dưới.
+- **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng (giữ nguyên vị trí).
+- **Từng chữ**: tô màu từng chữ khi được đọc, bằng *Màu chữ đang đọc*. Áp dụng cho mọi dòng và cần các dòng từ Phụ đề tự động.
 - Bấm 🎬 (cạnh số dòng) để ghi phụ đề vào video mới `<tên>_sub.mp4`. Bước này mã hoá lại video.
+
+### Phụ đề tự động: cài model giọng nói (một lần)
+
+Bản phát hành không kèm model. Cần Python 3, khoảng 6 GB RAM trống và tải khoảng 3 GB; kết quả khoảng 770 MB. Sau đó nhận dạng chạy không cần mạng.
+
+- **Linux**: chạy [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) trong mã nguồn.
+- **macOS**: chạy script đó kèm đường dẫn: `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
+- **Windows** (PowerShell):
+
+```powershell
+py -3 -m venv ct2
+ct2\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
+ct2\Scripts\pip install transformers ctranslate2 sentencepiece
+ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
+```
+
+Khi còn thiếu model, app hiện thư mục cần đặt ngay dưới mục *Phụ đề tự động*. Xong có thể xóa thư mục `ct2`.
+
+### Phụ đề tự động: nên biết
+
+- Chỉ nhận tiếng Việt. Mỗi dòng được giữ ngắn (khoảng 32 ký tự, 4 giây) cho hợp video dọc.
+- Dùng GPU Nvidia khi chạy được, không thì dùng CPU (lâu xấp xỉ độ dài video trên CPU 12 luồng). Bấm **Hủy** để dừng.
+- Nếu bảng đã có dòng, app hỏi trước khi thay thế.
+- Chữ model có vẻ tự bịa ra từ tiếng ồn sẽ bị bỏ. Luôn kiểm tra lại kết quả.
 
 ## 8. Manual Keyframes Watermark
 
