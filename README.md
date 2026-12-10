@@ -181,8 +181,8 @@ The app listens to the video, writes the Vietnamese speech as timed lines and ca
 
 ![Auto caption in the Subtitle tab](docs/images/auto-caption.png)
 
-1. Once: create the speech model ([Windows, Linux, macOS](DOCUMENTATION.md#step-1-set-up-the-speech-model-once); it is not in the download).
-2. Subtitle tab → **Auto caption** → optional hint words → **Generate captions**.
+1. Subtitle tab → **Auto caption**. The first time, the app downloads the speech model by itself (about 740 MB, once).
+2. Optionally type hint words, then click **Generate captions**.
 3. Fix wrong words in the table, choose the style, tick **Word by word** if you like.
 4. Click 🎬 to burn them in.
 

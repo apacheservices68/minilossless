@@ -184,8 +184,8 @@ App nghe video, viết lời nói tiếng Việt thành các dòng có thời gi
 
 ![Phụ đề tự động trong tab Phụ đề](docs/images/auto-caption-vi.png)
 
-1. Làm một lần: tạo model giọng nói ([Windows, Linux, macOS](DOCUMENTATION_Vi.md#bước-1-cài-model-giọng-nói-làm-một-lần); gói tải về không kèm model).
-2. Tab Phụ đề → **Phụ đề tự động** → gõ từ gợi ý nếu muốn → **Tạo phụ đề tự động**.
+1. Tab Phụ đề → **Phụ đề tự động**. Lần đầu, app tự tải model giọng nói (khoảng 740 MB, một lần).
+2. Gõ từ gợi ý nếu muốn, rồi bấm **Tạo phụ đề tự động**.
 3. Sửa chữ sai trong bảng, chọn kiểu chữ, tick **Từng chữ** nếu thích.
 4. Bấm 🎬 để ghi vào video.
 

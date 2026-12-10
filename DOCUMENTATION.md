@@ -101,26 +101,15 @@ Auto caption listens to the video, writes what is said and times every word. It 
 
 ![Subtitle tab in Auto caption mode: the recognized lines, the preview and the style block](docs/images/auto-caption.png)
 
-#### Step 1: set up the speech model (once)
+#### Step 1: download the speech model (once, automatic)
 
-The download of the app does **not** include the speech model, so you create it once on your computer. You need [Python 3](https://www.python.org/downloads/), about 6 GB of free RAM and an internet connection (about 3 GB of download). The model takes about 770 MB. After this, recognition works offline.
+Choose **Auto caption** in the Subtitle tab. The first time, the app downloads the speech model by itself and shows the progress. There is nothing to install or type.
 
-**Windows**: install Python from python.org, open **PowerShell** and run these four lines one after another:
+![The speech model download dialog with its progress bar](docs/images/model-download.png)
 
-```powershell
-py -3 -m venv ct2
-ct2\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
-ct2\Scripts\pip install transformers ctranslate2 sentencepiece
-ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
-```
-
-**Linux**: download [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh), then run `bash convert_phowhisper.sh`.
-
-**macOS** (from the source code): `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
-
-Then close and reopen the app. Under *Auto caption* you should see *Speech model: PhoWhisper medium (int8), Vietnamese*. If it says the model is not found, it also shows the folder the model must be in.
-
-On Windows you can delete the `ct2` folder afterwards.
+- About 740 MB is downloaded, once. Keep the window open until it closes by itself. After that, recognition works offline.
+- If you close the window, the app asks first: without the model Auto caption cannot be used. To get it later, choose Auto caption again or click **Download the speech model**; the download continues where it stopped.
+- If the internet drops, click **Try again**.
 
 #### Step 2: make the captions
 
@@ -152,7 +141,8 @@ Click 🎬 next to the line count. The result is a new file `<name>_sub.mp4` (th
 
 #### If something goes wrong
 
-- **Generate captions is greyed out**: the model is missing. Check step 1 and restart the app.
+- **Generate captions is greyed out**: the model is not downloaded yet. Click **Download the speech model** (step 1).
+- **"Not enough free disk space"**: free up about 850 MB on the system drive and try again.
 - **"No speech was found in this video"**: check that the video has sound with someone speaking Vietnamese.
 - **The GPU failed**: the app carries on with the CPU by itself.
 - **Another error**: report it with the log text and `diagnostics.log` (see [section 11](#11-project-files-and-saved-settings)).

@@ -20,7 +20,14 @@ jobs:
           python-version: '3.10'
 
       - name: Convert PhoWhisper medium to CTranslate2 int8
-        run: ./scripts/convert_phowhisper.sh "$RUNNER_TEMP/model"
+        shell: bash
+        # 12102026 Put the end of the log into an annotation so it can be read without opening the full log
+        run: |
+          set -o pipefail
+          if ! bash scripts/convert_phowhisper.sh "$RUNNER_TEMP/model" 2>&1 | tee convert.log; then
+            echo "::error::$(tail -n 30 convert.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
 
       - name: Show checksums
         run: |

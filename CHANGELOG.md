@@ -6,6 +6,14 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.37] - 2026-12-10
+
+### Added
+- Auto caption downloads its speech model by itself the first time it is used: a progress dialog, resume after a stop, a checksum for every file, and a confirmation before closing. No Python or commands needed any more
+
+### Documentation
+- Full Auto caption guide with screenshots
+
 ## [1.0.36] - 2026-12-10
 
 ### Fixed

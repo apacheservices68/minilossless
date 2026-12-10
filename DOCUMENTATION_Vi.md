@@ -101,26 +101,15 @@ App nghe video, viết lại lời nói và gắn thời gian cho từng chữ. 
 
 ![Tab Phụ đề ở chế độ Phụ đề tự động: các dòng đã nhận dạng, khung xem trước và khối kiểu chữ](docs/images/auto-caption-vi.png)
 
-#### Bước 1: cài model giọng nói (làm một lần)
+#### Bước 1: tải model giọng nói (một lần, tự động)
 
-Gói tải về **không kèm** model giọng nói, nên bạn tạo nó một lần trên máy. Cần [Python 3](https://www.python.org/downloads/), khoảng 6 GB RAM trống và mạng (tải khoảng 3 GB). Model chiếm khoảng 770 MB. Sau đó nhận dạng chạy không cần mạng.
+Chọn **Phụ đề tự động** trong tab Phụ đề. Lần đầu, app tự tải model giọng nói và hiện tiến trình. Bạn không phải cài hay gõ lệnh gì.
 
-**Windows**: cài Python từ python.org, mở **PowerShell** và chạy lần lượt bốn dòng này:
+![Hộp thoại tải model giọng nói kèm thanh tiến trình](docs/images/model-download-vi.png)
 
-```powershell
-py -3 -m venv ct2
-ct2\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cpu
-ct2\Scripts\pip install transformers ctranslate2 sentencepiece
-ct2\Scripts\ct2-transformers-converter --model vinai/PhoWhisper-medium --output_dir "$env:LOCALAPPDATA\minilossless\models\phowhisper-medium-int8" --quantization int8 --copy_files tokenizer.json preprocessor_config.json
-```
-
-**Linux**: tải [`scripts/convert_phowhisper.sh`](scripts/convert_phowhisper.sh) rồi chạy `bash convert_phowhisper.sh`.
-
-**macOS** (chạy từ mã nguồn): `./scripts/convert_phowhisper.sh "$HOME/Library/Caches/minilossless/models/phowhisper-medium-int8"`
-
-Sau đó đóng và mở lại app. Dưới mục *Phụ đề tự động* sẽ hiện *Model giọng nói: PhoWhisper medium (int8), tiếng Việt*. Nếu báo không tìm thấy model, app hiện luôn thư mục cần đặt model.
-
-Trên Windows, xong có thể xóa thư mục `ct2`.
+- Tải khoảng 740 MB, chỉ một lần. Để cửa sổ mở cho đến khi nó tự đóng. Sau đó nhận dạng chạy không cần mạng.
+- Nếu bạn đóng cửa sổ, app hỏi lại: không có model thì không dùng được phụ đề tự động. Muốn tải sau, chọn lại Phụ đề tự động hoặc bấm **Tải model giọng nói**; app tải tiếp từ chỗ đã dừng.
+- Nếu mất mạng, bấm **Thử lại**.
 
 #### Bước 2: tạo phụ đề
 
@@ -152,7 +141,8 @@ Bấm 🎬 cạnh số dòng. Kết quả là file mới `<tên>_sub.mp4` (video
 
 #### Khi gặp lỗi
 
-- **Nút Tạo phụ đề tự động bị mờ**: chưa có model. Xem lại bước 1 rồi mở lại app.
+- **Nút Tạo phụ đề tự động bị mờ**: chưa tải model. Bấm **Tải model giọng nói** (bước 1).
+- **Báo không đủ dung lượng đĩa**: giải phóng khoảng 850 MB ở ổ hệ thống rồi thử lại.
 - **Báo không tìm thấy lời nói**: kiểm tra video có tiếng người nói tiếng Việt.
 - **GPU lỗi**: app tự chạy tiếp bằng CPU.
 - **Lỗi khác**: gửi kèm nội dung log và file `diagnostics.log` (xem [mục 11](#11-file-dự-án-và-cài-đặt-đã-lưu)).
