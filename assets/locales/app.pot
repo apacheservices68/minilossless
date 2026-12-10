@@ -527,7 +527,7 @@ msgid "Add at least one subtitle line."
 msgstr ""
 
 #: app/services/subtitle_service.py:310
-#: app/ui/components/subtitle/right_source_block_widget.py:193
+#: app/ui/components/subtitle/right_source_block_widget.py:223
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
@@ -577,7 +577,7 @@ msgid "No speech was found in this video."
 msgstr ""
 
 #: app/services/transcribe_service.py:183
-#: app/ui/components/subtitle/subtitle_tab.py:313
+#: app/ui/components/subtitle/subtitle_tab.py:315
 #, python-brace-format
 msgid "The speech model is missing: {path}"
 msgstr ""
@@ -1155,8 +1155,8 @@ msgstr ""
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
 #: app/ui/components/subtitle/right_layout_widget.py:49
-#: app/ui/components/subtitle/subtitle_tab.py:288
-#: app/ui/components/subtitle/subtitle_tab.py:342
+#: app/ui/components/subtitle/subtitle_tab.py:290
+#: app/ui/components/subtitle/subtitle_tab.py:344
 #: app/ui/components/utils/resize_rotate_tab.py:161
 #: app/ui/components/utils/resize_rotate_tab.py:190
 #: app/ui/components/utils/right_layout_widget.py:33
@@ -1196,7 +1196,7 @@ msgid "Deleted the selected layer."
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:415
-#: app/ui/components/subtitle/subtitle_tab.py:274
+#: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:84
 #: app/ui/components/utils/resize_rotate_tab.py:117
 #: app/ui/components/utils/resize_rotate_tab.py:147
@@ -1204,14 +1204,14 @@ msgid "Processing..."
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:425
-#: app/ui/components/subtitle/subtitle_tab.py:284
+#: app/ui/components/subtitle/subtitle_tab.py:286
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:431
-#: app/ui/components/subtitle/subtitle_tab.py:290
+#: app/ui/components/subtitle/subtitle_tab.py:292
 #: app/ui/components/utils/resize_rotate_tab.py:163
 #: app/ui/components/utils/resize_rotate_tab.py:192
 #, python-brace-format
@@ -1219,7 +1219,7 @@ msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:433
-#: app/ui/components/subtitle/subtitle_tab.py:292
+#: app/ui/components/subtitle/subtitle_tab.py:294
 #: app/ui/components/utils/resize_rotate_tab.py:165
 #: app/ui/components/utils/resize_rotate_tab.py:194
 #, python-brace-format
@@ -1228,8 +1228,8 @@ msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:485
 #: app/ui/components/subtitle/subtitle_tab.py:109
-#: app/ui/components/subtitle/subtitle_tab.py:260
-#: app/ui/components/subtitle/subtitle_tab.py:309
+#: app/ui/components/subtitle/subtitle_tab.py:261
+#: app/ui/components/subtitle/subtitle_tab.py:311
 #: app/ui/components/utils/resize_rotate_tab.py:69
 #: app/ui/components/utils/resize_rotate_tab.py:102
 #: app/ui/components/utils/resize_rotate_tab.py:137
@@ -1393,7 +1393,7 @@ msgstr ""
 
 #: app/ui/components/keyframe/right_props_block_widget.py:29
 #: app/ui/components/subtitle/right_edit_block_widget.py:53
-#: app/ui/components/subtitle/right_source_block_widget.py:67
+#: app/ui/components/subtitle/right_source_block_widget.py:84
 msgid "Text"
 msgstr ""
 
@@ -1532,14 +1532,14 @@ msgstr ""
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:47
-#: app/ui/components/subtitle/right_source_block_widget.py:67
+#: app/ui/components/subtitle/right_source_block_widget.py:84
 msgid "Start"
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:27
 #: app/ui/components/segments_widget.py:24
 #: app/ui/components/subtitle/right_edit_block_widget.py:50
-#: app/ui/components/subtitle/right_source_block_widget.py:67
+#: app/ui/components/subtitle/right_source_block_widget.py:84
 msgid "End"
 msgstr ""
 
@@ -1710,66 +1710,66 @@ msgstr ""
 msgid "Apply (burn the subtitles into a new video)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:28
+#: app/ui/components/subtitle/right_source_block_widget.py:45
 msgid "Subtitle Source"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:36
+#: app/ui/components/subtitle/right_source_block_widget.py:53
 msgid "Type text"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:37
+#: app/ui/components/subtitle/right_source_block_widget.py:54
 msgid "Load file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:38
-#: app/ui/components/subtitle/subtitle_tab.py:317
+#: app/ui/components/subtitle/right_source_block_widget.py:55
+#: app/ui/components/subtitle/subtitle_tab.py:319
 msgid "Auto caption"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:55
+#: app/ui/components/subtitle/right_source_block_widget.py:72
 msgid "Choose an .srt or .vtt file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:56
+#: app/ui/components/subtitle/right_source_block_widget.py:73
 msgid "Browse subtitle file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:72
-msgid "Double-click a cell to edit it"
+#: app/ui/components/subtitle/right_source_block_widget.py:93
+msgid "Double-click a cell to edit it, drag a row to move it"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:79
+#: app/ui/components/subtitle/right_source_block_widget.py:100
 msgid "Add a line at the playhead"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:80
+#: app/ui/components/subtitle/right_source_block_widget.py:101
 msgid "Delete the selected line"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:81
+#: app/ui/components/subtitle/right_source_block_widget.py:102
 msgid "Remove all lines"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:206
+#: app/ui/components/subtitle/right_source_block_widget.py:236
 msgid "Open subtitle file"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:206
+#: app/ui/components/subtitle/right_source_block_widget.py:236
 msgid "Subtitles (*.srt *.vtt)"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:214
+#: app/ui/components/subtitle/right_source_block_widget.py:244
 #, python-brace-format
 msgid "Cannot load the subtitle file: {error}"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:218
+#: app/ui/components/subtitle/right_source_block_widget.py:248
 #, python-brace-format
 msgid "Loaded {count} subtitle lines from: {path}"
 msgstr ""
 
-#: app/ui/components/subtitle/right_source_block_widget.py:238
+#: app/ui/components/subtitle/right_source_block_widget.py:268
 #, python-brace-format
 msgid "{count} lines"
 msgstr ""
@@ -1850,58 +1850,58 @@ msgid ""
 "needed."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:171
+#: app/ui/components/subtitle/subtitle_tab.py:172
 #, python-brace-format
 msgid "Applied the style to {count} lines (positions kept)."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:257
+#: app/ui/components/subtitle/subtitle_tab.py:258
 msgid "Wait for the captions to finish first."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:269
+#: app/ui/components/subtitle/subtitle_tab.py:270
 #, python-brace-format
 msgid ""
 "Warning: lines {first} and {second} overlap in time, so their text is "
 "drawn on top of each other."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:318
+#: app/ui/components/subtitle/subtitle_tab.py:320
 #, python-brace-format
 msgid "The table has {count} lines. Replace them with the recognized speech?"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:325
+#: app/ui/components/subtitle/subtitle_tab.py:327
 msgid "Recognizing speech..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:336
+#: app/ui/components/subtitle/subtitle_tab.py:338
 msgid "Cancelling the speech recognition..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:349
+#: app/ui/components/subtitle/subtitle_tab.py:351
 #, python-brace-format
 msgid "Auto caption failed: {error}"
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:354
+#: app/ui/components/subtitle/subtitle_tab.py:356
 #, python-brace-format
 msgid "Auto caption made {count} lines. Check them, then burn the subtitles."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:373
+#: app/ui/components/subtitle/subtitle_tab.py:375
 msgid "The speech model is ready. Click Generate captions."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:375
+#: app/ui/components/subtitle/subtitle_tab.py:377
 msgid "Auto caption cannot be used without the speech model."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:402
+#: app/ui/components/subtitle/subtitle_tab.py:404
 msgid "Terminating Subtitle Tab..."
 msgstr ""
 
-#: app/ui/components/subtitle/subtitle_tab.py:415
+#: app/ui/components/subtitle/subtitle_tab.py:417
 msgid "Subtitle operation cancelled."
 msgstr ""
 

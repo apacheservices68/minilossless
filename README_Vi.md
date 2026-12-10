@@ -84,7 +84,7 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 - Nhập từng dòng phụ đề với thời gian bắt đầu và kết thúc (hoặc lấy theo vị trí đang phát), hoặc mở file `.srt` / `.vtt`
 - Mỗi dòng một kiểu chữ riêng: phông, cỡ, màu chữ, màu viền, in đậm, nền chữ (màu và độ đậm); nút *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng
 - **Phụ đề tự động** (tiếng Việt): nhận dạng giọng nói trong video và điền vào bảng các dòng có thời gian (faster-whisper + PhoWhisper); **Từng chữ** tô màu chữ đang được đọc, như karaoke
-- Bấm đúp vào ô trong bảng để sửa; các dòng xếp theo thời gian bắt đầu, và thời gian của một dòng chỉ đổi khi bạn tự sửa
+- Bấm đúp vào ô trong bảng để sửa; kéo một dòng để chuyển cả dòng sang vị trí khác; thời gian của một dòng chỉ đổi khi bạn tự sửa
 - Kéo chữ trên khung xem trước để đặt vị trí tự do; vị trí lưu theo tỉ lệ khung hình
 - Chèn cứng vào video mới (mã hoá lại, dùng GPU khi có)
 

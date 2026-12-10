@@ -534,13 +534,12 @@ def test_new_lines_follow_the_highlight_choice(window):
     assert all(l.style.highlight for l in tab.right_layout.source_block.lines())
 
 
-# 12102026 The reported case: adding twice at the same playhead, with captions already in the table
-def test_adding_lines_never_changes_the_other_lines(window):
+# 12102026 The reported case: adding twice with captions in the table and the first one selected
+def test_new_lines_appear_above_the_selected_one_and_change_nothing_else(window):
     tab = window.subtitle_tab
     tab.current_video_path = "x.mp4"
     block = tab.right_layout.source_block
-    captions = [line(1.76, 5.58, "xin chao"), line(5.58, 7.36, "quay"), line(9.04, 12.28, "hello")]
-    block.set_lines(captions, 0)
+    block.set_lines([line(1.76, 5.58, "xin chao"), line(5.58, 7.36, "quay"), line(9.04, 12.28, "hello")], 0)
     before = [(l.start, l.end, l.text) for l in block.lines()]
     tab.on_add_line()
     tab.on_add_line()
@@ -548,12 +547,22 @@ def test_adding_lines_never_changes_the_other_lines(window):
     assert [(l.start, l.end, l.text) for l in block.lines()[2:]] == before
     first, second = block.lines()[:2]
     assert first.style.pos_y != second.style.pos_y  # both readable
+    block.select_row(3)
+    tab.on_add_line()
+    assert block.selected_row() == 3 and block.lines()[4].text == "quay"
 
 
-def test_changing_a_start_time_reorders_rows_and_keeps_the_line_selected(app):
+def test_dragging_a_row_moves_the_whole_line(app):
     block = RightSourceBlockWidget()
-    block.set_lines([line(0, 1, "a"), line(2, 3, "b")], 1)
-    block.update_line(1, svc.retime(block.lines()[1], "start", 0.0))
-    block.update_line(0, svc.retime(block.lines()[0], "start", 5.0))
-    assert [l.text for l in block.lines()] == ["b", "a"] and block.selected_row() == 1
-    assert block.table.dragDropMode() == block.table.DragDropMode.NoDragDrop
+    words = (svc.SubtitleWord(4.0, 5.0, "c"),)
+    block.set_lines([line(0, 1, "a"), line(2, 3, "b"), svc.SubtitleLine(4, 5, "c", words)], 2)
+    block.table.row_moved.emit(2, 0)
+    assert [(l.start, l.end, l.text) for l in block.lines()] == [(4, 5, "c"), (0, 1, "a"), (2, 3, "b")]
+    assert block.lines()[0].words == words and block.selected_row() == 0
+
+
+def test_changing_a_start_time_keeps_the_row_where_it_is(app):
+    block = RightSourceBlockWidget()
+    block.set_lines([line(0, 1, "a"), line(2, 3, "b")], 0)
+    block.update_line(0, svc.retime(block.lines()[0], "start", 8.0))
+    assert [l.text for l in block.lines()] == ["a", "b"] and block.selected_row() == 0

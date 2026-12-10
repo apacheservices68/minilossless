@@ -7,8 +7,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ## [Unreleased]
 
 ### Fixed
-- Subtitle: dragging a table row moved only the text, so other lines appeared to get new times and lost their word highlight. Row dragging is removed; rows follow the start time
-- Subtitle: ➕ now adds the line at the playhead (also over another line, placed above it) instead of jumping to the next free gap
+- Subtitle: dragging a table row moved only the text, so other lines appeared to get new times and lost their word highlight. A dragged row now moves the whole line, and editing a time never moves the row
+- Subtitle: ➕ now adds the line above the selected row, starting at the playhead, instead of jumping to the next free gap
 - Subtitle: moving a whole line to a later time moves its word times with it
 
 ## [1.0.37] - 2026-12-10

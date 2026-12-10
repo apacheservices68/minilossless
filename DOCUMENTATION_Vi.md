@@ -88,7 +88,7 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 ![Tab Subtitle](docs/images/subtitle.png)
 
-- **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
+- **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát, nằm phía trên dòng đang chọn. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
 - **Mở file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
 - **Phụ đề tự động**: app tự viết phụ đề từ lời nói trong video. Xem [Phụ đề tự động](#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói) bên dưới.
 - **Kiểu chữ** (của dòng đang chọn): font, cỡ (% chiều cao video), màu, viền và nền chữ (chọn màu rồi chỉnh độ đậm; 0 = tắt). Kéo chữ trên khung xem trước để đặt vị trí. Dòng mới lấy kiểu đang hiện trên màn hình; *Áp kiểu này cho tất cả các dòng* áp kiểu cho mọi dòng (giữ nguyên vị trí).
@@ -124,7 +124,7 @@ Có GPU NVIDIA chạy được thì dùng GPU. Dùng CPU thì mất khoảng b�
 
 - Bảng được điền các dòng ngắn (khoảng 32 ký tự, 4 giây) kèm thời gian bắt đầu và kết thúc.
 - Bấm một dòng để xem trên video. Sửa chữ sai bằng cách bấm đúp vào ô, hoặc sửa ở *Sửa dòng* rồi bấm ✔️. Sửa chữ không làm mất hiệu ứng tô từng chữ.
-- Thêm (➕), xóa (🗑️) dòng như phụ đề gõ tay. Thời gian của một dòng chỉ đổi khi bạn tự sửa. Luôn kiểm tra lại: tiếng ồn hoặc nhạc có thể bị nghe thành chữ.
+- Thêm (➕), xóa (🗑️) dòng như phụ đề gõ tay. ➕ thêm dòng phía trên dòng đang chọn; kéo một dòng để đổi vị trí. Thời gian của một dòng chỉ đổi khi bạn tự sửa. Luôn kiểm tra lại: tiếng ồn hoặc nhạc có thể bị nghe thành chữ.
 
 #### Bước 4: chỉnh kiểu chữ
 

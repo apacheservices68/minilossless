@@ -88,7 +88,7 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 ![Subtitle tab](docs/images/subtitle.png)
 
-- **Type text**: ➕ adds a line at the playhead. Edit its start, end and text under the table (⏱️ takes the playhead time). Double-click a cell to edit it.
+- **Type text**: ➕ adds a line at the playhead, listed above the selected one. Edit its start, end and text under the table (⏱️ takes the playhead time). Double-click a cell to edit it.
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and stay editable.
 - **Auto caption**: the app writes the subtitles from the speech in the video. See [Auto caption](#auto-caption-subtitles-from-speech) below.
 - **Style** (for the selected line): font, size (% of the video height), colors, outline and a background box (choose a color, then the opacity; 0 = off). Drag the text on the preview to place it. A new line starts with the style on screen; *Apply this style to all lines* copies the look to every line (positions are kept).
@@ -124,7 +124,7 @@ An NVIDIA GPU is used when it works. On the CPU it takes about as long as the vi
 
 - The table fills with short lines (about 32 characters, 4 seconds) with their start and end times.
 - Click a line to see it on the video. Fix a wrong word by double-clicking the cell, or in *Edit Line* and then ✔️. Fixing the text keeps the word highlight.
-- Add (➕) or delete (🗑️) lines as with typed subtitles. A line keeps its time until you change it. Always check the result: noise or music can be heard as words.
+- Add (➕) or delete (🗑️) lines as with typed subtitles. ➕ adds a line above the selected one; drag a row to reorder it. A line keeps its time until you change it. Always check the result: noise or music can be heard as words.
 
 #### Step 4: style it
 

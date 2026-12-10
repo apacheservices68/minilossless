@@ -121,7 +121,8 @@ class SubtitleTab(QWidget):
         if taken:
             self.log_message.emit(_("The new line shows at the same time as another line; change its times if needed."))
         self._show_selected = True
-        row = self.right_layout.source_block.add_line(line)
+        # 12102026 The new line appears above the selected one
+        row = self.right_layout.source_block.add_line(line, self.right_layout.source_block.selected_row())
         self.right_layout.source_block.select_row(row)
         self.right_layout.edit_block.focus_text()
 
@@ -259,7 +260,7 @@ class SubtitleTab(QWidget):
         if not self.current_video_path:
             self.log_message.emit(_("Please select a video file first."))
             return
-        lines = sorted(self.right_layout.source_block.lines(), key=lambda line: line.start)
+        lines = self.right_layout.source_block.lines()  # table order, so messages name the right rows
         try:
             subtitle_service.validate_lines(lines)
         except ValueError as error:
@@ -267,6 +268,7 @@ class SubtitleTab(QWidget):
             return
         for first, second in subtitle_service.find_overlaps(lines):
             self.log_message.emit(_("Warning: lines {first} and {second} overlap in time, so their text is drawn on top of each other.").format(first=first, second=second))
+        lines = sorted(lines, key=lambda line: line.start)
         self.left_layout.video_player_widget.player.pause()
         self._save_timer.stop()
         self.auto_save_needed.emit()  # the project file keeps what was burned, right away
