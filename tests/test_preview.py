@@ -61,3 +61,13 @@ def test_dialog_makes_the_copy_and_the_player_opens_it(app, tmp_path):
     assert player.source().toLocalFile() == pv.playback_path(source).replace("\\", "/")
     player.setSource(QUrl())
     app.processEvents()
+
+
+def test_preview_keeps_the_source_bitrate_and_copies_the_audio(tmp_path, monkeypatch):
+    source = make_video(tmp_path / "a.mp4", "libsvtav1")
+    commands, real = [], pv.subprocess.Popen
+    monkeypatch.setattr(pv.subprocess, "Popen", lambda cmd, **kw: commands.append(cmd) or real(cmd, **kw))
+    pv.build_preview(source)
+    cmd = commands[-1]
+    assert cmd[cmd.index("-b:v") + 1] == str(pv.get_source_streams(source)[0])
+    assert cmd[cmd.index("-c:a") + 1] == "copy" and "-crf" not in cmd

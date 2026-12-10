@@ -202,3 +202,28 @@ def timecode_to_ms(timecode_str: str) -> int:
     except Exception:
         pass
     return 0
+
+
+# 12102026 Audio codecs an MP4 / MOV file can take as they are
+MP4_AUDIO_CODECS = ("aac", "mp3", "ac3", "eac3", "alac", "opus", "flac")
+
+
+def get_source_streams(path: str) -> tuple:
+    """
+    12102026 (video bitrate in bps, audio codec names) of a file; 0 when the bitrate cannot be known.
+    Containers such as MKV and WebM keep no bitrate per stream: then it is the file's total less the audio.
+    """
+    cmd = [get_ffprobe_path(), "-v", "quiet", "-print_format", "json", "-show_streams", "-show_format", path]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        info = json.loads(result.stdout)
+        streams = info.get("streams", [])
+        audio = [s for s in streams if s.get("codec_type") == "audio"]
+        video = next(s for s in streams if s.get("codec_type") == "video")
+        bitrate = int(video.get("bit_rate") or 0)
+        if not bitrate:
+            total = int(info.get("format", {}).get("bit_rate") or 0)
+            bitrate = max(0, total - sum(int(s.get("bit_rate") or 128000) for s in audio))
+    except (OSError, subprocess.SubprocessError, ValueError, StopIteration):
+        return 0, []
+    return bitrate, [s.get("codec_name", "") for s in audio]

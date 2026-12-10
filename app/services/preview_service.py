@@ -10,6 +10,7 @@ import subprocess
 
 from app.core import user_cache
 from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
+from app.core.helpers import MP4_AUDIO_CODECS, get_source_streams
 
 PREVIEW_CODECS = ("av1",)
 KEPT_PREVIEWS = 5
@@ -78,11 +79,15 @@ def build_preview(path: str, on_progress=lambda percent: None, is_cancelled=lamb
     except ValueError:
         duration = 0.0
     part = output[:-4] + ".part.mp4"
+    # 12102026 Same size as the source, so the same video bitrate; the audio is only copied
+    bitrate, audio_codecs = get_source_streams(path)
+    rate = ["-b:v", str(bitrate)] if bitrate else ["-crf", "23"]
+    audio = "copy" if all(codec in MP4_AUDIO_CODECS for codec in audio_codecs) else "aac"
     command = [
         get_ffmpeg_path(), "-y", "-v", "error", "-nostats", "-progress", "pipe:1", "-i", path,
         "-map", "0:v:0", "-map", "0:a:0?", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-movflags", "+faststart", part,
+        "-c:v", "libx264", "-preset", "veryfast", *rate, "-pix_fmt", "yuv420p",
+        "-c:a", audio, "-movflags", "+faststart", part,
     ]
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                text=True, encoding="utf-8", errors="replace")
