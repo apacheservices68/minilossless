@@ -1,7 +1,7 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
 # Mini LosslessCut — User Documentation
 
-Tiếng Việt: [DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md) · Overview and download: [README.md](README.md) · Versions: [CHANGELOG.md](CHANGELOG.md)
+Tiếng Việt: [DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md) · Overview and download: [README.md](../README.md) · Versions: [CHANGELOG.md](CHANGELOG.md)
 
 This guide is for people who use the app. Every button shows only an icon: **hover it to see its name**. Progress and errors appear in the **Global Log Console** at the bottom right of the window.
 
@@ -35,7 +35,7 @@ This guide is for people who use the app. Every button shows only an icon: **hov
 
 ## 2. Basic Cut / Main
 
-![Basic Cut / Main tab](docs/images/basic-cut.png)
+![Basic Cut / Main tab](images/basic-cut.png)
 
 Cuts parts of a video **without re-encoding**, so it is fast and keeps the quality.
 
@@ -54,7 +54,7 @@ Other tools on this tab:
 
 ## 3. Advance Watermark & AI
 
-![Advance Watermark & AI tab](docs/images/advance-ai.png)
+![Advance Watermark & AI tab](images/advance-ai.png)
 
 Re-encodes the video with overlays and privacy blur.
 
@@ -65,7 +65,7 @@ Re-encodes the video with overlays and privacy blur.
 
 ## 4. Audio Processing
 
-![Audio Processing tab](docs/images/audio.png)
+![Audio Processing tab](images/audio.png)
 
 - **Mute / Audio Controls**: tick *Mute All*, or add segments in the Segments Manager to mute only those parts. *Smart Mute* finds speech by itself (tune threshold, minimum duration and padding). *Beep* replaces muted audio with a beep. Click 🚀 (`_smart_mute`).
 - **Volume (dB)**: slider or typed value from 0.001 to 30 dB. It only boosts, and a limiter stops peaks from clipping, so a loud video may gain less than the number you typed. Click 🔊 (`_vol`).
@@ -73,13 +73,13 @@ Re-encodes the video with overlays and privacy blur.
 
 ## 5. Crop Video
 
-![Crop Video tab](docs/images/crop.png)
+![Crop Video tab](images/crop.png)
 
 Drag the crop box on the preview, or type the exact X, Y, width and height. The rulers show the video size and highlight the crop range. ↩️ resets the box, ✂️ crops (`_cropped`).
 
 ## 6. Resize & Rotate
 
-![Resize & Rotate tab](docs/images/resize-rotate.png)
+![Resize & Rotate tab](images/resize-rotate.png)
 
 - **Resize**: set width and height (🔒 *Keep Ratio* keeps the shape), click 📐 (`_resized`).
 - **Rotate**: choose 90°, 180°, 270° or a flip. 👁️ previews, 🔄 applies (`_rotated`).
@@ -88,7 +88,7 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 ## 7. Subtitle
 
-![Subtitle tab](docs/images/subtitle.png)
+![Subtitle tab](images/subtitle.png)
 
 - **Type text**: ➕ adds a line at the playhead, listed above the selected one. Edit its start, end and text under the table (⏱️ takes the playhead time). Double-click a cell to edit it.
 - **Load file**: pick an `.srt` or `.vtt`; the lines fill the same table and stay editable.
@@ -101,13 +101,13 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 
 Auto caption listens to the video, writes what is said and times every word. It understands **Vietnamese only**: speech in other languages (such as English) comes out as wrong text, and the app does not translate. With two voices at once the louder one is usually followed, so check the result.
 
-![Subtitle tab in Auto caption mode: the recognized lines, the preview and the style block](docs/images/auto-caption.png)
+![Subtitle tab in Auto caption mode: the recognized lines, the preview and the style block](images/auto-caption.png)
 
 #### Step 1: download the speech model (once, automatic)
 
 Choose **Auto caption** in the Subtitle tab. The first time, the app downloads the speech model by itself and shows the progress. There is nothing to install or type.
 
-![The speech model download dialog with its progress bar](docs/images/model-download.png)
+![The speech model download dialog with its progress bar](images/model-download.png)
 
 - About 740 MB is downloaded, once. Keep the window open until it closes by itself. After that, recognition works offline.
 - If you close the window, the app asks first: without the model Auto caption cannot be used. To get it later, choose Auto caption again or click **Download the speech model**; the download continues where it stopped.
@@ -139,7 +139,7 @@ An NVIDIA GPU is used when it works. On the CPU it takes about as long as the vi
 
 Click 🎬 next to the line count. The result is a new file `<name>_sub.mp4` (the video is re-encoded):
 
-![A frame of the result: the word being spoken is colored yellow on a dark background box](docs/images/auto-caption-result.png)
+![A frame of the result: the word being spoken is colored yellow on a dark background box](images/auto-caption-result.png)
 
 #### If something goes wrong
 
@@ -151,7 +151,7 @@ Click 🎬 next to the line count. The result is a new file `<name>_sub.mp4` (th
 
 ## 8. Manual Keyframes Watermark
 
-![Manual Keyframes Watermark tab: a text layer and a pixelate area (red frame)](docs/images/keyframes.png)
+![Manual Keyframes Watermark tab: a text layer and a pixelate area (red frame)](images/keyframes.png)
 
 Text, pictures and blur areas that move, resize, rotate, skew or fade over time, like keyframes in a video editor.
 

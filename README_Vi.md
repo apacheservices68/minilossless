@@ -16,8 +16,9 @@ Bộ công cụ video trên desktop: cắt và ghép lossless, chèn watermark, 
 - [Tính năng](#tính-năng)
 - [Hướng dẫn sử dụng](#hướng-dẫn-sử-dụng)
 - [Cách dùng](#cách-dùng)
-- [Lịch sử thay đổi](CHANGELOG.md)
-- [Tài liệu người dùng](DOCUMENTATION_Vi.md)
+- [Lịch sử thay đổi](docs/CHANGELOG.md)
+- [Tài liệu người dùng](docs/DOCUMENTATION_Vi.md)
+- [Lệnh FFmpeg app dùng](docs/FFMPEG-COMMANDS.md) · [Lỗi đã biết](docs/KNOWN-ISSUES.md) · [Bộ test](docs/TESTING.md)
 - [Phím tắt và thao tác chuột](#phím-tắt-và-thao-tác-chuột)
 - [File và dữ liệu của bạn](#file-và-dữ-liệu-của-bạn)
 - [Chạy từ mã nguồn](#chạy-từ-mã-nguồn)
@@ -129,20 +130,20 @@ Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùn
 
 ## Hướng dẫn sử dụng
 
-Mở video bằng 📂, chọn tab theo việc cần làm rồi chạy export. Rê chuột vào nút để xem tên. Hướng dẫn từng bước kèm hình ở **[DOCUMENTATION_Vi.md](DOCUMENTATION_Vi.md)**.
+Mở video bằng 📂, chọn tab theo việc cần làm rồi chạy export. Rê chuột vào nút để xem tên. Hướng dẫn từng bước kèm hình ở **[DOCUMENTATION_Vi.md](docs/DOCUMENTATION_Vi.md)**.
 
 | Tôi muốn | Tóm tắt |
 | --- | --- |
-| [Cắt, ghép không mã hoá lại](DOCUMENTATION_Vi.md#2-basic-cut--main) | `[` và `]` đánh dấu đoạn, ➕ thêm, ⚡ xuất |
-| [Chèn chữ, ảnh, làm mờ AI](DOCUMENTATION_Vi.md#3-advance-watermark--ai) | thêm lớp hoặc bộ lọc, bấm 🚀 |
-| [Tắt tiếng, tăng âm lượng](DOCUMENTATION_Vi.md#4-audio-processing) | tắt từng đoạn, Smart Mute, âm lượng, Audio Fix |
-| [Crop](DOCUMENTATION_Vi.md#5-crop-video) | kéo khung, bấm ✂️ |
-| [Đổi kích thước, xoay, tốc độ, cắt nhiều đoạn](DOCUMENTATION_Vi.md#6-resize--rotate) | đặt giá trị rồi áp dụng |
-| [Làm phụ đề](DOCUMENTATION_Vi.md#7-subtitle) | gõ, mở file hoặc Phụ đề tự động, rồi 🎬 |
-| [Chữ, ảnh, pixelate chuyển động](DOCUMENTATION_Vi.md#8-manual-keyframes-watermark) | thêm layer, di chuyển ở các thời điểm, 🎬 |
-| [Khi gặp sự cố](DOCUMENTATION_Vi.md#14-xử-lý-sự-cố) | xem log console và `diagnostics.log` |
+| [Cắt, ghép không mã hoá lại](docs/DOCUMENTATION_Vi.md#2-basic-cut--main) | `[` và `]` đánh dấu đoạn, ➕ thêm, ⚡ xuất |
+| [Chèn chữ, ảnh, làm mờ AI](docs/DOCUMENTATION_Vi.md#3-advance-watermark--ai) | thêm lớp hoặc bộ lọc, bấm 🚀 |
+| [Tắt tiếng, tăng âm lượng](docs/DOCUMENTATION_Vi.md#4-audio-processing) | tắt từng đoạn, Smart Mute, âm lượng, Audio Fix |
+| [Crop](docs/DOCUMENTATION_Vi.md#5-crop-video) | kéo khung, bấm ✂️ |
+| [Đổi kích thước, xoay, tốc độ, cắt nhiều đoạn](docs/DOCUMENTATION_Vi.md#6-resize--rotate) | đặt giá trị rồi áp dụng |
+| [Làm phụ đề](docs/DOCUMENTATION_Vi.md#7-subtitle) | gõ, mở file hoặc Phụ đề tự động, rồi 🎬 |
+| [Chữ, ảnh, pixelate chuyển động](docs/DOCUMENTATION_Vi.md#8-manual-keyframes-watermark) | thêm layer, di chuyển ở các thời điểm, 🎬 |
+| [Khi gặp sự cố](docs/DOCUMENTATION_Vi.md#14-xử-lý-sự-cố) | xem log console và `diagnostics.log` |
 
-**Phụ đề tự động** viết phụ đề tiếng Việt từ lời nói và tô màu chữ đang được đọc ([hướng dẫn](DOCUMENTATION_Vi.md#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói)).
+**Phụ đề tự động** viết phụ đề tiếng Việt từ lời nói và tô màu chữ đang được đọc ([hướng dẫn](docs/DOCUMENTATION_Vi.md#phụ-đề-tự-động-tạo-phụ-đề-từ-giọng-nói)).
 
 ![Kết quả: chữ đang đọc được tô màu](docs/images/auto-caption-result.png)
 

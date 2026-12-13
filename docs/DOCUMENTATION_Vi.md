@@ -1,7 +1,7 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
 # Mini LosslessCut — Tài liệu cho người dùng
 
-English: [DOCUMENTATION.md](DOCUMENTATION.md) · Tổng quan và tải về: [README_Vi.md](README_Vi.md) · Các phiên bản: [CHANGELOG.md](CHANGELOG.md)
+English: [DOCUMENTATION.md](DOCUMENTATION.md) · Tổng quan và tải về: [README_Vi.md](../README_Vi.md) · Các phiên bản: [CHANGELOG.md](CHANGELOG.md)
 
 Tài liệu này dành cho người dùng app. Mọi nút chỉ hiện biểu tượng: **rê chuột vào để xem tên nút**. Tiến trình và lỗi hiện ở **Global Log Console** góc dưới bên phải cửa sổ.
 
@@ -35,7 +35,7 @@ Tài liệu này dành cho người dùng app. Mọi nút chỉ hiện biểu t�
 
 ## 2. Basic Cut / Main
 
-![Tab Basic Cut / Main](docs/images/basic-cut.png)
+![Tab Basic Cut / Main](images/basic-cut.png)
 
 Cắt các đoạn video **không mã hoá lại**, nên nhanh và giữ nguyên chất lượng.
 
@@ -54,7 +54,7 @@ Các công cụ khác trong tab:
 
 ## 3. Advance Watermark & AI
 
-![Tab Advance Watermark & AI](docs/images/advance-ai.png)
+![Tab Advance Watermark & AI](images/advance-ai.png)
 
 Mã hoá lại video kèm lớp phủ và làm mờ riêng tư.
 
@@ -65,7 +65,7 @@ Mã hoá lại video kèm lớp phủ và làm mờ riêng tư.
 
 ## 4. Audio Processing
 
-![Tab Audio Processing](docs/images/audio.png)
+![Tab Audio Processing](images/audio.png)
 
 - **Mute / Audio Controls**: tick *Mute All*, hoặc thêm đoạn trong Segments Manager để chỉ tắt tiếng các đoạn đó. *Smart Mute* tự tìm đoạn có tiếng nói (chỉnh ngưỡng, thời lượng tối thiểu và padding). *Beep* thay phần bị tắt bằng tiếng bíp. Bấm 🚀 (`_smart_mute`).
 - **Volume (dB)**: kéo thanh trượt hoặc gõ giá trị từ 0.001 đến 30 dB. Chỉ tăng, và bộ giới hạn chặn đỉnh âm thanh không bị méo, nên video đã to có thể tăng ít hơn số bạn gõ. Bấm 🔊 (`_vol`).
@@ -73,13 +73,13 @@ Mã hoá lại video kèm lớp phủ và làm mờ riêng tư.
 
 ## 5. Crop Video
 
-![Tab Crop Video](docs/images/crop.png)
+![Tab Crop Video](images/crop.png)
 
 Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều rộng, chiều cao. Thước hiện kích thước video và tô sáng vùng crop. ↩️ đặt lại khung, ✂️ crop (`_cropped`).
 
 ## 6. Resize & Rotate
 
-![Tab Resize & Rotate](docs/images/resize-rotate.png)
+![Tab Resize & Rotate](images/resize-rotate.png)
 
 - **Resize**: đặt rộng và cao (🔒 *Keep Ratio* giữ tỉ lệ), bấm 📐 (`_resized`).
 - **Rotate**: chọn 90°, 180°, 270° hoặc lật. 👁️ xem trước, 🔄 áp dụng (`_rotated`).
@@ -88,7 +88,7 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 ## 7. Subtitle
 
-![Tab Subtitle](docs/images/subtitle.png)
+![Tab Subtitle](images/subtitle.png)
 
 - **Nhập văn bản**: ➕ thêm một dòng tại vị trí đang phát, nằm phía trên dòng đang chọn. Sửa thời gian bắt đầu, kết thúc và chữ bên dưới bảng (⏱️ lấy thời gian đang phát). Bấm đúp vào ô để sửa.
 - **Mở file**: chọn `.srt` hoặc `.vtt`; các dòng điền vào cùng bảng và vẫn sửa được.
@@ -101,13 +101,13 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 
 App nghe video, viết lại lời nói và gắn thời gian cho từng chữ. Chỉ nhận **tiếng Việt**: giọng ngôn ngữ khác (như tiếng Anh) sẽ ra chữ sai, và app không dịch. Khi hai giọng chồng nhau, app thường theo giọng to hơn, nhớ kiểm tra lại.
 
-![Tab Phụ đề ở chế độ Phụ đề tự động: các dòng đã nhận dạng, khung xem trước và khối kiểu chữ](docs/images/auto-caption-vi.png)
+![Tab Phụ đề ở chế độ Phụ đề tự động: các dòng đã nhận dạng, khung xem trước và khối kiểu chữ](images/auto-caption-vi.png)
 
 #### Bước 1: tải model giọng nói (một lần, tự động)
 
 Chọn **Phụ đề tự động** trong tab Phụ đề. Lần đầu, app tự tải model giọng nói và hiện tiến trình. Bạn không phải cài hay gõ lệnh gì.
 
-![Hộp thoại tải model giọng nói kèm thanh tiến trình](docs/images/model-download-vi.png)
+![Hộp thoại tải model giọng nói kèm thanh tiến trình](images/model-download-vi.png)
 
 - Tải khoảng 740 MB, chỉ một lần. Để cửa sổ mở cho đến khi nó tự đóng. Sau đó nhận dạng chạy không cần mạng.
 - Nếu bạn đóng cửa sổ, app hỏi lại: không có model thì không dùng được phụ đề tự động. Muốn tải sau, chọn lại Phụ đề tự động hoặc bấm **Tải model giọng nói**; app tải tiếp từ chỗ đã dừng.
@@ -139,7 +139,7 @@ Có GPU NVIDIA chạy được thì dùng GPU. Dùng CPU thì mất khoảng b�
 
 Bấm 🎬 cạnh số dòng. Kết quả là file mới `<tên>_sub.mp4` (video được mã hoá lại):
 
-![Một khung hình kết quả: chữ đang đọc được tô vàng trên nền tối](docs/images/auto-caption-result.png)
+![Một khung hình kết quả: chữ đang đọc được tô vàng trên nền tối](images/auto-caption-result.png)
 
 #### Khi gặp lỗi
 
@@ -151,7 +151,7 @@ Bấm 🎬 cạnh số dòng. Kết quả là file mới `<tên>_sub.mp4` (video
 
 ## 8. Manual Keyframes Watermark
 
-![Tab Manual Keyframes Watermark: một layer chữ và một vùng pixelate (khung đỏ)](docs/images/keyframes.png)
+![Tab Manual Keyframes Watermark: một layer chữ và một vùng pixelate (khung đỏ)](images/keyframes.png)
 
 Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặc mờ dần theo thời gian, như keyframe trong phần mềm dựng video.
 

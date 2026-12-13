@@ -14,8 +14,9 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 - [Features](#features)
 - [How to Use](#how-to-use)
 - [Usage](#usage)
-- [Changelog](CHANGELOG.md)
-- [User Documentation](DOCUMENTATION.md)
+- [Changelog](docs/CHANGELOG.md)
+- [User Documentation](docs/DOCUMENTATION.md)
+- [FFmpeg commands used by the app](docs/FFMPEG-COMMANDS.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Tests](docs/TESTING.md)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
 - [Your Files and Data](#your-files-and-data)
 - [Build from Source](#build-from-source)
@@ -127,20 +128,20 @@ Adding a feature:
 
 ## How to Use
 
-Open a video with 📂, pick the tab for your task, then run the export. Hover a button to see its name. Step-by-step instructions with screenshots are in **[DOCUMENTATION.md](DOCUMENTATION.md)**.
+Open a video with 📂, pick the tab for your task, then run the export. Hover a button to see its name. Step-by-step instructions with screenshots are in **[DOCUMENTATION.md](docs/DOCUMENTATION.md)**.
 
 | I want to | In short |
 | --- | --- |
-| [Cut or merge without re-encoding](DOCUMENTATION.md#2-basic-cut--main) | `[` and `]` mark a part, ➕ adds it, ⚡ exports |
-| [Add text, pictures or AI blur](DOCUMENTATION.md#3-advance-watermark--ai) | add the layers or filters, click 🚀 |
-| [Mute or boost audio](DOCUMENTATION.md#4-audio-processing) | mute parts, Smart Mute, volume, Audio Fix |
-| [Crop](DOCUMENTATION.md#5-crop-video) | drag the box, click ✂️ |
-| [Resize, rotate, change speed, cut multiple segments](DOCUMENTATION.md#6-resize--rotate) | set the value, apply |
-| [Add subtitles](DOCUMENTATION.md#7-subtitle) | type, load a file or use Auto caption, then 🎬 |
-| [Animate text, pictures or pixelate](DOCUMENTATION.md#8-manual-keyframes-watermark) | add a layer, move it at different times, 🎬 |
-| [Fix a problem](DOCUMENTATION.md#14-troubleshooting) | log console and `diagnostics.log` |
+| [Cut or merge without re-encoding](docs/DOCUMENTATION.md#2-basic-cut--main) | `[` and `]` mark a part, ➕ adds it, ⚡ exports |
+| [Add text, pictures or AI blur](docs/DOCUMENTATION.md#3-advance-watermark--ai) | add the layers or filters, click 🚀 |
+| [Mute or boost audio](docs/DOCUMENTATION.md#4-audio-processing) | mute parts, Smart Mute, volume, Audio Fix |
+| [Crop](docs/DOCUMENTATION.md#5-crop-video) | drag the box, click ✂️ |
+| [Resize, rotate, change speed, cut multiple segments](docs/DOCUMENTATION.md#6-resize--rotate) | set the value, apply |
+| [Add subtitles](docs/DOCUMENTATION.md#7-subtitle) | type, load a file or use Auto caption, then 🎬 |
+| [Animate text, pictures or pixelate](docs/DOCUMENTATION.md#8-manual-keyframes-watermark) | add a layer, move it at different times, 🎬 |
+| [Fix a problem](docs/DOCUMENTATION.md#14-troubleshooting) | log console and `diagnostics.log` |
 
-**Auto caption** writes Vietnamese subtitles from the speech and can color each word as it is spoken ([guide](DOCUMENTATION.md#auto-caption-subtitles-from-speech)).
+**Auto caption** writes Vietnamese subtitles from the speech and can color each word as it is spoken ([guide](docs/DOCUMENTATION.md#auto-caption-subtitles-from-speech)).
 
 ![Result: the spoken word is highlighted](docs/images/auto-caption-result.png)
 
