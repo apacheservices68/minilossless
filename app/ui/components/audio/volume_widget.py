@@ -34,11 +34,13 @@ class VolumeWidget(QWidget):
         row.addWidget(QLabel("🔊"))
         row.addWidget(self.slider, 1)
         row.addWidget(self.spin)
-        group.setLayout(row)
-        layout.addWidget(group)
-
+        # 13122026 The run button lives inside the block
         self.btn_run = IconButton("🔊", _("Run Volume Change"))
-        layout.addLayout(action_row(self.btn_run))
+        block = QVBoxLayout()
+        block.addLayout(row)
+        block.addLayout(action_row(self.btn_run))
+        group.setLayout(block)
+        layout.addWidget(group)
 
         self.slider.valueChanged.connect(self._slider_changed)
         self.spin.valueChanged.connect(self._spin_changed)

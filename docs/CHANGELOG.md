@@ -6,6 +6,18 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.42] - 2026-12-13
+
+### Added
+- Audio tab, Smart Mute: "Speech only" skips laughter, screams and moans (YAMNet tells them apart from speech); "Include whispers" also mutes quiet speech the voice detector misses. Both are off by default. The new model `yamnet.tflite` is downloaded like the other models
+
+### Changed
+- Audio tab: the three Smart Mute options share one row (long text is shortened, the tooltip shows it in full), and each run button sits inside its own block
+- Smart Mute defaults: threshold 0.2, padding 0.2 s (min duration 0.25 s)
+
+### Fixed
+- Smart Mute detected almost no speech: the voice detector was called without the context the model needs, the default threshold was 0.005, and the audio kept was the speech while the rest was muted. It now mutes (or beeps over) the detected speech
+
 ## [1.0.41] - 2026-12-13
 
 ### Added
