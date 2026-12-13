@@ -91,16 +91,9 @@ class AudioWorker(QThread):
                 except Exception:
                     total_duration = 0.0
                 
-                ffmpeg_script_content = ""
+                # 13122026 Smart Mute silences (or beeps over) the detected speech, the rest of the audio is kept
                 if smart_mute and intervals:
-                    ffmpeg_script_content = self.audio_service.generate_ffmpeg_filter_script(
-                        intervals, total_duration
-                    )
-                
-                if ffmpeg_script_content:
-                    with tempfile.NamedTemporaryFile(mode='w', suffix=".txt", delete=False, encoding="utf-8") as tmp_file:
-                        filter_script_path = tmp_file.name
-                        tmp_file.write(f"[0:a]{ffmpeg_script_content}[a]")
+                    audio_filter = self.audio_service.generate_mute_filter_from_segments(intervals, is_beep)
 
             if self._is_cancelled or not self._is_running: return
             self.progress.emit(60)

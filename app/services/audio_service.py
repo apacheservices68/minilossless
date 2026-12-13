@@ -85,13 +85,13 @@ class AudioService:
         merged.append((current_start, current_end)) # Add the last interval
         return merged
 
-    def find_speech_intervals(self, audio_path, threshold, duration_step, padding):
+    def find_speech_intervals(self, audio_path, threshold, min_duration, padding):
         """Uses VAD to find speech intervals and optimizes them."""
         # 1. Get raw intervals from VAD
         raw_intervals = self.vad_detector.find_speech_intervals(
             audio_path,
             threshold=threshold,
-            duration_step=duration_step
+            min_duration=min_duration
         )
 
         # 2. Optimize the intervals (pad and merge)

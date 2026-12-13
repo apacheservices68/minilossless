@@ -7,26 +7,40 @@ import soundfile as sf
 
 from app.core import audio_constants as const
 
+# 13122026 Silero v5 prepends the last 64 samples of the previous window to every 512-sample window
+CONTEXT_SIZE = 64
+
 class VADDetector:
-    def __init__(self, threshold=0.5):
+    def __init__(self, threshold=const.THRESHOLD_DEFAULT):
         self.threshold = threshold
         self.ensure_assets()
 
         # Initialize ONNX runtime session
-        self.session = onnxruntime.InferenceSession(const.VAD_MODEL_PATH)
+        self.session = onnxruntime.InferenceSession(const.VAD_MODEL_PATH, providers=['CPUExecutionProvider'])
         self.session.intra_op_num_threads = 1 # Recommended for performance
 
         self.reset_states()
 
     def reset_states(self):
-        """Reset the state of the VAD model"""
-        input_names = [inp.name for inp in self.session.get_inputs()]
-        if 'state' in input_names:
-            self._state = np.zeros((2, 1, 128), dtype=np.float32)
-        else: # Legacy h, c states
-            self._h = np.zeros((2, 1, 64), dtype=np.float32)
-            self._c = np.zeros((2, 1, 64), dtype=np.float32)
-            self._state = None # Explicitly set to None
+        """Reset the recurrent state and the audio context of the VAD model"""
+        # 13122026 Silero v5 keeps one (2, 1, 128) state and needs the last 64 samples of the previous window
+        self._state = np.zeros((2, 1, 128), dtype=np.float32)
+        self._context = np.zeros(CONTEXT_SIZE, dtype=np.float32)
+
+    def _speech_probs(self, wav):
+        """Return one speech probability per 512-sample window (32 ms at 16 kHz)."""
+        self.reset_states()
+        sr = np.array(const.VAD_SAMPLE_RATE, dtype=np.int64)
+        probs = []
+        for i in range(0, len(wav), const.VAD_WINDOW_SIZE):
+            window = wav[i:i + const.VAD_WINDOW_SIZE]
+            if len(window) < const.VAD_WINDOW_SIZE:
+                window = np.pad(window, (0, const.VAD_WINDOW_SIZE - len(window)))
+            x = np.concatenate([self._context, window])[None, :]
+            out, self._state = self.session.run(None, {'input': x, 'state': self._state, 'sr': sr})
+            self._context = window[-CONTEXT_SIZE:]
+            probs.append(float(out.item()))
+        return probs
 
     def ensure_assets(self):
         """Check for model and audio files, download if they don't exist."""
@@ -37,9 +51,11 @@ class VADDetector:
             urllib.request.urlretrieve(const.VAD_MODEL_URL, const.VAD_MODEL_PATH)
             print("Download complete.")
 
-    def find_speech_intervals(self, audio_path, threshold, duration_step=0.1):
+    def find_speech_intervals(self, audio_path, threshold, min_duration=0.0):
         """
-        Detects speech intervals using ONNX runtime, matching muter0.py logic.
+        Detect speech intervals (start, end) in seconds.
+        threshold: speech probability (0-1) that starts a segment; it ends below threshold - 0.15.
+        min_duration: segments shorter than this many seconds are dropped.
         """
         try:
             wav, sr = sf.read(audio_path, dtype='float32')
@@ -47,67 +63,29 @@ class VADDetector:
                 # This should be handled by ffmpeg extraction, but as a fallback
                 raise ValueError(f"Expected {const.VAD_SAMPLE_RATE}Hz, got {sr}")
             if wav.ndim > 1:
-                wav = np.mean(wav, axis=1) # Stereo to mono
+                wav = np.mean(wav, axis=1)  # Stereo to mono
         except Exception as e:
             print(f"Error reading audio file: {e}")
             return []
 
-        # Normalize audio
-        wav = wav / (np.max(np.abs(wav)) + 1e-7)
+        # 13122026 No peak normalisation: one loud noise would shrink the speech level the model sees
+        probs = self._speech_probs(wav)
+        window_sec = const.VAD_WINDOW_SIZE / const.VAD_SAMPLE_RATE
+        total_sec = len(wav) / const.VAD_SAMPLE_RATE
+        neg_threshold = max(threshold - 0.15, 0.01)
 
-        self.reset_states()
-        input_names = [inp.name for inp in self.session.get_inputs()]
+        intervals = []
+        start = None
+        for idx, prob in enumerate(probs):
+            if start is None and prob >= threshold:
+                start = idx * window_sec
+            elif start is not None and prob < neg_threshold:
+                intervals.append((start, idx * window_sec))
+                start = None
+        if start is not None:
+            intervals.append((start, total_sec))
 
-        step_samples = int(duration_step * const.VAD_SAMPLE_RATE)
-        window_size_samples = 512 # As per muter0.py logic
-        raw_intervals = []
-
-        for start in range(0, len(wav), step_samples):
-            end = start + step_samples
-            chunk = wav[start:end]
-            
-            max_prob_in_chunk = 0.0
-            
-            # Process chunk in smaller windows for VAD
-            for i in range(0, len(chunk), window_size_samples):
-                window = chunk[i : i + window_size_samples]
-                if len(window) < window_size_samples:
-                    window = np.pad(window, (0, window_size_samples - len(window)))
-                
-                window = window.reshape(1, -1)
-
-                # Prepare ONNX inputs
-                ort_inputs = {'input': window}
-                sr_tensor = np.array(const.VAD_SAMPLE_RATE, dtype=np.int64)
-                
-                if 'sr' in input_names:
-                    ort_inputs['sr'] = sr_tensor
-                
-                if self._state is not None and 'state' in input_names:
-                    ort_inputs['state'] = self._state
-                elif 'h' in input_names and 'c' in input_names:
-                    ort_inputs['h'] = self._h
-                    ort_inputs['c'] = self._c
-
-                # Run inference
-                ort_outs = self.session.run(None, ort_inputs)
-                prob = ort_outs[0].item()
-
-                # Update state
-                if 'state' in input_names and len(ort_outs) > 1:
-                    self._state = ort_outs[1]
-                elif 'h' in input_names and 'c' in input_names:
-                    self._h, self._c = ort_outs[1], ort_outs[2]
-                
-                if prob > max_prob_in_chunk:
-                    max_prob_in_chunk = prob
-            
-            if max_prob_in_chunk > threshold:
-                interval_end = min(end, len(wav)) / const.VAD_SAMPLE_RATE
-                interval_start = start / const.VAD_SAMPLE_RATE
-                raw_intervals.append((interval_start, interval_end))
-                
-        return raw_intervals
+        return [(s, min(e, total_sec)) for s, e in intervals if e - s >= min_duration]
 
     def detect_speech(self, audio_data, sample_rate):
         # This method can be deprecated or refactored to use find_speech_intervals
