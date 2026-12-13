@@ -13,7 +13,7 @@ def _write(tmp_path, wav):
 
 
 def test_defaults_are_sane():
-    assert const.THRESHOLD_DEFAULT == 0.5
+    assert const.THRESHOLD_DEFAULT == 0.2
 
 
 def test_noise_is_not_speech(tmp_path):
