@@ -137,7 +137,7 @@ Mở video bằng 📂, chọn tab theo việc cần làm rồi chạy export. R
 | [Chèn chữ, ảnh, làm mờ AI](DOCUMENTATION_Vi.md#3-advance-watermark--ai) | thêm lớp hoặc bộ lọc, bấm 🚀 |
 | [Tắt tiếng, tăng âm lượng](DOCUMENTATION_Vi.md#4-audio-processing) | tắt từng đoạn, Smart Mute, âm lượng, Audio Fix |
 | [Crop](DOCUMENTATION_Vi.md#5-crop-video) | kéo khung, bấm ✂️ |
-| [Đổi kích thước, xoay, tốc độ](DOCUMENTATION_Vi.md#6-resize--rotate) | đặt giá trị rồi áp dụng |
+| [Đổi kích thước, xoay, tốc độ, cắt nhiều đoạn](DOCUMENTATION_Vi.md#6-resize--rotate) | đặt giá trị rồi áp dụng |
 | [Làm phụ đề](DOCUMENTATION_Vi.md#7-subtitle) | gõ, mở file hoặc Phụ đề tự động, rồi 🎬 |
 | [Chữ, ảnh, pixelate chuyển động](DOCUMENTATION_Vi.md#8-manual-keyframes-watermark) | thêm layer, di chuyển ở các thời điểm, 🎬 |
 | [Khi gặp sự cố](DOCUMENTATION_Vi.md#14-xử-lý-sự-cố) | xem log console và `diagnostics.log` |
@@ -157,7 +157,7 @@ Mở video bằng 📂, chọn tab theo việc cần làm rồi chạy export. R
 | Advance Watermark & AI  | Chữ chèn, làm mờ khuôn mặt, làm mờ hậu cảnh        |
 | Audio Processing        | Tắt tiếng theo đoạn, Smart Mute, bíp, tăng âm lượng |
 | Crop Video              | Cắt khung hình                                     |
-| Resize & Rotate         | Đổi độ phân giải hoặc hướng video                  |
+| Resize & Rotate         | Đổi độ phân giải, hướng, tốc độ video; cắt nhiều đoạn |
 | Subtitle                | Nhập hoặc mở phụ đề rồi chèn cứng vào video        |
 | Manual Keyframes Watermark | Chữ và ảnh chuyển động hoặc mờ dần theo thời gian |
 

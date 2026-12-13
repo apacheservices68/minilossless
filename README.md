@@ -76,6 +76,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Resize with optional aspect ratio lock
 - Rotate with preview before applying
 - Speed up or slow down a video, with an optional separate audio speed and fps (GPU when available)
+- Cut multiple segments: keep the first N seconds of every M seconds, with a preview on the timeline
 
 ### Subtitles
 
@@ -134,7 +135,7 @@ Open a video with 📂, pick the tab for your task, then run the export. Hover a
 | [Add text, pictures or AI blur](DOCUMENTATION.md#3-advance-watermark--ai) | add the layers or filters, click 🚀 |
 | [Mute or boost audio](DOCUMENTATION.md#4-audio-processing) | mute parts, Smart Mute, volume, Audio Fix |
 | [Crop](DOCUMENTATION.md#5-crop-video) | drag the box, click ✂️ |
-| [Resize, rotate, change speed](DOCUMENTATION.md#6-resize--rotate) | set the value, apply |
+| [Resize, rotate, change speed, cut multiple segments](DOCUMENTATION.md#6-resize--rotate) | set the value, apply |
 | [Add subtitles](DOCUMENTATION.md#7-subtitle) | type, load a file or use Auto caption, then 🎬 |
 | [Animate text, pictures or pixelate](DOCUMENTATION.md#8-manual-keyframes-watermark) | add a layer, move it at different times, 🎬 |
 | [Fix a problem](DOCUMENTATION.md#14-troubleshooting) | log console and `diagnostics.log` |
@@ -154,7 +155,7 @@ Open a video with 📂, pick the tab for your task, then run the export. Hover a
 | Advance Watermark & AI  | Text overlays, face blur, background blur       |
 | Audio Processing        | Mute segments, Smart Mute, beep, volume boost    |
 | Crop Video              | Crop the picture area                           |
-| Resize & Rotate         | Change resolution or orientation                |
+| Resize & Rotate         | Change resolution, orientation or speed; cut multiple segments |
 | Subtitle                | Type or load subtitles and burn them in         |
 | Manual Keyframes Watermark | Text and pictures that move or fade over time |
 

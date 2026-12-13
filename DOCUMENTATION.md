@@ -84,6 +84,7 @@ Drag the crop box on the preview, or type the exact X, Y, width and height. The 
 - **Resize**: set width and height (🔒 *Keep Ratio* keeps the shape), click 📐 (`_resized`).
 - **Rotate**: choose 90°, 180°, 270° or a flip. 👁️ previews, 🔄 applies (`_rotated`).
 - **Speed up / Slow down**: pick the direction and the video speed. Tick *Speed audio too* to follow the video, or untick it for a separate audio speed. Output fps follows the source fps times the speed (between 1 and 60), or set it by hand. Click ⏩.
+- **Cut multiple segments**: keeps the first part of every cycle and joins the pieces. *Keep length (s)* is how much stays at the start of each cycle (default 1), *Repeat every (s)* is the cycle length, from the start of one kept segment to the start of the next (default 5). Example: 2 and 10 keep 2 s out of every 10 s. The timeline shows the result: the removed parts are dimmed, a faint line marks where each kept segment starts. Keep length must be smaller than Repeat every, otherwise a message appears and the button is locked. Click ✂️ (`_cut2s_every10s`). The video is re-encoded at the source bitrate and the audio to AAC.
 
 ## 7. Subtitle
 
@@ -196,6 +197,7 @@ Written next to the source video; an existing file is never overwritten (a numbe
 | Smart Mute | `<name>_smart_mute.mp4` |
 | Volume | `<name>_vol.mp4` |
 | Crop / Resize / Rotate | `_cropped` / `_resized` / `_rotated` |
+| Cut multiple segments | `_cut2s_every10s` (the numbers you typed) |
 | Subtitle | `<name>_sub.mp4` |
 | Keyframe watermark | `<name>_kf.mp4` |
 

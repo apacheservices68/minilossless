@@ -84,6 +84,7 @@ Kéo khung crop trên khung xem trước, hoặc gõ chính xác X, Y, chiều r
 - **Resize**: đặt rộng và cao (🔒 *Keep Ratio* giữ tỉ lệ), bấm 📐 (`_resized`).
 - **Rotate**: chọn 90°, 180°, 270° hoặc lật. 👁️ xem trước, 🔄 áp dụng (`_rotated`).
 - **Speed up / Slow down**: chọn hướng và tốc độ video. Tick *Speed audio too* để audio chạy theo video, bỏ tick để đặt tốc độ audio riêng. fps đầu ra bằng fps gốc nhân tốc độ (trong khoảng 1 đến 60), hoặc tự đặt. Bấm ⏩.
+- **Cắt nhiều đoạn**: giữ phần đầu của mỗi chu kỳ rồi ghép các đoạn lại. *Độ dài đoạn giữ lại (giây)* là phần được giữ ở đầu mỗi chu kỳ (mặc định 1), *Lặp lại mỗi (giây)* là độ dài chu kỳ, tính từ đầu đoạn giữ lại này đến đầu đoạn kế tiếp (mặc định 5). Ví dụ 2 và 10: giữ 2 giây trong mỗi 10 giây. Timeline hiện trước kết quả: phần bị bỏ được tô tối, một gạch mờ đánh dấu đầu mỗi đoạn giữ lại. Độ dài giữ lại phải nhỏ hơn chu kỳ, nếu không sẽ có thông báo và nút bị khoá. Bấm ✂️ (`_cut2s_every10s`). Video mã hoá lại theo bitrate gốc, audio sang AAC.
 
 ## 7. Subtitle
 
@@ -196,6 +197,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 | Smart Mute | `<tên>_smart_mute.mp4` |
 | Volume | `<tên>_vol.mp4` |
 | Crop / Resize / Rotate | `_cropped` / `_resized` / `_rotated` |
+| Cắt nhiều đoạn | `_cut2s_every10s` (theo số bạn nhập) |
 | Subtitle | `<tên>_sub.mp4` |
 | Keyframe watermark | `<tên>_kf.mp4` |
 
