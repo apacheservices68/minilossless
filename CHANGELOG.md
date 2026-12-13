@@ -6,6 +6,14 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.41] - 2026-12-13
+
+### Added
+- Resize & Rotate tab: "Cut multiple segments" keeps the first N seconds of every M seconds of the video and joins the pieces. The timeline previews the kept parts and dims the removed ones; the form validates the values (the kept length must be smaller than the cycle). The video bitrate follows the source, the audio is re-encoded to AAC
+
+### Fixed
+- Cut multiple segments on the GPU: the first DTS was about -50 s, so the app's player froze mid-video while mpv played it fine. NVENC now encodes without B-frames (see `docs/KNOWN-ISSUES.md`)
+
 ## [1.0.40] - 2026-12-10
 
 ### Fixed
