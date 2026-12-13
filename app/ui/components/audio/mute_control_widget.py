@@ -52,18 +52,23 @@ class MuteControlWidget(QWidget):
         )
         ai_controls_layout.addLayout(self._create_labeled_control("↔️", _("Padding (s)"), self.padding_slider, self.padding_spinbox))
 
+        # 13122026 The three options share one row so the block stays short
+        options_row = QHBoxLayout()
+        options_row.setContentsMargins(0, 0, 0, 0)
         self.speech_only_checkbox = QCheckBox(_("🗣️ Speech only"))
         self.speech_only_checkbox.setToolTip(_("Skip laughter, screams and moans, mute only speech"))
-        ai_controls_layout.addWidget(self.speech_only_checkbox)
+        options_row.addWidget(self.speech_only_checkbox)
 
         self.whisper_checkbox = QCheckBox(_("🤫 Include whispers"))
         self.whisper_checkbox.setToolTip(_("Also mute quiet speech and whispers the voice detector misses (less precise edges)"))
-        ai_controls_layout.addWidget(self.whisper_checkbox)
+        options_row.addWidget(self.whisper_checkbox)
 
         # === Beep Sound Replacement ===
         self.beep_checkbox = QCheckBox(_("🔔 Beep"))
         self.beep_checkbox.setToolTip(_("Replace Muted Audio with Beep Sound"))
-        ai_controls_layout.addWidget(self.beep_checkbox)
+        options_row.addWidget(self.beep_checkbox)
+        options_row.addStretch()
+        ai_controls_layout.addLayout(options_row)
 
         self.file_picker_widget = QWidget()
         file_picker_layout = QHBoxLayout(self.file_picker_widget)
@@ -78,12 +83,12 @@ class MuteControlWidget(QWidget):
 
         mute_layout.addWidget(self.ai_controls_widget)
 
+        # === Export Button, inside the block ===
+        self.export_button = IconButton("🚀", _("Run Export Process"))
+        mute_layout.addLayout(action_row(self.export_button))
+
         mute_group.setLayout(mute_layout)
         layout.addWidget(mute_group)
-
-        # === Export Button ===
-        self.export_button = IconButton("🚀", _("Run Export Process"))
-        layout.addLayout(action_row(self.export_button))
 
         # === Connections ===
         self.mute_all_checkbox.toggled.connect(self._on_mute_all_toggled)

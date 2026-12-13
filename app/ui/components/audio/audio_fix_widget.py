@@ -40,11 +40,12 @@ class AudioFixWidget(QWidget):
         row.addWidget(self.btn_browse)
         group_layout.addWidget(self.file_row)
 
+        # 13122026 The run button lives inside the block
+        self.btn_run = IconButton("🎞️", _("Run Audio Fix"))
+        group_layout.addLayout(action_row(self.btn_run))
+
         group.setLayout(group_layout)
         layout.addWidget(group)
-
-        self.btn_run = IconButton("🎞️", _("Run Audio Fix"))
-        layout.addLayout(action_row(self.btn_run))
 
         self.rb_replace.toggled.connect(self.update_state)
         self.btn_browse.clicked.connect(self.browse)
