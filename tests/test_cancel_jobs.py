@@ -97,6 +97,7 @@ JOBS = {
     "resize": lambda w: w.resize_tab.on_apply_resize(),
     "audio": start_audio,
     "speed": lambda w: w.resize_tab.on_apply_speed(),
+    "periodic cut": lambda w: w.resize_tab.on_apply_cut(),
     "ai": lambda w: w.advance_tab.start_ai_processing(),
 }
 

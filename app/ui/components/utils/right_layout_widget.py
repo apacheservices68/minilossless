@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QLabel, QWidget, QVBoxLayout
 from .right_rotate_block_widget import RightRotateBlockWidget
 from .right_resize_block_widget import RightResizeBlockWidget
 from .right_speed_block_widget import RightSpeedBlockWidget
+from .right_periodic_cut_block_widget import RightPeriodicCutBlockWidget
 from PyQt6.QtCore import Qt
 
 from app.core.constants import UI_LAYOUT
@@ -26,10 +27,12 @@ class RightLayoutWidget(QWidget):
         self.rotate_block = RightRotateBlockWidget()
         self.resize_block = RightResizeBlockWidget()
         self.speed_block = RightSpeedBlockWidget()
+        self.cut_block = RightPeriodicCutBlockWidget()
 
         main_layout.addWidget(self.rotate_block)
         main_layout.addWidget(self.resize_block)
         main_layout.addWidget(self.speed_block)
+        main_layout.addWidget(self.cut_block)
         self.lbl_progress_status = QLabel(_("Idle"))
         self.lbl_progress_status.setText(_("Idle"))
         self.lbl_progress_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -49,4 +52,5 @@ class RightLayoutWidget(QWidget):
         self.rotate_block.reset_ui()
         self.resize_block.reset_ui()
         self.speed_block.reset_ui()
+        self.cut_block.reset_ui()
         self.lbl_progress_status.setText(_("Idle"))

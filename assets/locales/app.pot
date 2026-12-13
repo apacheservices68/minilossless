@@ -35,7 +35,9 @@ msgstr ""
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100
 #: app/services/keyframe_export_worker.py:34
-#: app/services/keyframe_export_worker.py:50 app/services/speed_worker.py:33
+#: app/services/keyframe_export_worker.py:50
+#: app/services/periodic_cut_worker.py:34
+#: app/services/periodic_cut_worker.py:49 app/services/speed_worker.py:33
 #: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
 #: app/services/subtitle_worker.py:60 app/services/transcribe_worker.py:30
 #: app/services/volume_service.py:67 app/services/volume_service.py:85
@@ -75,8 +77,8 @@ msgid "Middle Right"
 msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
-#: app/services/speed_service.py:145 app/services/subtitle_service.py:554
-#: app/services/volume_service.py:35
+#: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
+#: app/services/subtitle_service.py:553 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -296,7 +298,8 @@ msgstr ""
 msgid "Starting keyframe export using: {mode}"
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:47 app/services/speed_worker.py:46
+#: app/services/keyframe_export_worker.py:47
+#: app/services/periodic_cut_worker.py:46 app/services/speed_worker.py:46
 #: app/services/subtitle_worker.py:52
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
@@ -307,7 +310,8 @@ msgstr ""
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:100 app/services/speed_worker.py:70
+#: app/services/keyframe_export_worker.py:100
+#: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
 #: app/services/subtitle_worker.py:82 app/services/util_worker.py:87
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
@@ -375,6 +379,34 @@ msgstr ""
 
 #: app/services/model_download_service.py:126
 msgid "The downloaded file is damaged. Please try again."
+msgstr ""
+
+#: app/services/periodic_cut_service.py:28
+#, python-brace-format
+msgid "Keep length must be at least {value} s."
+msgstr ""
+
+#: app/services/periodic_cut_service.py:30
+msgid "Repeat every must be greater than 0."
+msgstr ""
+
+#: app/services/periodic_cut_service.py:32
+msgid "Keep length must be smaller than Repeat every."
+msgstr ""
+
+#: app/services/periodic_cut_service.py:74 app/services/speed_service.py:122
+#: app/services/subtitle_service.py:533
+msgid "No video stream found."
+msgstr ""
+
+#: app/services/periodic_cut_service.py:78 app/services/speed_service.py:125
+#: app/services/subtitle_service.py:540
+msgid "Cannot read the duration of this video."
+msgstr ""
+
+#: app/services/periodic_cut_worker.py:42
+#, python-brace-format
+msgid "Starting periodic cut using: {mode}"
 msgstr ""
 
 #: app/services/smartcut_service.py:25
@@ -487,14 +519,6 @@ msgstr ""
 msgid "Merged video: {name}"
 msgstr ""
 
-#: app/services/speed_service.py:122 app/services/subtitle_service.py:534
-msgid "No video stream found."
-msgstr ""
-
-#: app/services/speed_service.py:125 app/services/subtitle_service.py:541
-msgid "Cannot read the duration of this video."
-msgstr ""
-
 #: app/services/speed_service.py:147
 msgid "The speed must be different from 1.0."
 msgstr ""
@@ -504,40 +528,40 @@ msgstr ""
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/subtitle_service.py:106
+#: app/services/subtitle_service.py:105
 msgid "Empty time."
 msgstr ""
 
-#: app/services/subtitle_service.py:109 app/services/subtitle_service.py:113
-#: app/services/subtitle_service.py:115
+#: app/services/subtitle_service.py:108 app/services/subtitle_service.py:112
+#: app/services/subtitle_service.py:114
 #, python-brace-format
 msgid "Invalid time: {text}"
 msgstr ""
 
-#: app/services/subtitle_service.py:154
+#: app/services/subtitle_service.py:153
 msgid "Only .srt and .vtt files are supported."
 msgstr ""
 
-#: app/services/subtitle_service.py:167
+#: app/services/subtitle_service.py:166
 msgid "No subtitle lines found in this file."
 msgstr ""
 
-#: app/services/subtitle_service.py:307
+#: app/services/subtitle_service.py:306
 msgid "Add at least one subtitle line."
 msgstr ""
 
-#: app/services/subtitle_service.py:310
+#: app/services/subtitle_service.py:309
 #: app/ui/components/subtitle/right_source_block_widget.py:223
 #, python-brace-format
 msgid "Line {number} has no text."
 msgstr ""
 
-#: app/services/subtitle_service.py:312
+#: app/services/subtitle_service.py:311
 #, python-brace-format
 msgid "Line {number}: the end time must be after the start time."
 msgstr ""
 
-#: app/services/subtitle_service.py:327
+#: app/services/subtitle_service.py:326
 #, python-brace-format
 msgid "Invalid color: {color}"
 msgstr ""
@@ -1040,7 +1064,7 @@ msgid "Crop tab received video: {file_path}"
 msgstr ""
 
 #: app/ui/components/crop/crop_video_tab.py:298
-#: app/ui/components/utils/resize_rotate_tab.py:223
+#: app/ui/components/utils/resize_rotate_tab.py:289
 #, python-brace-format
 msgid "Error getting media info: {error}"
 msgstr ""
@@ -1157,11 +1181,12 @@ msgstr ""
 #: app/ui/components/subtitle/right_layout_widget.py:49
 #: app/ui/components/subtitle/subtitle_tab.py:290
 #: app/ui/components/subtitle/subtitle_tab.py:344
-#: app/ui/components/utils/resize_rotate_tab.py:161
-#: app/ui/components/utils/resize_rotate_tab.py:190
-#: app/ui/components/utils/right_layout_widget.py:33
-#: app/ui/components/utils/right_layout_widget.py:34
-#: app/ui/components/utils/right_layout_widget.py:52
+#: app/ui/components/utils/resize_rotate_tab.py:173
+#: app/ui/components/utils/resize_rotate_tab.py:227
+#: app/ui/components/utils/resize_rotate_tab.py:256
+#: app/ui/components/utils/right_layout_widget.py:36
+#: app/ui/components/utils/right_layout_widget.py:37
+#: app/ui/components/utils/right_layout_widget.py:56
 msgid "Idle"
 msgstr ""
 
@@ -1197,31 +1222,34 @@ msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:415
 #: app/ui/components/subtitle/subtitle_tab.py:276
-#: app/ui/components/utils/resize_rotate_tab.py:84
-#: app/ui/components/utils/resize_rotate_tab.py:117
-#: app/ui/components/utils/resize_rotate_tab.py:147
+#: app/ui/components/utils/resize_rotate_tab.py:93
+#: app/ui/components/utils/resize_rotate_tab.py:127
+#: app/ui/components/utils/resize_rotate_tab.py:158
+#: app/ui/components/utils/resize_rotate_tab.py:212
 msgid "Processing..."
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:425
 #: app/ui/components/subtitle/subtitle_tab.py:286
-#: app/ui/components/utils/resize_rotate_tab.py:184
+#: app/ui/components/utils/resize_rotate_tab.py:249
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:431
 #: app/ui/components/subtitle/subtitle_tab.py:292
-#: app/ui/components/utils/resize_rotate_tab.py:163
-#: app/ui/components/utils/resize_rotate_tab.py:192
+#: app/ui/components/utils/resize_rotate_tab.py:175
+#: app/ui/components/utils/resize_rotate_tab.py:229
+#: app/ui/components/utils/resize_rotate_tab.py:258
 #, python-brace-format
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
 #: app/ui/components/keyframe/keyframe_tab.py:433
 #: app/ui/components/subtitle/subtitle_tab.py:294
-#: app/ui/components/utils/resize_rotate_tab.py:165
-#: app/ui/components/utils/resize_rotate_tab.py:194
+#: app/ui/components/utils/resize_rotate_tab.py:177
+#: app/ui/components/utils/resize_rotate_tab.py:231
+#: app/ui/components/utils/resize_rotate_tab.py:260
 #, python-brace-format
 msgid "Process failed: {result_msg}"
 msgstr ""
@@ -1230,9 +1258,10 @@ msgstr ""
 #: app/ui/components/subtitle/subtitle_tab.py:109
 #: app/ui/components/subtitle/subtitle_tab.py:261
 #: app/ui/components/subtitle/subtitle_tab.py:311
-#: app/ui/components/utils/resize_rotate_tab.py:69
-#: app/ui/components/utils/resize_rotate_tab.py:102
-#: app/ui/components/utils/resize_rotate_tab.py:137
+#: app/ui/components/utils/resize_rotate_tab.py:77
+#: app/ui/components/utils/resize_rotate_tab.py:111
+#: app/ui/components/utils/resize_rotate_tab.py:147
+#: app/ui/components/utils/resize_rotate_tab.py:199
 msgid "Please select a video file first."
 msgstr ""
 
@@ -2066,17 +2095,46 @@ msgstr ""
 msgid "Tracks ({enabled}/{total})"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:215
+#: app/ui/components/utils/resize_rotate_tab.py:281
 #, python-brace-format
 msgid "Resize/Rotate tab received video: {file_path}"
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:247
+#: app/ui/components/utils/resize_rotate_tab.py:313
 msgid "Terminating Resize/Rotate Tab..."
 msgstr ""
 
-#: app/ui/components/utils/resize_rotate_tab.py:262
+#: app/ui/components/utils/resize_rotate_tab.py:331
 msgid "Resize/Rotate operation cancelled."
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:15
+msgid "Cut multiple segments"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:20
+msgid "Keep length (s)"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:21
+msgid "Seconds kept at the start of every cycle"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:22
+msgid "Repeat every (s)"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:23
+msgid "Seconds from the start of one kept segment to the start of the next"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:33
+msgid "Cut Multiple Segments"
+msgstr ""
+
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:84
+#, python-brace-format
+msgid "{count} segments, output about {seconds:.1f} s"
 msgstr ""
 
 #: app/ui/components/utils/right_resize_block_widget.py:14
