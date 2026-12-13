@@ -8,6 +8,7 @@ from PyQt6.QtCore import Qt, pyqtSignal
 
 from app.core import audio_constants as const
 from app.core.i18n import _
+from app.ui.components.elided_checkbox import ElidedCheckBox
 from app.ui.components.icon_button import IconButton, action_row, icon_label
 
 class MuteControlWidget(QWidget):
@@ -55,19 +56,18 @@ class MuteControlWidget(QWidget):
         # 13122026 The three options share one row so the block stays short
         options_row = QHBoxLayout()
         options_row.setContentsMargins(0, 0, 0, 0)
-        self.speech_only_checkbox = QCheckBox(_("🗣️ Speech only"))
-        self.speech_only_checkbox.setToolTip(_("Skip laughter, screams and moans, mute only speech"))
+        self.speech_only_checkbox = ElidedCheckBox(_("🗣️ Speech only"))
+        self.speech_only_checkbox.setToolTip(self.speech_only_checkbox.text() + "\n" + _("Skip laughter, screams and moans, mute only speech"))
         options_row.addWidget(self.speech_only_checkbox)
 
-        self.whisper_checkbox = QCheckBox(_("🤫 Include whispers"))
-        self.whisper_checkbox.setToolTip(_("Also mute quiet speech and whispers the voice detector misses (less precise edges)"))
+        self.whisper_checkbox = ElidedCheckBox(_("🤫 Include whispers"))
+        self.whisper_checkbox.setToolTip(self.whisper_checkbox.text() + "\n" + _("Also mute quiet speech and whispers the voice detector misses (less precise edges)"))
         options_row.addWidget(self.whisper_checkbox)
 
         # === Beep Sound Replacement ===
-        self.beep_checkbox = QCheckBox(_("🔔 Beep"))
-        self.beep_checkbox.setToolTip(_("Replace Muted Audio with Beep Sound"))
+        self.beep_checkbox = ElidedCheckBox(_("🔔 Beep"))
+        self.beep_checkbox.setToolTip(self.beep_checkbox.text() + "\n" + _("Replace Muted Audio with Beep Sound"))
         options_row.addWidget(self.beep_checkbox)
-        options_row.addStretch()
         ai_controls_layout.addLayout(options_row)
 
         self.file_picker_widget = QWidget()

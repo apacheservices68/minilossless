@@ -820,7 +820,7 @@ msgstr ""
 
 #: app/ui/components/ai_filters_widget.py:57
 #: app/ui/components/audio/audio_fix_widget.py:38
-#: app/ui/components/audio/mute_control_widget.py:73
+#: app/ui/components/audio/mute_control_widget.py:78
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
 msgid "Browse..."
@@ -883,18 +883,18 @@ msgid "Replace with audio"
 msgstr ""
 
 #: app/ui/components/audio/audio_fix_widget.py:36
-#: app/ui/components/audio/audio_fix_widget.py:70
-#: app/ui/components/audio/mute_control_widget.py:71
-#: app/ui/components/audio/mute_control_widget.py:218
-#: app/ui/components/audio/mute_control_widget.py:246
+#: app/ui/components/audio/audio_fix_widget.py:71
+#: app/ui/components/audio/mute_control_widget.py:76
+#: app/ui/components/audio/mute_control_widget.py:223
+#: app/ui/components/audio/mute_control_widget.py:251
 msgid "No file selected."
 msgstr ""
 
-#: app/ui/components/audio/audio_fix_widget.py:46
+#: app/ui/components/audio/audio_fix_widget.py:44
 msgid "Run Audio Fix"
 msgstr ""
 
-#: app/ui/components/audio/audio_fix_widget.py:64
+#: app/ui/components/audio/audio_fix_widget.py:65
 msgid "Select Audio File"
 msgstr ""
 
@@ -943,81 +943,81 @@ msgstr ""
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:23
+#: app/ui/components/audio/mute_control_widget.py:24
 msgid "Mute / Audio Controls"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:27
+#: app/ui/components/audio/mute_control_widget.py:28
 msgid "🔇 Mute All"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:28
+#: app/ui/components/audio/mute_control_widget.py:29
 msgid "Mute Video Completely"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:29
+#: app/ui/components/audio/mute_control_widget.py:30
 msgid "🤖 Smart Mute"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:30
+#: app/ui/components/audio/mute_control_widget.py:31
 msgid "Enable Smart AI Mute"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:43
+#: app/ui/components/audio/mute_control_widget.py:44
 msgid "Threshold"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:48
+#: app/ui/components/audio/mute_control_widget.py:49
 msgid "Min Duration (s)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:53
+#: app/ui/components/audio/mute_control_widget.py:54
 msgid "Padding (s)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:55
+#: app/ui/components/audio/mute_control_widget.py:59
 msgid "🗣️ Speech only"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:56
+#: app/ui/components/audio/mute_control_widget.py:60
 msgid "Skip laughter, screams and moans, mute only speech"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:59
+#: app/ui/components/audio/mute_control_widget.py:63
 msgid "🤫 Include whispers"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:60
+#: app/ui/components/audio/mute_control_widget.py:64
 msgid ""
 "Also mute quiet speech and whispers the voice detector misses (less "
 "precise edges)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:64
+#: app/ui/components/audio/mute_control_widget.py:68
 msgid "🔔 Beep"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/audio/mute_control_widget.py:69
 msgid "Replace Muted Audio with Beep Sound"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:85
+#: app/ui/components/audio/mute_control_widget.py:87
 msgid "Run Export Process"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:165
+#: app/ui/components/audio/mute_control_widget.py:170
 msgid "Select Beep Audio File"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:167
+#: app/ui/components/audio/mute_control_widget.py:172
 msgid "Audio Files (*.wav *.mp3)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:177
+#: app/ui/components/audio/mute_control_widget.py:182
 msgid "File Too Large"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:178
+#: app/ui/components/audio/mute_control_widget.py:183
 #, python-brace-format
 msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
 msgstr ""
