@@ -111,7 +111,10 @@ def build_command(video_path: str, out_path: str, keep: float, period: float,
 
     if use_gpu:
         cmd += ["-c:v", FFMPEG_CONFIGS["NVENC_H264_CODEC"], "-preset", FFMPEG_CONFIGS["NVENC_PRESET"],
-                "-rc", FFMPEG_CONFIGS["RC_VALUE"]]
+                "-rc", FFMPEG_CONFIGS["RC_VALUE"],
+                # 13122026 NVENC B-frames push the first DTS back by tens of seconds after setpts; the app's
+                # player then freezes mid-video (mpv copes). No B-frames keeps DTS == PTS.
+                "-bf", "0"]
         cmd += ["-b:v", f"{info.video_bitrate_k}k"] if info.video_bitrate_k else ["-cq", FALLBACK_CQ, "-b:v", "0"]
     else:
         cmd += ["-c:v", FFMPEG_CONFIGS["CPU_CODEC"], "-preset", FFMPEG_CONFIGS["CPU_PRESET"]]

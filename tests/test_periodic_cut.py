@@ -44,6 +44,7 @@ def test_command_uses_source_bitrate_and_filters_audio():
     gpu = svc.build_command("in.mp4", "out.mp4", 2, 10, svc.PeriodicCutInfo(60, False, 0), True)
     assert "-hwaccel" in gpu and "-cq" in gpu and "-af" not in gpu   # no bitrate: fall back to cq 26
     assert gpu[gpu.index("-cq") + 1] == "26"
+    assert gpu[gpu.index("-bf") + 1] == "0"          # B-frames made the first DTS about -50 s
 
 
 def test_command_rejects_invalid_values():
