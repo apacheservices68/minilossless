@@ -81,7 +81,8 @@ class AudioWorker(QThread):
                         audio_file,
                         self.settings.get("threshold", const.THRESHOLD_DEFAULT),
                         self.settings.get("min_duration", const.DURATION_DEFAULT),
-                        self.settings.get("padding", const.PADDING_DEFAULT)
+                        self.settings.get("padding", const.PADDING_DEFAULT),
+                        speech_only=self.settings.get("speech_only", False)
                     )
                     self.log.emit(_("[INFO] Detected {count} speech segments...").format(count=len(intervals)))
                 self.progress.emit(50)

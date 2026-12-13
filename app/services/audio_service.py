@@ -8,11 +8,13 @@ import soundfile as sf
 from scipy.io import wavfile
 
 from app.ai.vad_detector import VADDetector
+from app.ai.sound_classifier import SoundClassifier, keep_speech_only
 from app.core import audio_constants as const
 
 class AudioService:
     def __init__(self):
         self.vad_detector = VADDetector()
+        self.sound_classifier = None  # 13122026 Created on first use, only the Speech-only option needs it
         self.generate_default_beep()
 
     def generate_default_beep(self, output_path=const.DEFAULT_BEEP_PATH):
@@ -85,7 +87,7 @@ class AudioService:
         merged.append((current_start, current_end)) # Add the last interval
         return merged
 
-    def find_speech_intervals(self, audio_path, threshold, min_duration, padding):
+    def find_speech_intervals(self, audio_path, threshold, min_duration, padding, speech_only=False):
         """Uses VAD to find speech intervals and optimizes them."""
         # 1. Get raw intervals from VAD
         raw_intervals = self.vad_detector.find_speech_intervals(
@@ -93,6 +95,15 @@ class AudioService:
             threshold=threshold,
             min_duration=min_duration
         )
+
+        # 13122026 Drop the parts that are laughter, screams or moans, then forget the pieces that became too short
+        if speech_only:
+            if self.sound_classifier is None:
+                self.sound_classifier = SoundClassifier()
+            frames = self.sound_classifier.frame_scores(audio_path)
+            raw_intervals = [
+                (s, e) for s, e in keep_speech_only(raw_intervals, frames) if e - s >= min_duration
+            ]
 
         # 2. Optimize the intervals (pad and merge)
         optimized = self.optimize_intervals(raw_intervals, padding=padding, min_gap=0.15)

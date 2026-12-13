@@ -20,6 +20,21 @@ PADDING_DEFAULT = 0.1
 VAD_SAMPLE_RATE = 16000
 VAD_WINDOW_SIZE = 512 # samples, equivalent to 32ms at 16kHz
 
+# YAMNet (AudioSet classifier) is used to tell speech apart from laughter, screams and moans
+YAMNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "yamnet.tflite")
+YAMNET_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite"
+YAMNET_FRAME_SECONDS = 0.975  # Length of one YAMNet frame
+YAMNET_HOP_SECONDS = 0.25  # The clip is classified at this stride (several shifted passes)
+SOUND_GRID_SECONDS = 0.05  # Resolution used to cut speech intervals
+
+# AudioSet labels of human sounds that are not speech
+NON_SPEECH_LABELS = (
+    "Laughter", "Baby laughter", "Giggle", "Snicker", "Belly laugh", "Chuckle, chortle",
+    "Screaming", "Shout", "Yell", "Bellow", "Whoop", "Battle cry",
+    "Moan", "Groan", "Grunt", "Whimper", "Crying, sobbing", "Wail, moan",
+    "Sigh", "Gasp", "Breathing", "Panting",
+)
+
 # Resource Management
 MAX_BEEP_FILE_SIZE_MB = 1.0
 

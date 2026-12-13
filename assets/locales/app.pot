@@ -90,13 +90,13 @@ msgstr ""
 msgid "Adding an audio track..."
 msgstr ""
 
-#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:193
 #: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr ""
 
-#: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:188
 #: app/services/crop_worker.py:53 app/services/util_worker.py:75
 msgid "Process cancelled by user."
 msgstr ""
@@ -118,42 +118,42 @@ msgstr ""
 msgid "Audio extraction failed or was cancelled."
 msgstr ""
 
-#: app/services/audio_worker.py:86
+#: app/services/audio_worker.py:87
 #, python-brace-format
 msgid "[INFO] Detected {count} speech segments..."
 msgstr ""
 
-#: app/services/audio_worker.py:108
+#: app/services/audio_worker.py:102
 msgid "[INFO] Applying filters and rendering the video..."
 msgstr ""
 
-#: app/services/audio_worker.py:116
+#: app/services/audio_worker.py:110
 #, python-brace-format
 msgid "[INFO] Video exported successfully: {path}"
 msgstr ""
 
-#: app/services/audio_worker.py:122
+#: app/services/audio_worker.py:116
 #, python-brace-format
 msgid ""
 "[ERROR] Something went wrong:\n"
 "{details}"
 msgstr ""
 
-#: app/services/audio_worker.py:133
+#: app/services/audio_worker.py:127
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary file {path}: {error}"
 msgstr ""
 
-#: app/services/audio_worker.py:140
+#: app/services/audio_worker.py:134
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary script {path}: {error}"
 msgstr ""
 
-#: app/services/audio_worker.py:143
+#: app/services/audio_worker.py:137
 msgid "[INFO] Temporary files cleaned up."
 msgstr ""
 
-#: app/services/audio_worker.py:203
+#: app/services/audio_worker.py:197
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
 msgstr ""
@@ -820,7 +820,7 @@ msgstr ""
 
 #: app/ui/components/ai_filters_widget.py:57
 #: app/ui/components/audio/audio_fix_widget.py:38
-#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/audio/mute_control_widget.py:69
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
 msgid "Browse..."
@@ -884,9 +884,9 @@ msgstr ""
 
 #: app/ui/components/audio/audio_fix_widget.py:36
 #: app/ui/components/audio/audio_fix_widget.py:70
-#: app/ui/components/audio/mute_control_widget.py:63
-#: app/ui/components/audio/mute_control_widget.py:204
-#: app/ui/components/audio/mute_control_widget.py:230
+#: app/ui/components/audio/mute_control_widget.py:67
+#: app/ui/components/audio/mute_control_widget.py:211
+#: app/ui/components/audio/mute_control_widget.py:238
 msgid "No file selected."
 msgstr ""
 
@@ -975,31 +975,39 @@ msgstr ""
 msgid "Padding (s)"
 msgstr ""
 
+#: app/ui/components/audio/mute_control_widget.py:55
+msgid "🗣️ Speech only"
+msgstr ""
+
 #: app/ui/components/audio/mute_control_widget.py:56
+msgid "Skip laughter, screams and moans, mute only speech"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:60
 msgid "🔔 Beep"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:57
+#: app/ui/components/audio/mute_control_widget.py:61
 msgid "Replace Muted Audio with Beep Sound"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:77
+#: app/ui/components/audio/mute_control_widget.py:81
 msgid "Run Export Process"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:155
+#: app/ui/components/audio/mute_control_widget.py:160
 msgid "Select Beep Audio File"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:157
+#: app/ui/components/audio/mute_control_widget.py:162
 msgid "Audio Files (*.wav *.mp3)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:167
+#: app/ui/components/audio/mute_control_widget.py:172
 msgid "File Too Large"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:168
+#: app/ui/components/audio/mute_control_widget.py:173
 #, python-brace-format
 msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
 msgstr ""
@@ -2132,7 +2140,7 @@ msgstr ""
 msgid "Cut Multiple Segments"
 msgstr ""
 
-#: app/ui/components/utils/right_periodic_cut_block_widget.py:84
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:88
 #, python-brace-format
 msgid "{count} segments, output about {seconds:.1f} s"
 msgstr ""

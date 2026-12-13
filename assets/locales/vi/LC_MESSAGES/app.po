@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 11:07+0700\n"
+"POT-Creation-Date: 2026-12-13 22:29+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -110,13 +110,13 @@ msgstr "Chưa chọn file âm thanh."
 msgid "Adding an audio track..."
 msgstr "Đang thêm track âm thanh..."
 
-#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:199
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:193
 #: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
 
-#: app/services/audio_worker.py:56 app/services/audio_worker.py:194
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:188
 #: app/services/crop_worker.py:53 app/services/util_worker.py:75
 msgid "Process cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
@@ -138,21 +138,21 @@ msgstr "[INFO] Đang phân tích luồng âm thanh trong video bằng AI..."
 msgid "Audio extraction failed or was cancelled."
 msgstr "Trích xuất âm thanh thất bại hoặc đã bị hủy."
 
-#: app/services/audio_worker.py:86
+#: app/services/audio_worker.py:87
 #, python-brace-format
 msgid "[INFO] Detected {count} speech segments..."
 msgstr "[INFO] Đã phát hiện {count} đoạn giọng nói..."
 
-#: app/services/audio_worker.py:108
+#: app/services/audio_worker.py:102
 msgid "[INFO] Applying filters and rendering the video..."
 msgstr "[INFO] Đang áp dụng bộ lọc và render video..."
 
-#: app/services/audio_worker.py:116
+#: app/services/audio_worker.py:110
 #, python-brace-format
 msgid "[INFO] Video exported successfully: {path}"
 msgstr "[INFO] Đã xuất video thành công: {path}"
 
-#: app/services/audio_worker.py:122
+#: app/services/audio_worker.py:116
 #, python-brace-format
 msgid ""
 "[ERROR] Something went wrong:\n"
@@ -161,21 +161,21 @@ msgstr ""
 "[LỖI] Đã xảy ra lỗi:\n"
 "{details}"
 
-#: app/services/audio_worker.py:133
+#: app/services/audio_worker.py:127
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary file {path}: {error}"
 msgstr "[CẢNH BÁO] Không thể xóa file tạm {path}: {error}"
 
-#: app/services/audio_worker.py:140
+#: app/services/audio_worker.py:134
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary script {path}: {error}"
 msgstr "[CẢNH BÁO] Không thể xóa file script tạm {path}: {error}"
 
-#: app/services/audio_worker.py:143
+#: app/services/audio_worker.py:137
 msgid "[INFO] Temporary files cleaned up."
 msgstr "[INFO] Đã dọn dẹp các file tạm."
 
-#: app/services/audio_worker.py:203
+#: app/services/audio_worker.py:197
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
@@ -860,7 +860,7 @@ msgstr "Chọn ảnh thay thế..."
 
 #: app/ui/components/ai_filters_widget.py:57
 #: app/ui/components/audio/audio_fix_widget.py:38
-#: app/ui/components/audio/mute_control_widget.py:65
+#: app/ui/components/audio/mute_control_widget.py:69
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
 msgid "Browse..."
@@ -924,9 +924,9 @@ msgstr "Thay bằng âm thanh"
 
 #: app/ui/components/audio/audio_fix_widget.py:36
 #: app/ui/components/audio/audio_fix_widget.py:70
-#: app/ui/components/audio/mute_control_widget.py:63
-#: app/ui/components/audio/mute_control_widget.py:204
-#: app/ui/components/audio/mute_control_widget.py:230
+#: app/ui/components/audio/mute_control_widget.py:67
+#: app/ui/components/audio/mute_control_widget.py:211
+#: app/ui/components/audio/mute_control_widget.py:238
 msgid "No file selected."
 msgstr "Chưa chọn file."
 
@@ -1015,31 +1015,39 @@ msgstr "Thời lượng tối thiểu (giây)"
 msgid "Padding (s)"
 msgstr "Khoảng đệm (giây)"
 
+#: app/ui/components/audio/mute_control_widget.py:55
+msgid "🗣️ Speech only"
+msgstr "🗣️ Chỉ lời nói"
+
 #: app/ui/components/audio/mute_control_widget.py:56
+msgid "Skip laughter, screams and moans, mute only speech"
+msgstr "Bỏ qua tiếng cười, la hét, rên rỉ; chỉ tắt tiếng lời nói"
+
+#: app/ui/components/audio/mute_control_widget.py:60
 msgid "🔔 Beep"
 msgstr "🔔 Tiếng bíp"
 
-#: app/ui/components/audio/mute_control_widget.py:57
+#: app/ui/components/audio/mute_control_widget.py:61
 msgid "Replace Muted Audio with Beep Sound"
 msgstr "Thay đoạn tắt tiếng bằng tiếng bíp"
 
-#: app/ui/components/audio/mute_control_widget.py:77
+#: app/ui/components/audio/mute_control_widget.py:81
 msgid "Run Export Process"
 msgstr "Bắt đầu xuất video"
 
-#: app/ui/components/audio/mute_control_widget.py:155
+#: app/ui/components/audio/mute_control_widget.py:160
 msgid "Select Beep Audio File"
 msgstr "Chọn file tiếng bíp"
 
-#: app/ui/components/audio/mute_control_widget.py:157
+#: app/ui/components/audio/mute_control_widget.py:162
 msgid "Audio Files (*.wav *.mp3)"
 msgstr "File âm thanh (*.wav *.mp3)"
 
-#: app/ui/components/audio/mute_control_widget.py:167
+#: app/ui/components/audio/mute_control_widget.py:172
 msgid "File Too Large"
 msgstr "File quá lớn"
 
-#: app/ui/components/audio/mute_control_widget.py:168
+#: app/ui/components/audio/mute_control_widget.py:173
 #, python-brace-format
 msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
 msgstr "File đã chọn nặng {size} MB. Hãy chọn file nhỏ hơn 1 MB."
@@ -2195,7 +2203,7 @@ msgstr "Số giây từ đầu đoạn giữ lại này đến đầu đoạn gi
 msgid "Cut Multiple Segments"
 msgstr "Cắt nhiều đoạn"
 
-#: app/ui/components/utils/right_periodic_cut_block_widget.py:84
+#: app/ui/components/utils/right_periodic_cut_block_widget.py:88
 #, python-brace-format
 msgid "{count} segments, output about {seconds:.1f} s"
 msgstr "{count} đoạn, video xuất ra khoảng {seconds:.1f} giây"
