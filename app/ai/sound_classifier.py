@@ -99,3 +99,23 @@ def keep_speech_only(intervals, frames, grid=const.SOUND_GRID_SECONDS):
         if run_start is not None:
             result.append((start + run_start * grid if run_start else start, end))
     return result
+
+
+def add_speech_from_frames(intervals, frames, min_score=const.YAMNET_SPEECH_SCORE):
+    """
+    13122026 Add the moments YAMNet hears as speech (score >= min_score and above non-speech) to the VAD
+    intervals, to catch whispers the VAD misses. Every frame covers one hop around its center.
+    """
+    half = const.YAMNET_HOP_SECONDS / 2
+    extra = [
+        (max(center - half, 0.0), center + half)
+        for center, speech, non_speech in frames
+        if speech >= min_score and speech > non_speech
+    ]
+    merged = []
+    for start, end in sorted(list(intervals) + extra):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged

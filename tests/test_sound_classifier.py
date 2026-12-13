@@ -27,3 +27,12 @@ def test_pure_laughter_is_dropped():
 
 def test_no_frames_keeps_everything():
     assert keep_speech_only([(1.0, 2.0)], []) == [(1.0, 2.0)]
+
+
+def test_whisper_frames_are_added_and_merged():
+    from app.ai.sound_classifier import add_speech_from_frames
+    # 13122026 A quiet speech region around 5s that the VAD missed, plus a VAD interval touching it
+    frames = [(5.0 + i * 0.25, 0.8, 0.05) for i in range(4)] + [(9.0, 0.2, 0.1), (10.0, 0.9, 0.95)]
+    out = add_speech_from_frames([(1.0, 2.0), (5.5, 6.5)], frames)
+    assert out[0] == (1.0, 2.0)
+    assert len(out) == 2 and out[1][0] < 5.0 and out[1][1] >= 6.5

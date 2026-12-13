@@ -56,6 +56,10 @@ class MuteControlWidget(QWidget):
         self.speech_only_checkbox.setToolTip(_("Skip laughter, screams and moans, mute only speech"))
         ai_controls_layout.addWidget(self.speech_only_checkbox)
 
+        self.whisper_checkbox = QCheckBox(_("🤫 Include whispers"))
+        self.whisper_checkbox.setToolTip(_("Also mute quiet speech and whispers the voice detector misses (less precise edges)"))
+        ai_controls_layout.addWidget(self.whisper_checkbox)
+
         # === Beep Sound Replacement ===
         self.beep_checkbox = QCheckBox(_("🔔 Beep"))
         self.beep_checkbox.setToolTip(_("Replace Muted Audio with Beep Sound"))
@@ -92,6 +96,7 @@ class MuteControlWidget(QWidget):
         self.smart_mute_checkbox.stateChanged.connect(self.state_changed.emit)
         self.beep_checkbox.stateChanged.connect(self.state_changed.emit)
         self.speech_only_checkbox.stateChanged.connect(self.state_changed.emit)
+        self.whisper_checkbox.stateChanged.connect(self.state_changed.emit)
         self.threshold_spinbox.valueChanged.connect(self.state_changed.emit)
         self.duration_spinbox.valueChanged.connect(self.state_changed.emit)
         self.padding_spinbox.valueChanged.connect(self.state_changed.emit)
@@ -188,6 +193,7 @@ class MuteControlWidget(QWidget):
             "min_duration": self.duration_spinbox.value(),
             "padding": self.padding_spinbox.value(),
             "speech_only": self.speech_only_checkbox.isChecked(),
+            "include_whispers": self.whisper_checkbox.isChecked(),
             "replace_beep": self.beep_checkbox.isChecked(),
             "beep_file": self.beep_file_path
         }
@@ -202,6 +208,7 @@ class MuteControlWidget(QWidget):
         self.smart_mute_checkbox.setChecked(False)
         self.beep_checkbox.setChecked(False)
         self.speech_only_checkbox.setChecked(False)
+        self.whisper_checkbox.setChecked(False)
 
         self.threshold_slider.setValue(int(const.THRESHOLD_DEFAULT * 1000))
         self.duration_slider.setValue(int(const.DURATION_DEFAULT * 1000))
@@ -227,6 +234,7 @@ class MuteControlWidget(QWidget):
         self.padding_spinbox.setValue(settings.get("padding", const.PADDING_DEFAULT))
         self.beep_checkbox.setChecked(settings.get("replace_beep", False))
         self.speech_only_checkbox.setChecked(settings.get("speech_only", False))
+        self.whisper_checkbox.setChecked(settings.get("include_whispers", False))
 
         beep_file = settings.get("beep_file")
         if beep_file and os.path.exists(beep_file):

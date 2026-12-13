@@ -26,6 +26,7 @@ YAMNET_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/audio_classi
 YAMNET_FRAME_SECONDS = 0.975  # Length of one YAMNet frame
 YAMNET_HOP_SECONDS = 0.25  # The clip is classified at this stride (several shifted passes)
 SOUND_GRID_SECONDS = 0.05  # Resolution used to cut speech intervals
+YAMNET_SPEECH_SCORE = 0.5  # A YAMNet frame at or above this Speech score counts as speech for the whisper option
 
 # AudioSet labels of human sounds that are not speech
 NON_SPEECH_LABELS = (

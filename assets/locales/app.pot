@@ -90,13 +90,13 @@ msgstr ""
 msgid "Adding an audio track..."
 msgstr ""
 
-#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:193
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:194
 #: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr ""
 
-#: app/services/audio_worker.py:56 app/services/audio_worker.py:188
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:189
 #: app/services/crop_worker.py:53 app/services/util_worker.py:75
 msgid "Process cancelled by user."
 msgstr ""
@@ -118,42 +118,42 @@ msgstr ""
 msgid "Audio extraction failed or was cancelled."
 msgstr ""
 
-#: app/services/audio_worker.py:87
+#: app/services/audio_worker.py:88
 #, python-brace-format
 msgid "[INFO] Detected {count} speech segments..."
 msgstr ""
 
-#: app/services/audio_worker.py:102
+#: app/services/audio_worker.py:103
 msgid "[INFO] Applying filters and rendering the video..."
 msgstr ""
 
-#: app/services/audio_worker.py:110
+#: app/services/audio_worker.py:111
 #, python-brace-format
 msgid "[INFO] Video exported successfully: {path}"
 msgstr ""
 
-#: app/services/audio_worker.py:116
+#: app/services/audio_worker.py:117
 #, python-brace-format
 msgid ""
 "[ERROR] Something went wrong:\n"
 "{details}"
 msgstr ""
 
-#: app/services/audio_worker.py:127
+#: app/services/audio_worker.py:128
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary file {path}: {error}"
 msgstr ""
 
-#: app/services/audio_worker.py:134
+#: app/services/audio_worker.py:135
 #, python-brace-format
 msgid "[WARNING] Could not delete temporary script {path}: {error}"
 msgstr ""
 
-#: app/services/audio_worker.py:137
+#: app/services/audio_worker.py:138
 msgid "[INFO] Temporary files cleaned up."
 msgstr ""
 
-#: app/services/audio_worker.py:197
+#: app/services/audio_worker.py:198
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
 msgstr ""
@@ -820,7 +820,7 @@ msgstr ""
 
 #: app/ui/components/ai_filters_widget.py:57
 #: app/ui/components/audio/audio_fix_widget.py:38
-#: app/ui/components/audio/mute_control_widget.py:69
+#: app/ui/components/audio/mute_control_widget.py:73
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134
 msgid "Browse..."
@@ -884,9 +884,9 @@ msgstr ""
 
 #: app/ui/components/audio/audio_fix_widget.py:36
 #: app/ui/components/audio/audio_fix_widget.py:70
-#: app/ui/components/audio/mute_control_widget.py:67
-#: app/ui/components/audio/mute_control_widget.py:211
-#: app/ui/components/audio/mute_control_widget.py:238
+#: app/ui/components/audio/mute_control_widget.py:71
+#: app/ui/components/audio/mute_control_widget.py:218
+#: app/ui/components/audio/mute_control_widget.py:246
 msgid "No file selected."
 msgstr ""
 
@@ -983,31 +983,41 @@ msgstr ""
 msgid "Skip laughter, screams and moans, mute only speech"
 msgstr ""
 
+#: app/ui/components/audio/mute_control_widget.py:59
+msgid "🤫 Include whispers"
+msgstr ""
+
 #: app/ui/components/audio/mute_control_widget.py:60
+msgid ""
+"Also mute quiet speech and whispers the voice detector misses (less "
+"precise edges)"
+msgstr ""
+
+#: app/ui/components/audio/mute_control_widget.py:64
 msgid "🔔 Beep"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:61
+#: app/ui/components/audio/mute_control_widget.py:65
 msgid "Replace Muted Audio with Beep Sound"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:81
+#: app/ui/components/audio/mute_control_widget.py:85
 msgid "Run Export Process"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:160
+#: app/ui/components/audio/mute_control_widget.py:165
 msgid "Select Beep Audio File"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:162
+#: app/ui/components/audio/mute_control_widget.py:167
 msgid "Audio Files (*.wav *.mp3)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:172
+#: app/ui/components/audio/mute_control_widget.py:177
 msgid "File Too Large"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:173
+#: app/ui/components/audio/mute_control_widget.py:178
 #, python-brace-format
 msgid "The selected file is {size} MB. Please choose a file smaller than 1 MB."
 msgstr ""
