@@ -5,7 +5,10 @@ import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
-from app.core.constants import FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE
+from app.core.constants import (
+    FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
+    AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
+)
 
 def _cpu_base_options(model_path: str):
     """Load the model from memory: MediaPipe on Windows cannot open paths with non-ASCII characters."""
@@ -22,7 +25,10 @@ def get_face_detector():
     """
     if os.path.exists(FACE_MODEL_PATH):
         base_options = _cpu_base_options(FACE_MODEL_PATH)
-        options = vision.FaceDetectorOptions(base_options=base_options)
+        options = vision.FaceDetectorOptions(
+            base_options=base_options,
+            min_detection_confidence=AI_FACE_MIN_CONFIDENCE
+        )
         return vision.FaceDetector.create_from_options(options)
     return None
 
@@ -52,3 +58,27 @@ def prepare_ai_input_frame(frame: np.ndarray) -> tuple[mp.Image, float, float]:
     sx = width / float(AI_IMAGE_SIZE)
     sy = height / float(AI_IMAGE_SIZE)
     return mp_image, sx, sy
+
+def prepare_face_input_frame(frame: np.ndarray, size: int = AI_FACE_DETECT_SIZE) -> tuple[mp.Image, float]:
+    """
+    14122026 Keep the aspect ratio: scale the longest side to `size` and pad to a square at the top-left.
+    Returns (mp_image, scale); divide detected coordinates by scale to get original pixels.
+    """
+    height, width = frame.shape[:2]
+    scale = size / float(max(height, width))
+    new_w, new_h = max(1, int(width * scale)), max(1, int(height * scale))
+    canvas = np.zeros((size, size, 3), dtype=np.uint8)
+    canvas[:new_h, :new_w] = cv2.resize(frame, (new_w, new_h))
+    rgb = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
+    return mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), scale
+
+def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""
+    mp_image, scale = prepare_face_input_frame(frame)
+    result = detector.detect(mp_image)
+    boxes = []
+    for detection in result.detections:
+        b = detection.bounding_box
+        boxes.append((int(b.origin_x / scale), int(b.origin_y / scale),
+                      int(b.width / scale), int(b.height / scale)))
+    return boxes

@@ -12,6 +12,10 @@ BASE_DIR = os.path.abspath(os.path.join(CURRENT_DIR, "..", ".."))
 
 # AI pipeline constants
 AI_IMAGE_SIZE = 320
+# 14122026 Face detection: letterboxed square input, lower threshold, hold last boxes when a face drops out
+AI_FACE_DETECT_SIZE = 640
+AI_FACE_MIN_CONFIDENCE = 0.3
+AI_FACE_HOLD_FRAMES = 8
 
 # Default path for models
 FACE_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detector.tflite")

@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 import os
-from app.ai.detectors import prepare_ai_input_frame
+from app.ai.detectors import prepare_ai_input_frame, detect_faces
 from app.ai.processors import (
     apply_pixelate,
     apply_box_blur,
@@ -10,7 +10,7 @@ from app.ai.processors import (
     apply_replace_image,
     blur_background
 )
-from app.core.constants import AI_FACE_FLAGS
+from app.core.constants import AI_FACE_FLAGS, AI_FACE_HOLD_FRAMES
 
 class AIPipeline:
     """
@@ -19,6 +19,9 @@ class AIPipeline:
     def __init__(self, detector=None, segmenter=None):
         self.detector = detector
         self.segmenter = segmenter
+        # 14122026 Last detected face boxes and how many frames they may still be reused
+        self._last_faces = []
+        self._hold_left = 0
 
     def process_frame(
         self,
@@ -48,24 +51,24 @@ class AIPipeline:
 
         # 2. Face Blur
         if face_blur_enabled and self.detector is not None:
-            mp_image, sx, sy = prepare_ai_input_frame(processed_frame)
-            detection_result = self.detector.detect(mp_image)
-            
-            for detection in detection_result.detections:
-                bbox = detection.bounding_box
-                
-                ow = int(bbox.width * sx)
-                oh = int(bbox.height * sy)
-                
+            faces = detect_faces(self.detector, frame)
+            if faces:
+                self._last_faces, self._hold_left = faces, AI_FACE_HOLD_FRAMES
+            elif self._hold_left > 0:
+                # 14122026 Face dropped out for a moment (turned away, covered): keep the previous boxes
+                faces = self._last_faces
+                self._hold_left -= 1
+
+            for (fx, fy, ow, oh) in faces:
                 # Alignment and scaling shift adjustments (verbatim from the legacy codebase)
                 shift_up = int(oh * AI_FACE_FLAGS.FACE_SHIFT_UP)
                 shift_left = int(ow * AI_FACE_FLAGS.FACE_SHIFT_LEFT)
-                
+
                 h_adjusted = int(oh * AI_FACE_FLAGS.FACE_HEIGHT_ADJUST)
                 w_adjusted = int(ow * AI_FACE_FLAGS.FACE_WIDTH_ADJUST)
-                
-                xmin = max(0, int(bbox.origin_x * sx) - shift_left)
-                ymin = max(0, int(bbox.origin_y * sy) - shift_up)
+
+                xmin = max(0, fx - shift_left)
+                ymin = max(0, fy - shift_up)
                 w = min(width - xmin, w_adjusted)
                 h = min(height - ymin, h_adjusted)
                 
@@ -112,6 +115,4 @@ class AIPipeline:
                         else:
                             # Square blur (Default)
                             processed_frame[ymin:ymin + blur_h, xmin:xmin + w] = blurred_roi
-        if 'mp_image' in locals():
-            del mp_image
         return processed_frame

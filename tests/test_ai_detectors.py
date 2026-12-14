@@ -101,3 +101,37 @@ def test_prepare_ai_input_frame():
     assert pixel[0] == 0    # Red
     assert pixel[1] == 0    # Green
     assert pixel[2] == 255  # Blue
+
+def test_prepare_face_input_frame_keeps_aspect_ratio():
+    # 14122026 Portrait 1080x1920 must be scaled uniformly and padded, not squashed
+    from app.ai.detectors import prepare_face_input_frame
+    from app.core.constants import AI_FACE_DETECT_SIZE
+    frame = np.full((1920, 1080, 3), 255, dtype=np.uint8)
+    mp_image, scale = prepare_face_input_frame(frame)
+    assert scale == pytest.approx(AI_FACE_DETECT_SIZE / 1920)
+    data = mp_image.numpy_view()
+    assert data.shape[:2] == (AI_FACE_DETECT_SIZE, AI_FACE_DETECT_SIZE)
+    assert data[0, 0, 0] == 255 and data[0, -1, 0] == 0  # padding on the right
+
+def test_detect_faces_maps_back_to_original_pixels():
+    from app.ai.detectors import detect_faces
+    box = MagicMock(origin_x=64, origin_y=32, width=32, height=64)
+    detector = MagicMock()
+    detector.detect.return_value = MagicMock(detections=[MagicMock(bounding_box=box)])
+    frame = np.zeros((1280, 640, 3), dtype=np.uint8)  # scale = 0.5
+    assert detect_faces(detector, frame) == [(128, 64, 64, 128)]
+
+def test_pipeline_holds_last_face_when_detection_drops(mocker):
+    from app.ai.pipeline import AIPipeline
+    from app.core.constants import AI_FACE_HOLD_FRAMES
+    results = [[(100, 100, 50, 50)]] + [[]] * (AI_FACE_HOLD_FRAMES + 1)
+    mocker.patch("app.ai.pipeline.detect_faces", side_effect=results)
+    pipe = AIPipeline(detector=object())
+    frame = np.full((400, 400, 3), 200, dtype=np.uint8)
+    frame[::2] = 50  # stripes so that a blur changes the pixels
+    changed = []
+    for _ in results:
+        out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
+        changed.append(not np.array_equal(out, frame))
+    assert changed[:AI_FACE_HOLD_FRAMES + 1] == [True] * (AI_FACE_HOLD_FRAMES + 1)
+    assert changed[-1] is False
