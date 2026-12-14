@@ -186,7 +186,7 @@ class FFPROBE_FLAGS:
     OF_JSON = "-of"
 
 class AI_FACE_FLAGS:
-    FACE_SHIFT_LEFT = 0.4 # Updated from 0.05 to 0.4 for better alignment with face detection bounding boxes
+    FACE_SHIFT_LEFT = 0.175 # 14122026 Was 0.4; now half of the extra width so the padding is the same on both sides
     FACE_SHIFT_UP = 0.20
     FACE_HEIGHT_ADJUST = 1.25
-    FACE_WIDTH_ADJUST = 1.7 # Updated from 1.1 to 1.7 for better coverage of the face region
+    FACE_WIDTH_ADJUST = 1.35 # 14122026 Was 1.7; the box was much wider than the face on both sides
