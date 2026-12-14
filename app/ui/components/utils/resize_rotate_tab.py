@@ -8,6 +8,7 @@ from app.core.control import KeyboardVolumeController
 from app.core.helpers import get_media_info, get_display_size
 from app.services.util_worker import UtilWorker
 from app.services.speed_worker import SpeedWorker
+from app.services.stabilize_worker import StabilizeWorker
 from app.services.periodic_cut_worker import PeriodicCutWorker
 from .timeline_segment_overlay import TimelineSegmentOverlay
 from app.ui.utils import get_formatted_time_str, toggle_play_pause, handle_player_position_changed, handle_player_duration_changed
@@ -27,6 +28,7 @@ class ResizeRotateTab(QWidget):
         self.worker = None # Placeholder for future backend worker
         self.speed_worker = None
         self.cut_worker = None
+        self.stabilize_worker = None
         self.init_ui()
         self.connect_signals()
         # The volume slider is outside the player widget, so the keys are bound at tab level
@@ -68,6 +70,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.clicked.connect(self.on_apply_resize)
         self.right_layout.speed_block.apply_button.clicked.connect(self.on_apply_speed)
         self.right_layout.cut_block.apply_button.clicked.connect(self.on_apply_cut)
+        self.right_layout.stabilize_block.apply_button.clicked.connect(self.on_apply_stabilize)
         self.right_layout.cut_block.values_changed.connect(self.update_cut_overlay)
         player.durationChanged.connect(self.update_cut_overlay)
 
@@ -90,6 +93,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.setEnabled(False)
         self.right_layout.speed_block.set_idle(False)
         self.right_layout.cut_block.set_idle(False)
+        self.right_layout.stabilize_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
@@ -124,6 +128,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.setEnabled(False)
         self.right_layout.speed_block.set_idle(False)
         self.right_layout.cut_block.set_idle(False)
+        self.right_layout.stabilize_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         if self.worker is not None:
@@ -155,6 +160,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.setEnabled(False)
         block.set_idle(False)
         self.right_layout.cut_block.set_idle(False)
+        self.right_layout.stabilize_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         worker = SpeedWorker(self.current_video_path, block.options())
@@ -170,6 +176,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.rotate_block.apply_button.setEnabled(True)
         self.right_layout.speed_block.set_idle(True)
         self.right_layout.cut_block.set_idle(True)
+        self.right_layout.stabilize_block.set_idle(True)
         self.right_layout.lbl_progress_status.setText(_("Idle"))
         if success:
             self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
@@ -181,6 +188,51 @@ class ResizeRotateTab(QWidget):
             source_path = worker.input_path
             worker.deleteLater()
             self.speed_worker = None
+            if success:
+                self.video_processed.emit(source_path, [result_msg])
+
+    def on_apply_stabilize(self):
+        """14122026 Start the stabilization job (stabilize_service / StabilizeWorker)."""
+        if self.stabilize_worker is not None and self.stabilize_worker.isRunning():
+            return
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        block = self.right_layout.stabilize_block
+        self.left_layout.video_player_widget.player.pause()
+
+        self.right_layout.rotate_block.apply_button.setEnabled(False)
+        self.right_layout.resize_block.apply_button.setEnabled(False)
+        self.right_layout.speed_block.set_idle(False)
+        self.right_layout.cut_block.set_idle(False)
+        block.set_idle(False)
+        self.right_layout.lbl_progress_status.setText(_("Processing..."))
+
+        worker = StabilizeWorker(self.current_video_path, block.level, block.zoom)
+        worker.log_signal.connect(self.log_message.emit)
+        worker.progress.connect(self.on_progress)
+        worker.finished_signal.connect(self.on_stabilize_finished)
+        self.stabilize_worker = worker
+        worker.start()
+
+    def on_stabilize_finished(self, success, result_msg):
+        worker = self.stabilize_worker
+        self.right_layout.resize_block.apply_button.setEnabled(True)
+        self.right_layout.rotate_block.apply_button.setEnabled(True)
+        self.right_layout.speed_block.set_idle(True)
+        self.right_layout.cut_block.set_idle(True)
+        self.right_layout.stabilize_block.set_idle(True)
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
+        if success:
+            self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
+        else:
+            self.log_message.emit(_("Process failed: {result_msg}").format(result_msg=result_msg))
+        if worker is not None:
+            # The signal is emitted from inside run(): wait for the thread to exit before dropping the reference
+            worker.wait()
+            source_path = worker.input_path
+            worker.deleteLater()
+            self.stabilize_worker = None
             if success:
                 self.video_processed.emit(source_path, [result_msg])
 
@@ -209,6 +261,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.resize_block.apply_button.setEnabled(False)
         self.right_layout.speed_block.set_idle(False)
         block.set_idle(False)
+        self.right_layout.stabilize_block.set_idle(False)
         self.right_layout.lbl_progress_status.setText(_("Processing..."))
 
         worker = PeriodicCutWorker(self.current_video_path, block.keep(), block.period())
@@ -224,6 +277,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.rotate_block.apply_button.setEnabled(True)
         self.right_layout.speed_block.set_idle(True)
         self.right_layout.cut_block.set_idle(True)
+        self.right_layout.stabilize_block.set_idle(True)
         self.right_layout.lbl_progress_status.setText(_("Idle"))
         if success:
             self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
@@ -253,6 +307,7 @@ class ResizeRotateTab(QWidget):
         self.right_layout.rotate_block.apply_button.setEnabled(True)
         self.right_layout.speed_block.set_idle(True)
         self.right_layout.cut_block.set_idle(True)
+        self.right_layout.stabilize_block.set_idle(True)
         self.right_layout.lbl_progress_status.setText(_("Idle"))
         if success:
             self.log_message.emit(_("Process finished successfully! Output saved to: {result_msg}").format(result_msg=result_msg))
@@ -320,6 +375,9 @@ class ResizeRotateTab(QWidget):
         if self.cut_worker and self.cut_worker.isRunning():
             self.cut_worker.cancel()
             self.cut_worker.wait()
+        if self.stabilize_worker and self.stabilize_worker.isRunning():
+            self.stabilize_worker.cancel()
+            self.stabilize_worker.wait()
         self.left_layout.video_player_widget.terminate()
 
     def cancel(self):
@@ -333,6 +391,8 @@ class ResizeRotateTab(QWidget):
             self.speed_worker.cancel()
         if self.cut_worker and self.cut_worker.isRunning():
             self.cut_worker.cancel()
+        if self.stabilize_worker and self.stabilize_worker.isRunning():
+            self.stabilize_worker.cancel()
 
     def reset_ui(self):
         """
@@ -350,6 +410,10 @@ class ResizeRotateTab(QWidget):
             self.cut_worker.cancel()
             self.cut_worker.wait()
             self.cut_worker = None
+        if self.stabilize_worker and self.stabilize_worker.isRunning():
+            self.stabilize_worker.cancel()
+            self.stabilize_worker.wait()
+            self.stabilize_worker = None
 
         self.current_video_path = None
         self.left_layout.reset_ui()

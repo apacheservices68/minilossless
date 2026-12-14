@@ -834,6 +834,14 @@ class BasicCutTab(QWidget):
             QMessageBox.critical(self, _("Error"), _("Failed to take snapshot:\n{error}").format(error=str(e)))
 
 
+def default_window_height(widget=None) -> int:
+    """14122026 The preferred height, cut down to what the screen can show (title bar and taskbar take some)."""
+    screen = widget.screen() if widget is not None else None
+    if screen is None:
+        return UI_LAYOUT.WINDOW_HEIGHT
+    return max(600, min(UI_LAYOUT.WINDOW_HEIGHT, screen.availableGeometry().height() - 40))
+
+
 class _OutputWarningRelay(QObject):
     message = pyqtSignal(str)
 
@@ -864,7 +872,7 @@ class MainWindow(QMainWindow):
 
     def init_ui(self):
         self.setWindowTitle(_("Mini LosslessCut - Professional Edition with AI"))
-        self.resize(1200, 850)
+        self.resize(1200, default_window_height(self))
 
         central_widget = QWidget()
         self.setCentralWidget(central_widget)

@@ -48,6 +48,9 @@ DEFAULT_BG_BLUR_STRENGTH = 101
 class UI_LAYOUT:
     RIGHT_COLUMN_WIDTH = 440
     BUTTON_SIZE = (64, 32)  # every icon button in the app has the same size
+    # 14122026 Window height at which the log console keeps at least MIN_LOG_HEIGHT pixels in every tab
+    WINDOW_HEIGHT = 970
+    MIN_LOG_HEIGHT = 150
 
 # Timeline showing the segments
 class SEGMENT_TIMELINE:

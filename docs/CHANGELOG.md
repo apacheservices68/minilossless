@@ -6,6 +6,16 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Added
+- Remove Silence (Basic tab, under Merge): finds the parts with speech and fills the segment list; choose how long a silence must be to be cut and how much to keep around the speech.
+- Loudness normalisation (Audio tab, in the Volume block): brings the audio to -14 LUFS (online video), -16 (podcast / speech) or -23 (broadcast) with two measured passes; the video stream is copied.
+- Stabilize video (Resize & Rotate tab): vidstab in two passes, three strengths and a zoom to hide the borders; keeps the picture size and the source video bitrate, copies the audio.
+- After a cut, merge or these tools, the written file is checked (video stream, audio, length) and a warning appears in the log if something is wrong; FFmpeg's "early end of file" on a cut-off source is reported too.
+
+### Changed
+- FFmpeg and ffprobe calls no longer inherit the app's stdin (a windowed Windows build could hang on it).
+- The window opens taller (970 px, or what the screen allows) so the log console keeps at least 150 px in the tabs with the new blocks.
+
 ## [1.0.43] - 2026-12-14
 
 ### Changed

@@ -19,6 +19,9 @@ from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
 from app.core.platform_setup import HW_DECODE_VARIABLE
 from app.services import ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services.loudness_service import LoudnessWorker
+from app.services.silence_worker import speech_segments
+from app.services.stabilize_worker import StabilizeWorker
 from app.services.transcribe_worker import TranscribeWorker
 from app.ui.main_window import MainWindow
 
@@ -41,6 +44,25 @@ def _check_cut_and_probe():
         ffmpeg_service.cut_video(source, output, "00:00:00", "00:00:02", 2.0)
         assert ffmpeg_service.get_video_fps(output) > 0
         assert fps_service.get_fps(output) > 0  # bare "ffprobe" call
+
+
+def _check_media_tools():
+    """14122026 Loudness and stabilization run the bundled FFmpeg filters (loudnorm, vidstab), in a folder with accents."""
+    with tempfile.TemporaryDirectory(prefix="kiểm thử ") as folder:
+        source = os.path.join(folder, "rung lắc.mp4")
+        subprocess.run(
+            [get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc2=size=160x120:rate=10:duration=2",
+             "-f", "lavfi", "-i", "sine=duration=2", "-vf", "crop=w=iw-16:h=ih-16:x=8+6*sin(n/2):y=8+4*cos(n/3)",
+             "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", source],
+            capture_output=True, check=True,
+        )
+        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5)):
+            results = []
+            worker.finished_signal.connect(lambda ok, result, results=results: results.append((ok, result)))
+            worker.run()
+            assert results and results[0][0], f"{type(worker).__name__}: {results}"
+            assert os.path.getsize(results[0][1]) > 0
+    assert speech_segments([{"start": 1.0, "end": 2.0}]) == [{"start": 1.0, "end": 2.0}]
 
 
 def _check_models():
@@ -144,6 +166,7 @@ CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
     ("qt runtime", _check_qt_runtime),
     ("cut+probe", _check_cut_and_probe),
+    ("loudness+stabilize", _check_media_tools),
     ("models", _check_models),
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
