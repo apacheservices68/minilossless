@@ -4,7 +4,7 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
-## [Unreleased]
+## [1.0.44] - 2026-12-14
 
 ### Added
 - Remove Silence (Basic tab, under Merge): finds the parts with speech and fills the segment list; choose how long a silence must be to be cut and how much to keep around the speech.
