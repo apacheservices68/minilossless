@@ -26,6 +26,7 @@ from app.services.exact_cut_service import exact_cut as exact_cut_video
 from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
 from app.core.i18n import _
+from app.core import output_check
 
 
 def _make_temp_png() -> str:
@@ -94,7 +95,10 @@ def format_seconds_to_time(sec: float, include_ms: bool = True) -> str:
 
 def cut_video(input_path: str, output_path: str, start_time: str, end_time: str, duration: float, is_smart_cut: bool = False, tracks: list = None, audio_codec: str = "copy", progress_callback=None) -> bool:
     if is_smart_cut:
-        return exact_cut_video(input_path, output_path, start_time, duration, tracks, progress_callback=progress_callback)
+        done = exact_cut_video(input_path, output_path, start_time, duration, tracks, progress_callback=progress_callback)
+        # 14122026 A re-encoded cut that came out short or without a stream is reported, not hidden
+        output_check.report_output(output_path, duration, input_path, check_audio=not tracks and audio_codec is not None)
+        return done
 
     try:
         if progress_callback:
@@ -106,7 +110,10 @@ def cut_video(input_path: str, output_path: str, start_time: str, end_time: str,
         
         if progress_callback:
             progress_callback("cutting", 100)
-            
+
+        # 14122026 Exit code 0 is not proof: a cut-off input or a lost stream shows only in stderr and the file
+        output_check.report_output(output_path, duration, input_path, check_audio=not tracks and audio_codec is not None,
+                                   stderr=result.stderr)
         return True
     except subprocess.CalledProcessError as e:
         error_message = _("FFmpeg lossless_cut failed with return code {returncode}.\nOutput:\n{stdout}\nError:\n{stderr}").format(returncode=e.returncode, stdout=e.stdout, stderr=e.stderr)
@@ -136,6 +143,8 @@ def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, 
         
         cmd = get_ffmpeg_merge_cmd(temp_list, output_path, tracks, discard_audio)
         result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
+        # 14122026 Same check for a merged file: it must have a video stream and not be cut short
+        output_check.report_output(output_path, stderr=result.stderr)
         return True
     except subprocess.CalledProcessError as e:
         print(f"Error in merge_videos: {e.stderr}")

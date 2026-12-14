@@ -142,7 +142,7 @@ class AudioWorker(QThread):
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
             "-of", "default=noprint_wrappers=1:nokey=1", self.video_file
         ]
-        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        result = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return float(result.stdout)
 
     def run_ffmpeg_export(self, filter_script_path, mute_all=False, audio_filter=None):
@@ -178,6 +178,7 @@ class AudioWorker(QThread):
                 command,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,  # 14122026 never inherit the app's stdin
                 universal_newlines=True,
                 encoding="utf-8",
                 errors="replace"

@@ -23,7 +23,7 @@ def is_iphone_or_hevc(input_path: str) -> bool:
         input_path
     ]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        res = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         data = json.loads(res.stdout)
         streams = data.get("streams", [])
         if streams:
@@ -69,7 +69,7 @@ def parse_keyframes(probe_json: str, from_file_start: bool = False) -> list[floa
 def get_video_keyframes(input_path: str) -> list[float]:
     """Get the keyframe PTS timestamps using ffprobe."""
     try:
-        result = subprocess.run(build_keyframe_probe_cmd(input_path), capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        result = subprocess.run(build_keyframe_probe_cmd(input_path), capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return parse_keyframes(result.stdout)
     except Exception as e:
         print(f"[Keyframe Error] Failed to read keyframes: {e}")

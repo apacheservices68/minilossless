@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QAbstractItemView, QCheckBox, QDialog, QHeaderView,
     QProgressDialog, QMenu
 )
-from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer, pyqtSignal
+from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer, QObject, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QVideoWidget, QGraphicsVideoItem
 
@@ -60,6 +60,7 @@ from app.services.merge_service import MergeWorker
 from app.ui.components.merge_dialog import MergeListDialog
 
 from app.core.constants import UI_LAYOUT
+from app.core import output_check
 from app.core.config_manager import save_project_state
 from app.core.config_manager import load_project_state
 from app.core.config_manager import reset_workspace
@@ -762,9 +763,28 @@ class BasicCutTab(QWidget):
             QMessageBox.critical(self, _("Error"), _("Failed to take snapshot:\n{error}").format(error=str(e)))
 
 
+class _OutputWarningRelay(QObject):
+    message = pyqtSignal(str)
+
+
+_relay = None
+
+
+def _output_warning_relay() -> _OutputWarningRelay:
+    """14122026 One relay for the whole process, created on first use in the GUI thread."""
+    global _relay
+    if _relay is None:
+        _relay = _OutputWarningRelay()
+        output_check.set_listener(_relay.message.emit)
+    return _relay
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        # 14122026 Warnings from worker threads reach the log through a relay that is never deleted;
+        # Qt drops the connection by itself when this window is destroyed
+        _output_warning_relay().message.connect(self.log)
         self.selected_video_path = ""
         self._is_loading_project = False
         self._quitting = False

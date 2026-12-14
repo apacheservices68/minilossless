@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 22:54+0700\n"
+"POT-Creation-Date: 2026-12-14 21:06+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -43,7 +43,7 @@ msgstr "Không đọc được file dự án JSON: {error}"
 msgid "Loading project state from {name}"
 msgstr "Đang nạp trạng thái dự án từ {name}"
 
-#: app/core/constants.py:53
+#: app/core/constants.py:70
 msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
 msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉnh"
 
@@ -51,6 +51,44 @@ msgstr "Lăn chuột: zoom | Shift+lăn: cuộn | Kéo mép đoạn để chỉn
 #, python-brace-format
 msgid "Exporting: {pct}%"
 msgstr "Đang xuất: {pct}%"
+
+#: app/core/output_check.py:71
+#, python-brace-format
+msgid "Output file is missing or empty: {path}"
+msgstr "File đầu ra bị thiếu hoặc rỗng: {path}"
+
+#: app/core/output_check.py:74
+#, python-brace-format
+msgid "Output file cannot be read: {path}"
+msgstr "Không đọc được file đầu ra: {path}"
+
+#: app/core/output_check.py:79
+#, python-brace-format
+msgid "{name} has no video stream."
+msgstr "{name} không có luồng video."
+
+#: app/core/output_check.py:81
+#, python-brace-format
+msgid "{name} has no audio, but the source has audio."
+msgstr "{name} không có âm thanh, trong khi file gốc có âm thanh."
+
+#: app/core/output_check.py:86
+#, python-brace-format
+msgid "{name} is {actual:.1f}s long, expected about {expected:.1f}s."
+msgstr "{name} dài {actual:.1f}s, dự kiến khoảng {expected:.1f}s."
+
+#: app/core/output_check.py:97
+msgid ""
+"The input file looks cut off (FFmpeg reported an early end of file). The "
+"output may be incomplete."
+msgstr ""
+"File gốc có vẻ bị cắt cụt (FFmpeg báo kết thúc file sớm). File đầu ra có "
+"thể không đầy đủ."
+
+#: app/core/output_check.py:103
+#, python-brace-format
+msgid "[Warning] {problem}"
+msgstr "[Cảnh báo] {problem}"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100
@@ -110,14 +148,14 @@ msgstr "Chưa chọn file âm thanh."
 msgid "Adding an audio track..."
 msgstr "Đang thêm track âm thanh..."
 
-#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:194
+#: app/services/audio_fix_service.py:102 app/services/audio_worker.py:195
 #: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
 
-#: app/services/audio_worker.py:56 app/services/audio_worker.py:189
-#: app/services/crop_worker.py:53 app/services/util_worker.py:75
+#: app/services/audio_worker.py:56 app/services/audio_worker.py:190
+#: app/services/crop_worker.py:54 app/services/util_worker.py:76
 msgid "Process cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
 
@@ -175,7 +213,7 @@ msgstr "[CẢNH BÁO] Không thể xóa file script tạm {path}: {error}"
 msgid "[INFO] Temporary files cleaned up."
 msgstr "[INFO] Đã dọn dẹp các file tạm."
 
-#: app/services/audio_worker.py:198
+#: app/services/audio_worker.py:199
 #, python-brace-format
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
@@ -185,7 +223,7 @@ msgstr "FFmpeg xuất video thất bại: {error}"
 msgid "Starting Crop process using: {mode}"
 msgstr "Bắt đầu crop bằng: {mode}"
 
-#: app/services/crop_worker.py:66
+#: app/services/crop_worker.py:67
 #, python-brace-format
 msgid "FFmpeg failed with exit code {code}"
 msgstr "FFmpeg thất bại với mã {code}"
@@ -194,7 +232,7 @@ msgstr "FFmpeg thất bại với mã {code}"
 msgid "ffmpeg executable not found."
 msgstr "Không tìm thấy ffmpeg."
 
-#: app/services/exact_cut_service.py:88
+#: app/services/exact_cut_service.py:89
 #, python-brace-format
 msgid ""
 "FFmpeg exact_cut failed with return code {returncode}.\n"
@@ -209,21 +247,21 @@ msgstr ""
 "Lỗi:\n"
 "{stderr}"
 
-#: app/services/exact_cut_service.py:92 app/services/ffmpeg_service.py:116
+#: app/services/exact_cut_service.py:93 app/services/ffmpeg_service.py:123
 #, python-brace-format
 msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
 msgstr "Không tìm thấy lệnh ffmpeg: {error}. Hãy kiểm tra ffmpeg có trong PATH."
 
-#: app/services/exact_cut_service.py:96
+#: app/services/exact_cut_service.py:97
 #, python-brace-format
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr "Lỗi không mong đợi khi exact_cut: {error}"
 
-#: app/services/ffmpeg_service.py:42
+#: app/services/ffmpeg_service.py:43
 msgid "ffprobe executable not found."
 msgstr "Không tìm thấy ffprobe."
 
-#: app/services/ffmpeg_service.py:112
+#: app/services/ffmpeg_service.py:119
 #, python-brace-format
 msgid ""
 "FFmpeg lossless_cut failed with return code {returncode}.\n"
@@ -238,49 +276,49 @@ msgstr ""
 "Lỗi:\n"
 "{stderr}"
 
-#: app/services/ffmpeg_service.py:120
+#: app/services/ffmpeg_service.py:127
 #, python-brace-format
 msgid "An unexpected error occurred during lossless_cut: {error}"
 msgstr "Lỗi không mong đợi khi lossless_cut: {error}"
 
-#: app/services/ffmpeg_service.py:127 app/services/ffmpeg_service.py:150
+#: app/services/ffmpeg_service.py:134 app/services/ffmpeg_service.py:159
 msgid "No video files provided for merging."
 msgstr "Không có file video nào để ghép."
 
-#: app/services/ffmpeg_service.py:256
+#: app/services/ffmpeg_service.py:265
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
 msgstr "Không ghi được lớp chữ: {output_path}"
 
-#: app/services/ffmpeg_service.py:306
+#: app/services/ffmpeg_service.py:315
 #, python-brace-format
 msgid "Cannot open input video: {input_video_path}"
 msgstr "Không mở được video đầu vào: {input_video_path}"
 
-#: app/services/ffmpeg_service.py:363
+#: app/services/ffmpeg_service.py:372
 msgid "Processing cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
 
-#: app/services/ffmpeg_service.py:389
+#: app/services/ffmpeg_service.py:398
 #, python-brace-format
 msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
 msgstr "Lỗi ghi Pipe sang FFmpeg: {pipe_err}"
 
-#: app/services/ffmpeg_service.py:394
+#: app/services/ffmpeg_service.py:403
 #, python-brace-format
 msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
 msgstr "Đang render khung hình {frame_idx}/{total_frames} ({pct}%)"
 
-#: app/services/ffmpeg_service.py:414
+#: app/services/ffmpeg_service.py:423
 msgid "Process was cancelled by user."
 msgstr "Quá trình đã bị người dùng hủy."
 
-#: app/services/ffmpeg_service.py:426
+#: app/services/ffmpeg_service.py:435
 #, python-brace-format
 msgid "FFmpeg exited with code {return_code}"
 msgstr "FFmpeg kết thúc với mã {return_code}"
 
-#: app/services/ffmpeg_service.py:429
+#: app/services/ffmpeg_service.py:438
 #, python-brace-format
 msgid ""
 "FFmpeg Render Error (Exit Code {return_code}):\n"
@@ -289,15 +327,15 @@ msgstr ""
 "Lỗi render FFmpeg (mã {return_code}):\n"
 "{short_err}"
 
-#: app/services/ffmpeg_service.py:432
+#: app/services/ffmpeg_service.py:441
 msgid "Done!"
 msgstr "Xong!"
 
-#: app/services/ffmpeg_service.py:434
+#: app/services/ffmpeg_service.py:443
 msgid "Processing completed successfully!"
 msgstr "Xử lý thành công!"
 
-#: app/services/ffmpeg_service.py:441
+#: app/services/ffmpeg_service.py:450
 #, python-brace-format
 msgid ""
 "Processing Failed:\n"
@@ -348,7 +386,7 @@ msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
 
 #: app/services/keyframe_export_worker.py:100
 #: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
-#: app/services/subtitle_worker.py:82 app/services/util_worker.py:87
+#: app/services/subtitle_worker.py:82 app/services/util_worker.py:88
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr "FFmpeg thất bại với mã {returncode}"
@@ -450,7 +488,7 @@ msgstr "Bắt đầu cắt nhiều đoạn bằng: {mode}"
 msgid "Starting Smartcut in '{export_mode}' mode..."
 msgstr "Bắt đầu Smartcut ở chế độ '{export_mode}'..."
 
-#: app/services/smartcut_service.py:36 app/ui/main_window.py:486
+#: app/services/smartcut_service.py:36 app/ui/main_window.py:487
 #, python-brace-format
 msgid "Exporting segment {number}/{count} to {output_path}..."
 msgstr "Đang xuất đoạn {number}/{count} ra {output_path}..."
@@ -460,31 +498,31 @@ msgstr "Đang xuất đoạn {number}/{count} ra {output_path}..."
 msgid "[Cut Segment {number}] {status} at {progress}%"
 msgstr "[Cắt đoạn {number}] {status} {progress}%"
 
-#: app/services/smartcut_service.py:49 app/ui/main_window.py:497
+#: app/services/smartcut_service.py:49 app/ui/main_window.py:498
 #, python-brace-format
 msgid "Successfully exported {count} separate files."
 msgstr "Đã xuất thành công {count} file riêng."
 
-#: app/services/smartcut_service.py:64 app/ui/main_window.py:511
+#: app/services/smartcut_service.py:64 app/ui/main_window.py:512
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr "Đang cắt đoạn {number}/{count} để ghép..."
 
-#: app/services/smartcut_service.py:79 app/ui/main_window.py:525
+#: app/services/smartcut_service.py:79 app/ui/main_window.py:526
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr "Đang ghép {count} đoạn vào {output_path}..."
 
-#: app/services/smartcut_service.py:83 app/ui/main_window.py:529
+#: app/services/smartcut_service.py:83 app/ui/main_window.py:530
 msgid "Cleaning up temporary files..."
 msgstr "Đang dọn file tạm..."
 
-#: app/services/smartcut_service.py:89 app/ui/main_window.py:534
+#: app/services/smartcut_service.py:89 app/ui/main_window.py:535
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr "Không xóa được file tạm {f}: {error}"
 
-#: app/services/smartcut_service.py:91 app/ui/main_window.py:537
+#: app/services/smartcut_service.py:91 app/ui/main_window.py:538
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr "Đã ghép các đoạn thành {output_filename}."
@@ -747,14 +785,14 @@ msgid "Please select a text or an image to delete first."
 msgstr "Hãy chọn một chữ hoặc một ảnh để xóa trước."
 
 #: app/ui/advance_watermark_tab.py:167 app/ui/advance_watermark_tab.py:261
-#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:308
-#: app/ui/main_window.py:315 app/ui/main_window.py:325
-#: app/ui/main_window.py:332 app/ui/main_window.py:339
-#: app/ui/main_window.py:365 app/ui/main_window.py:415
-#: app/ui/main_window.py:419 app/ui/main_window.py:435
-#: app/ui/main_window.py:438 app/ui/main_window.py:591
-#: app/ui/main_window.py:617 app/ui/main_window.py:620
-#: app/ui/main_window.py:729
+#: app/ui/components/merge_dialog.py:188 app/ui/main_window.py:309
+#: app/ui/main_window.py:316 app/ui/main_window.py:326
+#: app/ui/main_window.py:333 app/ui/main_window.py:340
+#: app/ui/main_window.py:366 app/ui/main_window.py:416
+#: app/ui/main_window.py:420 app/ui/main_window.py:436
+#: app/ui/main_window.py:439 app/ui/main_window.py:592
+#: app/ui/main_window.py:618 app/ui/main_window.py:621
+#: app/ui/main_window.py:730
 msgid "Warning"
 msgstr "Cảnh báo"
 
@@ -770,8 +808,8 @@ msgstr "Hãy mở một video trước."
 msgid "Cannot open loaded video."
 msgstr "Không mở được video đã nạp."
 
-#: app/ui/advance_watermark_tab.py:266 app/ui/main_window.py:640
-#: app/ui/main_window.py:674 app/ui/main_window.py:762
+#: app/ui/advance_watermark_tab.py:266 app/ui/main_window.py:641
+#: app/ui/main_window.py:675 app/ui/main_window.py:763
 msgid "Error"
 msgstr "Lỗi"
 
@@ -1084,7 +1122,7 @@ msgstr "Kéo để đổi âm lượng"
 msgid "Gain from 0.001 to 30 dB"
 msgstr "Tăng từ 0.001 đến 30 dB"
 
-#: app/ui/components/audio/volume_widget.py:40
+#: app/ui/components/audio/volume_widget.py:38
 msgid "Run Volume Change"
 msgstr "Chạy đổi âm lượng"
 
@@ -2405,149 +2443,149 @@ msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;Mọi file (*)"
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr "Đã chọn: {name}{separator}Đường dẫn: {path}"
 
-#: app/ui/main_window.py:119
+#: app/ui/main_window.py:120
 msgid "Advanced Tools"
 msgstr "Công cụ nâng cao"
 
-#: app/ui/main_window.py:122
+#: app/ui/main_window.py:123
 msgid "Watermark (Re-encode)"
 msgstr "Watermark (mã hóa lại)"
 
-#: app/ui/main_window.py:132
+#: app/ui/main_window.py:133
 msgid "Watermark Video"
 msgstr "Chèn watermark vào video"
 
-#: app/ui/main_window.py:134
+#: app/ui/main_window.py:135
 msgid "Text:"
 msgstr "Chữ:"
 
-#: app/ui/main_window.py:135
+#: app/ui/main_window.py:136
 msgid "Pos:"
 msgstr "Vị trí:"
 
-#: app/ui/main_window.py:146
+#: app/ui/main_window.py:147
 msgid "Merge"
 msgstr "Ghép"
 
-#: app/ui/main_window.py:148
+#: app/ui/main_window.py:149
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr "Ghép video... (không mã hóa lại, cùng định dạng)"
 
-#: app/ui/main_window.py:196
+#: app/ui/main_window.py:197
 msgid "Video Files (*.mp4 *.mkv *.avi *.mov *.flv);;All Files (*)"
 msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv);;Mọi file (*)"
 
-#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:196
+#: app/ui/components/video_source_widget.py:57 app/ui/main_window.py:197
 msgid "Select Video File"
 msgstr "Chọn file video"
 
-#: app/ui/main_window.py:279
+#: app/ui/main_window.py:280
 #, python-brace-format
 msgid "Segment {number}"
 msgstr "Đoạn {number}"
 
-#: app/ui/main_window.py:308 app/ui/main_window.py:332
+#: app/ui/main_window.py:309 app/ui/main_window.py:333
 msgid "Please specify both Start and End times."
 msgstr "Hãy nhập cả thời điểm bắt đầu và kết thúc."
 
-#: app/ui/main_window.py:315 app/ui/main_window.py:339
+#: app/ui/main_window.py:316 app/ui/main_window.py:340
 msgid "Start time must be less than End time."
 msgstr "Thời điểm bắt đầu phải nhỏ hơn kết thúc."
 
-#: app/ui/main_window.py:321
+#: app/ui/main_window.py:322
 #, python-brace-format
 msgid "Added segment: {start_str} - {end_str}"
 msgstr "Đã thêm đoạn: {start_str} - {end_str}"
 
-#: app/ui/main_window.py:325 app/ui/main_window.py:365
+#: app/ui/main_window.py:326 app/ui/main_window.py:366
 msgid "Please select a segment from the table first."
 msgstr "Hãy chọn một đoạn trong bảng trước."
 
-#: app/ui/main_window.py:345
+#: app/ui/main_window.py:346
 #, python-brace-format
 msgid "Updated segment to: {start_str} - {end_str}"
 msgstr "Đã cập nhật đoạn thành: {start_str} - {end_str}"
 
-#: app/ui/main_window.py:361
+#: app/ui/main_window.py:362
 #, python-brace-format
 msgid "Resized segment: {time} - {time2}"
 msgstr "Đã chỉnh đoạn: {time} - {time2}"
 
-#: app/ui/main_window.py:373
+#: app/ui/main_window.py:374
 #, python-brace-format
 msgid "Deleted segment: {time} - {time2}"
 msgstr "Đã xóa đoạn: {time} - {time2}"
 
-#: app/ui/main_window.py:390 app/ui/main_window.py:407
+#: app/ui/main_window.py:391 app/ui/main_window.py:408
 #, python-brace-format
 msgid "Jumped to segment start: {time}"
 msgstr "Đã nhảy tới đầu đoạn: {time}"
 
-#: app/ui/main_window.py:415 app/ui/main_window.py:591
+#: app/ui/main_window.py:416 app/ui/main_window.py:592
 msgid "Please select an input video first!"
 msgstr "Hãy chọn video đầu vào trước!"
 
-#: app/ui/main_window.py:419
+#: app/ui/main_window.py:420
 msgid "No segments defined to export."
 msgstr "Chưa có đoạn nào để xuất."
 
-#: app/ui/main_window.py:435
+#: app/ui/main_window.py:436
 msgid "All tracks are disabled. Enable at least one track."
 msgstr "Mọi track đều đang tắt. Hãy bật ít nhất một track."
 
-#: app/ui/main_window.py:438
+#: app/ui/main_window.py:439
 msgid ""
 "Tracks could not be loaded, so audio cannot be discarded. Please reopen "
 "the video."
 msgstr "Không đọc được track nên không thể bỏ audio. Hãy mở lại video."
 
-#: app/ui/main_window.py:454
+#: app/ui/main_window.py:455
 msgid "Initializing background Smartcut worker..."
 msgstr "Đang khởi động Smartcut chạy nền..."
 
-#: app/ui/main_window.py:465 app/ui/main_window.py:543
+#: app/ui/main_window.py:466 app/ui/main_window.py:544
 msgid "Export Error"
 msgstr "Lỗi xuất video"
 
-#: app/ui/main_window.py:475
+#: app/ui/main_window.py:476
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr "Bắt đầu xuất ở chế độ '{export_mode}'..."
 
-#: app/ui/main_window.py:495 app/ui/main_window.py:520
+#: app/ui/main_window.py:496 app/ui/main_window.py:521
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr "[Cắt] {status} {progress}%"
 
-#: app/ui/main_window.py:541
+#: app/ui/main_window.py:542
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr "Xuất video gặp lỗi: {error}"
 
-#: app/ui/main_window.py:617
+#: app/ui/main_window.py:618
 msgid "Please select a watermark image."
 msgstr "Hãy chọn ảnh watermark."
 
-#: app/ui/main_window.py:620
+#: app/ui/main_window.py:621
 msgid "Please enter watermark text."
 msgstr "Hãy nhập chữ watermark."
 
-#: app/ui/main_window.py:623
+#: app/ui/main_window.py:624
 #, python-brace-format
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr "Đang chèn watermark ({wm_type}) tại vị trí '{position}'..."
 
-#: app/ui/main_window.py:669
+#: app/ui/main_window.py:670
 #, python-brace-format
 msgid "Successfully merged videos into: {output_path}"
 msgstr "Đã ghép video thành: {output_path}"
 
-#: app/ui/main_window.py:673
+#: app/ui/main_window.py:674
 #, python-brace-format
 msgid "Error merging videos: {error}"
 msgstr "Lỗi khi ghép video: {error}"
 
-#: app/ui/main_window.py:674
+#: app/ui/main_window.py:675
 #, python-brace-format
 msgid ""
 "Failed to merge videos:\n"
@@ -2556,48 +2594,48 @@ msgstr ""
 "Không ghép được video:\n"
 "{error}"
 
-#: app/ui/main_window.py:682
+#: app/ui/main_window.py:683
 msgid "Loading video streams..."
 msgstr "Đang đọc các luồng của video..."
 
-#: app/ui/main_window.py:691
+#: app/ui/main_window.py:692
 #, python-brace-format
 msgid "Found {count} streams."
 msgstr "Tìm thấy {count} luồng."
 
-#: app/ui/main_window.py:693
+#: app/ui/main_window.py:694
 #, python-brace-format
 msgid "Error loading streams: {error}"
 msgstr "Lỗi khi đọc luồng: {error}"
 
-#: app/ui/main_window.py:706
+#: app/ui/main_window.py:707
 msgid "Info"
 msgstr "Thông tin"
 
-#: app/ui/main_window.py:706
+#: app/ui/main_window.py:707
 msgid "No tracks loaded. Please open a video."
 msgstr "Chưa có track. Hãy mở một video."
 
-#: app/ui/main_window.py:729
+#: app/ui/main_window.py:730
 msgid "Please open a video first."
 msgstr "Hãy mở video trước."
 
-#: app/ui/main_window.py:750
+#: app/ui/main_window.py:751
 #, python-brace-format
 msgid "Taking snapshot: {filename} at {timestamp_sec:.3f}s"
 msgstr "Đang chụp: {filename} tại {timestamp_sec:.3f}s"
 
-#: app/ui/main_window.py:758
+#: app/ui/main_window.py:759
 #, python-brace-format
 msgid "Successfully saved snapshot to {output_path}"
 msgstr "Đã lưu ảnh chụp tại {output_path}"
 
-#: app/ui/main_window.py:761
+#: app/ui/main_window.py:762
 #, python-brace-format
 msgid "Error taking snapshot: {error}"
 msgstr "Lỗi khi chụp khung hình: {error}"
 
-#: app/ui/main_window.py:762
+#: app/ui/main_window.py:763
 #, python-brace-format
 msgid ""
 "Failed to take snapshot:\n"
@@ -2606,93 +2644,93 @@ msgstr ""
 "Không chụp được khung hình:\n"
 "{error}"
 
-#: app/ui/main_window.py:775
+#: app/ui/main_window.py:780
 msgid "Mini LosslessCut - Professional Edition with AI"
 msgstr "Mini LosslessCut - Bản chuyên nghiệp có AI"
 
-#: app/ui/main_window.py:808
+#: app/ui/main_window.py:813
 msgid "Basic Cut / Main"
 msgstr "Cắt cơ bản / Chính"
 
-#: app/ui/main_window.py:810
+#: app/ui/main_window.py:815
 msgid "Advance Watermark & AI"
 msgstr "Watermark nâng cao & AI"
 
-#: app/ui/main_window.py:811
+#: app/ui/main_window.py:816
 msgid "Audio Processing"
 msgstr "Xử lý âm thanh"
 
-#: app/ui/main_window.py:812
+#: app/ui/main_window.py:817
 msgid "Crop Video"
 msgstr "Crop video"
 
-#: app/ui/main_window.py:813
+#: app/ui/main_window.py:818
 msgid "Resize & Rotate"
 msgstr "Đổi cỡ & Xoay"
 
-#: app/ui/main_window.py:814
+#: app/ui/main_window.py:819
 msgid "Subtitle"
 msgstr "Phụ đề"
 
-#: app/ui/main_window.py:815
+#: app/ui/main_window.py:820
 msgid "Manual Keyframes Watermark"
 msgstr "Watermark keyframe thủ công"
 
-#: app/ui/main_window.py:818
+#: app/ui/main_window.py:823
 msgid "Clear Cache"
 msgstr "Xóa cache"
 
-#: app/ui/main_window.py:820
+#: app/ui/main_window.py:825
 msgid ""
 "Forget the remembered \"delete original file\" choice and reset the "
 "language to English"
 msgstr "Quên lựa chọn \"xóa file gốc\" đã nhớ và đặt lại ngôn ngữ về tiếng Anh"
 
-#: app/ui/main_window.py:823
+#: app/ui/main_window.py:828
 msgid "Language"
 msgstr "Ngôn ngữ"
 
-#: app/ui/main_window.py:848
+#: app/ui/main_window.py:853
 msgid "Global Log Console"
 msgstr "Nhật ký chung"
 
-#: app/ui/main_window.py:878
+#: app/ui/main_window.py:883
 #, python-brace-format
 msgid "Loaded active video: {path}"
 msgstr "Đã nạp video: {path}"
 
-#: app/ui/main_window.py:903
+#: app/ui/main_window.py:908
 #, python-brace-format
 msgid "{count} files were created, so the current video stays open."
 msgstr "Đã tạo {count} file nên giữ nguyên video hiện tại."
 
-#: app/ui/main_window.py:905 app/ui/main_window.py:933
+#: app/ui/main_window.py:910 app/ui/main_window.py:938
 msgid "No output file found, so the current video stays open."
 msgstr "Không thấy file kết quả nên giữ nguyên video hiện tại."
 
-#: app/ui/main_window.py:910
+#: app/ui/main_window.py:915
 #, python-brace-format
 msgid "Another video is open now, not switching to: {path}"
 msgstr "Bạn đang mở video khác, không chuyển sang: {path}"
 
-#: app/ui/main_window.py:914 app/ui/main_window.py:936
+#: app/ui/main_window.py:919 app/ui/main_window.py:941
 #, python-brace-format
 msgid "Other jobs are still running, not switching to: {path}"
 msgstr "Còn tác vụ khác đang chạy, không chuyển sang: {path}"
 
-#: app/ui/main_window.py:968
+#: app/ui/main_window.py:973
 msgid "Yes"
 msgstr "Có"
 
-#: app/ui/main_window.py:969
+#: app/ui/main_window.py:974
 msgid "No"
 msgstr "Không"
 
-#: app/ui/main_window.py:974
+#: app/ui/main_window.py:979
 msgid "Processing in Progress"
 msgstr "Đang xử lý"
 
-#: app/ui/main_window.py:975
+#: app/ui/main_window.py:980
 msgid ""
 "A video is still being processed.\n"
 "Cancel it and quit?"
@@ -2700,60 +2738,60 @@ msgstr ""
 "Video vẫn đang được xử lý.\n"
 "Hủy và thoát?"
 
-#: app/ui/main_window.py:1002
+#: app/ui/main_window.py:1007
 #, python-brace-format
 msgid "Could not remember the choice: {error}"
 msgstr "Không ghi nhớ được lựa chọn: {error}"
 
-#: app/ui/main_window.py:1008
+#: app/ui/main_window.py:1013
 #, python-brace-format
 msgid "Moved to trash: {path}"
 msgstr "Đã chuyển vào thùng rác: {path}"
 
-#: app/ui/main_window.py:1010
+#: app/ui/main_window.py:1015
 #, python-brace-format
 msgid "Could not move to trash, file kept: {path}"
 msgstr "Không chuyển được vào thùng rác, giữ nguyên file: {path}"
 
-#: app/ui/main_window.py:1018
+#: app/ui/main_window.py:1023
 #, python-brace-format
 msgid "Could not clear cache: {error}"
 msgstr "Không xóa được cache: {error}"
 
-#: app/ui/main_window.py:1021
+#: app/ui/main_window.py:1026
 msgid "Cache cleared. The app will ask before deleting originals again."
 msgstr "Đã xóa cache. Ứng dụng sẽ hỏi lại trước khi xóa file gốc."
 
-#: app/ui/main_window.py:1023
+#: app/ui/main_window.py:1028
 msgid "Language reset to English. It applies the next time the app starts."
 msgstr "Ngôn ngữ đã đặt lại về tiếng Anh, áp dụng khi mở lại ứng dụng."
 
-#: app/ui/main_window.py:1025
+#: app/ui/main_window.py:1030
 msgid "Cache is already empty."
 msgstr "Cache đang trống."
 
-#: app/ui/main_window.py:1037
+#: app/ui/main_window.py:1042
 msgid "Change Language"
 msgstr "Đổi ngôn ngữ"
 
-#: app/ui/main_window.py:1037
+#: app/ui/main_window.py:1042
 msgid "Restart the app now to change the language?"
 msgstr "Khởi động lại ứng dụng ngay để đổi ngôn ngữ?"
 
-#: app/ui/main_window.py:1042
+#: app/ui/main_window.py:1047
 #, python-brace-format
 msgid "Could not save the language: {error}"
 msgstr "Không lưu được ngôn ngữ: {error}"
 
-#: app/ui/main_window.py:1045
+#: app/ui/main_window.py:1050
 msgid "Language saved."
 msgstr "Đã lưu ngôn ngữ."
 
-#: app/ui/main_window.py:1047
+#: app/ui/main_window.py:1052
 msgid "Language saved. It applies the next time the app starts."
 msgstr "Đã lưu ngôn ngữ, áp dụng khi mở lại ứng dụng."
 
-#: app/ui/main_window.py:1061
+#: app/ui/main_window.py:1066
 msgid "Workspace reset. Closing player and clearing state."
 msgstr "Đã reset: đóng video và xóa trạng thái."
 

@@ -76,6 +76,7 @@ def exact_cut(input_path: str, output_path: str, start_time: str, duration: floa
         result = subprocess.run(
             cmd, 
             capture_output=True, 
+            stdin=subprocess.DEVNULL,  # 14122026 never inherit the app's stdin
             text=True, encoding="utf-8", errors="replace", 
             check=True
         )

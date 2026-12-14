@@ -42,6 +42,7 @@ class CropWorker(QThread):
                 cmd,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,  # 14122026 never inherit the app's stdin
                 universal_newlines=True,
                 encoding='utf-8',
                 errors='replace'

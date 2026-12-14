@@ -153,7 +153,7 @@ def get_media_info(file_path):
         file_path
     ]
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return json.loads(result.stdout)
     except Exception as e:
         print(f"Error running ffprobe: {e}")
@@ -216,7 +216,7 @@ def get_source_streams(path: str) -> tuple:
     """
     cmd = [get_ffprobe_path(), "-v", "quiet", "-print_format", "json", "-show_streams", "-show_format", path]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
+        result = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         info = json.loads(result.stdout)
         streams = info.get("streams", [])
         audio = [s for s in streams if s.get("codec_type") == "audio"]
