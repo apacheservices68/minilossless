@@ -9,6 +9,7 @@ from app.core.i18n import _
 from app.services.audio_worker import AudioWorker
 from app.services.audio_fix_service import AudioFixWorker
 from app.services.volume_service import VolumeWorker
+from app.services.loudness_service import LoudnessWorker
 from app.ui.components.audio.volume_widget import VolumeWidget
 from app.ui.components.audio.audio_fix_widget import AudioFixWidget
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
@@ -70,6 +71,7 @@ class AudioProcessingTab(QWidget):
         self.volume = VolumeWidget()
         right_layout.addWidget(self.volume)
         self.volume_worker = None
+        self.loudness_worker = None
 
         self.audio_fix = AudioFixWidget()
         right_layout.addWidget(self.audio_fix)
@@ -96,6 +98,7 @@ class AudioProcessingTab(QWidget):
         self.mute_controls.export_button.clicked.connect(self.start_export)
         self.audio_fix.btn_run.clicked.connect(self.start_audio_fix)
         self.volume.btn_run.clicked.connect(self.start_volume)
+        self.volume.btn_normalize.clicked.connect(self.start_loudness)
         
         # Connect segment controls
         video_player = self.left_widget.video_player
@@ -228,6 +231,33 @@ class AudioProcessingTab(QWidget):
         self.volume.btn_run.setText("⏳")
         worker.start()
 
+    def start_loudness(self):
+        if self.loudness_worker is not None and self.loudness_worker.isRunning():
+            return
+        if not self.video_path:
+            self.log_message.emit(_("No video file loaded."))
+            return
+        worker = LoudnessWorker(self.video_path, self.volume.target)
+        worker.log_signal.connect(self.log_message)
+        worker.progress.connect(lambda percent: self.volume.btn_normalize.setText(f"{percent}%"))
+        worker.finished_signal.connect(self.on_loudness_finished)
+        self.loudness_worker = worker
+        self.volume.btn_normalize.setEnabled(False)
+        self.volume.btn_normalize.setText("⏳")
+        worker.start()
+
+    def on_loudness_finished(self, success, result):
+        worker = self.sender()
+        self.volume.btn_normalize.setEnabled(True)
+        self.volume.btn_normalize.setText("📏")
+        if not success:
+            self.log_message.emit(_("ERROR: Loudness normalisation failed: {error}").format(error=result))
+            return
+        self.log_message.emit(_("SUCCESS: Video saved to: {path}").format(path=result))
+        # Same flow as the volume change: the signal makes the app ask about the original and reload
+        worker.wait()
+        self.video_processed.emit(worker.video_path, [result])
+
     def on_volume_finished(self, success, result):
         worker = self.sender()
         self.volume.btn_run.setEnabled(True)
@@ -319,6 +349,12 @@ class AudioProcessingTab(QWidget):
         self.volume_worker = None
         self.volume.btn_run.setEnabled(True)
         self.volume.btn_run.setText("🔊")
+        if self.loudness_worker is not None and self.loudness_worker.isRunning():
+            self.loudness_worker.cancel()
+            self.loudness_worker.wait()
+        self.loudness_worker = None
+        self.volume.btn_normalize.setEnabled(True)
+        self.volume.btn_normalize.setText("📏")
         self.volume.reset_ui()
         # Reset VideoSourceWidget
         if hasattr(self, 'video_source_widget'):

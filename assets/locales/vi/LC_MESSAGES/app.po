@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 21:22+0700\n"
+"POT-Creation-Date: 2026-12-14 21:23+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -94,6 +94,7 @@ msgstr "[Cảnh báo] {problem}"
 #: app/services/audio_fix_service.py:100
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50
+#: app/services/loudness_service.py:135 app/services/loudness_service.py:151
 #: app/services/periodic_cut_worker.py:34
 #: app/services/periodic_cut_worker.py:49 app/services/speed_worker.py:33
 #: app/services/speed_worker.py:49 app/services/subtitle_worker.py:35
@@ -135,6 +136,7 @@ msgid "Middle Right"
 msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
+#: app/services/loudness_service.py:44 app/services/loudness_service.py:85
 #: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
 #: app/services/subtitle_service.py:553 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
@@ -149,7 +151,7 @@ msgid "Adding an audio track..."
 msgstr "Đang thêm track âm thanh..."
 
 #: app/services/audio_fix_service.py:102 app/services/audio_worker.py:195
-#: app/services/volume_service.py:87
+#: app/services/loudness_service.py:153 app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
@@ -394,6 +396,24 @@ msgstr "FFmpeg thất bại với mã {returncode}"
 #: app/services/keyframe_service.py:282
 msgid "Add at least one text or picture layer."
 msgstr "Hãy thêm ít nhất một layer chữ hoặc ảnh."
+
+#: app/services/loudness_service.py:61
+msgid "Could not read the loudness measurement from FFmpeg."
+msgstr "Không đọc được kết quả đo âm lượng từ FFmpeg."
+
+#: app/services/loudness_service.py:160
+msgid "Measuring the loudness (pass 1 of 2)..."
+msgstr "Đang đo độ lớn âm thanh (lượt 1/2)..."
+
+#: app/services/loudness_service.py:163
+#, python-brace-format
+msgid "The audio is too quiet to normalise (about {level} LUFS)."
+msgstr "Âm thanh quá nhỏ để chuẩn hoá (khoảng {level} LUFS)."
+
+#: app/services/loudness_service.py:164
+#, python-brace-format
+msgid "Measured {level} LUFS; moving it to {target} LUFS (pass 2 of 2)..."
+msgstr "Đo được {level} LUFS; đang đưa về {target} LUFS (lượt 2/2)..."
 
 #: app/services/merge_service.py:20
 msgid "video codec"
@@ -985,47 +1005,54 @@ msgstr "Chạy sửa âm thanh"
 msgid "Select Audio File"
 msgstr "Chọn file âm thanh"
 
-#: app/ui/components/audio/audio_processing_tab.py:164
-#: app/ui/components/audio/audio_processing_tab.py:190
-#: app/ui/components/audio/audio_processing_tab.py:220
+#: app/ui/components/audio/audio_processing_tab.py:167
+#: app/ui/components/audio/audio_processing_tab.py:193
+#: app/ui/components/audio/audio_processing_tab.py:223
+#: app/ui/components/audio/audio_processing_tab.py:238
 msgid "No video file loaded."
 msgstr "Chưa mở video nào."
 
-#: app/ui/components/audio/audio_processing_tab.py:175
+#: app/ui/components/audio/audio_processing_tab.py:178
 #, python-brace-format
 msgid "Starting export with settings: {settings}"
 msgstr "Bắt đầu xuất với thiết lập: {settings}"
 
-#: app/ui/components/audio/audio_processing_tab.py:193
+#: app/ui/components/audio/audio_processing_tab.py:196
 msgid "Please select an audio file first."
 msgstr "Hãy chọn file âm thanh trước."
 
-#: app/ui/components/audio/audio_processing_tab.py:209
+#: app/ui/components/audio/audio_processing_tab.py:212
 #, python-brace-format
 msgid "ERROR: Audio fix failed: {error}"
 msgstr "LỖI: Sửa âm thanh thất bại: {error}"
 
-#: app/ui/components/audio/audio_processing_tab.py:211
-#: app/ui/components/audio/audio_processing_tab.py:238
+#: app/ui/components/audio/audio_processing_tab.py:214
+#: app/ui/components/audio/audio_processing_tab.py:256
+#: app/ui/components/audio/audio_processing_tab.py:268
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr "THÀNH CÔNG: Đã lưu video tại: {path}"
 
-#: app/ui/components/audio/audio_processing_tab.py:236
+#: app/ui/components/audio/audio_processing_tab.py:254
+#, python-brace-format
+msgid "ERROR: Loudness normalisation failed: {error}"
+msgstr "LỖI: Chuẩn hoá âm lượng thất bại: {error}"
+
+#: app/ui/components/audio/audio_processing_tab.py:266
 #, python-brace-format
 msgid "ERROR: Volume change failed: {error}"
 msgstr "LỖI: Đổi âm lượng thất bại: {error}"
 
-#: app/ui/components/audio/audio_processing_tab.py:247
+#: app/ui/components/audio/audio_processing_tab.py:277
 msgid "Export finished."
 msgstr "Đã kết thúc xuất."
 
-#: app/ui/components/audio/audio_processing_tab.py:253
+#: app/ui/components/audio/audio_processing_tab.py:283
 #, python-brace-format
 msgid "SUCCESS: Smart mute video saved to: {path}"
 msgstr "THÀNH CÔNG: Video đã tắt tiếng được lưu tại: {path}"
 
-#: app/ui/components/audio/audio_processing_tab.py:255
+#: app/ui/components/audio/audio_processing_tab.py:285
 #, python-brace-format
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
@@ -1120,8 +1147,8 @@ msgid "End (e.g. 00:02:30.456)"
 msgstr "Kết thúc (vd 00:02:30.456)"
 
 #: app/ui/components/audio/volume_widget.py:19
-msgid "Volume (dB)"
-msgstr "Âm lượng (dB)"
+msgid "Volume (dB) and Loudness"
+msgstr "Âm lượng (dB) và độ lớn chuẩn"
 
 #: app/ui/components/audio/volume_widget.py:25
 msgid "Drag to change the volume"
@@ -1134,6 +1161,26 @@ msgstr "Tăng từ 0.001 đến 30 dB"
 #: app/ui/components/audio/volume_widget.py:38
 msgid "Run Volume Change"
 msgstr "Chạy đổi âm lượng"
+
+#: app/ui/components/audio/volume_widget.py:41
+msgid "Online video: -14 LUFS"
+msgstr "Video trực tuyến: -14 LUFS"
+
+#: app/ui/components/audio/volume_widget.py:42
+msgid "Podcast / speech: -16 LUFS"
+msgstr "Podcast / giọng nói: -16 LUFS"
+
+#: app/ui/components/audio/volume_widget.py:43
+msgid "Broadcast: -23 LUFS"
+msgstr "Phát sóng: -23 LUFS"
+
+#: app/ui/components/audio/volume_widget.py:44
+msgid "Target loudness for the normalisation"
+msgstr "Mức âm lượng chuẩn cần đạt"
+
+#: app/ui/components/audio/volume_widget.py:45
+msgid "Normalise the loudness to the chosen target"
+msgstr "Chuẩn hoá âm lượng về mức đã chọn"
 
 #: app/ui/components/color_picker_button.py:36
 msgid "Other color..."
@@ -2774,19 +2821,19 @@ msgstr "Bạn đang mở video khác, không chuyển sang: {path}"
 msgid "Other jobs are still running, not switching to: {path}"
 msgstr "Còn tác vụ khác đang chạy, không chuyển sang: {path}"
 
-#: app/ui/main_window.py:1059
+#: app/ui/main_window.py:1060
 msgid "Yes"
 msgstr "Có"
 
-#: app/ui/main_window.py:1060
+#: app/ui/main_window.py:1061
 msgid "No"
 msgstr "Không"
 
-#: app/ui/main_window.py:1065
+#: app/ui/main_window.py:1066
 msgid "Processing in Progress"
 msgstr "Đang xử lý"
 
-#: app/ui/main_window.py:1066
+#: app/ui/main_window.py:1067
 msgid ""
 "A video is still being processed.\n"
 "Cancel it and quit?"
@@ -2794,60 +2841,60 @@ msgstr ""
 "Video vẫn đang được xử lý.\n"
 "Hủy và thoát?"
 
-#: app/ui/main_window.py:1093
+#: app/ui/main_window.py:1094
 #, python-brace-format
 msgid "Could not remember the choice: {error}"
 msgstr "Không ghi nhớ được lựa chọn: {error}"
 
-#: app/ui/main_window.py:1099
+#: app/ui/main_window.py:1100
 #, python-brace-format
 msgid "Moved to trash: {path}"
 msgstr "Đã chuyển vào thùng rác: {path}"
 
-#: app/ui/main_window.py:1101
+#: app/ui/main_window.py:1102
 #, python-brace-format
 msgid "Could not move to trash, file kept: {path}"
 msgstr "Không chuyển được vào thùng rác, giữ nguyên file: {path}"
 
-#: app/ui/main_window.py:1109
+#: app/ui/main_window.py:1110
 #, python-brace-format
 msgid "Could not clear cache: {error}"
 msgstr "Không xóa được cache: {error}"
 
-#: app/ui/main_window.py:1112
+#: app/ui/main_window.py:1113
 msgid "Cache cleared. The app will ask before deleting originals again."
 msgstr "Đã xóa cache. Ứng dụng sẽ hỏi lại trước khi xóa file gốc."
 
-#: app/ui/main_window.py:1114
+#: app/ui/main_window.py:1115
 msgid "Language reset to English. It applies the next time the app starts."
 msgstr "Ngôn ngữ đã đặt lại về tiếng Anh, áp dụng khi mở lại ứng dụng."
 
-#: app/ui/main_window.py:1116
+#: app/ui/main_window.py:1117
 msgid "Cache is already empty."
 msgstr "Cache đang trống."
 
-#: app/ui/main_window.py:1128
+#: app/ui/main_window.py:1129
 msgid "Change Language"
 msgstr "Đổi ngôn ngữ"
 
-#: app/ui/main_window.py:1128
+#: app/ui/main_window.py:1129
 msgid "Restart the app now to change the language?"
 msgstr "Khởi động lại ứng dụng ngay để đổi ngôn ngữ?"
 
-#: app/ui/main_window.py:1133
+#: app/ui/main_window.py:1134
 #, python-brace-format
 msgid "Could not save the language: {error}"
 msgstr "Không lưu được ngôn ngữ: {error}"
 
-#: app/ui/main_window.py:1136
+#: app/ui/main_window.py:1137
 msgid "Language saved."
 msgstr "Đã lưu ngôn ngữ."
 
-#: app/ui/main_window.py:1138
+#: app/ui/main_window.py:1139
 msgid "Language saved. It applies the next time the app starts."
 msgstr "Đã lưu ngôn ngữ, áp dụng khi mở lại ứng dụng."
 
-#: app/ui/main_window.py:1152
+#: app/ui/main_window.py:1153
 msgid "Workspace reset. Closing player and clearing state."
 msgstr "Đã reset: đóng video và xóa trạng thái."
 

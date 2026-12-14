@@ -1039,7 +1039,8 @@ class MainWindow(QMainWindow):
         workers = [self.basic_tab.smart_worker, self.basic_tab.watermark_worker, self.basic_tab.merge_worker,
                    self.crop_tab.crop_worker, self.resize_tab.worker, self.resize_tab.speed_worker, self.resize_tab.cut_worker,
                    self.subtitle_tab.worker, self.keyframe_tab.worker,
-                   getattr(self.audio_tab, "audio_worker", None), self.audio_tab.audio_fix_worker, getattr(self.advance_tab, "worker", None)]
+                   getattr(self.audio_tab, "audio_worker", None), self.audio_tab.audio_fix_worker, getattr(self.advance_tab, "worker", None),
+                   self.basic_tab.silence_worker, self.audio_tab.loudness_worker]
         return [worker for worker in workers if worker is not None and worker.isRunning()]
 
     def has_running_jobs(self):
