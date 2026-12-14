@@ -34,7 +34,7 @@ def test_get_face_detector_exists_cpu_delegate(mocker):
     # Assert that BaseOptions was initialized with the correct model path and CPU delegate
     mock_base_options_cls.assert_called_once()
     kwargs = mock_base_options_cls.call_args[1]
-    opened.assert_called_once_with(FACE_MODEL_PATH, "rb")
+    opened.assert_any_call(FACE_MODEL_PATH, "rb")
     assert kwargs["model_asset_buffer"] == b"model"
     
     # Check that delegate is CPU
@@ -135,3 +135,14 @@ def test_pipeline_holds_last_face_when_detection_drops(mocker):
         changed.append(not np.array_equal(out, frame))
     assert changed[:AI_FACE_HOLD_FRAMES + 1] == [True] * (AI_FACE_HOLD_FRAMES + 1)
     assert changed[-1] is False
+
+def test_combined_detector_merges_and_dedupes(mocker):
+    # 14122026 YuNet box overlapping a BlazeFace box is dropped, a separate one is kept
+    from app.ai.detectors import CombinedFaceDetector
+    mocker.patch("app.ai.detectors._blaze_boxes", return_value=[(100, 100, 120, 120)])
+    yunet = MagicMock()
+    yunet.detect.return_value = (1, np.array([[45, 45, 50, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9],
+                                              [300, 400, 40, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9]], dtype=np.float32))
+    boxes = CombinedFaceDetector(MagicMock(), yunet).detect_boxes(np.zeros((1000, 800, 3), np.uint8))
+    assert len(boxes) == 2 and boxes[0] == (100, 100, 120, 120)
+    assert boxes[1][0] > 500  # second box mapped back from the 0.5x input

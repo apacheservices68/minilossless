@@ -8,6 +8,7 @@ from mediapipe.tasks.python import vision
 from app.core.constants import (
     FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
     AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
+    YUNET_MODEL_PATH, AI_YUNET_SCALE, AI_YUNET_MIN_CONFIDENCE,
 )
 
 def _cpu_base_options(model_path: str):
@@ -19,9 +20,55 @@ def _cpu_base_options(model_path: str):
         delegate=python.BaseOptions.Delegate.CPU
     )
 
+class CombinedFaceDetector:
+    """
+    14122026 BlazeFace (frontal, near) plus YuNet (profile, distant, tilted). Boxes are
+    returned as (x, y, w, h) in original pixels, YuNet boxes converted to BlazeFace's convention
+    so the pipeline can apply the same expansion to both.
+    """
+    def __init__(self, blaze, yunet=None):
+        self.blaze = blaze
+        self.yunet = yunet
+
+    def _yunet_boxes(self, frame):
+        scale = AI_YUNET_SCALE
+        small = cv2.resize(frame, None, fx=scale, fy=scale)
+        self.yunet.setInputSize((small.shape[1], small.shape[0]))
+        _, rows = self.yunet.detect(small)
+        boxes = []
+        for row in (rows if rows is not None else []):
+            x, y, w, h = [float(v) / scale for v in row[:4]]
+            # Median offset between the two models measured on real videos
+            cx, cy = x + w / 2 + 0.02 * w, y + h / 2 + 0.12 * h
+            w, h = w * 1.2, h * 1.2
+            boxes.append((int(cx - w / 2), int(cy - h / 2), int(w), int(h)))
+        return boxes
+
+    def detect_boxes(self, frame):
+        boxes = _blaze_boxes(self.blaze, frame)
+        if self.yunet is not None:
+            for box in self._yunet_boxes(frame):
+                if all(_iou(box, other) < 0.3 for other in boxes):
+                    boxes.append(box)
+        return boxes
+
+    def close(self):
+        if self.blaze is not None:
+            self.blaze.close()
+        self.yunet = None
+
+def _iou(a, b):
+    ax2, ay2, bx2, by2 = a[0] + a[2], a[1] + a[3], b[0] + b[2], b[1] + b[3]
+    iw = min(ax2, bx2) - max(a[0], b[0])
+    ih = min(ay2, by2) - max(a[1], b[1])
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    inter = iw * ih
+    return inter / float(a[2] * a[3] + b[2] * b[3] - inter)
+
 def get_face_detector():
     """
-    Initialize and return MediaPipe FaceDetector using CPU delegate.
+    Initialize and return the face detector: MediaPipe BlazeFace (CPU) plus YuNet when its model exists.
     """
     if os.path.exists(FACE_MODEL_PATH):
         base_options = _cpu_base_options(FACE_MODEL_PATH)
@@ -29,7 +76,19 @@ def get_face_detector():
             base_options=base_options,
             min_detection_confidence=AI_FACE_MIN_CONFIDENCE
         )
-        return vision.FaceDetector.create_from_options(options)
+        blaze = vision.FaceDetector.create_from_options(options)
+        yunet = None
+        if os.path.exists(YUNET_MODEL_PATH):
+            try:
+                # 14122026 Read bytes: cv2 cannot open non-ASCII paths on Windows
+                with open(YUNET_MODEL_PATH, "rb") as model_file:
+                    buffer = np.frombuffer(model_file.read(), dtype=np.uint8)
+                yunet = cv2.FaceDetectorYN.create(
+                    "onnx", buffer, b"", (320, 320), AI_YUNET_MIN_CONFIDENCE, 0.3, 5000
+                )
+            except Exception as e:
+                print(f"YuNet unavailable, using BlazeFace only: {e}")
+        return CombinedFaceDetector(blaze, yunet)
     return None
 
 def get_selfie_segmenter():
@@ -72,8 +131,7 @@ def prepare_face_input_frame(frame: np.ndarray, size: int = AI_FACE_DETECT_SIZE)
     rgb = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
     return mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), scale
 
-def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
-    """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""
+def _blaze_boxes(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
     mp_image, scale = prepare_face_input_frame(frame)
     result = detector.detect(mp_image)
     boxes = []
@@ -82,3 +140,9 @@ def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]
         boxes.append((int(b.origin_x / scale), int(b.origin_y / scale),
                       int(b.width / scale), int(b.height / scale)))
     return boxes
+
+def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""
+    if isinstance(detector, CombinedFaceDetector):
+        return detector.detect_boxes(frame)
+    return _blaze_boxes(detector, frame)

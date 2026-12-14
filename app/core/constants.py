@@ -16,6 +16,11 @@ AI_IMAGE_SIZE = 320
 AI_FACE_DETECT_SIZE = 640
 AI_FACE_MIN_CONFIDENCE = 0.3
 AI_FACE_HOLD_FRAMES = 8
+# 14122026 YuNet (OpenCV) as a second detector: finds profile and distant faces BlazeFace misses
+YUNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detection_yunet.onnx")
+YUNET_MODEL_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+AI_YUNET_SCALE = 0.5
+AI_YUNET_MIN_CONFIDENCE = 0.4
 
 # Default path for models
 FACE_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detector.tflite")
