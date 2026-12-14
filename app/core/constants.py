@@ -23,9 +23,17 @@ YUNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detection_yu
 YUNET_MODEL_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
 AI_YUNET_SCALE = 0.5
 AI_YUNET_MIN_CONFIDENCE = 0.4
-# 14122026 A box below these scores is only kept when the other model agrees or it was seen in the previous frame
+# 14122026 Face box levels: a strong box is always kept; a fair one only when the frame has no strong box;
+# a weaker one only when it continues a face track that was solid in several recent frames
 AI_BLAZE_STRONG_SCORE = 0.75
-AI_YUNET_STRONG_SCORE = 0.7
+AI_BLAZE_FAIR_SCORE = 0.6  # 14122026 Counts only when the frame has no strong box
+AI_YUNET_STRONG_SCORE = 0.85  # 14122026 Was 0.7: a flower pattern scores 0.7 to 0.8
+AI_TRACK_MIN_TRUST = 3.0  # 14122026 Solid frames a face track needs before weak boxes may continue it
+AI_TRACK_MAX_TRUST = 30.0
+AI_TRACK_WEAK_COST = 0.1  # trust a weak frame costs; a solid frame adds 1
+AI_TRACK_MISSED_FRAMES = 15  # a track with no box for this many frames is forgotten
+AI_PAIR_STRONG_SUM = 1.3  # 14122026 Both models see a box and the scores add up to this: strong
+AI_PAIR_MIN_SUM = 1.0  # 14122026 Both models see a box: their scores must add up to this to trust it
 # 14122026 Small faces (patterns on bedsheets, flowers) must be very confident: no confirmation shortcut
 AI_SMALL_FACE_RATIO = 0.08
 AI_SMALL_FACE_MIN_SCORE = 0.75

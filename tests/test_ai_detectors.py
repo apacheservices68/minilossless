@@ -156,14 +156,72 @@ def test_combined_detector_weak_box_needs_confirmation(mocker):
     assert det.detect_boxes(frame) == []
     assert det.detect_boxes(frame) == []  # a lone weak box never confirms itself
 
-def test_combined_detector_weak_box_kept_when_tracked(mocker):
+def _combined(mocker, blaze, yunet_rows=None):
+    """14122026 A CombinedFaceDetector fed by hand: blaze is a list of (box, score); yunet rows are x, y, w, h, score."""
     from app.ai.detectors import CombinedFaceDetector
-    scored = mocker.patch("app.ai.detectors._blaze_scored", return_value=[((100, 100, 120, 120), 0.9)])
-    det = CombinedFaceDetector(MagicMock(), None)
-    frame = np.zeros((1000, 800, 3), np.uint8)
-    assert det.detect_boxes(frame) == [(100, 100, 120, 120)]
+    scored = mocker.patch("app.ai.detectors._blaze_scored", return_value=blaze)
+    yunet = None
+    if yunet_rows is not None:
+        yunet = MagicMock()
+        yunet.detect.return_value = (1, _yunet_array(yunet_rows))
+    return CombinedFaceDetector(MagicMock(), yunet), scored, yunet
+
+def _yunet_array(rows):
+    if not rows:
+        return None
+    return np.array([[x, y, w, h, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, score] for x, y, w, h, score in rows], dtype=np.float32)
+
+FRAME = np.zeros((1000, 800, 3), np.uint8)
+
+def test_combined_detector_weak_box_kept_when_tracked(mocker):
+    # 14122026 A face that was solid in several frames keeps its box when the score drops (head turned or bowed)
+    det, scored, _ = _combined(mocker, [((100, 100, 120, 120), 0.9)])
+    for _frame in range(3):
+        assert det.detect_boxes(FRAME) == [(100, 100, 120, 120)]
     scored.return_value = [((104, 102, 120, 120), 0.5)]
-    assert det.detect_boxes(frame) == [(104, 102, 120, 120)]
+    assert det.detect_boxes(FRAME) == [(104, 102, 120, 120)]
+
+def test_combined_detector_new_face_is_not_trusted_after_one_frame(mocker):
+    det, scored, _ = _combined(mocker, [((100, 100, 120, 120), 0.9)])
+    assert det.detect_boxes(FRAME) == [(100, 100, 120, 120)]
+    scored.return_value = [((104, 102, 120, 120), 0.5)]
+    assert det.detect_boxes(FRAME) == []
+
+def test_combined_detector_weak_track_runs_out_of_trust(mocker):
+    # 14122026 Weak frames cost trust, so a box that is never confirmed again cannot live forever
+    from app.core.constants import AI_TRACK_MAX_TRUST, AI_TRACK_WEAK_COST
+    det, scored, _ = _combined(mocker, [((100, 100, 120, 120), 0.9)])
+    for _frame in range(int(AI_TRACK_MAX_TRUST) + 2):
+        det.detect_boxes(FRAME)
+    scored.return_value = [((100, 100, 120, 120), 0.5)]
+    frames_kept = sum(1 for _frame in range(int(AI_TRACK_MAX_TRUST / AI_TRACK_WEAK_COST) + 20) if det.detect_boxes(FRAME))
+    assert 0 < frames_kept < AI_TRACK_MAX_TRUST / AI_TRACK_WEAK_COST + 20
+
+def test_combined_detector_two_weak_scores_that_add_up_to_little_are_dropped(mocker):
+    # 14122026 A chest taken for a face by both models: 0.35 + 0.55 is not enough
+    det, _, _ = _combined(mocker, [((100, 400, 300, 300), 0.35)], [(60, 200, 150, 190, 0.55)])
+    assert det.detect_boxes(FRAME) == [] and det.detect_boxes(FRAME) == []
+
+def test_combined_detector_two_middling_scores_count_when_alone(mocker):
+    # 14122026 A real face with a cap: both models are unsure (0.5 + 0.55), and nothing else is in the frame
+    det, _, _ = _combined(mocker, [((100, 400, 300, 300), 0.5)], [(60, 200, 150, 190, 0.55)])
+    assert det.detect_boxes(FRAME) == [(100, 400, 300, 300)]
+
+def test_combined_detector_fair_box_ignored_next_to_a_strong_one(mocker):
+    # 14122026 A second "face" (a chest, 0.63) beside a sure face (0.9) is not blurred
+    det, _, _ = _combined(mocker, [((100, 100, 200, 200), 0.9), ((100, 400, 220, 220), 0.63)])
+    assert det.detect_boxes(FRAME) == [(100, 100, 200, 200)]
+
+def test_combined_detector_fair_box_kept_when_alone(mocker):
+    det, _, _ = _combined(mocker, [((100, 400, 220, 220), 0.63)])
+    assert det.detect_boxes(FRAME) == [(100, 400, 220, 220)]
+
+def test_combined_detector_yunet_alone_needs_a_high_score(mocker):
+    # 14122026 A flower pattern scores 0.7 to 0.8 on YuNet: only 0.85 and more is trusted without BlazeFace
+    det, _, yunet = _combined(mocker, [], [(200, 200, 100, 100, 0.78)])
+    assert det.detect_boxes(FRAME) == []
+    yunet.detect.return_value = (1, _yunet_array([(200, 200, 100, 100, 0.9)]))
+    assert len(det.detect_boxes(FRAME)) == 1
 
 def test_combined_detector_drops_small_low_score_box(mocker):
     # 14122026 A tiny box with a middling score (bedsheet pattern) is dropped even when it repeats

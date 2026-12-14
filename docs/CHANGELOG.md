@@ -16,6 +16,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 - FFmpeg and ffprobe calls no longer inherit the app's stdin (a windowed Windows build could hang on it).
 - The window opens taller (970 px, or what the screen allows) so the log console keeps at least 150 px in the tabs with the new blocks.
 
+### Fixed
+- Face blur: boxes on the chest or on face-like patterns (e.g. a flower print) and the flicker they caused. Weak detections now count only when they continue a face that was already tracked for a few frames; a box no longer confirms itself.
+
 ## [1.0.43] - 2026-12-14
 
 ### Changed

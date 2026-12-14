@@ -9,7 +9,8 @@ from app.core.constants import (
     FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
     AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
     YUNET_MODEL_PATH, AI_YUNET_SCALE, AI_YUNET_MIN_CONFIDENCE,
-    AI_BLAZE_STRONG_SCORE, AI_YUNET_STRONG_SCORE,
+    AI_BLAZE_STRONG_SCORE, AI_YUNET_STRONG_SCORE, AI_PAIR_MIN_SUM, AI_PAIR_STRONG_SUM, AI_BLAZE_FAIR_SCORE,
+    AI_TRACK_MIN_TRUST, AI_TRACK_MAX_TRUST, AI_TRACK_MISSED_FRAMES, AI_TRACK_WEAK_COST,
     AI_SMALL_FACE_RATIO, AI_SMALL_FACE_MIN_SCORE,
 )
 
@@ -31,7 +32,7 @@ class CombinedFaceDetector:
     def __init__(self, blaze, yunet=None):
         self.blaze = blaze
         self.yunet = yunet
-        self._previous = []  # candidate boxes of the previous frame
+        self._tracks = []  # {box, trust, missed}: faces followed from frame to frame
 
     def _yunet_boxes(self, frame):
         scale = AI_YUNET_SCALE
@@ -49,37 +50,73 @@ class CombinedFaceDetector:
 
     def detect_boxes(self, frame):
         """
-        14122026 Strong detections are kept. Weak ones (typically a belly, hip or neck taken for a face)
-        are kept only if the other model overlaps them or they overlap a candidate of the previous frame.
+        14122026 Each box gets a level. Strong: one model is sure of it, or both see it and the scores add up to
+        a lot. Fair: a middling score, or two middling scores that add up to enough. A fair box counts only when
+        the frame has no strong box (a second "face" next to a sure one is usually a chest or a pattern).
+        A weak box is kept only when it continues a trusted track: a face that was solid in several recent
+        frames (turned or bowed heads drop to a weak score). A wrong box never stays solid for long, so it
+        never earns trust and cannot keep itself alive.
         """
         blaze = _blaze_scored(self.blaze, frame)
         yunet = self._yunet_boxes(frame) if self.yunet is not None else []
-
-        def agreed(box, others):
-            return any(_iou(box, o) > 0.3 for o in others)
-
         short_side = float(min(frame.shape[:2]))
+
+        def partner_score(box, others):
+            """Score of the best box in others that overlaps this one, or None."""
+            best = None
+            for other, other_score in others:
+                if _iou(box, other) > 0.3 and (best is None or other_score > best):
+                    best = other_score
+            return best
 
         def too_weak_small(box, score):
             return min(box[2], box[3]) < AI_SMALL_FACE_RATIO * short_side and score < AI_SMALL_FACE_MIN_SCORE
 
-        boxes = []
+        def level(score, strong, fair, other):
+            total = score + other if other is not None else 0.0
+            if score >= strong or total >= AI_PAIR_STRONG_SUM:
+                return 2
+            if score >= fair or total >= AI_PAIR_MIN_SUM:
+                return 1
+            return 0
+
+        def continues_trusted_track(box):
+            return any(t["trust"] >= AI_TRACK_MIN_TRUST and _iou(box, t["box"]) > 0.3 for t in self._tracks)
+
+        candidates = []  # (box, level)
         for box, score in blaze:
-            if too_weak_small(box, score):
-                continue
-            if (score >= AI_BLAZE_STRONG_SCORE or agreed(box, [b for b, _ in yunet])
-                    or agreed(box, self._previous)):
-                boxes.append(box)
+            if not too_weak_small(box, score):
+                candidates.append((box, level(score, AI_BLAZE_STRONG_SCORE, AI_BLAZE_FAIR_SCORE, partner_score(box, yunet))))
         for box, score in yunet:
-            if too_weak_small(box, score):
+            if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, _ in candidates):
                 continue
-            if all(_iou(box, other) < 0.3 for other in boxes) and (
-                    score >= AI_YUNET_STRONG_SCORE or agreed(box, [b for b, _ in blaze])
-                    or agreed(box, self._previous)):
-                boxes.append(box)
-        # 14122026 Only accepted boxes carry over, so a lone false candidate cannot confirm itself next frame
-        self._previous = list(boxes)
-        return boxes
+            candidates.append((box, level(score, AI_YUNET_STRONG_SCORE, 2.0, partner_score(box, blaze))))
+        has_strong = any(lvl == 2 for _, lvl in candidates)
+
+        accepted = []  # (box, solid)
+        for box, lvl in candidates:
+            if lvl == 2 or (lvl == 1 and not has_strong):
+                accepted.append((box, True))
+            elif continues_trusted_track(box):
+                accepted.append((box, False))
+        self._update_tracks(accepted)
+        return [box for box, _ in accepted]
+
+    def _update_tracks(self, accepted):
+        """Follow the accepted boxes from frame to frame; trust grows on solid frames and shrinks on weak ones."""
+        for track in self._tracks:
+            track["missed"] += 1
+        for box, is_solid in accepted:
+            match = max((t for t in self._tracks if _iou(box, t["box"]) > 0.3),
+                        key=lambda t: _iou(box, t["box"]), default=None)
+            if match is None:
+                if is_solid:
+                    self._tracks.append({"box": box, "trust": 1.0, "missed": 0})
+                continue
+            match["box"], match["missed"] = box, 0
+            match["trust"] = (min(AI_TRACK_MAX_TRUST, match["trust"] + 1) if is_solid
+                              else max(0.0, match["trust"] - AI_TRACK_WEAK_COST))
+        self._tracks = [t for t in self._tracks if t["missed"] <= AI_TRACK_MISSED_FRAMES]
 
     def close(self):
         if self.blaze is not None:
