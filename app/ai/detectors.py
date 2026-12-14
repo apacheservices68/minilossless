@@ -113,7 +113,7 @@ def get_face_detector():
                 with open(YUNET_MODEL_PATH, "rb") as model_file:
                     buffer = np.frombuffer(model_file.read(), dtype=np.uint8)
                 yunet = cv2.FaceDetectorYN.create(
-                    "onnx", buffer, b"", (320, 320), AI_YUNET_MIN_CONFIDENCE, 0.3, 5000
+                    "onnx", buffer, np.empty(0, dtype=np.uint8), (320, 320), AI_YUNET_MIN_CONFIDENCE, 0.3, 5000
                 )
             except Exception as e:
                 print(f"YuNet unavailable, using BlazeFace only: {e}")

@@ -12,7 +12,7 @@ from PyQt6.QtCore import qVersion
 from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import QApplication
 
-from app.ai.detectors import get_face_detector, get_selfie_segmenter, prepare_ai_input_frame
+from app.ai.detectors import get_face_detector, get_selfie_segmenter, prepare_ai_input_frame, detect_faces
 from app.ai.vad_detector import VADDetector
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
@@ -51,7 +51,9 @@ def _check_models():
 def _check_mediapipe():
     image, _, _ = prepare_ai_input_frame(np.zeros((240, 320, 3), dtype=np.uint8))
     detector = get_face_detector()
-    detector.detect(image)
+    # 14122026 Both face models must load inside the packaged app, not silently fall back to BlazeFace only
+    assert detector.yunet is not None, "không nạp được model YuNet"
+    assert detect_faces(detector, np.zeros((240, 320, 3), dtype=np.uint8)) == []
     detector.close()
     segmenter = get_selfie_segmenter()
     segmenter.segment(image)

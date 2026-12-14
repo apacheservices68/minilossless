@@ -6,6 +6,17 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.43] - 2026-12-14
+
+### Changed
+- Face blur (Advance tab and autocli) finds many more faces: profile, bowed and distant faces. A second detector, YuNet (about 0.2 MB, downloaded like the other models), runs next to BlazeFace; frames keep their aspect ratio instead of being squeezed to 320x320
+- Face blur box is narrower and symmetric (1.35x the detected width instead of 1.7x shifted to one side)
+- Detection is slower: about 25 ms per frame more, so a 1080p export takes longer
+
+### Fixed
+- Face blur flickered and hit hips, chest and bedsheet patterns: weak detections now need confirmation, tiny low-score boxes are dropped, and a single-frame hit is no longer held
+- Face blur lost the face when the head bowed or was cut by the frame edge: the box now follows the image motion for up to 0.75 s
+
 ## [1.0.42] - 2026-12-13
 
 ### Added
