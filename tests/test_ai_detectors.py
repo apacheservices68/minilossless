@@ -181,3 +181,21 @@ def test_pipeline_does_not_hold_single_frame_hit(mocker):
     frame[::2] = 50
     changed = [not np.array_equal(pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0), frame) for _ in range(3)]
     assert changed == [True, False, False]
+
+def test_track_boxes_follows_image_shift():
+    # 14122026 A textured image moved 16 px right moves the box about 16 px right
+    from app.ai.pipeline import _track_boxes
+    rng = np.random.default_rng(0)
+    base = cv2_blur(rng.integers(0, 255, (200, 300), dtype=np.uint8))
+    shifted = np.roll(base, 4, axis=1)  # 4 px at 1/4 scale = 16 px
+    moved = _track_boxes(base, shifted, [(120, 80, 160, 160)])
+    assert moved is not None and abs(moved[0][0] - 136) <= 4
+
+def test_track_boxes_none_without_features():
+    from app.ai.pipeline import _track_boxes
+    flat = np.zeros((200, 300), np.uint8)
+    assert _track_boxes(flat, flat, [(120, 80, 160, 160)]) is None
+
+def cv2_blur(img):
+    import cv2
+    return cv2.GaussianBlur(img, (5, 5), 0)

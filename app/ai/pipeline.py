@@ -10,7 +10,33 @@ from app.ai.processors import (
     apply_replace_image,
     blur_background
 )
-from app.core.constants import AI_FACE_FLAGS, AI_FACE_HOLD_FRAMES
+from app.core.constants import AI_FACE_FLAGS, AI_FACE_HOLD_FRAMES, AI_FACE_TRACK_HOLD_FRAMES
+
+def _small_gray(frame: np.ndarray) -> np.ndarray:
+    return cv2.cvtColor(cv2.resize(frame, None, fx=0.25, fy=0.25), cv2.COLOR_BGR2GRAY)
+
+def _track_boxes(prev_small, small, boxes):
+    """
+    14122026 Move boxes by the median optical-flow shift of the features inside each box.
+    Returns None when there are too few features to trust the result.
+    """
+    if prev_small is None or small is None or prev_small.shape != small.shape or not boxes:
+        return None
+    moved = []
+    for (x, y, w, h) in boxes:
+        mask = np.zeros(prev_small.shape, dtype=np.uint8)
+        x0, y0 = max(0, x // 4), max(0, y // 4)
+        mask[y0:max(y0 + 1, (y + h) // 4), x0:max(x0 + 1, (x + w) // 4)] = 255
+        pts = cv2.goodFeaturesToTrack(prev_small, 40, 0.01, 3, mask=mask)
+        if pts is None or len(pts) < 6:
+            return None
+        nxt, status, _ = cv2.calcOpticalFlowPyrLK(prev_small, small, pts, None)
+        good = status.ravel() == 1
+        if good.sum() < 6:
+            return None
+        shift = np.median((nxt[good] - pts[good]).reshape(-1, 2), axis=0) * 4.0
+        moved.append((int(x + shift[0]), int(y + shift[1]), w, h))
+    return moved
 
 class AIPipeline:
     """
@@ -23,6 +49,7 @@ class AIPipeline:
         self._last_faces = []
         self._hold_left = 0
         self._streak = 0
+        self._prev_small = None  # previous frame, gray and downscaled, for motion tracking
 
     def process_frame(
         self,
@@ -53,20 +80,28 @@ class AIPipeline:
         # 2. Face Blur
         if face_blur_enabled and self.detector is not None:
             faces = detect_faces(self.detector, frame)
+            small = _small_gray(frame)
             if faces:
                 # 14122026 Only a face seen in 2+ consecutive frames is worth holding; a lone hit is likely noise
                 self._streak += 1
                 if self._streak >= 2:
-                    self._last_faces, self._hold_left = faces, AI_FACE_HOLD_FRAMES
+                    self._last_faces, self._hold_left = faces, AI_FACE_TRACK_HOLD_FRAMES
                 else:
                     self._last_faces, self._hold_left = [], 0
             elif self._hold_left > 0:
                 self._streak = 0
                 # 14122026 Face dropped out for a moment (turned away, covered): keep the previous boxes
+                moved = _track_boxes(self._prev_small, small, self._last_faces)
+                if moved is None:
+                    # Tracking failed: fall back to a short static hold
+                    self._hold_left = min(self._hold_left, AI_FACE_HOLD_FRAMES)
+                else:
+                    self._last_faces = moved
                 faces = self._last_faces
                 self._hold_left -= 1
             else:
                 self._streak = 0
+            self._prev_small = small
 
             for (fx, fy, ow, oh) in faces:
                 # Alignment and scaling shift adjustments (verbatim from the legacy codebase)

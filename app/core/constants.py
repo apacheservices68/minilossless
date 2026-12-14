@@ -16,6 +16,8 @@ AI_IMAGE_SIZE = 320
 AI_FACE_DETECT_SIZE = 640
 AI_FACE_MIN_CONFIDENCE = 0.3
 AI_FACE_HOLD_FRAMES = 8
+# 14122026 When the face is lost (head bowed, cut by the frame edge) the box follows the image motion for up to this many frames
+AI_FACE_TRACK_HOLD_FRAMES = 45
 # 14122026 YuNet (OpenCV) as a second detector: finds profile and distant faces BlazeFace misses
 YUNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detection_yunet.onnx")
 YUNET_MODEL_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
