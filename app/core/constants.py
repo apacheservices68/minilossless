@@ -21,6 +21,12 @@ YUNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detection_yu
 YUNET_MODEL_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
 AI_YUNET_SCALE = 0.5
 AI_YUNET_MIN_CONFIDENCE = 0.4
+# 14122026 A box below these scores is only kept when the other model agrees or it was seen in the previous frame
+AI_BLAZE_STRONG_SCORE = 0.75
+AI_YUNET_STRONG_SCORE = 0.7
+# 14122026 Small faces (patterns on bedsheets, flowers) must be very confident: no confirmation shortcut
+AI_SMALL_FACE_RATIO = 0.08
+AI_SMALL_FACE_MIN_SCORE = 0.75
 
 # Default path for models
 FACE_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detector.tflite")

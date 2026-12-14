@@ -22,6 +22,7 @@ class AIPipeline:
         # 14122026 Last detected face boxes and how many frames they may still be reused
         self._last_faces = []
         self._hold_left = 0
+        self._streak = 0
 
     def process_frame(
         self,
@@ -53,11 +54,19 @@ class AIPipeline:
         if face_blur_enabled and self.detector is not None:
             faces = detect_faces(self.detector, frame)
             if faces:
-                self._last_faces, self._hold_left = faces, AI_FACE_HOLD_FRAMES
+                # 14122026 Only a face seen in 2+ consecutive frames is worth holding; a lone hit is likely noise
+                self._streak += 1
+                if self._streak >= 2:
+                    self._last_faces, self._hold_left = faces, AI_FACE_HOLD_FRAMES
+                else:
+                    self._last_faces, self._hold_left = [], 0
             elif self._hold_left > 0:
+                self._streak = 0
                 # 14122026 Face dropped out for a moment (turned away, covered): keep the previous boxes
                 faces = self._last_faces
                 self._hold_left -= 1
+            else:
+                self._streak = 0
 
             for (fx, fy, ow, oh) in faces:
                 # Alignment and scaling shift adjustments (verbatim from the legacy codebase)

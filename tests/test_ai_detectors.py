@@ -124,7 +124,7 @@ def test_detect_faces_maps_back_to_original_pixels():
 def test_pipeline_holds_last_face_when_detection_drops(mocker):
     from app.ai.pipeline import AIPipeline
     from app.core.constants import AI_FACE_HOLD_FRAMES
-    results = [[(100, 100, 50, 50)]] + [[]] * (AI_FACE_HOLD_FRAMES + 1)
+    results = [[(100, 100, 50, 50)]] * 2 + [[]] * (AI_FACE_HOLD_FRAMES + 1)
     mocker.patch("app.ai.pipeline.detect_faces", side_effect=results)
     pipe = AIPipeline(detector=object())
     frame = np.full((400, 400, 3), 200, dtype=np.uint8)
@@ -133,16 +133,51 @@ def test_pipeline_holds_last_face_when_detection_drops(mocker):
     for _ in results:
         out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
         changed.append(not np.array_equal(out, frame))
-    assert changed[:AI_FACE_HOLD_FRAMES + 1] == [True] * (AI_FACE_HOLD_FRAMES + 1)
+    assert changed[:AI_FACE_HOLD_FRAMES + 2] == [True] * (AI_FACE_HOLD_FRAMES + 2)
     assert changed[-1] is False
 
 def test_combined_detector_merges_and_dedupes(mocker):
     # 14122026 YuNet box overlapping a BlazeFace box is dropped, a separate one is kept
     from app.ai.detectors import CombinedFaceDetector
-    mocker.patch("app.ai.detectors._blaze_boxes", return_value=[(100, 100, 120, 120)])
+    mocker.patch("app.ai.detectors._blaze_scored", return_value=[((100, 100, 120, 120), 0.9)])
     yunet = MagicMock()
     yunet.detect.return_value = (1, np.array([[45, 45, 50, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9],
                                               [300, 400, 40, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9]], dtype=np.float32))
     boxes = CombinedFaceDetector(MagicMock(), yunet).detect_boxes(np.zeros((1000, 800, 3), np.uint8))
     assert len(boxes) == 2 and boxes[0] == (100, 100, 120, 120)
     assert boxes[1][0] > 500  # second box mapped back from the 0.5x input
+
+def test_combined_detector_weak_box_needs_confirmation(mocker):
+    # 14122026 A weak lone box (e.g. hips taken for a face) is dropped, kept once it repeats in the next frame
+    from app.ai.detectors import CombinedFaceDetector
+    mocker.patch("app.ai.detectors._blaze_scored", return_value=[((100, 100, 120, 120), 0.59)])
+    det = CombinedFaceDetector(MagicMock(), None)
+    frame = np.zeros((1000, 800, 3), np.uint8)
+    assert det.detect_boxes(frame) == []
+    assert det.detect_boxes(frame) == []  # a lone weak box never confirms itself
+
+def test_combined_detector_weak_box_kept_when_tracked(mocker):
+    from app.ai.detectors import CombinedFaceDetector
+    scored = mocker.patch("app.ai.detectors._blaze_scored", return_value=[((100, 100, 120, 120), 0.9)])
+    det = CombinedFaceDetector(MagicMock(), None)
+    frame = np.zeros((1000, 800, 3), np.uint8)
+    assert det.detect_boxes(frame) == [(100, 100, 120, 120)]
+    scored.return_value = [((104, 102, 120, 120), 0.5)]
+    assert det.detect_boxes(frame) == [(104, 102, 120, 120)]
+
+def test_combined_detector_drops_small_low_score_box(mocker):
+    # 14122026 A tiny box with a middling score (bedsheet pattern) is dropped even when it repeats
+    from app.ai.detectors import CombinedFaceDetector
+    mocker.patch("app.ai.detectors._blaze_scored", return_value=[((100, 100, 30, 30), 0.6)])
+    det = CombinedFaceDetector(MagicMock(), None)
+    frame = np.zeros((1000, 800, 3), np.uint8)
+    assert det.detect_boxes(frame) == [] and det.detect_boxes(frame) == []
+
+def test_pipeline_does_not_hold_single_frame_hit(mocker):
+    from app.ai.pipeline import AIPipeline
+    mocker.patch("app.ai.pipeline.detect_faces", side_effect=[[(100, 100, 50, 50)], [], []])
+    pipe = AIPipeline(detector=object())
+    frame = np.full((400, 400, 3), 200, dtype=np.uint8)
+    frame[::2] = 50
+    changed = [not np.array_equal(pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0), frame) for _ in range(3)]
+    assert changed == [True, False, False]

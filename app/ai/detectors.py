@@ -9,6 +9,8 @@ from app.core.constants import (
     FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
     AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
     YUNET_MODEL_PATH, AI_YUNET_SCALE, AI_YUNET_MIN_CONFIDENCE,
+    AI_BLAZE_STRONG_SCORE, AI_YUNET_STRONG_SCORE,
+    AI_SMALL_FACE_RATIO, AI_SMALL_FACE_MIN_SCORE,
 )
 
 def _cpu_base_options(model_path: str):
@@ -29,6 +31,7 @@ class CombinedFaceDetector:
     def __init__(self, blaze, yunet=None):
         self.blaze = blaze
         self.yunet = yunet
+        self._previous = []  # candidate boxes of the previous frame
 
     def _yunet_boxes(self, frame):
         scale = AI_YUNET_SCALE
@@ -41,15 +44,41 @@ class CombinedFaceDetector:
             # Median offset between the two models measured on real videos
             cx, cy = x + w / 2 + 0.02 * w, y + h / 2 + 0.12 * h
             w, h = w * 1.2, h * 1.2
-            boxes.append((int(cx - w / 2), int(cy - h / 2), int(w), int(h)))
+            boxes.append(((int(cx - w / 2), int(cy - h / 2), int(w), int(h)), float(row[14])))
         return boxes
 
     def detect_boxes(self, frame):
-        boxes = _blaze_boxes(self.blaze, frame)
-        if self.yunet is not None:
-            for box in self._yunet_boxes(frame):
-                if all(_iou(box, other) < 0.3 for other in boxes):
-                    boxes.append(box)
+        """
+        14122026 Strong detections are kept. Weak ones (typically a belly, hip or neck taken for a face)
+        are kept only if the other model overlaps them or they overlap a candidate of the previous frame.
+        """
+        blaze = _blaze_scored(self.blaze, frame)
+        yunet = self._yunet_boxes(frame) if self.yunet is not None else []
+
+        def agreed(box, others):
+            return any(_iou(box, o) > 0.3 for o in others)
+
+        short_side = float(min(frame.shape[:2]))
+
+        def too_weak_small(box, score):
+            return min(box[2], box[3]) < AI_SMALL_FACE_RATIO * short_side and score < AI_SMALL_FACE_MIN_SCORE
+
+        boxes = []
+        for box, score in blaze:
+            if too_weak_small(box, score):
+                continue
+            if (score >= AI_BLAZE_STRONG_SCORE or agreed(box, [b for b, _ in yunet])
+                    or agreed(box, self._previous)):
+                boxes.append(box)
+        for box, score in yunet:
+            if too_weak_small(box, score):
+                continue
+            if all(_iou(box, other) < 0.3 for other in boxes) and (
+                    score >= AI_YUNET_STRONG_SCORE or agreed(box, [b for b, _ in blaze])
+                    or agreed(box, self._previous)):
+                boxes.append(box)
+        # 14122026 Only accepted boxes carry over, so a lone false candidate cannot confirm itself next frame
+        self._previous = list(boxes)
         return boxes
 
     def close(self):
@@ -131,15 +160,19 @@ def prepare_face_input_frame(frame: np.ndarray, size: int = AI_FACE_DETECT_SIZE)
     rgb = cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
     return mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), scale
 
-def _blaze_boxes(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+def _blaze_scored(detector, frame: np.ndarray) -> list[tuple[tuple[int, int, int, int], float]]:
     mp_image, scale = prepare_face_input_frame(frame)
     result = detector.detect(mp_image)
     boxes = []
     for detection in result.detections:
         b = detection.bounding_box
-        boxes.append((int(b.origin_x / scale), int(b.origin_y / scale),
-                      int(b.width / scale), int(b.height / scale)))
+        score = detection.categories[0].score if detection.categories else 1.0
+        boxes.append(((int(b.origin_x / scale), int(b.origin_y / scale),
+                       int(b.width / scale), int(b.height / scale)), float(score)))
     return boxes
+
+def _blaze_boxes(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
+    return [box for box, _ in _blaze_scored(detector, frame)]
 
 def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
     """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""
