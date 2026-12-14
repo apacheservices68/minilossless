@@ -87,7 +87,7 @@ class AudioService:
         merged.append((current_start, current_end)) # Add the last interval
         return merged
 
-    def find_speech_intervals(self, audio_path, threshold, min_duration, padding, speech_only=False, include_whispers=False):
+    def find_speech_intervals(self, audio_path, threshold, min_duration, padding, speech_only=False, include_whispers=False, min_gap=0.15):
         """Uses VAD to find speech intervals and optimizes them."""
         # 1. Get raw intervals from VAD
         raw_intervals = self.vad_detector.find_speech_intervals(
@@ -109,7 +109,8 @@ class AudioService:
             raw_intervals = [(s, e) for s, e in raw_intervals if e - s >= min_duration]
 
         # 2. Optimize the intervals (pad and merge)
-        optimized = self.optimize_intervals(raw_intervals, padding=padding, min_gap=0.15)
+        # 14122026 min_gap: pauses shorter than this stay inside one interval (silence removal uses a larger value)
+        optimized = self.optimize_intervals(raw_intervals, padding=padding, min_gap=min_gap)
 
         # Convert to list of dicts for compatibility with UI components
         final_intervals = [{"start": s, "end": e} for s, e in optimized]

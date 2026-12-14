@@ -8,7 +8,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QLabel, QLineEdit, QComboBox, QFileDialog,
     QTextEdit, QMessageBox, QGroupBox, QFormLayout, QSlider,
     QTableWidget, QTableWidgetItem, QAbstractItemView, QCheckBox, QDialog, QHeaderView,
-    QProgressDialog, QMenu
+    QProgressDialog, QMenu, QDoubleSpinBox, QGridLayout
 )
 from PyQt6.QtCore import Qt, QUrl, QSizeF, QTimer, QObject, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -50,13 +50,14 @@ from app.ui.components.snapshot_widget import SnapshotWidget
 from app.ui.components.segments_widget import SegmentsWidget
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.services.keyframe_worker import KeyframeLoader
-from app.ui.components.icon_button import IconButton, action_row
+from app.ui.components.icon_button import IconButton, action_row, icon_label
 from app.ui.components.delete_original_dialog import DeleteOriginalDialog
 from app.core import user_cache
 from app.core import i18n, restart
 from app.core.i18n import _
 from app.services import original_file_service
 from app.services.merge_service import MergeWorker
+from app.services.silence_worker import SilenceWorker
 from app.ui.components.merge_dialog import MergeListDialog
 
 from app.core.constants import UI_LAYOUT
@@ -77,6 +78,7 @@ class BasicCutTab(QWidget):
         self.smart_worker = None
         self.watermark_worker = None
         self.merge_worker = None
+        self.silence_worker = None
         # self.export_worker = None
         self.init_ui()
 
@@ -150,7 +152,35 @@ class BasicCutTab(QWidget):
         self.btn_merge.clicked.connect(self.merge_videos_action)
         merge_sub_layout.addLayout(action_row(self.btn_merge))
         merge_sub.setLayout(merge_sub_layout)
-        adv_tools_layout.addWidget(merge_sub)
+
+        # 14122026 Silence removal sits under Merge: that column has spare height, so the log keeps its size
+        silence_sub = QGroupBox(_("Remove Silence"))
+        silence_layout = QGridLayout()
+        self.spin_min_silence = QDoubleSpinBox()
+        self.spin_min_silence.setRange(0.2, 10.0)
+        self.spin_min_silence.setSingleStep(0.1)
+        self.spin_min_silence.setValue(0.6)
+        self.spin_min_silence.setSuffix(" s")
+        self.spin_silence_margin = QDoubleSpinBox()
+        self.spin_silence_margin.setRange(0.0, 1.0)
+        self.spin_silence_margin.setSingleStep(0.05)
+        self.spin_silence_margin.setValue(0.15)
+        self.spin_silence_margin.setSuffix(" s")
+        # 14122026 One row for both numbers and one for the button keeps the group short
+        silence_layout.addWidget(icon_label("⏱️", _("Cut silences longer than"), self.spin_min_silence), 0, 0)
+        silence_layout.addWidget(self.spin_min_silence, 0, 1)
+        silence_layout.addWidget(icon_label("↔️", _("Keep this much before and after speech"), self.spin_silence_margin), 0, 2)
+        silence_layout.addWidget(self.spin_silence_margin, 0, 3)
+        self.btn_silence = IconButton("🔇", _("Find speech and make segments (replaces the segment list)"))
+        self.btn_silence.clicked.connect(self.remove_silence_action)
+        silence_layout.addLayout(action_row(self.btn_silence), 1, 0, 1, 4)
+        silence_sub.setLayout(silence_layout)
+
+        merge_column = QVBoxLayout()
+        merge_column.addWidget(merge_sub)
+        merge_column.addWidget(silence_sub)
+        merge_column.addStretch()
+        adv_tools_layout.addLayout(merge_column)
 
         adv_tools_group.setLayout(adv_tools_layout)
         right_layout.addWidget(adv_tools_group)
@@ -556,7 +586,8 @@ class BasicCutTab(QWidget):
     def restore_job_buttons(self):
         for button, worker, icon in ((self.segments_widget.btn_export, self.smart_worker, "⚡"),
                                      (self.btn_watermark, self.watermark_worker, "💧"),
-                                     (self.btn_merge, self.merge_worker, "🔗")):
+                                     (self.btn_merge, self.merge_worker, "🔗"),
+                                     (self.btn_silence, self.silence_worker, "🔇")):
             if worker is None or not worker.isRunning():
                 self.set_busy(button, False, icon)
 
@@ -566,7 +597,7 @@ class BasicCutTab(QWidget):
 
     def cancel_jobs(self):
         """Stop the Smart Cut and watermark jobs of this tab."""
-        for worker in (self.smart_worker, self.watermark_worker, self.merge_worker):
+        for worker in (self.smart_worker, self.watermark_worker, self.merge_worker, self.silence_worker):
             if worker is not None and worker.isRunning():
                 worker.cancel()
                 worker.wait()
@@ -663,6 +694,46 @@ class BasicCutTab(QWidget):
         self.merge_worker.finished.connect(self.restore_job_buttons)
         self.set_busy(self.btn_merge, True, "🔗")
         self.merge_worker.start()
+
+    def remove_silence_action(self):
+        if self.silence_worker is not None and self.silence_worker.isRunning():
+            return
+        video_path = self.main_window.selected_video_path
+        if not video_path:
+            QMessageBox.warning(self, _("Warning"), _("Please select a video first."))
+            return
+        if self.segments:
+            answer = QMessageBox.question(
+                self, _("Remove Silence"),
+                _("The segment list will be replaced by the parts that have speech. Continue?"))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        duration = self.video_player_widget.player.duration() / 1000.0
+        self.silence_worker = SilenceWorker(
+            video_path, self.spin_min_silence.value(), self.spin_silence_margin.value(), duration)
+        self.silence_worker.log_signal.connect(self.log)
+        self.silence_worker.finished_signal.connect(self.on_silence_found)
+        self.silence_worker.error_signal.connect(self.on_silence_error)
+        self.silence_worker.finished.connect(self.restore_silence_button)
+        self.set_busy(self.btn_silence, True, "🔇")
+        self.silence_worker.start()
+
+    def restore_silence_button(self):
+        self.set_busy(self.btn_silence, False, "🔇")
+
+    def on_silence_found(self, segments):
+        if not segments:
+            self.log(_("No speech found: the segment list is unchanged."))
+            return
+        self.segments = segments
+        self.update_segments_table()
+        kept = sum(s["end"] - s["start"] for s in segments)
+        self.log(_("Found {count} segments with speech, {kept} in total.").format(
+            count=len(segments), kept=ffmpeg_service.format_seconds_to_time(kept)))
+
+    def on_silence_error(self, error):
+        self.log(_("Error while looking for speech: {error}").format(error=error))
+        QMessageBox.critical(self, _("Error"), _("Failed to find speech:\n{error}").format(error=error))
 
     def on_merge_finished(self, output_path):
         worker = self.sender()
