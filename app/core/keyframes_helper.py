@@ -5,7 +5,7 @@ import os
 from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS, FFPROBE_FLAGS, VIDEO_CODECS
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, build_track_args
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
-from app.core.helpers import get_origin_bitrate, get_origin_tbn_fps
+from app.core.helpers import get_origin_bitrate, get_origin_tbn_fps, get_video_codec
 
 def is_iphone_or_hevc(input_path: str) -> bool:
     """Check whether the file is .mov or its video codec is HEVC/H.265."""
@@ -157,6 +157,26 @@ def cut_copy_subpart(input_path: str, start_sec: float, duration_sec: float, out
     cmd.append(output_path)
     subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 
+# 15122026 Encoder per source codec: the re-encoded part must keep the codec of the copied parts, and a webm
+# (VP8/VP9/AV1) cannot hold H.264. Extra options only where the encoder needs them to run at a sane speed.
+_REENCODE_VIDEO = {
+    "h264": ["-c:v", VIDEO_CODECS.CPU_H264],
+    "hevc": ["-c:v", "libx265"],
+    "vp9": ["-c:v", "libvpx-vp9", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1"],
+    "vp8": ["-c:v", "libvpx"],
+    "av1": ["-c:v", "libsvtav1"],
+}
+
+
+def reencode_video_args(codec_name: str, bitrate: str) -> list[str]:
+    """Video options to re-encode a part with the source codec at the source bitrate (unknown codecs: H.264)."""
+    args = list(_REENCODE_VIDEO.get((codec_name or "").lower(), _REENCODE_VIDEO["h264"]))
+    args += [FFMPEG_COMMANDS.VIDEO_BITRATE, bitrate]
+    if args[1] == VIDEO_CODECS.CPU_H264:
+        args += [FFMPEG_COMMANDS.PROFILE, FFMPEG_CONFIGS["PROFILE_VAL"]]
+    return args
+
+
 def encode_subpart(input_path: str, start_sec: float, duration_sec: float, output_path: str, tracks: list = None):
     """Re-encode the short part next to the keyframe, using the standard constants."""
     ffmpeg_bin = get_ffmpeg_path() or "ffmpeg"
@@ -173,10 +193,8 @@ def encode_subpart(input_path: str, start_sec: float, duration_sec: float, outpu
         FFMPEG_FLAGS.START_TIME, "0",
         FFMPEG_FLAGS.DURATION, f"{duration_sec:.5f}",
         *_smart_cut_track_args(tracks),
-        FFMPEG_COMMANDS.VIDEO_CODEC, VIDEO_CODECS.CPU_H264,
-        FFMPEG_COMMANDS.VIDEO_BITRATE, bitrate_str,
+        *reencode_video_args(get_video_codec(input_path), bitrate_str),
         FFMPEG_COMMANDS.AUDIO_CODEC, VIDEO_CODECS.COPY,
-        FFMPEG_COMMANDS.PROFILE, FFMPEG_CONFIGS["PROFILE_VAL"],
         FFMPEG_FLAGS.AVOID_NEGATIVE_TS, FFMPEG_FLAGS.MAKE_ZERO,
         FFMPEG_FLAGS.IGNORE_UNKNOWN
     ]
