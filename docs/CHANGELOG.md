@@ -4,6 +4,11 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [1.0.45] - 2026-12-15
+
+### Fixed
+- Cutting a .webm file (AV1/VP9/VP8 + Opus) failed in Smart cut ("Could not write header") and Exact cut wrote H.264/AAC into webm. For .webm outputs the re-encoded part now keeps the source codec, the source bitrate and Opus audio. Other formats (MOV, MP4, MKV) use the same commands as before.
+
 ## [1.0.44] - 2026-12-14
 
 ### Added
