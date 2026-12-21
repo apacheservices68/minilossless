@@ -1,0 +1,172 @@
+# Author: Banh Vinh (@apacheservices68)
+"""
+12212026 The Cut page of the v2 interface.
+
+It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
+v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
+"""
+from PyQt6.QtCore import QUrl
+from PyQt6.QtWidgets import (
+    QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
+    QVBoxLayout, QWidget,
+)
+
+from app.core.i18n import _
+from app.core.watermark_constants import WATERMARK_POSITIONS
+from app.services.keyframe_worker import KeyframeLoader
+from app.ui.components.img_watermark_widget import ImgWatermarkWidget
+from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
+from app.ui.main_window import BasicCutTab
+from app.ui.utils import show_first_frame
+from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
+from app.ui_v2.widgets import CollapsibleSection, Panel
+
+LEFT_WIDTH = 236
+RIGHT_WIDTH = 348
+
+
+class CutPageV2(BasicCutTab):
+    def init_ui(self):
+        root = QHBoxLayout(self)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(6)
+
+        # ----- left column: source, tracks, capture -----
+        left = QVBoxLayout()
+        left.setSpacing(6)
+        self.video_source_widget = SourcePanelV2(self, compact=True)
+        self.video_source_widget.file_selected.connect(self.main_window.set_active_video)
+        self.video_source_widget.close_requested.connect(self.main_window.close_video)
+        self.track_control_widget = TracksPanelV2(self)
+        self.snapshot_widget = CapturePanelV2(self)
+        left.addWidget(Panel(_("Source"), self.video_source_widget))
+        left.addWidget(Panel(_("Tracks"), self.track_control_widget))
+        left.addWidget(Panel(_("Capture Frames"), self.snapshot_widget))
+        left.addStretch()
+        left_box = QWidget()
+        left_box.setFixedWidth(LEFT_WIDTH)
+        left_box.setLayout(left)
+        left.setContentsMargins(0, 0, 0, 0)
+        root.addWidget(left_box)
+
+        # ----- centre: the shared player (viewer, timeline, transport) -----
+        self.video_player_widget = self.main_window.shared_player
+        self.segment_timeline = SegmentTimelineWidget()
+        self.video_player_widget.use_timeline(self.segment_timeline)
+        self.keyframe_loader = KeyframeLoader(self)
+        self.keyframe_loader.loaded.connect(self.segment_timeline.set_keyframes)
+        self.player_panel = QFrame()
+        self.player_panel.setObjectName("panel")
+        self.player_layout = QVBoxLayout(self.player_panel)
+        self.player_layout.setContentsMargins(0, 0, 0, 0)
+        self.player_layout.addWidget(self.video_player_widget)
+        root.addWidget(self.player_panel, 1)
+
+        # ----- right column: segments + export, advanced tools (collapsed), log -----
+        self.segments_widget = SegmentsPanelV2(self)
+        tools = QVBoxLayout()
+        tools.setContentsMargins(0, 0, 0, 0)
+        tools.setSpacing(0)
+        tools.addWidget(CollapsibleSection(_("Watermark (Re-encode)"), self.build_watermark_tool()))
+        tools.addWidget(CollapsibleSection(_("Merge"), self.build_merge_tool()))
+        tools.addWidget(CollapsibleSection(_("Remove Silence"), self.build_silence_tool()))
+        tools_box = QWidget()
+        tools_box.setLayout(tools)
+
+        inner = QVBoxLayout()
+        inner.setContentsMargins(0, 0, 0, 0)
+        inner.setSpacing(6)
+        inner.addWidget(Panel(_("Segments Manager"), self.segments_widget))
+        inner.addWidget(Panel(_("Advanced Tools"), tools_box))
+        inner.addStretch()
+        scroll_content = QWidget()
+        scroll_content.setLayout(inner)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(scroll_content)
+
+        right = QVBoxLayout()
+        right.setContentsMargins(0, 0, 0, 0)
+        right.setSpacing(6)
+        right.addWidget(scroll, 1)
+        # Slot for the Global Log Console (MainWindow moves it here while this page is open)
+        self.log_slot = QVBoxLayout()
+        right.addLayout(self.log_slot)
+        right_box = QWidget()
+        right_box.setFixedWidth(RIGHT_WIDTH)
+        right_box.setLayout(right)
+        root.addWidget(right_box)
+
+        self.connect_signals()
+
+    # ----- Advanced tools -----
+    def build_watermark_tool(self) -> QWidget:
+        box = QWidget()
+        form = QFormLayout(box)
+        form.setContentsMargins(12, 8, 12, 10)
+        self.txt_watermark = QLineEdit("Mini LosslessCut")
+        self.cb_position = QComboBox()
+        for name, value in WATERMARK_POSITIONS.items():
+            self.cb_position.addItem(_(value["label"]), userData=name)
+        self.img_watermark_widget = ImgWatermarkWidget(self)
+        self.btn_watermark = QPushButton(_("Watermark Video"))
+        self.btn_watermark.clicked.connect(self.watermark_video_action)
+        form.addRow(_("Text:"), self.txt_watermark)
+        form.addRow(_("Pos:"), self.cb_position)
+        form.addRow(self.img_watermark_widget)
+        form.addRow(self.btn_watermark)
+        return box
+
+    def build_merge_tool(self) -> QWidget:
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(12, 8, 12, 10)
+        self.btn_merge = QPushButton(_("Merge Videos... (No Re-encode, same format)"))
+        self.btn_merge.clicked.connect(self.merge_videos_action)
+        layout.addWidget(self.btn_merge)
+        return box
+
+    def build_silence_tool(self) -> QWidget:
+        box = QWidget()
+        form = QFormLayout(box)
+        form.setContentsMargins(12, 8, 12, 10)
+        self.spin_min_silence = QDoubleSpinBox()
+        self.spin_min_silence.setRange(0.2, 10.0)
+        self.spin_min_silence.setSingleStep(0.1)
+        self.spin_min_silence.setValue(0.6)
+        self.spin_min_silence.setSuffix(" s")
+        self.spin_silence_margin = QDoubleSpinBox()
+        self.spin_silence_margin.setRange(0.0, 1.0)
+        self.spin_silence_margin.setSingleStep(0.05)
+        self.spin_silence_margin.setValue(0.15)
+        self.spin_silence_margin.setSuffix(" s")
+        self.btn_silence = QPushButton(_("Find speech and make segments (replaces the segment list)"))
+        self.btn_silence.clicked.connect(self.remove_silence_action)
+        form.addRow(_("Cut silences longer than"), self.spin_min_silence)
+        form.addRow(_("Keep this much before and after speech"), self.spin_silence_margin)
+        form.addRow(self.btn_silence)
+        return box
+
+    # ----- v1 behaviour adapted to text buttons (v1 swaps emoji on the buttons) -----
+    @staticmethod
+    def set_busy(button, busy, icon):
+        button.setEnabled(not busy)
+        if busy:
+            if button.property("idle_text") is None:
+                button.setProperty("idle_text", button.text())
+            button.setText(_("Working..."))
+        elif button.property("idle_text") is not None:
+            button.setText(button.property("idle_text"))
+            button.setProperty("idle_text", None)
+
+    def on_smartcut_segment(self, number, total):
+        if not self.segments_widget.btn_export.isEnabled():
+            self.segments_widget.btn_export.setText(f"{number}/{total}")
+
+    # ----- shared player -----
+    def load_player(self, file_path):
+        """The shared player is given the video when this page is open (see LazyPlayers)."""
+        self.video_player_widget.player.setSource(QUrl.fromLocalFile(file_path))
+        show_first_frame(self.video_player_widget.player)
+        return self.video_player_widget.player

@@ -87,6 +87,8 @@ QSlider::handle:horizontal {{ width: 12px; height: 12px; margin: -4px 0; border-
 
 QTableWidget, QListWidget, QTreeWidget {{ background: {c['field']}; border: 1px solid {c['border']}; border-radius: 5px;
     gridline-color: {c['border']}; alternate-background-color: {c['panel']}; outline: 0; }}
+QTableWidget {{ font-size: 11px; }}
+QTableWidget::item {{ padding: 0 4px; }}
 QTableWidget::item:selected, QListWidget::item:selected {{ background: {c['selection']}; color: {c['text']}; }}
 QHeaderView::section {{ background: #16181b; color: {c['dim']}; border: none; border-bottom: 1px solid {c['border']};
     padding: 4px 8px; font-weight: 500; }}

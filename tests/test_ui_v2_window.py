@@ -16,7 +16,7 @@ def window(app):
 
 def test_page_bar_has_one_button_per_tab(window):
     assert len(window.page_buttons) == window.tabs.count() == len(page_titles())
-    assert [b.text() for b in window.page_buttons] == page_titles()
+    assert [b.text() for b in window.page_buttons] == [t.replace("&", "&&") for t in page_titles()]
     assert window.tabs.tabBar().isHidden()
 
 
@@ -82,3 +82,8 @@ def test_set_start_command_calls_the_v1_method(window):
     assert set_start.text().endswith("[")
     set_start.trigger()
     assert window.basic_tab.segments_widget.txt_manual_start.text() == "00:00:00.000"
+
+
+def test_ampersand_is_not_swallowed_as_a_mnemonic(window):
+    assert window.page_buttons[1].text() == "Watermark && AI"
+    assert window.page_actions[1].text() == "Watermark && AI"

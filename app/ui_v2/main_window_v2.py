@@ -11,9 +11,12 @@ from PyQt6.QtGui import QAction, QActionGroup
 from PyQt6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from app.core.i18n import _
+import app.ui.main_window as main_window_module
 from app.ui.main_window import MainWindow
 from app.ui_v2 import theme
+from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.page_commands import page_commands
+from app.ui_v2.shared_player import SharedPlayerWidget
 
 
 def page_titles() -> list:
@@ -21,11 +24,24 @@ def page_titles() -> list:
     return [_("Cut"), _("Watermark & AI"), _("Audio"), _("Crop"), _("Resize & Rotate"), _("Subtitle"), _("Keyframes")]
 
 
+def escape_mnemonic(text: str) -> str:
+    """12212026 Qt reads a single "&" as a keyboard mnemonic and hides it; "&&" shows the character."""
+    return text.replace("&", "&&")
+
+
 class MainWindowV2(MainWindow):
     switch_to_classic = pyqtSignal()  # 12212026 The launcher restarts the app in v1 when this is emitted
 
     def init_ui(self):
-        super().init_ui()
+        # 12212026 One player for the window; the Cut page (and later the other pages) show it
+        self.shared_player = SharedPlayerWidget(self)
+        # v1 init_ui makes the tabs by the name BasicCutTab: swap in the v2 Cut page while it runs, then put it back
+        original = main_window_module.BasicCutTab
+        main_window_module.BasicCutTab = CutPageV2
+        try:
+            super().init_ui()
+        finally:
+            main_window_module.BasicCutTab = original
         self.setWindowTitle(_("Mini LosslessCut v2"))
         self.setStyleSheet(theme.stylesheet())
         self.tabs.tabBar().hide()
@@ -63,7 +79,7 @@ class MainWindowV2(MainWindow):
         self.page_group.setExclusive(True)
         self.page_buttons = []
         for index, title in enumerate(page_titles()):
-            button = QPushButton(title)
+            button = QPushButton(escape_mnemonic(title))
             button.setCheckable(True)
             button.setFlat(True)
             button.clicked.connect(lambda _checked, i=index: self.tabs.setCurrentIndex(i))
@@ -110,7 +126,7 @@ class MainWindowV2(MainWindow):
         self.page_actions = []
         group = QActionGroup(self)
         for index, title in enumerate(page_titles()):
-            action = view_menu.addAction(title)
+            action = view_menu.addAction(escape_mnemonic(title))
             action.setCheckable(True)
             action.setActionGroup(group)
             action.triggered.connect(lambda _checked, i=index: self.tabs.setCurrentIndex(i))
