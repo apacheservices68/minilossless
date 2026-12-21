@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPus
 from app.core.i18n import _
 from app.ui.main_window import MainWindow
 from app.ui_v2 import theme
+from app.ui_v2.page_commands import page_commands
 
 
 def page_titles() -> list:
@@ -76,6 +77,18 @@ class MainWindowV2(MainWindow):
         self.page_buttons[index].setChecked(True)
         if hasattr(self, "page_actions"):
             self.page_actions[index].setChecked(True)
+            self.refresh_edit_menu(index)
+
+    def refresh_edit_menu(self, index: int):
+        """12212026 Show the commands of the open page. Without a video they stay grey, as the v1 buttons do."""
+        self.edit_menu.clear()
+        for command in self.commands[index]:
+            if command.separator_before:
+                self.edit_menu.addSeparator()
+            text = f"{command.text}\t{command.hint}" if command.hint else command.text
+            action = self.add_action(self.edit_menu, text, command.run)
+            action.setEnabled(bool(self.selected_video_path))
+        self.edit_menu.menuAction().setVisible(bool(self.commands[index]))
 
     # ----- menu bar -----
     def build_menu_bar(self):
@@ -89,6 +102,10 @@ class MainWindowV2(MainWindow):
         file_menu.addSeparator()
         self.add_action(file_menu, _("Exit"), self.close)
 
+        # 12212026 The Edit menu changes with the page; it is filled by refresh_edit_menu
+        self.edit_menu = menu_bar.addMenu(_("Edit"))
+        self.commands = page_commands(self)
+
         view_menu = menu_bar.addMenu(_("View"))
         self.page_actions = []
         group = QActionGroup(self)
@@ -99,6 +116,7 @@ class MainWindowV2(MainWindow):
             action.triggered.connect(lambda _checked, i=index: self.tabs.setCurrentIndex(i))
             self.page_actions.append(action)
         self.page_actions[self.tabs.currentIndex()].setChecked(True)
+        self.refresh_edit_menu(self.tabs.currentIndex())
         view_menu.addSeparator()
         self.act_log = view_menu.addAction(_("Log console"))
         self.act_log.setCheckable(True)
@@ -147,3 +165,12 @@ class MainWindowV2(MainWindow):
         super().log(message)
         first_line = message.strip().splitlines()[0] if message.strip() else ""
         self.statusBar().showMessage(first_line)
+
+    def _load_video(self, video_path, restore_project=True):
+        super()._load_video(video_path, restore_project)
+        self.refresh_edit_menu(self.tabs.currentIndex())  # 12212026 A video is open: the commands can be used
+
+    def reset_workspace(self):
+        super().reset_workspace()
+        if hasattr(self, "page_actions"):
+            self.refresh_edit_menu(self.tabs.currentIndex())

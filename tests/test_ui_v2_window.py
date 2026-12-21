@@ -30,7 +30,7 @@ def test_page_button_switches_tab_and_menu_follows(window):
 
 def test_menu_titles(window):
     titles = [a.text() for a in window.menuBar().actions()]
-    assert titles == ["File", "View", "Tools", "Language", "Help"]
+    assert titles == ["File", "Edit", "View", "Tools", "Language", "Help"]
 
 
 def test_log_reaches_console_and_status_bar(window):
@@ -48,5 +48,37 @@ def test_log_toggle_hides_console(window):
 def test_classic_signal(window):
     seen = []
     window.switch_to_classic.connect(lambda: seen.append(1))
-    window.menuBar().actions()[4].menu().actions()[-1].trigger()
+    window.menuBar().actions()[5].menu().actions()[-1].trigger()
     assert seen == [1]
+
+
+def edit_texts(window):
+    return [a.text().split("\t")[0] for a in window.edit_menu.actions() if not a.isSeparator()]
+
+
+def test_edit_menu_follows_page(window):
+    assert edit_texts(window)[:3] == ["Add segment", "Update segment", "Delete segment"]
+    window.tabs.setCurrentIndex(1)
+    assert edit_texts(window) == ["Add text overlay", "Add image watermark", "Delete selected overlay"]
+    window.tabs.setCurrentIndex(6)
+    assert "Add pixelate area" in edit_texts(window)
+    window.tabs.setCurrentIndex(4)  # Resize & Rotate has no command
+    assert not window.edit_menu.menuAction().isVisible()
+    window.tabs.setCurrentIndex(0)
+    assert window.edit_menu.menuAction().isVisible()
+
+
+def test_edit_commands_grey_until_a_video_is_open(window):
+    assert all(not a.isEnabled() for a in window.edit_menu.actions() if not a.isSeparator())
+    window.selected_video_path = "/tmp/x.mp4"
+    window.refresh_edit_menu(0)
+    assert all(a.isEnabled() for a in window.edit_menu.actions() if not a.isSeparator())
+
+
+def test_set_start_command_calls_the_v1_method(window):
+    window.selected_video_path = "/tmp/x.mp4"
+    window.refresh_edit_menu(0)
+    set_start = next(a for a in window.edit_menu.actions() if a.text().startswith("Set start"))
+    assert set_start.text().endswith("[")
+    set_start.trigger()
+    assert window.basic_tab.segments_widget.txt_manual_start.text() == "00:00:00.000"

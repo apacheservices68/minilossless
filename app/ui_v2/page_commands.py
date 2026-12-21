@@ -1,0 +1,61 @@
+# Author: Banh Vinh (@apacheservices68)
+"""
+12212026 Commands of the Edit menu, one list per page (same order as the v1 tabs).
+
+Each command calls the method v1 already has; nothing here does any work itself. `hint` is shown at the right of
+the menu entry. It is only text: the real keys ([ ] and Space) are handled by MainWindow.keyPressEvent, and a menu
+shortcut on "[" would fire while typing in a text box.
+"""
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+from app.core.i18n import _
+
+
+@dataclass(frozen=True)
+class Command:
+    text: str
+    run: Callable
+    hint: str = ""
+    separator_before: bool = False
+
+
+def page_commands(window) -> list:
+    """Return one list of Command per page, for the tabs of `window` (a MainWindow)."""
+    cut, audio = window.basic_tab, window.audio_tab
+    segments = cut.segments_widget
+    manager = audio.segment_manager
+    keyframes = window.keyframe_tab
+    return [
+        # Cut
+        [Command(_("Add segment"), cut.add_segment_action),
+         Command(_("Update segment"), cut.update_segment_action),
+         Command(_("Delete segment"), cut.delete_segment_action),
+         Command(_("Set start"), cut.set_start_to_current, "[", True),
+         Command(_("Set end"), cut.set_end_to_current, "]")],
+        # Watermark & AI
+        [Command(_("Add text overlay"), window.advance_tab.add_new_text_overlay),
+         Command(_("Add image watermark"), window.advance_tab.add_new_image_overlay),
+         Command(_("Delete selected overlay"), window.advance_tab.delete_selected_text)],
+        # Audio
+        [Command(_("Add segment"), manager.add_segment),
+         Command(_("Update segment"), manager.update_selected_segment),
+         Command(_("Delete segment"), manager.delete_selected_segment),
+         Command(_("Set start"), audio.set_segment_start, "[", True),
+         Command(_("Set end"), audio.set_segment_end, "]")],
+        # Crop
+        [Command(_("Reset crop"), window.crop_tab.reset_crop_to_default)],
+        # Resize & Rotate
+        [],
+        # Subtitle
+        [Command(_("Add a line at the playhead"), window.subtitle_tab.on_add_line)],
+        # Keyframes
+        [Command(_("Add text layer"), keyframes.add_text_layer),
+         Command(_("Add picture layer"), keyframes.add_image_layer),
+         Command(_("Add pixelate area"), keyframes.add_pixelate_layer),
+         Command(_("Add / delete keyframe"), keyframes.toggle_keyframe, "", True),
+         Command(_("Previous keyframe"), lambda: keyframes.go_to_neighbour(0)),
+         Command(_("Next keyframe"), lambda: keyframes.go_to_neighbour(1)),
+         Command(_("Delete layer from the playhead"), keyframes.delete_layer, "", True),
+         Command(_("Remove the whole layer"), keyframes.remove_layer)],
+    ]
