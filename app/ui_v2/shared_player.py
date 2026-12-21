@@ -126,6 +126,7 @@ class PlayerViewV2(VideoPlayerWidget):
     def claim(self):
         """Show the video in this page and bring this page's controls up to date with the engine."""
         video = self.engine.video_widget
+        video.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)  # the Crop page stretches it
         if video.parentWidget() is not self or self.viewer_layout.indexOf(video) < 0:
             self.viewer_layout.addWidget(video)
         video.show()

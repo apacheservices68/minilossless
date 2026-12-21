@@ -17,7 +17,7 @@ from app.core.i18n import N_, _
 LABELS = {
     "🚀": N_("Run export"), "🔊": N_("Apply volume"), "📏": N_("Normalise"), "🎞️": N_("Run audio fix"),
     "📂": N_("Browse..."), "➕": N_("Add"), "✏️": N_("Update"), "🗑️": N_("Delete"), "⚡": N_("Export"),
-    "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."),
+    "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."), "✂️": N_("Crop"), "↩️": N_("Reset"),
 }
 
 
