@@ -17,10 +17,10 @@ from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
-from app.ui.components.crop.ruler_widget import RulerWidget
 from app.ui.components.crop.video_container import VideoContainer
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
+from app.ui_v2.ruler_v2 import RulerV2
 from app.ui_v2.widgets import Panel
 
 RIGHT_WIDTH = 300
@@ -88,8 +88,8 @@ class CropPageV2(CropVideoTab):
         self.video_source_widget.close_requested.connect(self.main_window.close_video)
         centre.addWidget(Panel(_("Source"), self.video_source_widget))
 
-        self.h_ruler = RulerWidget(Qt.Orientation.Horizontal)
-        self.v_ruler = RulerWidget(Qt.Orientation.Vertical)
+        self.h_ruler = RulerV2(Qt.Orientation.Horizontal)
+        self.v_ruler = RulerV2(Qt.Orientation.Vertical)
         self.overlay_widget = CropOverlayWidget()
         self.video_container = VideoContainer(
             self.main_window.engine.video_widget, self.overlay_widget, self.h_ruler, self.v_ruler

@@ -79,3 +79,11 @@ def test_no_sideways_overflow_in_the_right_column(window):
     window.tabs.setCurrentIndex(CROP)
     layout = window.crop_tab.right_layout
     assert layout.minimumSizeHint().width() <= layout.width()
+
+
+def test_the_page_uses_the_v2_rulers(window):
+    from app.ui_v2.ruler_v2 import RulerV2
+    tab = window.crop_tab
+    assert isinstance(tab.h_ruler, RulerV2) and isinstance(tab.v_ruler, RulerV2)
+    tab.h_ruler.set_range(10, 50)
+    tab.h_ruler.grab()  # paints without error, with the crop span and its tags
