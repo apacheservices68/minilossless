@@ -41,7 +41,7 @@ def _track_boxes(prev_small, small, boxes):
     return moved
 
 TILT_MIN = 3.0  # degrees; a smaller tilt keeps the plain upright shape
-TILT_GAIN = 1.20  # 21122026 The eye line reads less than the real head roll: the shape turns 10% more, then 10% more again
+TILT_GAIN = 1.30  # 21122026 The eye line reads less than the real head roll, so the shape turns 30% more
 
 
 def tilted_shape_mask(shape, rect, pivot, angle, frame_size):
