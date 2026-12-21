@@ -5,7 +5,7 @@
 It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
 v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
 """
-from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
     QVBoxLayout, QWidget,
@@ -17,8 +17,8 @@ from app.services.keyframe_worker import KeyframeLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui.main_window import BasicCutTab
-from app.ui.utils import show_first_frame
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
+from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.widgets import CollapsibleSection, Panel
 
 LEFT_WIDTH = 236
@@ -50,7 +50,8 @@ class CutPageV2(BasicCutTab):
         root.addWidget(left_box)
 
         # ----- centre: the shared player (viewer, timeline, transport) -----
-        self.video_player_widget = self.main_window.shared_player
+        self.video_player_widget = PlayerViewV2(self.main_window.engine)
+        self.player_view = self.video_player_widget  # the window moves the shared video into it
         self.segment_timeline = SegmentTimelineWidget()
         self.video_player_widget.use_timeline(self.segment_timeline)
         self.keyframe_loader = KeyframeLoader(self)
@@ -187,7 +188,7 @@ class CutPageV2(BasicCutTab):
 
     # ----- shared player -----
     def load_player(self, file_path):
-        """The shared player is given the video when this page is open (see LazyPlayers)."""
-        self.video_player_widget.player.setSource(QUrl.fromLocalFile(file_path))
-        show_first_frame(self.video_player_widget.player)
-        return self.video_player_widget.player
+        """Give the shared player the video. When it already holds it (another page loaded it) nothing changes,
+        so the position stays and LazyPlayers shows no spinner (it gets None)."""
+        engine = self.main_window.engine
+        return engine.player if engine.load(file_path) else None

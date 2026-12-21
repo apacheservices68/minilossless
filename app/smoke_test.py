@@ -106,7 +106,7 @@ def _check_ui_v2():
     for index in range(window.tabs.count()):
         window.page_buttons[index].click()
         QApplication.processEvents()
-    assert window.shared_player.player is not None
+    assert window.engine.player is not None
     window.close()
 
 

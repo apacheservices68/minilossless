@@ -2,42 +2,73 @@
 """
 12212026 The one player of the v2 interface.
 
-v1 gives every tab its own QMediaPlayer (about 25 threads and 140 MB each once it holds the video). v2 makes one of
-these widgets for the whole window; a page shows it and puts its own overlay or timeline around it. It offers the
-same attributes as VideoPlayerWidget (player, audio_output, slider_timeline, lbl_time, btn_*), so the v1 logic of a
-tab (BasicCutTab and the others) works on it unchanged.
+v1 gives every tab its own QMediaPlayer (about 25 threads and 140 MB each once it holds the video). v2 makes one
+PlayerEngine (player + audio output + video widget) for the whole window. Each page has its own PlayerViewV2: the
+transport bar and timeline row of that page, with the same attributes as VideoPlayerWidget, so the v1 logic of a
+tab works on it unchanged. The video widget is a single widget that moves into the page that is open (claim), and
+the position, volume and mute state go with it, because they belong to the engine.
 """
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QObject, Qt, QUrl
+from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout
 
 from app.core.i18n import _
+from app.ui.components.safe_media_player import SafeMediaPlayer
 from app.ui.components.video_player_widget import VideoPlayerWidget
+from app.ui.utils import get_formatted_time_str, show_first_frame
 
 
-class SharedPlayerWidget(VideoPlayerWidget):
-    """Viewer, timeline row and transport bar, in the v2 look. Create exactly one per window."""
+class PlayerEngine(QObject):
+    """Exactly one per window. Holds the media player, the audio output and the video widget."""
 
-    def init_ui(self):
-        from PyQt6.QtMultimedia import QAudioOutput
-        from PyQt6.QtMultimediaWidgets import QVideoWidget
-        from app.ui.components.safe_media_player import SafeMediaPlayer
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-
-        self.video_widget = QVideoWidget()
+    def __init__(self, parent_widget=None):
+        super().__init__(parent_widget)
+        self.video_widget = QVideoWidget(parent_widget)
         # 12212026 Same two lines as v1: the video renders on the same layer as any overlay put on it
         self.video_widget.setAttribute(Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
         self.video_widget.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, False)
         self.video_widget.setMinimumHeight(240)
         self.video_widget.setStyleSheet("background-color: black;")
-        layout.addWidget(self.video_widget, 1)
-
+        self.video_widget.hide()  # until a page claims it
         self.player = SafeMediaPlayer()  # see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
         self.player.setVideoOutput(self.video_widget)
+        self.loaded_path = ""
+
+    def load(self, path: str) -> bool:
+        """Give the player a video. Returns False (and keeps the position) when it already holds that video."""
+        if not path or path == self.loaded_path:
+            return False
+        self.player.setSource(QUrl.fromLocalFile(path))
+        show_first_frame(self.player)
+        self.loaded_path = path
+        return True
+
+    def forget(self):
+        """The workspace was reset: the next load always sets the source again."""
+        self.loaded_path = ""
+
+
+class PlayerViewV2(VideoPlayerWidget):
+    """Viewer slot, timeline row and transport bar of one page, on top of the window's PlayerEngine."""
+
+    def __init__(self, engine: PlayerEngine, main_window=None):
+        self.engine = engine  # init_ui needs it, and VideoPlayerWidget.__init__ calls init_ui
+        super().__init__(main_window, compact=True)
+
+    def init_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        self.video_widget = self.engine.video_widget
+        self.player = self.engine.player
+        self.audio_output = self.engine.audio_output
+        self.viewer_layout = QVBoxLayout()  # the video widget is put here by claim()
+        self.viewer_layout.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(self.viewer_layout, 1)
 
         # The segment timeline of a page replaces the slider (use_timeline); the slider still receives values
         self.timeline_layout = QHBoxLayout()
@@ -90,3 +121,31 @@ class SharedPlayerWidget(VideoPlayerWidget):
         # Same wiring as VideoPlayerWidget.init_ui
         self.btn_mute.toggled.connect(self.on_mute_toggled)
         self.slider_volume.valueChanged.connect(self.on_volume_changed)
+
+    # ----- sharing -----
+    def claim(self):
+        """Show the video in this page and bring this page's controls up to date with the engine."""
+        video = self.engine.video_widget
+        if video.parentWidget() is not self or self.viewer_layout.indexOf(video) < 0:
+            self.viewer_layout.addWidget(video)
+        video.show()
+        for widget, setter in ((self.btn_mute, lambda: self.btn_mute.setChecked(self.audio_output.isMuted())),
+                               (self.slider_volume,
+                                lambda: self.slider_volume.setValue(round(self.audio_output.volume() * 100)))):
+            widget.blockSignals(True)
+            setter()
+            widget.blockSignals(False)
+        self.btn_mute.setText("🔇" if self.audio_output.isMuted() else "🔈")
+        playing = self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+        self.btn_play_pause.setText("Pause" if playing else "Play")
+        duration = self.player.duration()
+        self.slider_timeline.setRange(0, duration)
+        self.slider_timeline.setValue(self.player.position())
+        self.lbl_time.setText(get_formatted_time_str(self.player.position(), duration))
+
+    def load_video(self, video_path):
+        self.engine.load(video_path)
+
+    def reset_player(self):
+        super().reset_player()
+        self.engine.forget()

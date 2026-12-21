@@ -42,7 +42,8 @@ def test_the_v1_class_is_put_back_after_the_v2_window_is_built(window):
 
 
 def test_the_cut_page_uses_the_shared_player(window):
-    assert window.basic_tab.video_player_widget is window.shared_player
+    assert window.basic_tab.video_player_widget.engine is window.engine
+    assert window.basic_tab.player_view is window.basic_tab.video_player_widget
 
 
 @pytest.mark.parametrize("v1_class, panel_name", [
@@ -93,7 +94,7 @@ def test_busy_button_shows_text_and_comes_back(window):
 @needs_ffmpeg
 def test_opening_a_video_loads_the_shared_player_and_tracks(window, video):
     window.set_active_video(video)
-    player = window.shared_player.player
+    player = window.engine.player
     wait_until(lambda: player.duration() > 0)
     assert window.basic_tab.video_source_widget.lbl_video_path.text().startswith("a.mp4")
     assert window.basic_tab.track_control_widget.btn_tracks_status.text() == "Tracks 2/2"

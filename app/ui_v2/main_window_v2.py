@@ -16,7 +16,7 @@ from app.ui.main_window import MainWindow
 from app.ui_v2 import theme
 from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.page_commands import page_commands
-from app.ui_v2.shared_player import SharedPlayerWidget
+from app.ui_v2.shared_player import PlayerEngine
 
 
 def page_titles() -> list:
@@ -33,8 +33,8 @@ class MainWindowV2(MainWindow):
     switch_to_classic = pyqtSignal()  # 12212026 The launcher restarts the app in v1 when this is emitted
 
     def init_ui(self):
-        # 12212026 One player for the window; the Cut page (and later the other pages) show it
-        self.shared_player = SharedPlayerWidget(self)
+        # 12212026 One player for the window; each v2 page shows it through its own PlayerViewV2
+        self.engine = PlayerEngine(self)
         # v1 init_ui makes the tabs by the name BasicCutTab: swap in the v2 Cut page while it runs, then put it back
         original = main_window_module.BasicCutTab
         main_window_module.BasicCutTab = CutPageV2
@@ -63,6 +63,7 @@ class MainWindowV2(MainWindow):
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
+        self.claim_player(self.tabs.currentIndex())
 
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
@@ -92,7 +93,14 @@ class MainWindowV2(MainWindow):
         self.page_buttons[self.tabs.currentIndex()].setChecked(True)
         return bar
 
+    def claim_player(self, index: int):
+        """12212026 The page that is open shows the shared video; a v1 page (no player_view) keeps its own player."""
+        view = getattr(self.tabs.widget(index), "player_view", None)
+        if view is not None:
+            view.claim()
+
     def on_page_changed(self, index: int):
+        self.claim_player(index)
         self.page_buttons[index].setChecked(True)
         if hasattr(self, "page_actions"):
             self.page_actions[index].setChecked(True)
@@ -191,5 +199,6 @@ class MainWindowV2(MainWindow):
 
     def reset_workspace(self):
         super().reset_workspace()
+        self.engine.forget()
         if hasattr(self, "page_actions"):
             self.refresh_edit_menu(self.tabs.currentIndex())
