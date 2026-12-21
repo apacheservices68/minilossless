@@ -1226,14 +1226,14 @@ msgstr ""
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/label_button.py:26
+#: app/ui_v2/label_button.py:27
 msgid "Width"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/label_button.py:26
+#: app/ui_v2/label_button.py:27
 msgid "Height"
 msgstr ""
 
@@ -1314,7 +1314,8 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/main_window_v2.py:217 app/ui_v2/resize_page.py:140
+#: app/ui_v2/main_window_v2.py:218 app/ui_v2/resize_page.py:91
+#: app/ui_v2/subtitle_page.py:68
 msgid "Idle"
 msgstr ""
 
@@ -1445,12 +1446,12 @@ msgid ""
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:26
+#: app/ui_v2/label_button.py:27
 msgid "X"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:26
+#: app/ui_v2/label_button.py:27
 msgid "Y"
 msgstr ""
 
@@ -1463,7 +1464,7 @@ msgid "Opacity %"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:27
+#: app/ui_v2/main_window_v2.py:28
 msgid "Keyframes"
 msgstr ""
 
@@ -1616,7 +1617,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:82
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:83
 msgid "Clear"
 msgstr ""
 
@@ -1792,7 +1793,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:101
-#: app/ui_v2/main_window_v2.py:187
+#: app/ui_v2/main_window_v2.py:188
 msgid "Capture frame"
 msgstr ""
 
@@ -1899,6 +1900,7 @@ msgid ""
 msgstr ""
 
 #: app/ui/components/subtitle/right_layout_widget.py:29
+#: app/ui_v2/subtitle_page.py:43
 msgid "Apply (burn the subtitles into a new video)"
 msgstr ""
 
@@ -2405,12 +2407,12 @@ msgid "Stabilize the video (a new file is saved next to the original)"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:32
-#: app/ui_v2/label_button.py:26
+#: app/ui_v2/label_button.py:27
 msgid "Strength"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:34
-#: app/ui_v2/label_button.py:27
+#: app/ui_v2/label_button.py:28
 msgid "Zoom"
 msgstr ""
 
@@ -2767,11 +2769,11 @@ msgstr ""
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:27
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:28
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:27
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:28
 msgid "Subtitle"
 msgstr ""
 
@@ -2789,7 +2791,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:192
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:193
 msgid "Language"
 msgstr ""
 
@@ -2949,7 +2951,7 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/main_window_v2.py:195 app/ui_v2/shared_player.py:111
+#: app/ui_v2/main_window_v2.py:196 app/ui_v2/shared_player.py:111
 msgid "Help"
 msgstr ""
 
@@ -2961,7 +2963,8 @@ msgid ""
 msgstr ""
 
 #: app/ui_v2/audio_page.py:72 app/ui_v2/crop_page.py:111
-#: app/ui_v2/cut_page.py:42 app/ui_v2/resize_page.py:179
+#: app/ui_v2/cut_page.py:42 app/ui_v2/resize_page.py:130
+#: app/ui_v2/subtitle_page.py:115
 msgid "Source"
 msgstr ""
 
@@ -2977,7 +2980,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: app/ui_v2/cut_panels.py:39 app/ui_v2/main_window_v2.py:156
+#: app/ui_v2/cut_panels.py:39 app/ui_v2/main_window_v2.py:157
 msgid "Close video"
 msgstr ""
 
@@ -3042,7 +3045,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:27
+#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:28
 msgid "Crop"
 msgstr ""
 
@@ -3052,6 +3055,26 @@ msgstr ""
 
 #: app/ui_v2/label_button.py:21
 msgid "Stabilize"
+msgstr ""
+
+#: app/ui_v2/label_button.py:21
+msgid "Burn subtitles"
+msgstr ""
+
+#: app/ui_v2/label_button.py:21
+msgid "Now"
+msgstr ""
+
+#: app/ui_v2/label_button.py:21
+msgid "Update line"
+msgstr ""
+
+#: app/ui_v2/label_button.py:22
+msgid "Clear all"
+msgstr ""
+
+#: app/ui_v2/label_button.py:22
+msgid "Reset position"
 msgstr ""
 
 #: app/ui_v2/launcher.py:48
@@ -3074,107 +3097,107 @@ msgstr ""
 msgid "Try v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:27
+#: app/ui_v2/main_window_v2.py:28
 msgid "Watermark & AI"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:27
+#: app/ui_v2/main_window_v2.py:28
 msgid "Audio"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:27 app/ui_v2/resize_page.py:120
+#: app/ui_v2/main_window_v2.py:28 app/ui_v2/resize_page.py:67
 msgid "Cut"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:55
+#: app/ui_v2/main_window_v2.py:56
 msgid "Mini LosslessCut v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:81
+#: app/ui_v2/main_window_v2.py:82
 msgid "Copy"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:83
+#: app/ui_v2/main_window_v2.py:84
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:84
+#: app/ui_v2/main_window_v2.py:85
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:154
+#: app/ui_v2/main_window_v2.py:155
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:155
+#: app/ui_v2/main_window_v2.py:156
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:158
+#: app/ui_v2/main_window_v2.py:159
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:160
+#: app/ui_v2/main_window_v2.py:161
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:163
+#: app/ui_v2/main_window_v2.py:164
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:166
+#: app/ui_v2/main_window_v2.py:167
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:178
+#: app/ui_v2/main_window_v2.py:179
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:183
+#: app/ui_v2/main_window_v2.py:184
 msgid "Tools"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:184
+#: app/ui_v2/main_window_v2.py:185
 msgid "Watermark (re-encode)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:185
+#: app/ui_v2/main_window_v2.py:186
 msgid "Merge videos..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:186
+#: app/ui_v2/main_window_v2.py:187
 msgid "Remove silence"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:189
+#: app/ui_v2/main_window_v2.py:190
 msgid "Clear cache"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:196 app/ui_v2/main_window_v2.py:213
+#: app/ui_v2/main_window_v2.py:197 app/ui_v2/main_window_v2.py:214
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:198
+#: app/ui_v2/main_window_v2.py:199
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:210
+#: app/ui_v2/main_window_v2.py:211
 msgid "Play / pause (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:210
+#: app/ui_v2/main_window_v2.py:211
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:211
+#: app/ui_v2/main_window_v2.py:212
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:211
+#: app/ui_v2/main_window_v2.py:212
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:219
+#: app/ui_v2/main_window_v2.py:220
 msgid "Ready"
 msgstr ""
 

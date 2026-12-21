@@ -18,7 +18,8 @@ LABELS = {
     "🚀": N_("Run export"), "🔊": N_("Apply volume"), "📏": N_("Normalise"), "🎞️": N_("Run audio fix"),
     "📂": N_("Browse..."), "➕": N_("Add"), "✏️": N_("Update"), "🗑️": N_("Delete"), "⚡": N_("Export"),
     "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."), "✂️": N_("Crop"), "↩️": N_("Reset"), "📐": N_("Resize"), "🔄": N_("Rotate"), "👁️": N_("Preview"),
-    "⏩": N_("Apply speed"), "🎥": N_("Stabilize"),
+    "⏩": N_("Apply speed"), "🎥": N_("Stabilize"), "🎬": N_("Burn subtitles"), "⏱️": N_("Now"), "✔️": N_("Update line"),
+    "🧹": N_("Clear all"), "🎯": N_("Reset position"),
 }
 
 

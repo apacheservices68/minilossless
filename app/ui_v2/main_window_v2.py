@@ -18,6 +18,7 @@ from app.ui_v2.audio_page import AudioPageV2
 from app.ui_v2.crop_page import CropPageV2
 from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.resize_page import ResizePageV2
+from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.shared_player import PlayerEngine
 
@@ -29,7 +30,7 @@ def page_titles() -> list:
 
 # 12212026 Pages already redesigned: name used in app.ui.main_window -> v2 class
 V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2, "CropVideoTab": CropPageV2,
-            "ResizeRotateTab": ResizePageV2}
+            "ResizeRotateTab": ResizePageV2, "SubtitleTab": SubtitlePageV2}
 
 
 def escape_mnemonic(text: str) -> str:
