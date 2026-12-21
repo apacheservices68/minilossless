@@ -327,3 +327,17 @@ def test_pipeline_keeps_the_upright_shape_without_tilt(mocker):
     for _ in range(2):
         out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
     assert out[133 + 2, 133 + 2].sum() == 0  # corner of the upright square is covered
+
+
+def test_the_shape_turns_a_little_more_than_the_measured_tilt(mocker):
+    from app.ai import pipeline
+    seen = []
+    real = pipeline.tilted_shape_mask
+    mocker.patch("app.ai.pipeline.tilted_shape_mask", side_effect=lambda *a: seen.append(a[3]) or real(*a))
+    detector = MagicMock()
+    detector.last_angles = [30.0]
+    mocker.patch("app.ai.pipeline.detect_faces", return_value=[(150, 150, 100, 100)])
+    pipe = pipeline.AIPipeline(detector=detector)
+    for _ in range(2):
+        pipe.process_frame(_striped(), True, 0.0, "Square", "", "blackout", 10, False, 0)
+    assert seen and seen[-1] == pytest.approx(30.0 * pipeline.TILT_GAIN)

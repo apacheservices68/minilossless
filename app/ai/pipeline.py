@@ -41,6 +41,7 @@ def _track_boxes(prev_small, small, boxes):
     return moved
 
 TILT_MIN = 3.0  # degrees; a smaller tilt keeps the plain upright shape
+TILT_GAIN = 1.10  # 21122026 The eye line reads a little less than the real head roll, so the shape turns 10% more
 
 
 def tilted_shape_mask(shape, rect, pivot, angle, frame_size):
@@ -175,7 +176,7 @@ class AIPipeline:
                         # 21122026 A tilted head: the shape turns with it, so no corner of the face shows
                         pivot = (xmin + w / 2.0, ymin + h / 2.0)
                         mask, (x0, y0, x1, y1) = tilted_shape_mask(
-                            face_blur_type, (xmin, ymin, w, blur_h), pivot, tilt, (height, width))
+                            face_blur_type, (xmin, ymin, w, blur_h), pivot, tilt * TILT_GAIN, (height, width))
                         if mask is not None:
                             region = processed_frame[y0:y1, x0:x1]
                             alpha = np.atleast_3d(mask / 255.0)
