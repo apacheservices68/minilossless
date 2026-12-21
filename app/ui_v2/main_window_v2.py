@@ -14,6 +14,7 @@ from app.core.i18n import _
 import app.ui.main_window as main_window_module
 from app.ui.main_window import MainWindow
 from app.ui_v2 import theme
+from app.ui_v2.audio_page import AudioPageV2
 from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.shared_player import PlayerEngine
@@ -22,6 +23,10 @@ from app.ui_v2.shared_player import PlayerEngine
 def page_titles() -> list:
     """12212026 Same order as the v1 tabs (MainWindow.init_ui), so the page index is the tab index."""
     return [_("Cut"), _("Watermark & AI"), _("Audio"), _("Crop"), _("Resize & Rotate"), _("Subtitle"), _("Keyframes")]
+
+
+# 12212026 Pages already redesigned: name used in app.ui.main_window -> v2 class
+V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2}
 
 
 def escape_mnemonic(text: str) -> str:
@@ -35,13 +40,15 @@ class MainWindowV2(MainWindow):
     def init_ui(self):
         # 12212026 One player for the window; each v2 page shows it through its own PlayerViewV2
         self.engine = PlayerEngine(self)
-        # v1 init_ui makes the tabs by the name BasicCutTab: swap in the v2 Cut page while it runs, then put it back
-        original = main_window_module.BasicCutTab
-        main_window_module.BasicCutTab = CutPageV2
+        # v1 init_ui makes the tabs by these class names: swap in the v2 pages while it runs, then put them back
+        originals = {name: getattr(main_window_module, name) for name in V2_PAGES}
+        for name, page_class in V2_PAGES.items():
+            setattr(main_window_module, name, page_class)
         try:
             super().init_ui()
         finally:
-            main_window_module.BasicCutTab = original
+            for name, original in originals.items():
+                setattr(main_window_module, name, original)
         self.setWindowTitle(_("Mini LosslessCut v2"))
         self.setStyleSheet(theme.stylesheet())
         self.tabs.tabBar().hide()
