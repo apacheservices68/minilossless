@@ -8,7 +8,9 @@ as the page stack, so LazyPlayers, the log console and the job list keep working
 """
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QAction, QActionGroup
-from PyQt6.QtWidgets import QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
+)
 
 from app.core.i18n import _
 import app.ui.main_window as main_window_module
@@ -21,6 +23,7 @@ from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
 from app.ui_v2.page_commands import page_commands
+from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 
 
@@ -74,10 +77,19 @@ class MainWindowV2(MainWindow):
         self.log_output.setObjectName("log")
         self.log_group.setMaximumHeight(170)
         self.add_log_buttons()
+        self.enable_click_seek()
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
         self.claim_player(self.tabs.currentIndex())
+
+    def enable_click_seek(self):
+        """12212026 A click on any time or volume slider jumps to the clicked point (a plain slider only pages)."""
+        for slider in self.findChildren(QSlider):
+            owner = slider.parentWidget()
+            if owner is not None and slider in (getattr(owner, "slider_timeline", None),
+                                                getattr(owner, "slider_volume", None)):
+                click_to_seek(slider)
 
     def add_log_buttons(self):
         """12212026 Copy and Clear under the log, as in the design."""
