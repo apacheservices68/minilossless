@@ -5,9 +5,9 @@
 It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
 v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
 """
-from PyQt6.QtCore import QUrl
+from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
+    QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
     QVBoxLayout, QWidget,
 )
 
@@ -84,6 +84,9 @@ class CutPageV2(BasicCutTab):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
+        # 12212026 Long labels wrap inside the column; a sideways scroll bar would cut the panels
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.tools_scroll = scroll
         scroll.setWidget(scroll_content)
 
         right = QVBoxLayout()
@@ -101,10 +104,30 @@ class CutPageV2(BasicCutTab):
         self.connect_signals()
 
     # ----- Advanced tools -----
-    def build_watermark_tool(self) -> QWidget:
+    @staticmethod
+    def labeled(text: str, field: QWidget) -> QWidget:
+        """12212026 A label above its field. The label wraps, so a long text never widens the column."""
         box = QWidget()
-        form = QFormLayout(box)
-        form.setContentsMargins(12, 8, 12, 10)
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(3)
+        label = QLabel(text)
+        label.setObjectName("muted")
+        label.setWordWrap(True)
+        layout.addWidget(label)
+        layout.addWidget(field)
+        return box
+
+    @staticmethod
+    def tool_box() -> tuple:
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(12, 8, 12, 10)
+        layout.setSpacing(8)
+        return box, layout
+
+    def build_watermark_tool(self) -> QWidget:
+        box, layout = self.tool_box()
         self.txt_watermark = QLineEdit("Mini LosslessCut")
         self.cb_position = QComboBox()
         for name, value in WATERMARK_POSITIONS.items():
@@ -112,25 +135,22 @@ class CutPageV2(BasicCutTab):
         self.img_watermark_widget = ImgWatermarkWidget(self)
         self.btn_watermark = QPushButton(_("Watermark Video"))
         self.btn_watermark.clicked.connect(self.watermark_video_action)
-        form.addRow(_("Text:"), self.txt_watermark)
-        form.addRow(_("Pos:"), self.cb_position)
-        form.addRow(self.img_watermark_widget)
-        form.addRow(self.btn_watermark)
+        layout.addWidget(self.labeled(_("Text:"), self.txt_watermark))
+        layout.addWidget(self.labeled(_("Pos:"), self.cb_position))
+        layout.addWidget(self.img_watermark_widget)
+        layout.addWidget(self.btn_watermark)
         return box
 
     def build_merge_tool(self) -> QWidget:
-        box = QWidget()
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(12, 8, 12, 10)
-        self.btn_merge = QPushButton(_("Merge Videos... (No Re-encode, same format)"))
+        box, layout = self.tool_box()
+        self.btn_merge = QPushButton(_("Merge Videos..."))
+        self.btn_merge.setToolTip(_("Merge Videos... (No Re-encode, same format)"))
         self.btn_merge.clicked.connect(self.merge_videos_action)
         layout.addWidget(self.btn_merge)
         return box
 
     def build_silence_tool(self) -> QWidget:
-        box = QWidget()
-        form = QFormLayout(box)
-        form.setContentsMargins(12, 8, 12, 10)
+        box, layout = self.tool_box()
         self.spin_min_silence = QDoubleSpinBox()
         self.spin_min_silence.setRange(0.2, 10.0)
         self.spin_min_silence.setSingleStep(0.1)
@@ -141,11 +161,12 @@ class CutPageV2(BasicCutTab):
         self.spin_silence_margin.setSingleStep(0.05)
         self.spin_silence_margin.setValue(0.15)
         self.spin_silence_margin.setSuffix(" s")
-        self.btn_silence = QPushButton(_("Find speech and make segments (replaces the segment list)"))
+        self.btn_silence = QPushButton(_("Find speech"))
+        self.btn_silence.setToolTip(_("Find speech and make segments (replaces the segment list)"))
         self.btn_silence.clicked.connect(self.remove_silence_action)
-        form.addRow(_("Cut silences longer than"), self.spin_min_silence)
-        form.addRow(_("Keep this much before and after speech"), self.spin_silence_margin)
-        form.addRow(self.btn_silence)
+        layout.addWidget(self.labeled(_("Cut silences longer than"), self.spin_min_silence))
+        layout.addWidget(self.labeled(_("Keep this much before and after speech"), self.spin_silence_margin))
+        layout.addWidget(self.btn_silence)
         return box
 
     # ----- v1 behaviour adapted to text buttons (v1 swaps emoji on the buttons) -----

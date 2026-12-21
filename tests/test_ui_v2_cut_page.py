@@ -132,3 +132,14 @@ def test_close_button_resets_the_workspace(window, video, monkeypatch):
     monkeypatch.setattr(window, "reset_workspace", lambda: seen.append(1))  # close_video calls it
     window.basic_tab.video_source_widget.close_requested.emit()
     assert seen == [1]
+
+
+def test_expanded_tools_do_not_need_a_sideways_scroll_bar(window):
+    from app.ui_v2.widgets import CollapsibleSection
+    tab = window.basic_tab
+    for section in tab.findChildren(CollapsibleSection):
+        section.set_expanded(True)
+    wait_until(lambda: tab.tools_scroll.widget().isVisible())
+    assert tab.tools_scroll.horizontalScrollBar().maximum() == 0
+    # the content is no wider than the visible part of the scroll area
+    assert tab.tools_scroll.widget().width() <= tab.tools_scroll.viewport().width()

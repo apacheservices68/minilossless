@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 22:27+0700\n"
+"POT-Creation-Date: 2026-12-21 22:35+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -2570,15 +2570,15 @@ msgstr "Công cụ nâng cao"
 msgid "Watermark (Re-encode)"
 msgstr "Watermark (mã hóa lại)"
 
-#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:113
+#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:136
 msgid "Watermark Video"
 msgstr "Chèn watermark vào video"
 
-#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:115
+#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:138
 msgid "Text:"
 msgstr "Chữ:"
 
-#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:116
+#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:139
 msgid "Pos:"
 msgstr "Vị trí:"
 
@@ -2586,7 +2586,7 @@ msgstr "Vị trí:"
 msgid "Merge"
 msgstr "Ghép"
 
-#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:125
+#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:147
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr "Ghép video... (không mã hóa lại, cùng định dạng)"
 
@@ -2594,15 +2594,15 @@ msgstr "Ghép video... (không mã hóa lại, cùng định dạng)"
 msgid "Remove Silence"
 msgstr "Cắt khoảng lặng"
 
-#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:146
+#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:167
 msgid "Cut silences longer than"
 msgstr "Cắt khoảng lặng dài hơn"
 
-#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:147
+#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:168
 msgid "Keep this much before and after speech"
 msgstr "Chừa lại trước và sau đoạn có tiếng"
 
-#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:144
+#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:165
 msgid "Find speech and make segments (replaces the segment list)"
 msgstr "Tìm đoạn có tiếng và tạo segment (thay danh sách segment hiện có)"
 
@@ -3029,7 +3029,15 @@ msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng vide
 msgid "Source"
 msgstr "Nguồn"
 
-#: app/ui_v2/cut_page.py:158
+#: app/ui_v2/cut_page.py:146
+msgid "Merge Videos..."
+msgstr "Ghép video..."
+
+#: app/ui_v2/cut_page.py:164
+msgid "Find speech"
+msgstr "Tìm đoạn có tiếng"
+
+#: app/ui_v2/cut_page.py:179
 msgid "Working..."
 msgstr "Đang xử lý..."
 
