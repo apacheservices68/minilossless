@@ -8,7 +8,7 @@ as the page stack, so LazyPlayers, the log console and the job list keep working
 """
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QAction, QActionGroup
-from PyQt6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from app.core.i18n import _
 import app.ui.main_window as main_window_module
@@ -17,6 +17,7 @@ from app.ui_v2 import theme
 from app.ui_v2.audio_page import AudioPageV2
 from app.ui_v2.crop_page import CropPageV2
 from app.ui_v2.cut_page import CutPageV2
+from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.shared_player import PlayerEngine
 
@@ -27,7 +28,8 @@ def page_titles() -> list:
 
 
 # 12212026 Pages already redesigned: name used in app.ui.main_window -> v2 class
-V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2, "CropVideoTab": CropPageV2}
+V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2, "CropVideoTab": CropPageV2,
+            "ResizeRotateTab": ResizePageV2}
 
 
 def escape_mnemonic(text: str) -> str:
@@ -68,10 +70,30 @@ class MainWindowV2(MainWindow):
         # 12212026 Look of the log console and its size in the v2 window only
         self.log_output.setObjectName("log")
         self.log_group.setMaximumHeight(170)
+        self.add_log_buttons()
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
         self.claim_player(self.tabs.currentIndex())
+
+    def add_log_buttons(self):
+        """12212026 Copy and Clear under the log, as in the design."""
+        copy_button = QPushButton(_("Copy"))
+        clear_button = QPushButton(_("Clear"))
+        copy_button.setToolTip(_("Copy the log to the clipboard"))
+        clear_button.setToolTip(_("Clear the log"))
+        copy_button.clicked.connect(self.copy_log)
+        clear_button.clicked.connect(self.log_output.clear)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addStretch()
+        row.addWidget(copy_button)
+        row.addWidget(clear_button)
+        self.log_group.layout().addLayout(row)
+        self.log_copy_button, self.log_clear_button = copy_button, clear_button
+
+    def copy_log(self):
+        QApplication.clipboard().setText(self.log_output.toPlainText())
 
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
