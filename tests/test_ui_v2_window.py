@@ -62,8 +62,8 @@ def test_edit_menu_follows_page(window):
     assert edit_texts(window) == ["Add text overlay", "Add image watermark", "Delete selected overlay"]
     window.tabs.setCurrentIndex(6)
     assert "Add pixelate area" in edit_texts(window)
-    window.tabs.setCurrentIndex(4)  # Resize & Rotate has no command
-    assert not window.edit_menu.menuAction().isVisible()
+    window.tabs.setCurrentIndex(4)
+    assert "Apply resize" in edit_texts(window)
     window.tabs.setCurrentIndex(0)
     assert window.edit_menu.menuAction().isVisible()
 

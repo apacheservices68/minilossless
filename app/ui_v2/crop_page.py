@@ -11,26 +11,24 @@ from PyQt6.QtCore import QSizeF
 from PyQt6.QtGui import QTransform
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import (
-    QFrame, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget,
+    QFrame, QGraphicsScene, QGraphicsView, QHBoxLayout, QSizePolicy, QVBoxLayout, QWidget,
 )
 
 import app.ui.components.crop.player_control_widget as controls_module
 import app.ui.components.crop.right_layout_widget as right_module
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
-from app.core.i18n import N_, _
+from app.core.i18n import _
 from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
 from app.ui.components.crop.video_container import VideoContainer
 from app.ui_v2.cut_panels import SourcePanelV2
-from app.ui_v2.label_button import label_buttons
+from app.ui_v2.label_button import label_buttons, wordify_labels
 from app.ui_v2.ruler_v2 import RulerV2
 from app.ui_v2.widgets import Panel
 
 RIGHT_WIDTH = 300
-# 12212026 The emoji labels of the spin boxes, as words
-FIELD_WORDS = {"➡️": N_("X"), "⬇️": N_("Y"), "↔️": N_("Width"), "↕️": N_("Height")}
 
 
 class _CropPlayerView:
@@ -138,9 +136,7 @@ class CropPageV2(CropVideoTab):
             group.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self.right_layout.main_layout.setStretch(2, 0)  # the log has its own height limit
         self.right_layout.main_layout.addStretch(1)
-        for label in self.right_layout.findChildren(QLabel):
-            if label.text() in FIELD_WORDS:
-                label.setText(_(FIELD_WORDS[label.text()]))
+        wordify_labels(self.right_layout)
         root.addWidget(self.right_layout)
         self.log_slot = self.right_layout.log_slot
 

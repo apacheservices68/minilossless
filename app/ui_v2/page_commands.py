@@ -45,8 +45,13 @@ def page_commands(window) -> list:
          Command(_("Set end"), audio.set_segment_end, "]")],
         # Crop
         [Command(_("Reset crop"), window.crop_tab.reset_crop_to_default)],
-        # Resize & Rotate
-        [],
+        # Resize & Rotate: the same buttons as the page (a locked button does nothing)
+        [Command(_("Preview rotate"), window.resize_tab.right_layout.rotate_block.preview_button.click),
+         Command(_("Apply rotate"), window.resize_tab.right_layout.rotate_block.apply_button.click),
+         Command(_("Apply resize"), window.resize_tab.right_layout.resize_block.apply_button.click, "", True),
+         Command(_("Apply speed change"), window.resize_tab.right_layout.speed_block.apply_button.click),
+         Command(_("Cut multiple segments"), window.resize_tab.right_layout.cut_block.apply_button.click),
+         Command(_("Stabilize the video"), window.resize_tab.right_layout.stabilize_block.apply_button.click)],
         # Subtitle
         [Command(_("Add a line at the playhead"), window.subtitle_tab.on_add_line)],
         # Keyframes

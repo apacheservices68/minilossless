@@ -9,7 +9,7 @@ files are not changed.
 """
 from contextlib import contextmanager
 
-from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QLabel, QPushButton
 
 from app.core.i18n import N_, _
 
@@ -17,8 +17,21 @@ from app.core.i18n import N_, _
 LABELS = {
     "🚀": N_("Run export"), "🔊": N_("Apply volume"), "📏": N_("Normalise"), "🎞️": N_("Run audio fix"),
     "📂": N_("Browse..."), "➕": N_("Add"), "✏️": N_("Update"), "🗑️": N_("Delete"), "⚡": N_("Export"),
-    "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."), "✂️": N_("Crop"), "↩️": N_("Reset"),
+    "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."), "✂️": N_("Crop"), "↩️": N_("Reset"), "📐": N_("Resize"), "🔄": N_("Rotate"), "👁️": N_("Preview"),
+    "⏩": N_("Apply speed"), "🎥": N_("Stabilize"),
 }
+
+
+# The emoji that v1 uses as the label of a form row -> the word v2 shows
+FIELD_WORDS = {"➡️": N_("X"), "⬇️": N_("Y"), "↔️": N_("Width"), "↕️": N_("Height"), "🎚️": N_("Strength"),
+               "🔍": N_("Zoom")}
+
+
+def wordify_labels(widget):
+    """Replace the emoji-only row labels inside a v1 widget by words."""
+    for label in widget.findChildren(QLabel):
+        if label.text() in FIELD_WORDS:
+            label.setText(_(FIELD_WORDS[label.text()]))
 
 
 class LabelButton(QPushButton):
