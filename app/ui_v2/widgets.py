@@ -1,7 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 """12212026 Small building blocks of the v2 look: a titled panel and a collapsible section."""
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QFrame, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 
 class Panel(QFrame):
@@ -55,3 +55,10 @@ class CollapsibleSection(QWidget):
         self.header.setChecked(expanded)
         self.header.setArrowType(Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
         self.content.setVisible(expanded)
+
+
+def strip_group_titles(widget: QWidget) -> QWidget:
+    """12212026 A v1 widget wraps its content in a titled QGroupBox. Inside a Panel the Panel shows the title."""
+    for group in widget.findChildren(QGroupBox):
+        group.setTitle("")
+    return widget

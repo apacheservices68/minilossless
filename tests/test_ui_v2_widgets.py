@@ -2,7 +2,9 @@
 """12212026 Panel and CollapsibleSection."""
 from PyQt6.QtWidgets import QLabel
 
-from app.ui_v2.widgets import CollapsibleSection, Panel
+from PyQt6.QtWidgets import QGroupBox
+
+from app.ui_v2.widgets import CollapsibleSection, Panel, strip_group_titles
 
 
 def test_panel_title_is_upper_case_and_holds_content(app):
@@ -21,3 +23,10 @@ def test_collapsible_is_closed_by_default_and_toggles(app):
     assert section.is_expanded() and not content.isHidden()
     section.set_expanded(False)
     assert content.isHidden() and not section.header.isChecked()
+
+
+def test_strip_group_titles(app):
+    holder = QLabel()
+    group = QGroupBox("Volume", holder)
+    strip_group_titles(holder)
+    assert group.title() == ""
