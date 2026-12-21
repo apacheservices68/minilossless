@@ -97,6 +97,19 @@ def _check_ui():
     window.close()
 
 
+def _check_ui_v2():
+    """12212026 The v2 window (menu bar, page bar, shared player) must build and switch pages in the packaged app."""
+    from app.ui_v2.main_window_v2 import MainWindowV2
+    window = MainWindowV2()
+    window.show()
+    QApplication.processEvents()
+    for index in range(window.tabs.count()):
+        window.page_buttons[index].click()
+        QApplication.processEvents()
+    assert window.shared_player.player is not None
+    window.close()
+
+
 def _check_auto_caption():
     """
     12102026 The speech libraries must work inside the packaged app. With MINILOSSLESS_SMOKE_MODEL set to a
@@ -171,6 +184,7 @@ CHECKS = [
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
     ("ui", _check_ui),
+    ("ui v2", _check_ui_v2),
     ("av1 preview", _check_av1_preview),
     ("auto caption", _check_auto_caption),
 ]

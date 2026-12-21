@@ -57,6 +57,9 @@ class MainWindowV2(MainWindow):
         layout.addWidget(self.build_page_bar())
         self.setCentralWidget(container)
 
+        # 12212026 Look of the log console and its size in the v2 window only
+        self.log_output.setObjectName("log")
+        self.log_group.setMaximumHeight(170)
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
