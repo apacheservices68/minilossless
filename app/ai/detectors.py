@@ -1,4 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
+import math
 import os
 import cv2
 import numpy as np
@@ -23,6 +24,23 @@ def _cpu_base_options(model_path: str):
         delegate=python.BaseOptions.Delegate.CPU
     )
 
+MIN_EYE_GAP = 0.25  # of the face width: closer eyes (a profile view) say nothing about the tilt
+ANGLE_SMOOTHING = 0.5  # weight of the previous tilt of a followed face
+MAX_ROLL = 80.0     # degrees; beyond this the landmarks are not trusted
+
+
+def roll_degrees(right_eye, left_eye, face_width) -> float:
+    """
+    21122026 Tilt of the head in the picture: the angle of the line from the subject's right eye to the left eye.
+    Positive = clockwise on screen. 0 when the eyes are too close or the angle is implausible.
+    """
+    dx, dy = left_eye[0] - right_eye[0], left_eye[1] - right_eye[1]
+    if face_width <= 0 or math.hypot(dx, dy) < MIN_EYE_GAP * face_width:
+        return 0.0
+    angle = math.degrees(math.atan2(dy, dx))
+    return angle if abs(angle) <= MAX_ROLL else 0.0
+
+
 class CombinedFaceDetector:
     """
     14122026 BlazeFace (frontal, near) plus YuNet (profile, distant, tilted). Boxes are
@@ -32,7 +50,8 @@ class CombinedFaceDetector:
     def __init__(self, blaze, yunet=None):
         self.blaze = blaze
         self.yunet = yunet
-        self._tracks = []  # {box, trust, missed}: faces followed from frame to frame
+        self._tracks = []  # {box, trust, missed, angle}: faces followed from frame to frame
+        self.last_angles = []  # 21122026 Tilt in degrees of each box that detect_boxes returned last, same order
 
     def _yunet_boxes(self, frame):
         scale = AI_YUNET_SCALE
@@ -42,10 +61,11 @@ class CombinedFaceDetector:
         boxes = []
         for row in (rows if rows is not None else []):
             x, y, w, h = [float(v) / scale for v in row[:4]]
+            angle = roll_degrees((float(row[4]), float(row[5])), (float(row[6]), float(row[7])), float(row[2]))
             # Median offset between the two models measured on real videos
             cx, cy = x + w / 2 + 0.02 * w, y + h / 2 + 0.12 * h
             w, h = w * 1.2, h * 1.2
-            boxes.append(((int(cx - w / 2), int(cy - h / 2), int(w), int(h)), float(row[14])))
+            boxes.append(((int(cx - w / 2), int(cy - h / 2), int(w), int(h)), float(row[14]), angle))
         return boxes
 
     def detect_boxes(self, frame):
@@ -64,10 +84,17 @@ class CombinedFaceDetector:
         def partner_score(box, others):
             """Score of the best box in others that overlaps this one, or None."""
             best = None
-            for other, other_score in others:
+            for other, other_score, *_ in others:
                 if _iou(box, other) > 0.3 and (best is None or other_score > best):
                     best = other_score
             return best
+
+        def partner_angle(box, others):
+            """Tilt from the YuNet box that overlaps this one (its landmarks are the steadier ones), or None."""
+            for other, _, angle in others:
+                if _iou(box, other) > 0.3 and angle != 0.0:
+                    return angle
+            return None
 
         def too_weak_small(box, score):
             return min(box[2], box[3]) < AI_SMALL_FACE_RATIO * short_side and score < AI_SMALL_FACE_MIN_SCORE
@@ -83,40 +110,48 @@ class CombinedFaceDetector:
         def continues_trusted_track(box):
             return any(t["trust"] >= AI_TRACK_MIN_TRUST and _iou(box, t["box"]) > 0.3 for t in self._tracks)
 
-        candidates = []  # (box, level)
-        for box, score in blaze:
+        candidates = []  # (box, level, angle)
+        for box, score, *rest in blaze:
             if not too_weak_small(box, score):
-                candidates.append((box, level(score, AI_BLAZE_STRONG_SCORE, AI_BLAZE_FAIR_SCORE, partner_score(box, yunet))))
-        for box, score in yunet:
-            if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, _ in candidates):
+                angle = partner_angle(box, yunet)
+                if angle is None:
+                    angle = rest[0] if rest else 0.0
+                candidates.append((box, level(score, AI_BLAZE_STRONG_SCORE, AI_BLAZE_FAIR_SCORE, partner_score(box, yunet)), angle))
+        for box, score, angle in yunet:
+            if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, _, _ in candidates):
                 continue
-            candidates.append((box, level(score, AI_YUNET_STRONG_SCORE, 2.0, partner_score(box, blaze))))
-        has_strong = any(lvl == 2 for _, lvl in candidates)
+            candidates.append((box, level(score, AI_YUNET_STRONG_SCORE, 2.0, partner_score(box, blaze)), angle))
+        has_strong = any(lvl == 2 for _, lvl, _ in candidates)
 
-        accepted = []  # (box, solid)
-        for box, lvl in candidates:
+        accepted = []  # (box, solid, angle)
+        for box, lvl, angle in candidates:
             if lvl == 2 or (lvl == 1 and not has_strong):
-                accepted.append((box, True))
+                accepted.append((box, True, angle))
             elif continues_trusted_track(box):
-                accepted.append((box, False))
-        self._update_tracks(accepted)
-        return [box for box, _ in accepted]
+                accepted.append((box, False, angle))
+        self.last_angles = self._update_tracks(accepted)
+        return [box for box, _, _ in accepted]
 
     def _update_tracks(self, accepted):
         """Follow the accepted boxes from frame to frame; trust grows on solid frames and shrinks on weak ones."""
         for track in self._tracks:
             track["missed"] += 1
-        for box, is_solid in accepted:
+        angles = []  # 21122026 Tilt of each accepted box, smoothed along its track so the shape does not jitter
+        for box, is_solid, angle in accepted:
             match = max((t for t in self._tracks if _iou(box, t["box"]) > 0.3),
                         key=lambda t: _iou(box, t["box"]), default=None)
             if match is None:
                 if is_solid:
-                    self._tracks.append({"box": box, "trust": 1.0, "missed": 0})
+                    self._tracks.append({"box": box, "trust": 1.0, "missed": 0, "angle": angle})
+                angles.append(angle)
                 continue
+            match["angle"] = ANGLE_SMOOTHING * match.get("angle", angle) + (1 - ANGLE_SMOOTHING) * angle
+            angles.append(match["angle"])
             match["box"], match["missed"] = box, 0
             match["trust"] = (min(AI_TRACK_MAX_TRUST, match["trust"] + 1) if is_solid
                               else max(0.0, match["trust"] - AI_TRACK_WEAK_COST))
         self._tracks = [t for t in self._tracks if t["missed"] <= AI_TRACK_MISSED_FRAMES]
+        return angles
 
     def close(self):
         if self.blaze is not None:
@@ -204,12 +239,21 @@ def _blaze_scored(detector, frame: np.ndarray) -> list[tuple[tuple[int, int, int
     for detection in result.detections:
         b = detection.bounding_box
         score = detection.categories[0].score if detection.categories else 1.0
+        angle = 0.0
+        keypoints = getattr(detection, "keypoints", None)
+        if isinstance(keypoints, (list, tuple)) and len(keypoints) >= 2:
+            size = float(AI_FACE_DETECT_SIZE)  # keypoints are normalised to the square canvas
+            try:
+                angle = roll_degrees((keypoints[0].x * size, keypoints[0].y * size),
+                                     (keypoints[1].x * size, keypoints[1].y * size), float(b.width))
+            except (AttributeError, TypeError):
+                angle = 0.0
         boxes.append(((int(b.origin_x / scale), int(b.origin_y / scale),
-                       int(b.width / scale), int(b.height / scale)), float(score)))
+                       int(b.width / scale), int(b.height / scale)), float(score), angle))
     return boxes
 
 def _blaze_boxes(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
-    return [box for box, _ in _blaze_scored(detector, frame)]
+    return [box for box, *_ in _blaze_scored(detector, frame)]
 
 def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
     """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""

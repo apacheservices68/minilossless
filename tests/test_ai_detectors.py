@@ -169,7 +169,9 @@ def _combined(mocker, blaze, yunet_rows=None):
 def _yunet_array(rows):
     if not rows:
         return None
-    return np.array([[x, y, w, h, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, score] for x, y, w, h, score in rows], dtype=np.float32)
+    # 21122026 A row is (x, y, w, h, score), or the same plus the eyes: right x, y and left x, y
+    return np.array([[r[0], r[1], r[2], r[3], *(r[5:9] if len(r) == 9 else (0, 0, 0, 0)), 0, 0, 0, 0, 0, 0, r[4]]
+                     for r in rows], dtype=np.float32)
 
 FRAME = np.zeros((1000, 800, 3), np.uint8)
 
@@ -257,3 +259,71 @@ def test_track_boxes_none_without_features():
 def cv2_blur(img):
     import cv2
     return cv2.GaussianBlur(img, (5, 5), 0)
+
+
+# ---- 21122026 Tilted heads: the blur shape turns with the head ----
+def test_roll_degrees_from_the_eyes():
+    from app.ai.detectors import roll_degrees
+    assert roll_degrees((100, 100), (200, 100), 150) == pytest.approx(0.0)
+    assert roll_degrees((100, 100), (170.7, 170.7), 150) == pytest.approx(45.0, abs=0.1)  # clockwise on screen
+    assert roll_degrees((100, 100), (110, 100), 150) == 0.0  # eyes too close: a profile, no tilt
+    assert roll_degrees((100, 100), (100, 200), 150) == 0.0  # implausible (90 degrees)
+
+
+def test_yunet_landmarks_give_the_tilt(mocker):
+    # eyes: right eye (x=100,y=100), left eye (x=150,y=150) in the 0.5x input -> 45 degrees
+    row = (100, 100, 100, 100, 0.95, 100, 100, 150, 150)
+    det, _, _ = _combined(mocker, [], [row])
+    boxes = det.detect_boxes(np.zeros((1000, 800, 3), np.uint8))
+    assert len(boxes) == 1
+    assert det.last_angles[0] == pytest.approx(45.0, abs=0.5)
+
+
+def test_the_tilt_is_smoothed_along_a_track(mocker):
+    det, _, yunet = _combined(mocker, [], [(100, 100, 100, 100, 0.95, 100, 100, 150, 150)])
+    frame = np.zeros((1000, 800, 3), np.uint8)
+    det.detect_boxes(frame)
+    yunet.detect.return_value = (1, _yunet_array([(100, 100, 100, 100, 0.95, 100, 100, 160, 100)]))
+    det.detect_boxes(frame)
+    assert 15 < det.last_angles[0] < 35  # between 45 and 0, not a jump
+
+
+def test_tilted_shape_mask_turns_with_the_head():
+    from app.ai.pipeline import tilted_shape_mask
+    mask, (x0, y0, x1, y1) = tilted_shape_mask("Square", (100, 100, 100, 100), (150, 150), 45.0, (400, 400))
+    # a square turned 45 degrees is a diamond: its tip is covered, the corner of the upright square is not
+    assert mask[150 - y0, 150 - x0] == 255
+    assert mask[100 - y0 + 1, 100 - x0 + 1] == 0
+    assert mask[150 - y0, 80 - x0 + 1] > 0  # the left tip sticks out of the upright square (x < 100)
+
+
+def _striped(size=400):
+    frame = np.full((size, size, 3), 200, dtype=np.uint8)
+    frame[::2] = 50
+    return frame
+
+
+def test_pipeline_blurs_a_tilted_face_with_a_turned_shape(mocker):
+    from app.ai.pipeline import AIPipeline
+    detector = MagicMock()
+    detector.last_angles = [45.0]
+    mocker.patch("app.ai.pipeline.detect_faces", return_value=[(150, 150, 100, 100)])
+    pipe = AIPipeline(detector=detector)
+    frame = _striped()
+    out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
+    out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
+    # the upright box would start at x = 150 - 0.175*100; its top-left corner is outside the turned square
+    assert np.array_equal(out[133, 133], frame[133, 133])
+    assert out[200, 200].sum() == 0  # the centre is blacked out
+
+
+def test_pipeline_keeps_the_upright_shape_without_tilt(mocker):
+    from app.ai.pipeline import AIPipeline
+    detector = MagicMock()
+    detector.last_angles = [0.0]
+    mocker.patch("app.ai.pipeline.detect_faces", return_value=[(150, 150, 100, 100)])
+    pipe = AIPipeline(detector=detector)
+    frame = _striped()
+    for _ in range(2):
+        out = pipe.process_frame(frame, True, 0.0, "Square", "", "blackout", 10, False, 0)
+    assert out[133 + 2, 133 + 2].sum() == 0  # corner of the upright square is covered
