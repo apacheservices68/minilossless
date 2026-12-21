@@ -10,11 +10,11 @@ setup_runtime()
 faulthandler.enable()
 
 from PyQt6.QtWidgets import QApplication
-from app.ui.main_window import MainWindow
 from app.core.asset_manager import ensure_assets_exist
 from app.core.restart import run_pending_restart
 from app.core import diagnostics
 from app.ui.components.language_dialog import init_language
+from app.ui_v2.launcher import start_window
 
 def main():
     if "--smoke-test" in sys.argv:
@@ -30,7 +30,8 @@ def main():
     heartbeat = diagnostics.install(app)
     # 12052026 Must come before the window: widgets read their text when created
     init_language()
-    window = MainWindow()
+    # 12212026 Asks whether to try the new interface (v2), unless --ui v1/v2 was given
+    window = start_window()
     window.show()
     exit_code = app.exec()
     if heartbeat is not None:
