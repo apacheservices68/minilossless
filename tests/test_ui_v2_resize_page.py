@@ -56,13 +56,6 @@ def test_buttons_are_text_buttons(window):
     assert right.stabilize_block.apply_button.text() == "Stabilize"
 
 
-def test_all_five_blocks_are_on_the_page(window):
-    window.tabs.setCurrentIndex(PAGE)
-    right = window.resize_tab.right_layout
-    for block in (right.rotate_block, right.resize_block, right.speed_block, right.cut_block, right.stabilize_block):
-        assert block.isVisible()
-
-
 def test_a_video_sets_the_resize_fields(window, video):
     window.set_active_video(video)
     window.tabs.setCurrentIndex(PAGE)
@@ -93,3 +86,13 @@ def test_log_has_copy_and_clear(window):
     assert "hello" in QApplication.clipboard().text()
     window.log_clear_button.click()
     assert window.log_output.toPlainText() == ""
+
+
+def test_speed_cut_and_stabilize_are_collapsed_and_open_on_click(window):
+    window.tabs.setCurrentIndex(PAGE)
+    right = window.resize_tab.right_layout
+    assert right.rotate_block.isVisible() and right.resize_block.isVisible()
+    for block in (right.speed_block, right.cut_block, right.stabilize_block):
+        assert not block.isVisible()
+        block.parentWidget().header.click()
+        assert block.isVisible()
