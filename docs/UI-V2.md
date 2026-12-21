@@ -67,8 +67,13 @@ Phím mũi tên / âm lượng do `KeyboardSeekController`, `KeyboardVolumeContr
   `running_jobs()` hoạt động.
 - Trang v2 kế thừa tab v1 (ví dụ `CutPageV2(BasicCutTab)`) và chỉ ghi đè `init_ui` để dựng bố cục mới trên **chính các widget và
   service cũ**; mọi `*_action` (export, watermark, merge, silence, snapshot...) dùng lại nguyên.
-- Player dùng chung: `SharedPlayerWidget` đưa ra cùng thuộc tính như `VideoPlayerWidget` (`player`, `audio_output`, `slider_timeline`,
-  `lbl_time`, `btn_*`) để logic cũ chạy được. Trang v2 mượn viewer khi mở, trả khi rời.
+- Player dùng chung: `PlayerEngine` (một `QMediaPlayer` + audio output + `QVideoWidget`) tạo một lần trong `MainWindowV2.engine`.
+  Mỗi trang v2 có `PlayerViewV2` riêng (thanh transport + hàng timeline, cùng thuộc tính như `VideoPlayerWidget` nên logic cũ chạy được).
+  `QVideoWidget` là một widget duy nhất, chuyển vào trang đang mở bằng `view.claim()` (gọi khi đổi trang); vị trí, âm lượng, mute thuộc
+  về engine nên đi theo. `page.load_player()` chỉ nạp video khi engine chưa giữ video đó (đổi trang không nạp lại, không hiện spinner).
+- Trang v2 lớn nhỏ: tab v1 được thay bằng lớp v2 trong lúc `MainWindow.init_ui` chạy (`V2_PAGES` trong `main_window_v2.py`), rồi trả lại.
+- Widget v1 dùng lại nguyên (ví dụ `MuteControlWidget`, `VolumeWidget`) được đặt trong `Panel`; `strip_group_titles` bỏ tiêu đề QGroupBox,
+  `label_buttons(module...)` đổi `IconButton` (nút emoji) thành `LabelButton` (nút chữ) trong lúc tạo widget, không sửa file v1.
 - Giao diện (QSS) ở `app/ui_v2/theme.py`; không dùng QSS này cho v1.
 - Chuỗi mới bọc `_()` và dịch trong `assets/locales/vi/.../app.po` (`./scripts/i18n.sh`).
 - Chạy được trên Linux, Windows, macOS và khi đóng gói PyInstaller (cần smoke test v2).
@@ -94,34 +99,31 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-21 (cuối phiên 1).** Nhánh `feature/ui-v2`, chưa merge vào master.
+**Cập nhật 2026-12-21 (phiên 1, sau trang Audio).** Nhánh `feature/ui-v2`, chưa merge vào master.
 
-Đã làm và commit (mỗi dòng một commit, đều có test trong `tests/test_ui_v2_*.py`):
-- `app/ui_v2/theme.py` QSS tối; `widgets.py` (`Panel`, `CollapsibleSection`).
-- `main_window_v2.py`: `MainWindowV2(MainWindow)` gọi `MainWindow.init_ui` rồi chỉ đổi khung: ẩn tab bar, thanh trang ở đáy,
-  menu bar (File, Edit, View, Tools, Language, Help), thanh trạng thái. Hoán `BasicCutTab` thành `CutPageV2` trong lúc `init_ui` chạy
-  (trả lại ngay sau đó, v1 không bị đổi).
-- `page_commands.py`: menu Edit đổi theo trang, mục xám khi chưa mở video. Gợi ý phím `[` `]` chỉ là chữ (không gán shortcut để khỏi
-  bắt phím khi gõ trong ô nhập).
-- `launcher.py` + `main.py`: hộp thoại hỏi dùng thử v2 mỗi lần mở (không nhớ), `--ui v1|v2` bỏ qua câu hỏi, Help > Switch to classic UI
-  khởi động lại với `--ui v1`. v1 chưa có mục chuyển sang v2 (không đụng v1): muốn sang v2 thì mở lại app và chọn Try v2.
-- `shared_player.py`: `SharedPlayerWidget(VideoPlayerWidget)` cùng thuộc tính như player v1; cửa sổ v2 tạo đúng một cái (`window.shared_player`).
-- `cut_panels.py`, `cut_page.py`: trang Cut v2 (cột trái Source/Tracks/Capture, giữa player dùng chung + timeline segment v1 + transport,
-  phải Segments + Export + Advanced tools thu gọn + Log). Mọi `*_action` là code v1 kế thừa từ `BasicCutTab`.
+Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`, toàn bộ suite pass):
+- `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py`.
+- `main_window_v2.py`: `MainWindowV2(MainWindow)`: menu bar (File, Edit đổi theo trang, View, Tools, Language, Help), thanh trang, thanh trạng thái,
+  `engine` (player dùng chung), `V2_PAGES` (trang đã làm lại), `claim_player` khi đổi trang.
+- `page_commands.py` (menu Edit), `launcher.py` + `main.py` (hộp thoại hỏi dùng thử, `--ui v1|v2`, chuyển bản bằng restart).
+- `shared_player.py`: `PlayerEngine` + `PlayerViewV2`.
+- Trang **Cut** (`cut_page.py`, `cut_panels.py`) và trang **Audio** (`audio_page.py`): chạy logic v1 kế thừa, widget v1 đặt trong Panel.
 - i18n tiếng Việt cho chuỗi mới; `app/smoke_test.py` có `_check_ui_v2`.
 
-Chưa làm / việc kế tiếp (theo thứ tự đề xuất):
-1. Chạy `./scripts/build.sh` + `./scripts/run.sh` rồi smoke test bản đóng gói (`--smoke-test`) và CI Windows trước khi bàn giao.
-2. Trang Cut còn thiếu so với bản vẽ: waveform trên timeline, nút Fit / 1:1 ở viewer, trạng thái NVENC/FFmpeg ở thanh dưới, icon trên
-   thanh trang (hiện chỉ chữ), Log dạng drawer, kiểm tra tay tooltip/Enter trong hộp thoại.
-3. Các trang khác vẫn là tab v1 (mỗi tab một player riêng, có "Video Input Source" riêng). Làm lại từng trang trên `SharedPlayerWidget`:
-   mượn viewer khi mở trang, gắn overlay riêng, trả khi rời (cần cơ chế đưa `shared_player` từ trang này sang trang kia, và bỏ
-   player riêng của tab v1 trong chế độ v2 để giảm luồng). Thứ tự: Audio, Crop, Resize & Rotate, Subtitle, Watermark & AI, Keyframes.
-4. Hộp thoại (xoá file gốc, Track, Merge, tải model): hiện v2 dùng lại hộp thoại v1 (đã đúng nội dung); chỉ cần áp theme (đã áp nhờ
-   QSS của cửa sổ cha). Kiểm tra bằng mắt.
-5. Audio: các input Smart Mute chỉ hiện khi bật Smart Mute (xem ảnh thật khi làm, không theo bản vẽ cũ).
+Chưa làm / việc kế tiếp:
+1. Các trang còn lại làm lại theo mẫu `audio_page.py` (lớp kế thừa tab v1, ghi đè constructor/`init_ui`, tạo `PlayerViewV2(main_window.engine)`,
+   `player_view`, `load_player` dùng `engine.load`, thêm vào `V2_PAGES`): Crop, Resize & Rotate, Subtitle, Watermark & AI, Keyframes.
+   Crop/Subtitle/Keyframes/Watermark dùng overlay trên video (`QGraphicsVideoItem`/overlay riêng) nên cần cách gắn overlay lên
+   `engine.video_widget` hoặc dùng item video riêng cho trang đó: nghiên cứu trước khi làm (xem `crop_video_player_widget.py`,
+   `video_player_preview_widget.py`). Trang dùng `QGraphicsVideoItem` có thể cần `engine.player.setVideoOutput(item)` khi vào trang và trả lại
+   `video_widget` khi rời.
+2. Build binary (`./scripts/build.sh`, `./scripts/run.sh`), smoke test bản đóng gói và CI Windows trước khi bàn giao.
+3. Còn thiếu so với bản vẽ: waveform trên timeline, nút Fit / 1:1, NVENC/FFmpeg ở thanh dưới, icon thanh trang, Log dạng drawer.
+4. Kiểm tra bằng mắt các hộp thoại v1 dưới theme tối (xoá file gốc, Track, Merge, tải model).
 
 Lưu ý khi làm tiếp:
-- Chuỗi mới phải bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng (regex tìm `msgstr ""` bỏ sót), chạy lại.
-- Test Qt: dùng `selectRow` lại sau khi cập nhật bảng (bảng dựng lại, mất chọn) và tránh gọi hành động mở `QMessageBox` (treo test).
-- Chụp thử giao diện: `QT_QPA_PLATFORM=offscreen` rồi `window.grab().save(...)` (video không vẽ khi offscreen, phần còn lại thì có).
+- Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.
+- Test Qt: `selectRow` lại sau khi bảng dựng lại; tránh gọi hành động mở `QMessageBox` (treo test, timeout 60 giây).
+- Chụp thử giao diện: `QT_QPA_PLATFORM=offscreen`, `window.grab().save(...)` (video không vẽ khi offscreen).
+- Cột phải của trang dùng QScrollArea tắt thanh cuộn ngang; widget v1 có chiều rộng tối thiểu lớn (combobox dài) thì thu bằng
+  `setSizeAdjustPolicy(AdjustToMinimumContentsLengthWithIcon)`; mỗi trang có test "không có thanh cuộn ngang".
