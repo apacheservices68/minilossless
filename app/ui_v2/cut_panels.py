@@ -63,7 +63,7 @@ class TracksPanelV2(TrackControlWidget):
         layout.setSpacing(8)
         self.btn_tracks_status = QPushButton()
         self.set_track_count(0, 0)
-        self.btn_toggle_audio = QPushButton("Keep audio")
+        self.btn_toggle_audio = QPushButton(_("Keep audio"))
         self.btn_toggle_audio.setCheckable(True)
         self.btn_toggle_audio.setChecked(False)
         self.btn_toggle_audio.setToolTip(_("Keep audio (click to discard)"))
