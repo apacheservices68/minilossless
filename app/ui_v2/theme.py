@@ -47,7 +47,7 @@ QMenu::separator {{ height: 1px; background: {c['border']}; margin: 4px 6px; }}
 
 QGroupBox {{ background: {c['panel']}; border: 1px solid {c['border']}; border-radius: 6px; margin-top: 18px; padding-top: 8px; }}
 QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; color: {c['muted']};
-    font-weight: 600; text-transform: uppercase; }}
+    font-weight: 600; }}
 QFrame#panel {{ background: {c['panel']}; border: 1px solid {c['border']}; border-radius: 6px; }}
 QLabel#panelTitle {{ color: {c['muted']}; font-weight: 600; font-size: 11px; padding: 0 12px; }}
 QLabel#muted {{ color: {c['muted']}; font-size: 11px; }}

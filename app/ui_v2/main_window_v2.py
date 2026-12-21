@@ -1,0 +1,149 @@
+# Author: Banh Vinh (@apacheservices68)
+"""
+12212026 Main window of the v2 interface.
+
+It builds the same tabs, workers and project handling as the v1 window (MainWindow.init_ui), then replaces only the
+frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
+as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
+"""
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtGui import QAction, QActionGroup
+from PyQt6.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout, QWidget
+
+from app.core.i18n import _
+from app.ui.main_window import MainWindow
+from app.ui_v2 import theme
+
+
+def page_titles() -> list:
+    """12212026 Same order as the v1 tabs (MainWindow.init_ui), so the page index is the tab index."""
+    return [_("Cut"), _("Watermark & AI"), _("Audio"), _("Crop"), _("Resize & Rotate"), _("Subtitle"), _("Keyframes")]
+
+
+class MainWindowV2(MainWindow):
+    switch_to_classic = pyqtSignal()  # 12212026 The launcher restarts the app in v1 when this is emitted
+
+    def init_ui(self):
+        super().init_ui()
+        self.setWindowTitle(_("Mini LosslessCut v2"))
+        self.setStyleSheet(theme.stylesheet())
+        self.tabs.tabBar().hide()
+        corner = self.tabs.cornerWidget()
+        if corner is not None:
+            corner.hide()  # 12212026 Language and Clear Cache are in the menu bar now
+
+        container = QWidget()
+        layout = QVBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self.tabs, 1)
+        layout.addWidget(self.build_page_bar())
+        self.setCentralWidget(container)
+
+        self.build_menu_bar()
+        self.build_status_bar()
+        self.tabs.currentChanged.connect(self.on_page_changed)
+
+    # ----- page bar -----
+    def build_page_bar(self) -> QWidget:
+        bar = QWidget()
+        bar.setObjectName("pageBar")
+        bar.setStyleSheet(
+            f"#pageBar {{ background: {theme.COLORS['bar']}; border-top: 1px solid {theme.COLORS['border']}; }}"
+            f"#pageBar QPushButton {{ background: transparent; border: none; border-top: 2px solid transparent;"
+            f" border-radius: 0; padding: 8px 4px; color: {theme.COLORS['muted']}; font-weight: 500; }}"
+            f"#pageBar QPushButton:hover {{ color: {theme.COLORS['text']}; }}"
+            f"#pageBar QPushButton:checked {{ color: white; border-top-color: {theme.COLORS['accent']};"
+            f" background: {theme.COLORS['panel']}; }}")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.page_group = QButtonGroup(self)
+        self.page_group.setExclusive(True)
+        self.page_buttons = []
+        for index, title in enumerate(page_titles()):
+            button = QPushButton(title)
+            button.setCheckable(True)
+            button.setFlat(True)
+            button.clicked.connect(lambda _checked, i=index: self.tabs.setCurrentIndex(i))
+            self.page_group.addButton(button, index)
+            row.addWidget(button, 1)
+            self.page_buttons.append(button)
+        self.page_buttons[self.tabs.currentIndex()].setChecked(True)
+        return bar
+
+    def on_page_changed(self, index: int):
+        self.page_buttons[index].setChecked(True)
+        if hasattr(self, "page_actions"):
+            self.page_actions[index].setChecked(True)
+
+    # ----- menu bar -----
+    def build_menu_bar(self):
+        menu_bar = self.menuBar()
+
+        file_menu = menu_bar.addMenu(_("File"))
+        self.act_open = self.add_action(file_menu, _("Open video..."), self.basic_tab.open_video)
+        self.act_close = self.add_action(file_menu, _("Close video"), self.close_video, "Ctrl+W")
+        file_menu.addSeparator()
+        self.act_export = self.add_action(file_menu, _("Export segments"), self.basic_tab.export_segments_action)
+        file_menu.addSeparator()
+        self.add_action(file_menu, _("Exit"), self.close)
+
+        view_menu = menu_bar.addMenu(_("View"))
+        self.page_actions = []
+        group = QActionGroup(self)
+        for index, title in enumerate(page_titles()):
+            action = view_menu.addAction(title)
+            action.setCheckable(True)
+            action.setActionGroup(group)
+            action.triggered.connect(lambda _checked, i=index: self.tabs.setCurrentIndex(i))
+            self.page_actions.append(action)
+        self.page_actions[self.tabs.currentIndex()].setChecked(True)
+        view_menu.addSeparator()
+        self.act_log = view_menu.addAction(_("Log console"))
+        self.act_log.setCheckable(True)
+        self.act_log.setChecked(True)
+        self.act_log.toggled.connect(self.log_group.setVisible)
+
+        tools_menu = menu_bar.addMenu(_("Tools"))
+        self.add_action(tools_menu, _("Watermark (re-encode)"), self.basic_tab.watermark_video_action)
+        self.add_action(tools_menu, _("Merge videos..."), self.basic_tab.merge_videos_action)
+        self.add_action(tools_menu, _("Remove silence"), self.basic_tab.remove_silence_action)
+        self.add_action(tools_menu, _("Capture frame"), self.basic_tab.take_snapshot_action)
+        tools_menu.addSeparator()
+        self.add_action(tools_menu, _("Clear cache"), self.clear_cache)
+
+        # 12212026 The v1 language menu is reused as it is: same actions, same restart question
+        self.language_menu.setTitle(_("Language"))
+        menu_bar.addMenu(self.language_menu)
+
+        help_menu = menu_bar.addMenu(_("Help"))
+        self.add_action(help_menu, _("Keyboard shortcuts"), self.show_shortcuts)
+        help_menu.addSeparator()
+        self.add_action(help_menu, _("Switch to classic UI (v1)"), self.switch_to_classic.emit)
+
+    @staticmethod
+    def add_action(menu, text, slot, shortcut=None) -> QAction:
+        action = menu.addAction(text)
+        if shortcut:
+            action.setShortcut(shortcut)
+        action.triggered.connect(lambda _checked=False: slot())
+        return action
+
+    def show_shortcuts(self):
+        """12212026 Only the keys v1 really handles (see MainWindow.keyPressEvent)."""
+        rows = [("Space", _("Play / pause (Cut, Audio)")), ("[", _("Set start (Cut, Audio)")),
+                ("]", _("Set end (Cut, Audio)")), ("Ctrl + W / Cmd + W", _("Close the current video"))]
+        text = "\n".join(f"{keys}    {what}" for keys, what in rows)
+        QMessageBox.information(self, _("Keyboard shortcuts"), text)
+
+    # ----- status bar -----
+    def build_status_bar(self):
+        self.lbl_state = QLabel(_("Idle"))
+        self.statusBar().addPermanentWidget(self.lbl_state)
+        self.statusBar().showMessage(_("Ready"))
+
+    def log(self, message: str):
+        super().log(message)
+        first_line = message.strip().splitlines()[0] if message.strip() else ""
+        self.statusBar().showMessage(first_line)
