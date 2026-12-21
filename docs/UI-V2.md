@@ -93,4 +93,35 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
-- Trạng thái: vừa tạo nhánh `feature/ui-v2`, đã viết docs. Chưa có code `app/ui_v2/`.
+
+**Cập nhật 2026-12-21 (cuối phiên 1).** Nhánh `feature/ui-v2`, chưa merge vào master.
+
+Đã làm và commit (mỗi dòng một commit, đều có test trong `tests/test_ui_v2_*.py`):
+- `app/ui_v2/theme.py` QSS tối; `widgets.py` (`Panel`, `CollapsibleSection`).
+- `main_window_v2.py`: `MainWindowV2(MainWindow)` gọi `MainWindow.init_ui` rồi chỉ đổi khung: ẩn tab bar, thanh trang ở đáy,
+  menu bar (File, Edit, View, Tools, Language, Help), thanh trạng thái. Hoán `BasicCutTab` thành `CutPageV2` trong lúc `init_ui` chạy
+  (trả lại ngay sau đó, v1 không bị đổi).
+- `page_commands.py`: menu Edit đổi theo trang, mục xám khi chưa mở video. Gợi ý phím `[` `]` chỉ là chữ (không gán shortcut để khỏi
+  bắt phím khi gõ trong ô nhập).
+- `launcher.py` + `main.py`: hộp thoại hỏi dùng thử v2 mỗi lần mở (không nhớ), `--ui v1|v2` bỏ qua câu hỏi, Help > Switch to classic UI
+  khởi động lại với `--ui v1`. v1 chưa có mục chuyển sang v2 (không đụng v1): muốn sang v2 thì mở lại app và chọn Try v2.
+- `shared_player.py`: `SharedPlayerWidget(VideoPlayerWidget)` cùng thuộc tính như player v1; cửa sổ v2 tạo đúng một cái (`window.shared_player`).
+- `cut_panels.py`, `cut_page.py`: trang Cut v2 (cột trái Source/Tracks/Capture, giữa player dùng chung + timeline segment v1 + transport,
+  phải Segments + Export + Advanced tools thu gọn + Log). Mọi `*_action` là code v1 kế thừa từ `BasicCutTab`.
+- i18n tiếng Việt cho chuỗi mới; `app/smoke_test.py` có `_check_ui_v2`.
+
+Chưa làm / việc kế tiếp (theo thứ tự đề xuất):
+1. Chạy `./scripts/build.sh` + `./scripts/run.sh` rồi smoke test bản đóng gói (`--smoke-test`) và CI Windows trước khi bàn giao.
+2. Trang Cut còn thiếu so với bản vẽ: waveform trên timeline, nút Fit / 1:1 ở viewer, trạng thái NVENC/FFmpeg ở thanh dưới, icon trên
+   thanh trang (hiện chỉ chữ), Log dạng drawer, kiểm tra tay tooltip/Enter trong hộp thoại.
+3. Các trang khác vẫn là tab v1 (mỗi tab một player riêng, có "Video Input Source" riêng). Làm lại từng trang trên `SharedPlayerWidget`:
+   mượn viewer khi mở trang, gắn overlay riêng, trả khi rời (cần cơ chế đưa `shared_player` từ trang này sang trang kia, và bỏ
+   player riêng của tab v1 trong chế độ v2 để giảm luồng). Thứ tự: Audio, Crop, Resize & Rotate, Subtitle, Watermark & AI, Keyframes.
+4. Hộp thoại (xoá file gốc, Track, Merge, tải model): hiện v2 dùng lại hộp thoại v1 (đã đúng nội dung); chỉ cần áp theme (đã áp nhờ
+   QSS của cửa sổ cha). Kiểm tra bằng mắt.
+5. Audio: các input Smart Mute chỉ hiện khi bật Smart Mute (xem ảnh thật khi làm, không theo bản vẽ cũ).
+
+Lưu ý khi làm tiếp:
+- Chuỗi mới phải bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng (regex tìm `msgstr ""` bỏ sót), chạy lại.
+- Test Qt: dùng `selectRow` lại sau khi cập nhật bảng (bảng dựng lại, mất chọn) và tránh gọi hành động mở `QMessageBox` (treo test).
+- Chụp thử giao diện: `QT_QPA_PLATFORM=offscreen` rồi `window.grab().save(...)` (video không vẽ khi offscreen, phần còn lại thì có).
