@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 22:35+0700\n"
+"POT-Creation-Date: 2026-12-21 22:45+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -942,7 +942,7 @@ msgstr "Chọn ảnh thay thế..."
 #: app/ui/components/audio/audio_fix_widget.py:38
 #: app/ui/components/audio/mute_control_widget.py:78
 #: app/ui/components/img_watermark_widget.py:47
-#: app/ui/components/merge_dialog.py:134
+#: app/ui/components/merge_dialog.py:134 app/ui_v2/label_button.py:19
 msgid "Browse..."
 msgstr "Chọn file..."
 
@@ -990,7 +990,7 @@ msgstr "Chọn ảnh thay thế"
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr "File ảnh (*.png *.jpg *.jpeg);;Mọi file (*)"
 
-#: app/ui/components/audio/audio_fix_widget.py:24
+#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:98
 msgid "Audio Fix (prevent gif)"
 msgstr "Sửa âm thanh (chống gif)"
 
@@ -1070,7 +1070,7 @@ msgstr "THÀNH CÔNG: Video đã tắt tiếng được lưu tại: {path}"
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
 
-#: app/ui/components/audio/mute_control_widget.py:24
+#: app/ui/components/audio/mute_control_widget.py:24 app/ui_v2/audio_page.py:96
 msgid "Mute / Audio Controls"
 msgstr "Tắt tiếng / Âm thanh"
 
@@ -1159,7 +1159,7 @@ msgstr "Bắt đầu (vd 00:01:15.123)"
 msgid "End (e.g. 00:02:30.456)"
 msgstr "Kết thúc (vd 00:02:30.456)"
 
-#: app/ui/components/audio/volume_widget.py:19
+#: app/ui/components/audio/volume_widget.py:19 app/ui_v2/audio_page.py:97
 msgid "Volume (dB) and Loudness"
 msgstr "Âm lượng (dB) và độ lớn chuẩn"
 
@@ -1362,7 +1362,7 @@ msgstr "Tiến độ: %p%"
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/main_window_v2.py:179
+#: app/ui_v2/main_window_v2.py:194
 msgid "Idle"
 msgstr "Đang chờ"
 
@@ -1509,7 +1509,7 @@ msgid "Opacity %"
 msgstr "Độ mờ %"
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:24
+#: app/ui_v2/main_window_v2.py:25
 msgid "Keyframes"
 msgstr "Keyframe"
 
@@ -1755,7 +1755,8 @@ msgid "No preview was made, so the picture may stay black."
 msgstr "Chưa tạo bản xem trước nên hình có thể bị đen."
 
 #: app/ui/components/audio/segment_manager_widget.py:22
-#: app/ui/components/segments_widget.py:19 app/ui_v2/cut_page.py:79
+#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:73
+#: app/ui_v2/cut_page.py:80
 msgid "Segments Manager"
 msgstr "Quản lý đoạn"
 
@@ -1843,7 +1844,7 @@ msgid "Capture Frames"
 msgstr "Chụp khung hình"
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:101
-#: app/ui_v2/main_window_v2.py:149
+#: app/ui_v2/main_window_v2.py:164
 msgid "Capture frame"
 msgstr "Chụp khung hình"
 
@@ -2491,7 +2492,7 @@ msgstr "Tạm dừng"
 msgid "Video Player"
 msgstr "Trình phát video"
 
-#: app/ui/components/video_player_widget.py:54 app/ui_v2/shared_player.py:58
+#: app/ui/components/video_player_widget.py:54 app/ui_v2/shared_player.py:89
 msgid "Play (Space)"
 msgstr "Phát (Space)"
 
@@ -2501,21 +2502,21 @@ msgstr "Tạm dừng (Space)"
 
 #: app/ui/components/crop/crop_video_player_widget.py:61
 #: app/ui/components/video_player_widget.py:57
-#: app/ui/components/video_player_widget.py:63 app/ui_v2/shared_player.py:64
+#: app/ui/components/video_player_widget.py:63 app/ui_v2/shared_player.py:95
 msgid "Set Start ["
 msgstr "Đặt điểm đầu ["
 
 #: app/ui/components/crop/crop_video_player_widget.py:62
 #: app/ui/components/video_player_widget.py:58
-#: app/ui/components/video_player_widget.py:64 app/ui_v2/shared_player.py:65
+#: app/ui/components/video_player_widget.py:64 app/ui_v2/shared_player.py:96
 msgid "Set End ]"
 msgstr "Đặt điểm cuối ]"
 
-#: app/ui/components/video_player_widget.py:59 app/ui_v2/shared_player.py:62
+#: app/ui/components/video_player_widget.py:59 app/ui_v2/shared_player.py:93
 msgid "Previous Segment"
 msgstr "Đoạn trước"
 
-#: app/ui/components/video_player_widget.py:60 app/ui_v2/shared_player.py:63
+#: app/ui/components/video_player_widget.py:60 app/ui_v2/shared_player.py:94
 msgid "Next Segment"
 msgstr "Đoạn sau"
 
@@ -2529,12 +2530,12 @@ msgstr "< Đoạn trước"
 msgid "Next Segment >"
 msgstr "Đoạn sau >"
 
-#: app/ui/components/video_player_widget.py:92 app/ui_v2/shared_player.py:68
+#: app/ui/components/video_player_widget.py:92 app/ui_v2/shared_player.py:99
 msgid "Mute / Unmute"
 msgstr "Tắt / bật tiếng"
 
 #: app/ui/components/crop/player_control_widget.py:37
-#: app/ui/components/video_player_widget.py:93 app/ui_v2/shared_player.py:73
+#: app/ui/components/video_player_widget.py:93 app/ui_v2/shared_player.py:104
 msgid "Volume"
 msgstr "Âm lượng"
 
@@ -2562,47 +2563,48 @@ msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;Mọi file (*)"
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr "Đã chọn: {name}{separator}Đường dẫn: {path}"
 
-#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:80
+#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:81
 msgid "Advanced Tools"
 msgstr "Công cụ nâng cao"
 
-#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:70
+#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:71
 msgid "Watermark (Re-encode)"
 msgstr "Watermark (mã hóa lại)"
 
-#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:136
+#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:137
 msgid "Watermark Video"
 msgstr "Chèn watermark vào video"
 
-#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:138
+#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:139
 msgid "Text:"
 msgstr "Chữ:"
 
-#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:139
+#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:140
 msgid "Pos:"
 msgstr "Vị trí:"
 
-#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:71
+#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:72
+#: app/ui_v2/label_button.py:20
 msgid "Merge"
 msgstr "Ghép"
 
-#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:147
+#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:148
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr "Ghép video... (không mã hóa lại, cùng định dạng)"
 
-#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:72
+#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:73
 msgid "Remove Silence"
 msgstr "Cắt khoảng lặng"
 
-#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:167
+#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:168
 msgid "Cut silences longer than"
 msgstr "Cắt khoảng lặng dài hơn"
 
-#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:168
+#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:169
 msgid "Keep this much before and after speech"
 msgstr "Chừa lại trước và sau đoạn có tiếng"
 
-#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:165
+#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:166
 msgid "Find speech and make segments (replaces the segment list)"
 msgstr "Tìm đoạn có tiếng và tạo segment (thay danh sách segment hiện có)"
 
@@ -2830,11 +2832,11 @@ msgstr "Xử lý âm thanh"
 msgid "Crop Video"
 msgstr "Crop video"
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:24
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:25
 msgid "Resize & Rotate"
 msgstr "Đổi cỡ & Xoay"
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:24
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:25
 msgid "Subtitle"
 msgstr "Phụ đề"
 
@@ -2852,7 +2854,7 @@ msgid ""
 "language to English"
 msgstr "Quên lựa chọn \"xóa file gốc\" đã nhớ và đặt lại ngôn ngữ về tiếng Anh"
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:154
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:169
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -3014,7 +3016,7 @@ msgid "Cancel"
 msgstr "Hủy"
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/main_window_v2.py:157 app/ui_v2/shared_player.py:75
+#: app/ui_v2/main_window_v2.py:172 app/ui_v2/shared_player.py:106
 msgid "Help"
 msgstr "Trợ giúp"
 
@@ -3025,23 +3027,23 @@ msgid ""
 "video."
 msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
 
-#: app/ui_v2/cut_page.py:42
+#: app/ui_v2/audio_page.py:72 app/ui_v2/cut_page.py:42
 msgid "Source"
 msgstr "Nguồn"
 
-#: app/ui_v2/cut_page.py:146
+#: app/ui_v2/cut_page.py:147
 msgid "Merge Videos..."
 msgstr "Ghép video..."
 
-#: app/ui_v2/cut_page.py:164
+#: app/ui_v2/cut_page.py:165 app/ui_v2/label_button.py:20
 msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
 
-#: app/ui_v2/cut_page.py:179
+#: app/ui_v2/cut_page.py:180 app/ui_v2/label_button.py:20
 msgid "Working..."
 msgstr "Đang xử lý..."
 
-#: app/ui_v2/cut_panels.py:39 app/ui_v2/main_window_v2.py:118
+#: app/ui_v2/cut_panels.py:39 app/ui_v2/main_window_v2.py:133
 msgid "Close video"
 msgstr "Đóng video"
 
@@ -3058,21 +3060,41 @@ msgstr "Track {enabled}/{total}"
 msgid "Discard audio"
 msgstr "Bỏ âm thanh"
 
-#: app/ui_v2/cut_panels.py:141
+#: app/ui_v2/cut_panels.py:141 app/ui_v2/label_button.py:19
 msgid "Add"
 msgstr "Thêm"
 
-#: app/ui_v2/cut_panels.py:142
+#: app/ui_v2/cut_panels.py:142 app/ui_v2/label_button.py:19
 msgid "Update"
 msgstr "Cập nhật"
 
-#: app/ui_v2/cut_panels.py:143
+#: app/ui_v2/cut_panels.py:143 app/ui_v2/label_button.py:19
 msgid "Delete"
 msgstr "Xoá"
 
-#: app/ui_v2/cut_panels.py:151
+#: app/ui_v2/cut_panels.py:151 app/ui_v2/label_button.py:19
 msgid "Export"
 msgstr "Xuất"
+
+#: app/ui_v2/label_button.py:18
+msgid "Run export"
+msgstr "Chạy xuất"
+
+#: app/ui_v2/label_button.py:18
+msgid "Apply volume"
+msgstr "Áp dụng âm lượng"
+
+#: app/ui_v2/label_button.py:18
+msgid "Normalise"
+msgstr "Chuẩn hoá"
+
+#: app/ui_v2/label_button.py:18
+msgid "Run audio fix"
+msgstr "Chạy sửa âm thanh"
+
+#: app/ui_v2/label_button.py:20
+msgid "Apply"
+msgstr "Áp dụng"
 
 #: app/ui_v2/launcher.py:48
 msgid "Try the new interface?"
@@ -3098,99 +3120,99 @@ msgstr "Giữ giao diện cũ"
 msgid "Try v2"
 msgstr "Dùng thử v2"
 
-#: app/ui_v2/main_window_v2.py:24
+#: app/ui_v2/main_window_v2.py:25
 msgid "Cut"
 msgstr "Cắt"
 
-#: app/ui_v2/main_window_v2.py:24
+#: app/ui_v2/main_window_v2.py:25
 msgid "Watermark & AI"
 msgstr "Watermark & AI"
 
-#: app/ui_v2/main_window_v2.py:24
+#: app/ui_v2/main_window_v2.py:25
 msgid "Audio"
 msgstr "Âm thanh"
 
-#: app/ui_v2/main_window_v2.py:24
+#: app/ui_v2/main_window_v2.py:25
 msgid "Crop"
 msgstr "Crop"
 
-#: app/ui_v2/main_window_v2.py:45
+#: app/ui_v2/main_window_v2.py:52
 msgid "Mini LosslessCut v2"
 msgstr "Mini LosslessCut v2"
 
-#: app/ui_v2/main_window_v2.py:116
+#: app/ui_v2/main_window_v2.py:131
 msgid "File"
 msgstr "Tệp"
 
-#: app/ui_v2/main_window_v2.py:117
+#: app/ui_v2/main_window_v2.py:132
 msgid "Open video..."
 msgstr "Mở video..."
 
-#: app/ui_v2/main_window_v2.py:120
+#: app/ui_v2/main_window_v2.py:135
 msgid "Export segments"
 msgstr "Xuất các đoạn"
 
-#: app/ui_v2/main_window_v2.py:122
+#: app/ui_v2/main_window_v2.py:137
 msgid "Exit"
 msgstr "Thoát"
 
-#: app/ui_v2/main_window_v2.py:125
+#: app/ui_v2/main_window_v2.py:140
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
-#: app/ui_v2/main_window_v2.py:128
+#: app/ui_v2/main_window_v2.py:143
 msgid "View"
 msgstr "Xem"
 
-#: app/ui_v2/main_window_v2.py:140
+#: app/ui_v2/main_window_v2.py:155
 msgid "Log console"
 msgstr "Nhật ký"
 
-#: app/ui_v2/main_window_v2.py:145
+#: app/ui_v2/main_window_v2.py:160
 msgid "Tools"
 msgstr "Công cụ"
 
-#: app/ui_v2/main_window_v2.py:146
+#: app/ui_v2/main_window_v2.py:161
 msgid "Watermark (re-encode)"
 msgstr "Watermark (mã hoá lại)"
 
-#: app/ui_v2/main_window_v2.py:147
+#: app/ui_v2/main_window_v2.py:162
 msgid "Merge videos..."
 msgstr "Ghép video..."
 
-#: app/ui_v2/main_window_v2.py:148
+#: app/ui_v2/main_window_v2.py:163
 msgid "Remove silence"
 msgstr "Xoá khoảng lặng"
 
-#: app/ui_v2/main_window_v2.py:151
+#: app/ui_v2/main_window_v2.py:166
 msgid "Clear cache"
 msgstr "Xoá bộ nhớ đệm"
 
-#: app/ui_v2/main_window_v2.py:158 app/ui_v2/main_window_v2.py:175
+#: app/ui_v2/main_window_v2.py:173 app/ui_v2/main_window_v2.py:190
 msgid "Keyboard shortcuts"
 msgstr "Phím tắt"
 
-#: app/ui_v2/main_window_v2.py:160
+#: app/ui_v2/main_window_v2.py:175
 msgid "Switch to classic UI (v1)"
 msgstr "Chuyển sang giao diện cũ (v1)"
 
-#: app/ui_v2/main_window_v2.py:172
+#: app/ui_v2/main_window_v2.py:187
 msgid "Play / pause (Cut, Audio)"
 msgstr "Phát / tạm dừng (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:172
+#: app/ui_v2/main_window_v2.py:187
 msgid "Set start (Cut, Audio)"
 msgstr "Đặt điểm bắt đầu (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:173
+#: app/ui_v2/main_window_v2.py:188
 msgid "Set end (Cut, Audio)"
 msgstr "Đặt điểm kết thúc (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:173
+#: app/ui_v2/main_window_v2.py:188
 msgid "Close the current video"
 msgstr "Đóng video hiện tại"
 
-#: app/ui_v2/main_window_v2.py:181
+#: app/ui_v2/main_window_v2.py:196
 msgid "Ready"
 msgstr "Sẵn sàng"
 
@@ -3258,19 +3280,19 @@ msgstr "Keyframe sau"
 msgid "Delete layer from the playhead"
 msgstr "Xoá lớp từ vị trí hiện tại"
 
-#: app/ui_v2/shared_player.py:55
+#: app/ui_v2/shared_player.py:86
 msgid "Prev segment"
 msgstr "Đoạn trước"
 
-#: app/ui_v2/shared_player.py:59
+#: app/ui_v2/shared_player.py:90
 msgid "Next segment"
 msgstr "Đoạn sau"
 
-#: app/ui_v2/shared_player.py:60
+#: app/ui_v2/shared_player.py:91
 msgid "Set start ["
 msgstr "Đặt đầu ["
 
-#: app/ui_v2/shared_player.py:61
+#: app/ui_v2/shared_player.py:92
 msgid "Set end ]"
 msgstr "Đặt cuối ]"
 
