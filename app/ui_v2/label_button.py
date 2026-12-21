@@ -19,20 +19,24 @@ LABELS = {
     "📂": N_("Browse..."), "➕": N_("Add"), "✏️": N_("Update"), "🗑️": N_("Delete"), "⚡": N_("Export"),
     "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."), "✂️": N_("Crop"), "↩️": N_("Reset"), "📐": N_("Resize"), "🔄": N_("Rotate"), "👁️": N_("Preview"),
     "⏩": N_("Apply speed"), "🎥": N_("Stabilize"), "🎬": N_("Burn subtitles"), "⏱️": N_("Now"), "✔️": N_("Update line"),
-    "🧹": N_("Clear all"), "🎯": N_("Reset position"),
+    "🧹": N_("Clear all"), "🎯": N_("Reset position"), "🖼️": N_("Add image"),
+    "Idle": N_("Run AI export"), "Processing": N_("Working..."), "❓": N_("Help"),
 }
 
 
 # The emoji that v1 uses as the label of a form row -> the word v2 shows
 FIELD_WORDS = {"➡️": N_("X"), "⬇️": N_("Y"), "↔️": N_("Width"), "↕️": N_("Height"), "🎚️": N_("Strength"),
-               "🔍": N_("Zoom")}
+               "🔍": N_("Zoom"),
+               "🔤": N_("Text"), "🔠": N_("Size"), "🔄": N_("Rotation"), "🎨": N_("Colour"), "🔲": N_("Border"),
+               "💧": N_("Opacity"), "🔷": N_("Shape"), "💪": N_("Strength"), "🖼️": N_("Image")}
 
 
-def wordify_labels(widget):
-    """Replace the emoji-only row labels inside a v1 widget by words."""
+def wordify_labels(widget, extra=None):
+    """Replace the emoji-only row labels inside a v1 widget by words (`extra` overrides the common words)."""
+    words = {**FIELD_WORDS, **(extra or {})}
     for label in widget.findChildren(QLabel):
-        if label.text() in FIELD_WORDS:
-            label.setText(_(FIELD_WORDS[label.text()]))
+        if label.text() in words:
+            label.setText(_(words[label.text()]))
 
 
 class LabelButton(QPushButton):
@@ -45,9 +49,9 @@ class LabelButton(QPushButton):
         self.setText(text)
 
     def setText(self, text):
-        if text in self._states:  # a logical state such as "Play" / "Pause"
+        if text in self._states:  # a logical state such as "Play" / "Pause": the tooltip follows the state
             self.setToolTip(self._states[text][1])
-        elif text in LABELS:
+        if text in LABELS:
             text = _(LABELS[text])
         super().setText(text)
 

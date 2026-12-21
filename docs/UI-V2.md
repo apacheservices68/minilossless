@@ -107,7 +107,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
   `engine` (player dùng chung), `V2_PAGES` (trang đã làm lại), `claim_player` khi đổi trang.
 - `page_commands.py` (menu Edit), `launcher.py` + `main.py` (hộp thoại hỏi dùng thử, `--ui v1|v2`, chuyển bản bằng restart).
 - `shared_player.py`: `PlayerEngine` + `PlayerViewV2`.
-- Trang **Cut** (`cut_page.py`, `cut_panels.py`), trang **Audio** (`audio_page.py`), trang **Crop** (`crop_page.py`), trang **Resize & Rotate** (`resize_page.py`), trang **Subtitle** (`subtitle_page.py`): chạy logic v1 kế thừa, widget v1 đặt trong Panel.
+- Trang **Cut** (`cut_page.py`, `cut_panels.py`), trang **Audio** (`audio_page.py`), trang **Crop** (`crop_page.py`), trang **Resize & Rotate** (`resize_page.py`), trang **Subtitle** (`subtitle_page.py`), trang **Watermark & AI** (`watermark_page.py`, `PreviewV2` giữ scene overlay của v1): chạy logic v1 kế thừa, widget v1 đặt trong Panel.
   Crop: `engine.video_widget` được đặt vào `VideoContainer` của v1 (container tự đặt đúng khung theo tỉ lệ) với `IgnoreAspectRatio`;
   `PlayerViewV2.claim` trả `KeepAspectRatio` cho các trang khác. Trang cần overlay khác (Subtitle, Watermark, Keyframes) làm theo cách này.
   **Lưu ý:** `QVideoWidget` là cửa sổ native, trên máy thật nó đè lên overlay. Trang có overlay hoặc xem thử xoay/lật phải vẽ video vào
@@ -118,7 +118,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 
 Chưa làm / việc kế tiếp:
 1. Các trang còn lại làm lại theo mẫu `audio_page.py` (lớp kế thừa tab v1, ghi đè constructor/`init_ui`, tạo `PlayerViewV2(main_window.engine)`,
-   `player_view`, `load_player` dùng `engine.load`, thêm vào `V2_PAGES`): Watermark & AI, Keyframes.
+   `player_view`, `load_player` dùng `engine.load`, thêm vào `V2_PAGES`): Keyframes.
    Crop/Subtitle/Keyframes/Watermark dùng overlay trên video (`QGraphicsVideoItem`/overlay riêng) nên cần cách gắn overlay lên
    `engine.video_widget` hoặc dùng item video riêng cho trang đó: nghiên cứu trước khi làm (xem `crop_video_player_widget.py`,
    `video_player_preview_widget.py`). Trang dùng `QGraphicsVideoItem` có thể cần `engine.player.setVideoOutput(item)` khi vào trang và trả lại
