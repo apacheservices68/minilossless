@@ -3,8 +3,6 @@
 import subprocess
 
 import pytest
-from PyQt6.QtCore import Qt
-from PyQt6.QtMultimediaWidgets import QVideoWidget
 
 import app.ui.main_window as main_window_module
 from app.core.ffmpeg_resolver import get_ffmpeg_path
@@ -43,7 +41,7 @@ def test_the_v1_class_is_put_back_and_the_page_is_v2(window):
 
 def test_the_page_uses_the_shared_player(window):
     assert window.crop_tab.video_player_widget.player is window.engine.player
-    assert window.crop_tab.video_container.video_widget is window.engine.video_widget
+    assert window.crop_tab.video_container.video_widget is window.crop_tab.video_player_widget.view
 
 
 def test_buttons_are_text_buttons(window):
@@ -52,15 +50,20 @@ def test_buttons_are_text_buttons(window):
     assert layout.process_button.text() == "Crop" and layout.reset_button.text() == "Reset"
 
 
-def test_the_video_goes_to_the_crop_frame_and_back(window):
-    video = window.engine.video_widget
+def test_the_player_draws_in_the_graphics_item_on_this_page_only(window):
+    """A native video widget would cover the crop overlay, so Crop uses a graphics item (as v1 does)."""
+    view = window.crop_tab.video_player_widget
     window.tabs.setCurrentIndex(CROP)
-    assert video.parentWidget() is window.crop_tab.video_container
-    assert video.aspectRatioMode() == Qt.AspectRatioMode.IgnoreAspectRatio
+    assert window.engine.player.videoOutput() is view.video_item
     window.tabs.setCurrentIndex(0)
-    assert video.parentWidget() is not window.crop_tab.video_container
-    assert video.aspectRatioMode() == Qt.AspectRatioMode.KeepAspectRatio
-    assert isinstance(video, QVideoWidget)
+    assert window.engine.player.videoOutput() is window.engine.video_widget
+
+
+def test_the_graphics_item_has_the_display_size_of_the_video(window, video):
+    window.set_active_video(video)
+    window.tabs.setCurrentIndex(CROP)
+    item = window.crop_tab.video_player_widget.video_item
+    assert (item.size().width(), item.size().height()) == (160, 90)
 
 
 def test_a_video_sets_the_crop_box_and_reset_restores_it(window, video):

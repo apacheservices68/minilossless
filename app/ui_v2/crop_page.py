@@ -7,7 +7,12 @@ code, unchanged. The preview is the window's shared video widget placed in the v
 exact frame of the picture so the crop overlay lines up with it.
 """
 from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtCore import QSizeF
+from PyQt6.QtGui import QTransform
+from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
+from PyQt6.QtWidgets import (
+    QFrame, QGraphicsScene, QGraphicsView, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget,
+)
 
 import app.ui.components.crop.player_control_widget as controls_module
 import app.ui.components.crop.right_layout_widget as right_module
@@ -29,19 +34,42 @@ FIELD_WORDS = {"➡️": N_("X"), "⬇️": N_("Y"), "↔️": N_("Width"), "↕
 
 
 class _CropPlayerView:
-    """Stands in for v1's CropVideoPlayerWidget: the same player attributes, but on the shared engine."""
+    """
+    Stands in for v1's CropVideoPlayerWidget: the same player attributes, on the shared engine.
+    A QVideoWidget is a native surface that draws over the crop overlay, so while this page is open the shared player
+    draws into a QGraphicsVideoItem (as v1 does) and goes back to the video widget when another page opens.
+    """
 
-    def __init__(self, engine, container):
+    def __init__(self, engine):
         self.engine = engine
-        self.container = container
         self.player = engine.player
         self.audio_output = engine.audio_output
+        self.overlay = None  # set by the page: its resolution is the display size of the video
+        self.scene = QGraphicsScene()
+        self.video_item = QGraphicsVideoItem()
+        # Exact display size, so aspect keeping is off (same reason as v1)
+        self.video_item.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
+        self.scene.addItem(self.video_item)
+        self.view = QGraphicsView(self.scene)
+        self.view.setFrameShape(QFrame.Shape.NoFrame)
+        self.view.setStyleSheet("QGraphicsView { background: black; border: none; }")
+        self.view.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
     def load_video(self, path):
         self.engine.load(path)
 
     def fit_in_view(self):
-        """The shared video widget is sized by the container; there is no graphics view to fit."""
+        """Size the item to the display size and scale it exactly to the view, so it lines up with the overlay."""
+        if self.overlay is not None and self.overlay.video_width > 1 and self.overlay.video_height > 1:
+            self.video_item.setPos(0, 0)
+            self.video_item.setSize(QSizeF(self.overlay.video_width, self.overlay.video_height))
+        rect = self.video_item.boundingRect()
+        if rect.isEmpty():
+            return
+        self.scene.setSceneRect(rect)
+        self.view.setTransform(QTransform.fromScale(
+            self.view.width() / rect.width(), self.view.height() / rect.height()))
 
     def reset_player(self):
         self.player.stop()
@@ -49,14 +77,10 @@ class _CropPlayerView:
         self.engine.forget()
 
     def claim(self):
-        """Put the shared video in the preview frame, stretched to it (the container keeps the true ratio)."""
-        video = self.engine.video_widget
-        video.setAspectRatioMode(Qt.AspectRatioMode.IgnoreAspectRatio)
-        if video.parentWidget() is not self.container:
-            video.setParent(self.container)
-        video.show()
-        self.container.overlay_widget.raise_()
-        self.container._update_player_layout()
+        """This page is open: the shared player draws into the graphics item."""
+        self.engine.player.setVideoOutput(self.video_item)
+        self.view.show()
+        self.fit_in_view()
 
 
 class CropPageV2(CropVideoTab):
@@ -91,11 +115,13 @@ class CropPageV2(CropVideoTab):
         self.h_ruler = RulerV2(Qt.Orientation.Horizontal)
         self.v_ruler = RulerV2(Qt.Orientation.Vertical)
         self.overlay_widget = CropOverlayWidget()
-        self.video_container = VideoContainer(
-            self.main_window.engine.video_widget, self.overlay_widget, self.h_ruler, self.v_ruler
-        )
-        self.video_player_widget = _CropPlayerView(self.main_window.engine, self.video_container)
+        self.video_player_widget = _CropPlayerView(self.main_window.engine)
+        self.video_player_widget.overlay = self.overlay_widget
         self.player_view = self.video_player_widget  # the window calls claim() when this page opens
+        self.video_container = VideoContainer(
+            self.video_player_widget.view, self.overlay_widget, self.h_ruler, self.v_ruler
+        )
+        self.video_container.video_resized.connect(self.video_player_widget.fit_in_view)
         centre.addWidget(self.video_container, 1)
 
         with label_buttons(controls_module):
