@@ -1,0 +1,51 @@
+# Author: Banh Vinh (@apacheservices68)
+"""
+12212026 Text buttons in place of the emoji-only IconButton, for v1 widgets reused in v2.
+
+The v1 widgets build `IconButton("🚀", tooltip)` and later call setText("🚀") / setText("⏳") / setText("35%") on
+it. LabelButton has the same constructor and setText, but shows a short word where v1 shows an emoji. While a v1
+widget is created inside `label_buttons(module, ...)`, that module's name IconButton points to LabelButton; the v1
+files are not changed.
+"""
+from contextlib import contextmanager
+
+from PyQt6.QtWidgets import QPushButton
+
+from app.core.i18n import N_, _
+
+# Emoji used by the v1 buttons -> the word v2 shows (translated when shown)
+LABELS = {
+    "🚀": N_("Run export"), "🔊": N_("Apply volume"), "📏": N_("Normalise"), "🎞️": N_("Run audio fix"),
+    "📂": N_("Browse..."), "➕": N_("Add"), "✏️": N_("Update"), "🗑️": N_("Delete"), "⚡": N_("Export"),
+    "🔗": N_("Merge"), "💧": N_("Apply"), "🔇": N_("Find speech"), "⏳": N_("Working..."),
+}
+
+
+class LabelButton(QPushButton):
+    """Same constructor and setText as IconButton, but with words and no fixed size."""
+
+    def __init__(self, text, tooltip="", states=None, parent=None):
+        super().__init__(parent)
+        self._states = states or {}
+        self.setToolTip(tooltip)
+        self.setText(text)
+
+    def setText(self, text):
+        if text in self._states:  # a logical state such as "Play" / "Pause"
+            self.setToolTip(self._states[text][1])
+        elif text in LABELS:
+            text = _(LABELS[text])
+        super().setText(text)
+
+
+@contextmanager
+def label_buttons(*modules):
+    """Inside the block, `IconButton` in each given module is LabelButton."""
+    originals = [(module, module.IconButton) for module in modules]
+    for module in modules:
+        module.IconButton = LabelButton
+    try:
+        yield
+    finally:
+        for module, original in originals:
+            module.IconButton = original
