@@ -163,7 +163,7 @@ Trên macOS dùng `Cmd` thay `Ctrl`. Khi đang gõ trong ô chữ, các phím n�
 
 | Công cụ | Tên file |
 | --- | --- |
-| Watermark & AI | `<tên>_Watermark_<giờ>` |
+| Watermark & AI, watermark nhanh (Cut) | `<tên>_Watermark_<giờ>` |
 | Tắt tiếng / Lọc ồn | `<tên>_SmartMute_<giờ>` / `<tên>_denoised` |
 | Âm lượng | `<tên>_vol` |
 | Crop / Đổi kích thước / Xoay | `<tên>_Crop_<giờ>` / `_Resize_<giờ>` / `_Rotate_<giờ>` |
@@ -172,7 +172,7 @@ Trên macOS dùng `Cmd` thay `Ctrl`. Khi đang gõ trong ô chữ, các phím n�
 
 `<giờ>` là tháng_ngày_năm_giờ_phút_giây, ví dụ `phim_Crop_12_22_26_14_05_09.mp4`, nên lần xuất sau không ghi đè lần trước. Các công cụ khác trong bảng tự thêm số vào tên.
 
-**Lưu ý**: nút watermark nhanh ở trang Cut vẫn ghi ra `<tên>_watermark_output` và ghi đè file của lần chạy trước. Muốn giữ bản cũ thì đổi tên trước.
+**Lưu ý**: các đoạn cắt ghép lại ở trang Cut ghi ra `<tên>_merged` (`<tên>_smartcut_merged` khi bật Smart Cut) và ghi đè file của lần chạy trước. Muốn giữ bản cũ thì đổi tên trước.
 
 Công việc đang làm được lưu vào `<tên video>.json` cạnh video và tự khôi phục khi mở lại. Cài đặt crop, xoay, màu và lọc ồn thì không được lưu.
 

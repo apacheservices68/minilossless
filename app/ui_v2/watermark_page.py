@@ -6,7 +6,7 @@ It is AdvanceWatermarkTab with a new layout: text and picture overlays, AI filte
 widgets and v1 methods, unchanged. The preview is the v1 graphics scene (the overlays are items of it) drawing the
 shared player.
 """
-from PyQt6.QtCore import Qt, QSizeF, QUrl
+from PyQt6.QtCore import Qt, QSizeF
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import (
     QFrame, QGraphicsScene, QHBoxLayout, QLabel, QScrollArea, QSlider, QVBoxLayout, QWidget,
@@ -17,7 +17,6 @@ import app.ui.components.ai_filters_widget as ai_module
 import app.ui.components.export_pipeline_widget as export_module
 import app.ui.components.text_overlay_editor_widget as overlay_module
 import app.ui.components.video_player_preview_widget as preview_module
-from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.i18n import N_, _
 from app.ui.advance_watermark_tab import AdvanceWatermarkTab
 from app.ui.components.ai_filters_widget import AIFiltersWidget

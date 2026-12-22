@@ -189,7 +189,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 
 ## 10. File đầu ra
 
-Được ghi cạnh video gốc; file đã có không bao giờ bị ghi đè (app thêm số vào tên).
+Được ghi cạnh video gốc; đa số công cụ tự thêm số khi file đã có. Bản cắt ghép, Watermark, Smart Mute, Crop, Resize và Rotate dùng tên cố định nên ghi đè file của lần chạy trước: muốn giữ bản cũ thì đổi tên trước.
 
 | Công cụ | Đầu ra |
 | --- | --- |

@@ -65,12 +65,18 @@ def rotate(window):
     block.apply_button.click()
 
 
+def quick_watermark(window):
+    window.basic_tab.txt_watermark.setText("hello")
+    window.basic_tab.btn_watermark.click()
+
+
 JOBS = {
     "Crop": ("crop_tab", lambda w: w.crop_tab.right_layout.process_button.click(), ".mkv"),
     "Rotate": ("resize_tab", rotate, ".mkv"),
     "Resize": ("resize_tab", lambda w: w.resize_tab.right_layout.resize_block.apply_button.click(), ".mp4"),
     "SmartMute": ("audio_tab", mute, ".mkv"),
     "Watermark": ("advance_tab", lambda w: w.advance_tab.export_widget.btn_start_process.click(), ".mkv"),
+    "Watermark (Cut page)": ("basic_tab", quick_watermark, ".mkv"),
 }
 
 
@@ -87,6 +93,6 @@ def test_two_exports_make_two_files(window, tmp_path, tool):
         wait_until(lambda: len(done) == count, timeout=20)
     assert len(set(done)) == 2
     for path in done:
-        assert re.fullmatch(rf"clip_{tool}(_\d\d){{6}}(_2)?{re.escape(ext)}", os.path.basename(path))
+        assert re.fullmatch(rf"clip_{tool.split()[0]}(_\d\d){{6}}(_2)?{re.escape(ext)}", os.path.basename(path))
         assert os.path.getsize(path) > 0
     assert not [f for f in os.listdir(tmp_path) if re.search("cropped|rotated|resized|smart_mute|watermark_output", f)]

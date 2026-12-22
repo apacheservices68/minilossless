@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+import app.ui.main_window as tab_module
 from app.core.i18n import _
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.services.keyframe_worker import KeyframeLoader
@@ -18,6 +19,7 @@ from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
+from app.ui_v2.output_names import dated_output
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel
@@ -192,6 +194,10 @@ class CutPageV2(BasicCutTab):
     def on_smartcut_segment(self, number, total):
         if not self.segments_widget.btn_export.isEnabled():
             self.segments_widget.btn_export.setText(f"{number}/{total}")
+
+    def watermark_video_action(self):
+        with dated_output(tab_module, "UniversalWatermarkWorker", "Watermark", self.main_window.selected_video_path):
+            super().watermark_video_action()
 
     # ----- undo: every change of these two ends here -----
     def update_segments_table_without_save(self):

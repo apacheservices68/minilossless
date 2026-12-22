@@ -163,7 +163,7 @@ Use `Cmd` instead of `Ctrl` on macOS. In a text field these keys type normally. 
 
 | Tool | File name |
 | --- | --- |
-| Watermark & AI | `<name>_Watermark_<time>` |
+| Watermark & AI, Watermark Video (Cut) | `<name>_Watermark_<time>` |
 | Mute / Noise reduction | `<name>_SmartMute_<time>` / `<name>_denoised` |
 | Volume | `<name>_vol` |
 | Crop / Resize / Rotate | `<name>_Crop_<time>` / `_Resize_<time>` / `_Rotate_<time>` |
@@ -172,7 +172,7 @@ Use `Cmd` instead of `Ctrl` on macOS. In a text field these keys type normally. 
 
 `<time>` is month_day_year_hour_minute_second, for example `film_Crop_12_22_26_14_05_09.mp4`, so a new export never replaces an earlier one. The other tools in the table add a number to the name.
 
-**Note**: **Watermark Video** on the Cut page still writes `<name>_watermark_output` and overwrites the file of an earlier run. Rename it first to keep it.
+**Note**: segments joined on the Cut page go to `<name>_merged` (`<name>_smartcut_merged` with Smart Cut) and overwrite the file of an earlier run. Rename it first to keep it.
 
 Your work is saved in `<video name>.json` next to the video and comes back when you open it again. The settings of crop, rotate, colour and noise reduction are not saved.
 

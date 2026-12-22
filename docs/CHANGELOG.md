@@ -4,6 +4,21 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [1.0.46] - 2026-12-22
+
+### Added
+- A new interface, v2: dark, one shared player for all pages, one main button always at the same place. The app asks at start-up which interface to use, and the Help menu switches between them. The classic interface stays as it was. Guide: `docs/DOCUMENTATION_V2.md`
+- v2: undo and redo on every page (`Ctrl+Z`, `Ctrl+Shift+Z`), `Space` to play or pause, `[` and `]` for the playing speed, `I` and `O` for the start and end of a segment, the waveform on the timeline, Fit / 1:1
+- v2: drop a video on the window, recent files, a notice about new versions (at most one question a day to GitHub; it can be switched off)
+- v2, export settings: quality, H.264 or H.265, resolution and presets. The default exports as before
+- v2, Crop: fixed ratios, quick alignment, live result, search for black bars, and a crop box that follows a face
+- v2, Audio: noise reduction. v2, Resize & Rotate: basic colours and fades
+- Keyframes (both interfaces): pixelate areas can turn and can follow a face, undo and redo
+
+### Changed
+- v2: Watermark, Smart Mute, Crop, Resize and Rotate write to `<name>_<tool>_<month>_<day>_<year>_<hour>_<minute>_<second>`, so a new export no longer replaces the earlier one
+- Face blur turns with the tilt of the head and covers the visible ear. It uses a new model, `face_landmarker.task`, downloaded like the other models
+
 ## [1.0.45] - 2026-12-15
 
 ### Fixed

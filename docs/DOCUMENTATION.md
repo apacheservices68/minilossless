@@ -189,7 +189,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 
 ## 10. Output files
 
-Written next to the source video; an existing file is never overwritten (a number is added).
+Written next to the source video; most tools add a number when the file already exists. The merged cuts, Watermark, Smart Mute, Crop, Resize and Rotate use a fixed name and overwrite the file of an earlier run: rename it first to keep it.
 
 | Tool | Output |
 | --- | --- |

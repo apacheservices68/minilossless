@@ -32,12 +32,12 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 **Đã xong: 5 công cụ ghi đè file cũ.** User chọn đặt tên theo ngày giờ, không theo số: `<tên>_Crop_mm_dd_YY_HH_MM_SS.<đuôi>`
 (nhãn: `Watermark`, `SmartMute`, `Crop`, `Rotate`, `Resize`). Chỉ v2: `app/ui_v2/output_names.py`; v1 giữ tên cũ. Crop bám mặt dùng cùng kiểu tên.
 
-- Còn lại: watermark nhanh ở trang Cut (`app/ui/main_window.py:636`) vẫn ghi đè `_watermark_output`; chưa sửa, chờ user.
-- Tài liệu v1 (`DOCUMENTATION.md`, `DOCUMENTATION_Vi.md`, mục File đầu ra) ghi "không bao giờ ghi đè" là sai với v1.
+- Watermark nhanh ở trang Cut cũng đã đổi (`_Watermark_<giờ>`). Tài liệu v1 đã sửa câu "không bao giờ ghi đè".
+- Còn lại: bản cắt ghép ở trang Cut (`_merged`, `_smartcut_merged`) vẫn dùng tên cố định, ghi đè lần trước; chưa sửa, chờ user.
 
 ## Việc còn lại
 
-1. Hỏi user về watermark nhanh ở mục trên.
+1. Hỏi user về tên file của bản cắt ghép ở mục trên.
 2. CI Windows xanh trước khi bàn giao. Cần user cho phép push nhánh hoặc tag.
 3. Khi phát hành: thêm mục vào `CHANGELOG.md` và sửa `APP_VERSION` trong `app/core/version.py` cùng lúc (có test so hai chỗ). CHANGELOG chưa có tính năng nào của v2.
 4. Để dành, không tự làm: xuất gộp nhiều tab một lần. User thấy chưa cần; ghi chú và số đo ở `UI-V2.md`.
