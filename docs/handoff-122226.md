@@ -5,8 +5,9 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 
 ## Tình trạng
 
-- Nhánh `feature/ui-v2`, hơn `master` 67 commit tính tới trước file này. **Chưa push, chưa merge, chưa tag.**
-- Toàn bộ test: 871 passed (chạy sau phần code cuối, commit `9478e0b`). Phần smoke test cho công cụ media và UI v2 chạy OK từ mã nguồn.
+- **Đã phát hành v1.0.46** (22/12/2026): `feature/ui-v2` đã merge vào `master` (`ac03b11`), đã push và gắn tag. Release có đủ `minilossless-win64.zip` và `minilossless-linux64.tar.gz`.
+- `feature/ui-v2` ngang `master` cộng các commit handoff sau đó (chưa push). Làm tiếp trên nhánh này.
+- Test: 879 passed trên máy user; CI xanh cả Windows và Linux, gồm cả bước chạy thử bản đóng gói. Nhánh kiểm tra `windows-check-1046` đã xoá.
 - v1 không đổi giao diện và hành vi mặc định.
 - File chưa commit là của user, để nguyên: `docs/images/short-video-sample.png`, `docs/short-video-stack.md`.
 
@@ -26,25 +27,42 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 | Cài đặt xuất: chất lượng, H.264 / H.265, độ phân giải, mẫu sẵn | `e416361` |
 | Lọc ồn (Audio), màu và fade (Resize & Rotate) | `9478e0b` |
 | Hướng dẫn sử dụng v2 Anh / Việt, 16 ảnh | `1b5b47b` |
+| Tên file có ngày giờ cho 5 công cụ và Crop bám mặt | `4cfcf55` |
+| Tên file có ngày giờ cho watermark nhanh; CHANGELOG, phiên bản 1.0.46 | `37197e7` |
+| Test không phụ thuộc font và dấu đường dẫn; CI in tên mọi test hỏng | `3f5a719` |
 
-## Cần user quyết định
+## Tên file xuất ra (v2)
 
-**Đã xong: 5 công cụ ghi đè file cũ.** User chọn đặt tên theo ngày giờ, không theo số: `<tên>_Crop_mm_dd_YY_HH_MM_SS.<đuôi>`
-(nhãn: `Watermark`, `SmartMute`, `Crop`, `Rotate`, `Resize`). Chỉ v2: `app/ui_v2/output_names.py`; v1 giữ tên cũ. Crop bám mặt dùng cùng kiểu tên.
+User chọn đặt tên theo ngày giờ, không theo số: `<tên>_Crop_mm_dd_YY_HH_MM_SS.<đuôi>`. Nhãn: `Watermark` (trang Watermark & AI và watermark nhanh ở trang Cut), `SmartMute`, `Crop`, `Rotate`, `Resize`. Code: `app/ui_v2/output_names.py`; v1 giữ tên cũ.
 
-- Watermark nhanh ở trang Cut cũng đã đổi (`_Watermark_<giờ>`). Tài liệu v1 đã sửa câu "không bao giờ ghi đè".
-- Còn lại: bản cắt ghép ở trang Cut (`_merged`, `_smartcut_merged`) vẫn dùng tên cố định, ghi đè lần trước; chưa sửa, chờ user.
+## Lỗi đã biết, chưa sửa
+
+**Bản cắt ghép ở trang Cut vẫn ghi đè file của lần xuất trước.** Có từ v1, phát hiện khi soát lại 22/12/2026. Mới ghi lưu ý trong hướng dẫn v1 và v2.
+
+| Cách cắt | Tên file | Chỗ đặt tên |
+| --- | --- | --- |
+| Cắt thường, ghép | `<tên>_merged` | `app/ui/main_window.py:554` |
+| Smart Cut, ghép | `<tên>_smartcut_merged` | `app/services/smartcut_service_v2.py:133` |
+
+- Khi sửa: chỉ đổi ở v2. Tên này được đặt bên trong lúc chạy, không qua `worker.output_path`, nên `dated_output()` hiện có không dùng thẳng được. `app/services/export_worker.py` cũng có tên `_merged` nhưng app không dùng file này.
+- User chưa chốt kiểu tên cho hai file này. Hợp lý nhất là theo kiểu ngày giờ ở trên; hỏi lại trước khi làm.
+- Sửa xong thì bỏ lưu ý ở mục File đầu ra của `DOCUMENTATION_V2.md` và `DOCUMENTATION_V2_Vi.md`.
 
 ## Việc còn lại
 
-1. Hỏi user về tên file của bản cắt ghép ở mục trên.
-2. CI Windows xanh trước khi bàn giao. Cần user cho phép push nhánh hoặc tag.
-3. Khi phát hành: thêm mục vào `CHANGELOG.md` và sửa `APP_VERSION` trong `app/core/version.py` cùng lúc (có test so hai chỗ). CHANGELOG chưa có tính năng nào của v2.
-4. Để dành, không tự làm: xuất gộp nhiều tab một lần. User thấy chưa cần; ghi chú và số đo ở `UI-V2.md`.
+1. Sửa lỗi ghi đè của bản cắt ghép (mục trên), gom chung với các tính năng kế tiếp.
+2. **Chưa phát hành bản mới.** User muốn gom nhiều tính năng và sửa lỗi rồi mới build release một lần. Trong lúc đó chỉ commit trên nhánh.
+3. Để dành, không tự làm: xuất gộp nhiều tab một lần. User thấy chưa cần; ghi chú và số đo ở `UI-V2.md`.
+
+## Khi phát hành (chỉ khi user bảo)
+
+1. Thêm mục vào `CHANGELOG.md` và sửa `APP_VERSION` trong `app/core/version.py` cùng lúc (có test so hai chỗ).
+2. Đẩy nhánh `windows-check-<số bản>`: CI build, test và chạy thử bản đóng gói, không phát hành gì. Hỏng thì tên các test nằm ở annotation đầu tiên.
+3. Cả Windows và Linux xanh thì merge `master`, push, gắn tag `v*`. Chờ đủ hai file trên trang Release rồi xoá nhánh kiểm tra.
 
 ## Chưa kiểm tra
 
-- Máy Windows, macOS và bản đóng gói có các tính năng mới.
+- Máy Windows thật (CI chỉ là máy ảo): app từng crash ở đó khi chuyển nhiều tab. macOS: chưa thử, không có bản build.
 - Màn hình thật của user. Kéo thả đã thử bằng thao tác chuột thật, nhưng trên màn hình ảo Linux (Xvfb), ở trang Cut và Watermark & AI.
 - Lọc ồn trên giọng nói thật: mới đo bằng âm thanh giả lập.
 - Crop bám theo mặt với video có nhiều người.
@@ -55,6 +73,8 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 - Mỗi khối công cụ tự mở / đóng, không đóng khối khác. Nút xanh nằm cùng một chỗ ở mọi trang.
 - `Space` chỉ là phát / tạm dừng. Không thêm phím tắt mới khi chưa hỏi.
 - Việc user bảo "cho thông tin trước" thì trả lời rồi chờ đồng ý mới code.
+- Gom nhiều tính năng và sửa lỗi rồi mới phát hành một lần.
+- Phiên gần 400k token thì ghi handoff ra `docs/handoff-mmddYY.md` rồi báo user mở phiên mới.
 - Commit chỉ đứng tên user. Không push, tag, build khi chưa được bảo. Không đưa video, tên hay đường dẫn video của user vào commit.
 
 ## Bài học kỹ thuật
@@ -65,3 +85,4 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 - **Resize & Rotate:** v1 không biết khối Màu & fade, nên nó khoá / mở theo khối Stabilize (`share_lock`).
 - **Test:** chia file test thành nhóm nhỏ, chạy 3 tiến trình cùng lúc với `nice -n 19` và `OMP_NUM_THREADS=2`, khoảng 1 phút. Máy từng đơ vì quá tải, đừng tăng thêm.
 - **Chụp ảnh có hình video:** `QT_QPA_PLATFORM=xcb` trên `Xvfb`, mỗi ngôn ngữ một màn hình riêng, rồi `primaryScreen().grabWindow(0)`.
+- **Test giao diện:** đừng so bề rộng chữ hay số px sát máy này, vì font trên CI khác. So đường dẫn bằng `Path`, vì Qt trên Windows trả về `C:/...`.
