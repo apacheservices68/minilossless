@@ -25,7 +25,8 @@
 - **Thanh trang** ở đáy: Cut, Watermark & AI, Audio, Subtitle, Keyframes.
 - Giữa: viewer dùng chung (+ thanh transport). Dưới viewer: timeline của trang. Trái/phải: panel của trang.
 - Thanh trạng thái cuối: dòng log mới nhất, trạng thái (Idle / Processing), NVENC, FFmpeg.
-- Log console đầy đủ nằm ở cột phải (hoặc drawer), có Copy / Clear.
+- Log console là ngăn kéo ở đáy cột phải, đóng sẵn, có Copy / Clear.
+- Mỗi trang có **một nút chính màu xanh** (`ActionBar`) ở cùng một chỗ: đáy cột phải, ngay trên Log, ngoài vùng cuộn. Không tô xanh nút khác.
 
 | Trang | Menu Edit chứa |
 |---|---|
@@ -35,7 +36,8 @@
 | Crop, Resize, Subtitle | Reset crop, Reset position... |
 
 ## Phím tắt thật của v1 (không thêm phím mới khi chưa hỏi)
-`[` Set start, `]` Set end, `Space` Play/Pause (chỉ Cut và Audio), `Ctrl+W` / `Cmd+W` đóng video.
+`[` Set start, `]` Set end (Cut và Audio), `Ctrl+W` / `Cmd+W` đóng video. `Space` Play/Pause: v1 chỉ ở Cut và Audio, **v2 ở mọi trang**
+(user yêu cầu 2026-12-22): là phím riêng của player, không bấm nút hay checkbox đang focus; chỉ trong ô nhập chữ mới gõ ra dấu cách.
 `Ctrl+Z` / `Cmd+Z` hoàn tác thay đổi layer ở tab Keyframes (user yêu cầu 2026-12-22; `app/services/undo_history.py`, ghi bước trong `KeyframeTab.request_save`), `Ctrl+Shift+Z` / `Cmd+Shift+Z` làm lại.
 Phím mũi tên / âm lượng do `KeyboardSeekController`, `KeyboardVolumeController` xử lý (`app/core/control.py`).
 
@@ -100,7 +102,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (694).
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (731).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
@@ -133,6 +135,13 @@ Việc kế tiếp:
    (hiện View > Log chỉ bật/tắt).
 3. Hộp thoại v1 (xoá file gốc, Merge, ngôn ngữ, tải model) đã chụp thử dưới theme tối: đọc được, nhận theme của cửa sổ cha. Chưa chụp Track và Preview AV1.
 4. User cần kiểm trên máy thật: overlay khung crop hiện trên video (Crop), xem thử xoay, overlay Subtitle/Watermark.
+
+Đợt sửa khuyết điểm UI (2026-12-22, chỉ trong `app/ui_v2/`, không đụng v1 và logic):
+- `ActionBar` (nút chính), `ToolSections` (Audio và Resize: mở một công cụ một lúc, nút chính đổi theo công cụ đó; nút vẫn là nút thật của block v1).
+- `theme.py`: mũi tên combo/spin, dấu tick, trạng thái khoá; icon PNG ở `assets/icons/` (đóng gói theo `assets`, có bản `@2x`).
+- `transport_bar.py`: hàng nút player tự xếp 2 dòng khi hẹp; cửa sổ thu được tới khoảng 1200 px (trước 1595).
+- `SourceBarV2` (Source một hàng), `make_log_drawer`, `enable_space_key`, `pixelate_item_v2.py` (viền trắng, chỉ preview v2), `tighten` (bỏ lề thừa của block v1).
+- Chưa làm (đề xuất): sóng âm trên timeline, nút Fit / 1:1.
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.
