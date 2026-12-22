@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 12:06+0700\n"
+"POT-Creation-Date: 2026-12-22 12:13+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -1262,11 +1262,11 @@ msgstr "Điều khiển"
 msgid "Position"
 msgstr "Vị trí"
 
-#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:95
+#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:116
 msgid "Pos X"
 msgstr "Vị trí X"
 
-#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:95
+#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:116
 msgid "Pos Y"
 msgstr "Vị trí Y"
 
@@ -1280,14 +1280,14 @@ msgstr "Kích thước"
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/crop_page.py:96 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:117 app/ui_v2/label_button.py:31
 msgid "Width"
 msgstr "Chiều rộng"
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/crop_page.py:96 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:117 app/ui_v2/label_button.py:31
 msgid "Height"
 msgstr "Chiều cao"
 
@@ -1295,11 +1295,11 @@ msgstr "Chiều cao"
 msgid "Process Output"
 msgstr "Xuất kết quả"
 
-#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:109
+#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:159
 msgid "Process Crop Video"
 msgstr "Crop video"
 
-#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/crop_page.py:104
+#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/crop_page.py:126
 #: app/ui_v2/label_button.py:20
 msgid "Reset"
 msgstr "Đặt lại"
@@ -1518,7 +1518,7 @@ msgstr "Xử lý thất bại: {result_msg}"
 #: app/ui/components/utils/resize_rotate_tab.py:115
 #: app/ui/components/utils/resize_rotate_tab.py:152
 #: app/ui/components/utils/resize_rotate_tab.py:199
-#: app/ui/components/utils/resize_rotate_tab.py:251
+#: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_page.py:286
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
@@ -3143,9 +3143,102 @@ msgstr "Âm lượng (dB)"
 msgid "Loudness"
 msgstr "Độ lớn (LUFS)"
 
-#: app/ui_v2/crop_page.py:105
+#: app/ui_v2/crop_page.py:127
 msgid "Crop area"
 msgstr "Vùng cắt khung"
+
+#: app/ui_v2/crop_page.py:129
+msgid "Keep the crop box at this ratio, also while it is dragged"
+msgstr "Giữ khung crop đúng tỉ lệ này, kể cả khi kéo"
+
+#: app/ui_v2/crop_page.py:131
+msgid "Free"
+msgstr "Tự do"
+
+#: app/ui_v2/crop_page.py:131
+msgid "Any shape"
+msgstr "Hình dạng bất kỳ"
+
+#: app/ui_v2/crop_page.py:139
+msgid "Left"
+msgstr "Trái"
+
+#: app/ui_v2/crop_page.py:139
+msgid "Move the box to the left edge"
+msgstr "Đưa khung về mép trái"
+
+#: app/ui_v2/crop_page.py:140
+msgid "Center"
+msgstr "Giữa"
+
+#: app/ui_v2/crop_page.py:140
+msgid "Move the box to the middle of the picture"
+msgstr "Đưa khung vào giữa hình"
+
+#: app/ui_v2/crop_page.py:141
+msgid "Right"
+msgstr "Phải"
+
+#: app/ui_v2/crop_page.py:141
+msgid "Move the box to the right edge"
+msgstr "Đưa khung về mép phải"
+
+#: app/ui_v2/crop_page.py:143
+msgid "Top"
+msgstr "Trên"
+
+#: app/ui_v2/crop_page.py:143
+msgid "Move the box to the top edge"
+msgstr "Đưa khung lên mép trên"
+
+#: app/ui_v2/crop_page.py:144
+msgid "Largest"
+msgstr "Lớn nhất"
+
+#: app/ui_v2/crop_page.py:144
+msgid "Make the box as large as the picture allows"
+msgstr "Phóng khung lớn nhất mà hình cho phép"
+
+#: app/ui_v2/crop_page.py:145
+msgid "Bottom"
+msgstr "Dưới"
+
+#: app/ui_v2/crop_page.py:145
+msgid "Move the box to the bottom edge"
+msgstr "Đưa khung xuống mép dưới"
+
+#: app/ui_v2/crop_page.py:149 app/ui_v2/crop_page.py:303
+msgid "Find black bars"
+msgstr "Tìm viền đen"
+
+#: app/ui_v2/crop_page.py:150
+msgid ""
+"Look for black bars around the video and fit the box to the picture "
+"inside them"
+msgstr "Tìm viền đen quanh video và đặt khung vừa phần hình bên trong"
+
+#: app/ui_v2/crop_page.py:157
+msgid "Result"
+msgstr "Kết quả"
+
+#: app/ui_v2/crop_page.py:290 app/ui_v2/cut_page.py:185
+#: app/ui_v2/label_button.py:20 app/ui_v2/label_button.py:26
+msgid "Working..."
+msgstr "Đang xử lý..."
+
+#: app/ui_v2/crop_page.py:314
+msgid "No black bars found."
+msgstr "Không thấy viền đen."
+
+#: app/ui_v2/crop_page.py:318
+#, python-brace-format
+msgid "Black bars found: the crop box is now {width} x {height}."
+msgstr "Đã thấy viền đen: khung crop giờ là {width} x {height}."
+
+#: app/ui_v2/crop_page.py:324
+#, python-brace-format
+msgid "Could not look for black bars: {error}"
+msgstr "Không tìm được viền đen: {error}"
 
 #: app/ui_v2/cut_page.py:152
 msgid "Merge Videos..."
@@ -3154,11 +3247,6 @@ msgstr "Ghép video..."
 #: app/ui_v2/cut_page.py:170 app/ui_v2/label_button.py:20
 msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
-
-#: app/ui_v2/cut_page.py:185 app/ui_v2/label_button.py:20
-#: app/ui_v2/label_button.py:26
-msgid "Working..."
-msgstr "Đang xử lý..."
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
 #: app/ui_v2/main_window_v2.py:257

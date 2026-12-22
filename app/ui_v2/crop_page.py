@@ -6,19 +6,22 @@ It is CropVideoTab with a new constructor: the crop logic (overlay, spin boxes, 
 code, unchanged. The preview is the window's shared video widget placed in the v1 VideoContainer, which gives it the
 exact frame of the picture so the crop overlay lines up with it.
 """
-from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtCore import QSizeF
+from PyQt6.QtCore import QCoreApplication, QRect, QSizeF, Qt, QUrl
 from PyQt6.QtGui import QTransform
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import (
-    QFrame, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget,
+    QButtonGroup, QFrame, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSpinBox,
+    QVBoxLayout, QWidget,
 )
 
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.i18n import _
-from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
+from app.services.black_bars_service import BlackBarsWorker
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
+from app.ui_v2 import crop_geometry as geometry
+from app.ui_v2.crop_overlay_v2 import CropOverlayV2
+from app.ui_v2.crop_preview import CropPreview
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import player_controls
 from app.ui_v2.label_button import LabelButton
@@ -82,9 +85,27 @@ class _CropPlayerView:
 
 class RightLayoutV2(RightLayoutWidget):
     """
-    12222026 The same spin boxes, buttons and log slot as v1's RightLayoutWidget, without its nested group boxes: one panel
-    for the crop box, then the action bar and the log at the bottom, as on the other pages.
+    12222026 The same spin boxes, buttons and log slot as v1's RightLayoutWidget, without its nested group boxes: a panel
+    for the crop box (numbers, ratio, place, black bars), a live picture of the result, then the action bar and the log.
     """
+
+    def __init__(self, scene, parent=None):
+        self.preview_scene = scene  # init_ui needs it, and the v1 constructor calls init_ui
+        super().__init__(parent)
+
+    @staticmethod
+    def button_row(entries, checkable=False) -> tuple:
+        """A row of small equal buttons from (key, text, tooltip); returns (layout, {key: button})."""
+        row, buttons = QHBoxLayout(), {}
+        row.setSpacing(4)
+        for key, text, tooltip in entries:
+            button = QPushButton(text)
+            button.setToolTip(tooltip)
+            button.setProperty("small", True)
+            button.setCheckable(checkable)
+            row.addWidget(button, 1)
+            buttons[key] = button
+        return row, buttons
 
     def init_ui(self):
         self.pos_x_spinbox, self.pos_y_spinbox = QSpinBox(), QSpinBox()
@@ -101,10 +122,39 @@ class RightLayoutV2(RightLayoutWidget):
             grid.addWidget(label, row, column)
             grid.addWidget(field, row + 1, column)
             grid.setColumnStretch(column, 1)
+            field.setKeyboardTracking(False)  # a half-typed number must not move the other fields
         self.reset_button = LabelButton("↩️", _("Reset"))
         panel = Panel(_("Crop area"))
         panel.body.addLayout(grid)
-        panel.body.addWidget(self.reset_button)
+        ratio_tip = _("Keep the crop box at this ratio, also while it is dragged")
+        ratios, self.ratio_buttons = self.button_row(
+            [(name, _("Free") if name == "free" else name, _("Any shape") if name == "free" else ratio_tip)
+             for name in geometry.RATIOS], checkable=True)
+        self.ratio_group = QButtonGroup(self)
+        for button in self.ratio_buttons.values():
+            self.ratio_group.addButton(button)
+        self.ratio_buttons["free"].setChecked(True)
+        panel.body.addLayout(ratios)
+        first, self.place_buttons = self.button_row([
+            ("left", _("Left"), _("Move the box to the left edge")),
+            ("center", _("Center"), _("Move the box to the middle of the picture")),
+            ("right", _("Right"), _("Move the box to the right edge"))])
+        second, more = self.button_row([
+            ("top", _("Top"), _("Move the box to the top edge")),
+            ("largest", _("Largest"), _("Make the box as large as the picture allows")),
+            ("bottom", _("Bottom"), _("Move the box to the bottom edge"))])
+        self.place_buttons.update(more)
+        panel.body.addLayout(first)
+        panel.body.addLayout(second)
+        self.bars_button = QPushButton(_("Find black bars"))
+        self.bars_button.setToolTip(_("Look for black bars around the video and fit the box to the picture inside them"))
+        last = QHBoxLayout()
+        last.setSpacing(4)
+        last.addWidget(self.bars_button, 2)
+        last.addWidget(self.reset_button, 1)
+        panel.body.addLayout(last)
+        self.preview = CropPreview(self.preview_scene)
+        preview_panel = Panel(_("Result"), self.preview)
 
         self.process_button = LabelButton("✂️", _("Process Crop Video"))
         self.action_bar = ActionBar(self.process_button)
@@ -113,7 +163,7 @@ class RightLayoutV2(RightLayoutWidget):
         self.main_layout.setContentsMargins(0, 0, 0, 0)
         self.main_layout.setSpacing(6)
         self.main_layout.addWidget(panel)
-        self.main_layout.addStretch(1)
+        self.main_layout.addWidget(preview_panel, 1)
         self.main_layout.addWidget(self.action_bar)
         self.main_layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
@@ -128,6 +178,7 @@ class CropPageV2(CropVideoTab):
         self.current_video_path = None
         self.crop_worker = None
         self.bitrate = None
+        self.bars_worker = None
         self.init_ui()
         self.connect_signals()
         self.seek_controller = KeyboardSeekController(self.video_player_widget.player, self)
@@ -150,7 +201,7 @@ class CropPageV2(CropVideoTab):
 
         self.h_ruler = RulerV2(Qt.Orientation.Horizontal)
         self.v_ruler = RulerV2(Qt.Orientation.Vertical)
-        self.overlay_widget = CropOverlayWidget()
+        self.overlay_widget = CropOverlayV2()
         self.video_player_widget = _CropPlayerView(self.main_window.engine)
         self.video_player_widget.overlay = self.overlay_widget
         self.player_view = self.video_player_widget  # the window calls claim() when this page opens
@@ -166,9 +217,111 @@ class CropPageV2(CropVideoTab):
         root.addLayout(centre, 1)
 
         # ----- right column: crop box, export, log -----
-        self.right_layout = RightLayoutV2()
+        self.right_layout = RightLayoutV2(self.video_player_widget.scene)
         root.addWidget(self.right_layout)
         self.log_slot = self.right_layout.log_slot
+
+    def connect_signals(self):
+        super().connect_signals()
+        right = self.right_layout
+        for name, button in right.ratio_buttons.items():
+            button.clicked.connect(lambda _checked=False, n=name: self.choose_ratio(n))
+        for where, button in right.place_buttons.items():
+            button.clicked.connect(lambda _checked=False, w=where: self.place_box(w))
+        right.bars_button.clicked.connect(self.find_black_bars)
+        QCoreApplication.instance().aboutToQuit.connect(self.stop_black_bars)
+
+    # ----- the crop box -----
+    def picture_size(self) -> tuple:
+        """Size of the video in pixels, or None while no video is open."""
+        width, height = self.overlay_widget.video_width, self.overlay_widget.video_height
+        return (width, height) if width > 1 and height > 1 else None
+
+    def choose_ratio(self, name: str):
+        self.right_layout.ratio_buttons[name].setChecked(True)
+        self.overlay_widget.ratio = geometry.RATIOS[name]
+        size = self.picture_size()
+        if size and self.overlay_widget.ratio is not None:
+            self.overlay_widget.show_box(geometry.with_ratio(self.overlay_widget.crop_rect, self.overlay_widget.ratio, *size))
+
+    def place_box(self, where: str):
+        size, box = self.picture_size(), self.overlay_widget.crop_rect
+        if not size:
+            return
+        if where == "largest":
+            box = geometry.around(geometry.middle(box), geometry.largest(self.overlay_widget.ratio, *size), *size)
+        else:
+            box = geometry.align(box, where, *size)
+        self.overlay_widget.show_box(box)
+
+    def update_rect_from_spinboxes(self):
+        """A typed number: the box stays inside the picture, and the other side follows a fixed ratio."""
+        size, right, box = self.picture_size(), self.right_layout, self.overlay_widget.crop_rect
+        if not size:
+            return
+        x, y = right.pos_x_spinbox.value(), right.pos_y_spinbox.value()
+        w, h = right.width_spinbox.value(), right.height_spinbox.value()
+        if (w, h) != (box.width(), box.height()):
+            box = geometry.with_size(box, self.overlay_widget.ratio, *size, w=w, h=h)
+        else:
+            box = geometry.moved(box, x - box.x(), y - box.y(), *size)
+        self.overlay_widget.show_box(box)
+
+    def update_spinboxes_from_rect(self, rect):
+        super().update_spinboxes_from_rect(rect)
+        self.right_layout.preview.show_box(rect)
+
+    def reset_crop_to_default(self):
+        self.choose_ratio("free")
+        super().reset_crop_to_default()
+
+    def set_video_path_only(self, file_path):
+        self.stop_black_bars()
+        self.choose_ratio("free")
+        super().set_video_path_only(file_path)
+
+    # ----- black bars -----
+    def find_black_bars(self):
+        if not self.current_video_path or not self.picture_size():
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        self.stop_black_bars()
+        self.right_layout.bars_button.setEnabled(False)
+        self.right_layout.bars_button.setText(_("Working..."))
+        self.bars_worker = BlackBarsWorker(self.current_video_path, *self.picture_size(),
+                                           self.main_window.engine.player.duration() / 1000)
+        self.bars_worker.done.connect(self.on_black_bars)
+        self.bars_worker.failed.connect(self.on_black_bars_failed)
+        self.bars_worker.start()
+
+    def stop_black_bars(self):
+        if self.bars_worker is not None:
+            self.bars_worker.cancel()
+            self.bars_worker.wait()
+            self.bars_worker = None
+        self.right_layout.bars_button.setEnabled(True)
+        self.right_layout.bars_button.setText(_("Find black bars"))
+
+    def is_current_search(self, path: str) -> bool:
+        """False for the answer of a search that was stopped: it may still wait in the signal queue."""
+        return self.bars_worker is not None and self.bars_worker.path == path
+
+    def on_black_bars(self, path, box):
+        if not self.is_current_search(path):
+            return
+        self.stop_black_bars()
+        if box is None:
+            self.log_message.emit(_("No black bars found."))
+            return
+        self.choose_ratio("free")
+        self.overlay_widget.show_box(QRect(*box))
+        self.log_message.emit(_("Black bars found: the crop box is now {width} x {height}.").format(
+            width=box[2], height=box[3]))
+
+    def on_black_bars_failed(self, path, error):
+        if self.is_current_search(path):
+            self.stop_black_bars()
+            self.log_message.emit(_("Could not look for black bars: {error}").format(error=error))
 
     def load_player(self, file_path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""
@@ -176,5 +329,8 @@ class CropPageV2(CropVideoTab):
         return engine.player if engine.load(file_path) else None
 
     def reset_ui(self):
+        self.stop_black_bars()
+        self.choose_ratio("free")
         super().reset_ui()
+        self.right_layout.preview.show_box(QRect())
         self.main_window.engine.forget()
