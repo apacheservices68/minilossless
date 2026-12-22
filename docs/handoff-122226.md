@@ -54,6 +54,15 @@ User chọn đặt tên theo ngày giờ, không theo số: `<tên>_Crop_mm_dd_Y
 2. **Chưa phát hành bản mới.** User muốn gom nhiều tính năng và sửa lỗi rồi mới build release một lần. Trong lúc đó chỉ commit trên nhánh.
 3. Để dành, không tự làm: xuất gộp nhiều tab một lần. User thấy chưa cần; ghi chú và số đo ở `UI-V2.md`.
 
+## Cuối phiên: autocli
+
+Phần sau của phiên chỉ làm công cụ dòng lệnh autocli (chỉ có trên máy, không trong git): tự xoay, về HD, cắt viền đen, lọc ồn, `--cut`, chạy bằng GPU. Không đổi gì trong `app/`. Chi tiết: `autocli/docs/handoff-122226.md` trên máy user.
+
+Có thể mang sang app, chưa làm, hỏi user trước:
+
+- App cũng để YuNet chạy quá nhiều luồng OpenCV: giới hạn 3 luồng thì tốc độ như cũ mà CPU của phần tìm mặt giảm khoảng 2/3 (đo trên máy user). Blur mặt ở trang Watermark & AI có thể hưởng lợi.
+- Blur mặt với video có fps không đều (điện thoại): autocli từng lệch tiếng vì đọc bằng OpenCV với một fps cố định. `app/services/ffmpeg_service.py` đọc theo cách tương tự; **chưa kiểm tra** xem app có bị không.
+
 ## Khi phát hành (chỉ khi user bảo)
 
 1. Thêm mục vào `CHANGELOG.md` và sửa `APP_VERSION` trong `app/core/version.py` cùng lúc (có test so hai chỗ).
