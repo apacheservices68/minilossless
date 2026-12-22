@@ -30,7 +30,7 @@
 
 | Trang | Menu Edit chứa |
 |---|---|
-| Cut, Audio | Add / Update / Delete segment, Set start `[`, Set end `]` |
+| Cut, Audio | Add / Update / Delete segment, Set start `I`, Set end `O` |
 | Watermark & AI | Add text, Add image, Delete overlay |
 | Keyframes | Add layer, previous / next keyframe, Delete layer |
 | Crop, Resize, Subtitle | Reset crop, Reset position... |
@@ -39,6 +39,7 @@
 `[` Set start, `]` Set end (Cut và Audio), `Ctrl+W` / `Cmd+W` đóng video. `Space` Play/Pause: v1 chỉ ở Cut và Audio, **v2 ở mọi trang**
 (user yêu cầu 2026-12-22): là phím riêng của player, không bấm nút hay checkbox đang focus; chỉ trong ô nhập chữ mới gõ ra dấu cách.
 `Ctrl+Z` / `Cmd+Z` hoàn tác thay đổi layer ở tab Keyframes (user yêu cầu 2026-12-22; `app/services/undo_history.py`, ghi bước trong `KeyframeTab.request_save`), `Ctrl+Shift+Z` / `Cmd+Shift+Z` làm lại.
+**v2 khác v1 (user yêu cầu 2026-12-22):** `]` / `[` tăng / giảm tốc độ phát 0.1 (0.2 đến 10) ở mọi trang; Set start / Set end là `I` / `O`. Trong ô nhập chữ các phím này vẫn là chữ.
 Phím mũi tên / âm lượng do `KeyboardSeekController`, `KeyboardVolumeController` xử lý (`app/core/control.py`).
 
 ## Đối chiếu tính năng v1 (v2 phải có đủ)
@@ -102,7 +103,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (731).
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (764).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
@@ -131,8 +132,7 @@ nên trên máy thật nó đè lên overlay. Khối công cụ phụ thu gọn 
 
 Việc kế tiếp:
 1. CI Windows xanh trước khi bàn giao (cần user cho đẩy nhánh / tag; không tự đẩy).
-2. Còn thiếu so với bản vẽ (chưa làm, cần user quyết định có làm không): waveform trên timeline, nút Fit / 1:1, icon thanh trang, Log dạng drawer
-   (hiện View > Log chỉ bật/tắt).
+2. Còn thiếu so với bản vẽ (chưa làm, cần user quyết định có làm không): icon thanh trang.
 3. Hộp thoại v1 (xoá file gốc, Merge, ngôn ngữ, tải model) đã chụp thử dưới theme tối: đọc được, nhận theme của cửa sổ cha. Chưa chụp Track và Preview AV1.
 4. User cần kiểm trên máy thật: overlay khung crop hiện trên video (Crop), xem thử xoay, overlay Subtitle/Watermark.
 
@@ -141,7 +141,15 @@ Việc kế tiếp:
 - `theme.py`: mũi tên combo/spin, dấu tick, trạng thái khoá; icon PNG ở `assets/icons/` (đóng gói theo `assets`, có bản `@2x`).
 - `transport_bar.py`: hàng nút player tự xếp 2 dòng khi hẹp; cửa sổ thu được tới khoảng 1200 px (trước 1595).
 - `SourceBarV2` (Source một hàng), `make_log_drawer`, `enable_space_key`, `pixelate_item_v2.py` (viền trắng, chỉ preview v2), `tighten` (bỏ lề thừa của block v1).
-- Chưa làm (đề xuất): sóng âm trên timeline, nút Fit / 1:1.
+
+Đợt thêm tính năng (2026-12-22, chỉ v2):
+- Tốc độ phát: `PlayerEngine.set_speed`, nút `SpeedButton` (`viewer_tools.py`, click để về 1x), phím ở `main_window_v2.enable_player_keys`.
+- Sóng âm trên timeline của Cut và Audio: `app/services/waveform_service.py` (chạy nền), `waveform_timeline.py`.
+- Fit / 1:1 ở mọi trang: `zoom.py`, `ZoomButton`, menu View. Ở 1:1 lăn chuột, Shift + lăn, hoặc kéo nút giữa để di chuyển hình.
+- Crop: tỉ lệ 9:16 / 1:1 / 4:5 / 16:9 / Free, căn nhanh, tìm viền đen, khung kết quả trực tiếp. `crop_geometry.py` (tính toán thuần),
+  `crop_overlay_v2.py` (kéo trong khung là di chuyển, 8 nút là đổi cỡ, kéo ngoài khung là vẽ mới), `crop_preview.py` (view thứ hai trên scene của player),
+  `app/services/black_bars_service.py` (cropdetect ở 6 điểm, gộp hộp). Lệnh export crop giữ nguyên.
+- Đề xuất làm sau (đợt riêng): crop bám theo mặt.
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.
