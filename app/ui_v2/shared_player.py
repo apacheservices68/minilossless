@@ -17,6 +17,7 @@ from app.core.i18n import _
 from app.ui.components.safe_media_player import SafeMediaPlayer
 from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.utils import get_formatted_time_str, show_first_frame
+from app.ui_v2.transport_bar import TransportBar
 
 
 class PlayerEngine(QObject):
@@ -83,9 +84,6 @@ class PlayerViewV2(VideoPlayerWidget):
         self.timeline_layout.addWidget(self.slider_timeline, 1)
         layout.addLayout(self.timeline_layout)
 
-        bar = QHBoxLayout()
-        bar.setContentsMargins(10, 4, 10, 8)
-        bar.setSpacing(6)
         self.lbl_time = QLabel("00:00:00.000 / 00:00:00.000")
         self.lbl_time.setObjectName("mono")
         self.btn_prev_seg = QPushButton(_("Prev segment"))
@@ -109,18 +107,11 @@ class PlayerViewV2(VideoPlayerWidget):
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setToolTip(_("Help"))
 
-        bar.addWidget(self.lbl_time)
-        bar.addSpacing(8)
-        for widget in (self.btn_prev_seg, self.btn_play_pause, self.btn_next_seg):
-            bar.addWidget(widget)
-        bar.addSpacing(8)
-        bar.addWidget(self.btn_set_start)
-        bar.addWidget(self.btn_set_end)
-        bar.addStretch()
-        bar.addWidget(self.btn_mute)
-        bar.addWidget(self.slider_volume)
-        bar.addWidget(self.btn_help_close)
-        layout.addLayout(bar)
+        self.transport = TransportBar(
+            [self.lbl_time],
+            [self.btn_prev_seg, self.btn_play_pause, self.btn_next_seg, self.btn_set_start, self.btn_set_end],
+            [self.btn_mute, self.slider_volume, self.btn_help_close])
+        layout.addWidget(self.transport)
 
         # Same wiring as VideoPlayerWidget.init_ui
         self.btn_mute.toggled.connect(self.on_mute_toggled)
