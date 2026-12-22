@@ -6,6 +6,8 @@ It is CropVideoTab with a new constructor: the crop logic (overlay, spin boxes, 
 code, unchanged. The preview is the window's shared video widget placed in the v1 VideoContainer, which gives it the
 exact frame of the picture so the crop overlay lines up with it.
 """
+import os
+
 from PyQt6.QtCore import QCoreApplication, QRect, QSizeF, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import QTransform
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
@@ -14,6 +16,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+import app.ui.components.crop.crop_video_tab as tab_module
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.i18n import _
 from app.services.black_bars_service import BlackBarsWorker
@@ -28,6 +31,7 @@ from app.ui_v2.crop_preview import CropPreview
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import player_controls
 from app.ui_v2.label_button import LabelButton
+from app.ui_v2.output_names import dated_output, dated_path
 from app.ui_v2.ruler_v2 import RulerV2
 from app.ui_v2.widgets import ActionBar, Panel
 from app.ui_v2.zoom import VideoContainerV2
@@ -304,18 +308,24 @@ class CropPageV2(CropVideoTab):
     def start_crop_process(self):
         """A box that stands still is exported by the v1 code; one that follows a face has a worker of its own."""
         if not self.follow.active:
-            super().start_crop_process()
+            with dated_output(tab_module, "CropWorker", "Crop", self.current_video_path):
+                super().start_crop_process()
             return
         if self.crop_worker is not None and self.crop_worker.isRunning():
             return
         self.right_layout.process_button.setEnabled(False)
         self.right_layout.process_button.setText("⏳")
-        self.crop_worker = CropFollowWorker(self.current_video_path, output_path(self.current_video_path),
+        self.crop_worker = CropFollowWorker(self.current_video_path, self.follow_output_path(),
                                             self.follow.camera, self.picture_size())
         self.crop_worker.log_signal.connect(self.log_message.emit)
         self.crop_worker.progress.connect(self.on_crop_progress)
         self.crop_worker.finished_signal.connect(self.on_crop_finished)
         self.crop_worker.start()
+
+    def follow_output_path(self) -> str:
+        """The service chooses the extension: a file that cannot hold H.264 becomes .mp4."""
+        ext = os.path.splitext(output_path(self.current_video_path))[1]
+        return dated_path(self.current_video_path, "Crop", ext)
 
     # ----- black bars -----
     def find_black_bars(self):

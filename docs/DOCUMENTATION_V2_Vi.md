@@ -163,14 +163,16 @@ Trên macOS dùng `Cmd` thay `Ctrl`. Khi đang gõ trong ô chữ, các phím n�
 
 | Công cụ | Tên file |
 | --- | --- |
-| Watermark & AI | `<tên>_watermark_output` |
-| Tắt tiếng / Lọc ồn | `<tên>_smart_mute` / `<tên>_denoised` |
+| Watermark & AI | `<tên>_Watermark_<giờ>` |
+| Tắt tiếng / Lọc ồn | `<tên>_SmartMute_<giờ>` / `<tên>_denoised` |
 | Âm lượng | `<tên>_vol` |
-| Crop / Đổi kích thước / Xoay | `<tên>_cropped` / `_resized` / `_rotated` |
+| Crop / Đổi kích thước / Xoay | `<tên>_Crop_<giờ>` / `_Resize_<giờ>` / `_Rotate_<giờ>` |
 | Ổn định hình / Màu & fade | `<tên>_stabilized` / `<tên>_color` |
 | Phụ đề / Keyframe | `<tên>_sub` / `<tên>_kf` |
 
-**Lưu ý**: Watermark & AI, Tắt tiếng, Crop thường, Đổi kích thước và Xoay ghi đè file cùng tên của lần chạy trước. Muốn giữ bản cũ thì đổi tên trước. Các công cụ khác trong bảng tự thêm số vào tên.
+`<giờ>` là tháng_ngày_năm_giờ_phút_giây, ví dụ `phim_Crop_12_22_26_14_05_09.mp4`, nên lần xuất sau không ghi đè lần trước. Các công cụ khác trong bảng tự thêm số vào tên.
+
+**Lưu ý**: nút watermark nhanh ở trang Cut vẫn ghi ra `<tên>_watermark_output` và ghi đè file của lần chạy trước. Muốn giữ bản cũ thì đổi tên trước.
 
 Công việc đang làm được lưu vào `<tên video>.json` cạnh video và tự khôi phục khi mở lại. Cài đặt crop, xoay, màu và lọc ồn thì không được lưu.
 

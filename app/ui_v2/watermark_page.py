@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
     QFrame, QGraphicsScene, QHBoxLayout, QLabel, QScrollArea, QSlider, QVBoxLayout, QWidget,
 )
 
+import app.ui.advance_watermark_tab as tab_module
 import app.ui.components.ai_filters_widget as ai_module
 import app.ui.components.export_pipeline_widget as export_module
 import app.ui.components.text_overlay_editor_widget as overlay_module
@@ -25,6 +26,7 @@ from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.video_player_preview_widget import ResizableGraphicsView, VideoPlayerPreviewWidget
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
+from app.ui_v2.output_names import dated_output
 from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles, tighten
 from app.ui_v2.zoom import leave_actual_size, show_actual_size
@@ -169,6 +171,10 @@ class WatermarkPageV2(AdvanceWatermarkTab):
         right_box.setFixedWidth(RIGHT_WIDTH)
         right_box.setLayout(right)
         root.addWidget(right_box)
+
+    def start_ai_processing(self):
+        with dated_output(tab_module, "AIProcessWorker", "Watermark", self.selected_video_path):
+            super().start_ai_processing()
 
     def load_player(self, path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""

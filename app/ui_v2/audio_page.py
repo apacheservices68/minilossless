@@ -10,6 +10,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.audio.audio_fix_widget as audio_fix_module
+import app.ui.components.audio.audio_processing_tab as tab_module
 import app.ui.components.audio.mute_control_widget as mute_module
 import app.ui.components.audio.segment_manager_widget as segment_module
 import app.ui.components.audio.volume_widget as volume_module
@@ -23,6 +24,7 @@ from app.ui.components.audio.volume_widget import VolumeWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
 from app.ui_v2.mute_panel import arrange_mute_controls, clear_background
+from app.ui_v2.output_names import dated_output
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles, tighten
@@ -147,6 +149,10 @@ class AudioPageV2(AudioProcessingTab):
         self.btn_denoise.setToolTip(_("Save a new video with less noise"))
         self.btn_denoise.clicked.connect(self.start_denoise)
         self.tools.add_tool(_("Noise reduction"), self.padded(note, self.cb_denoise), self.btn_denoise)
+
+    def start_export(self):
+        with dated_output(tab_module, "AudioWorker", "SmartMute", self.video_path):
+            super().start_export()
 
     def start_denoise(self):
         if self.denoise_worker is not None:

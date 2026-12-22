@@ -1,5 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 """12222026 The Follow face button of the v2 Crop page: search, preview, changes of the box, export."""
+import re
 import subprocess
 import time
 
@@ -113,7 +114,7 @@ def test_export_uses_the_moving_box(window, monkeypatch):
     tab.right_layout.process_button.click()
     assert not tab.right_layout.process_button.isEnabled()
     wait_until(lambda: done, timeout=30)
-    assert done[0][0].endswith("walk_cropped.mp4") and tab.right_layout.process_button.isEnabled()
+    assert re.search(r"walk_Crop_(\d\d_){5}\d\d\.mp4$", done[0][0]) and tab.right_layout.process_button.isEnabled()
     assert tab.right_layout.process_button.text() == "Crop"
 
 

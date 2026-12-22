@@ -29,23 +29,15 @@ Tóm tắt phiên làm việc. Chi tiết kỹ thuật và quy ước nằm ở 
 
 ## Cần user quyết định
 
-**5 công cụ ghi đè file kết quả của lần chạy trước.** Đây là lỗi có sẵn từ v1; các công cụ khác tự thêm số (`_2`, `_3`).
+**Đã xong: 5 công cụ ghi đè file cũ.** User chọn đặt tên theo ngày giờ, không theo số: `<tên>_Crop_mm_dd_YY_HH_MM_SS.<đuôi>`
+(nhãn: `Watermark`, `SmartMute`, `Crop`, `Rotate`, `Resize`). Chỉ v2: `app/ui_v2/output_names.py`; v1 giữ tên cũ. Crop bám mặt dùng cùng kiểu tên.
 
-| Công cụ | Tên file | Chỗ đặt tên |
-| --- | --- | --- |
-| Watermark & AI | `_watermark_output` | `app/ui/advance_watermark_tab.py:278` |
-| Tắt tiếng / Smart Mute | `_smart_mute` | `app/ui/components/audio/audio_processing_tab.py:172` |
-| Crop thường (không bám mặt) | `_cropped` | `app/ui/components/crop/crop_video_tab.py:120` |
-| Xoay | `_rotated` | `app/ui/components/utils/resize_rotate_tab.py:88` |
-| Đổi kích thước | `_resized` | `app/ui/components/utils/resize_rotate_tab.py:123` |
-
-- **Câu hỏi đã đặt, user chưa trả lời: có muốn sửa để 5 công cụ này tự thêm số vào tên file ở v2, như các công cụ khác, không?** Chưa sửa gì.
-- Nếu làm: tên file nằm trong code tab v1, mà quy ước là không sửa UI v1, nên phải xử lý ở lớp v2. Watermark nhanh của trang Cut (`app/ui/main_window.py:636`) cũng đặt tên cố định, nên xem cùng lúc.
-- Tài liệu v1 (`DOCUMENTATION.md`, `DOCUMENTATION_Vi.md`, mục File đầu ra) ghi "không bao giờ ghi đè" là sai. Hướng dẫn v2 đã ghi đúng thực tế; sửa code thì sửa lại mục 11 của cả hai bản hướng dẫn v2.
+- Còn lại: watermark nhanh ở trang Cut (`app/ui/main_window.py:636`) vẫn ghi đè `_watermark_output`; chưa sửa, chờ user.
+- Tài liệu v1 (`DOCUMENTATION.md`, `DOCUMENTATION_Vi.md`, mục File đầu ra) ghi "không bao giờ ghi đè" là sai với v1.
 
 ## Việc còn lại
 
-1. Chờ câu trả lời ở mục trên.
+1. Hỏi user về watermark nhanh ở mục trên.
 2. CI Windows xanh trước khi bàn giao. Cần user cho phép push nhánh hoặc tag.
 3. Khi phát hành: thêm mục vào `CHANGELOG.md` và sửa `APP_VERSION` trong `app/core/version.py` cùng lúc (có test so hai chỗ). CHANGELOG chưa có tính năng nào của v2.
 4. Để dành, không tự làm: xuất gộp nhiều tab một lần. User thấy chưa cần; ghi chú và số đo ở `UI-V2.md`.

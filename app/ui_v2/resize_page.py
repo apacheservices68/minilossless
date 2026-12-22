@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
 )
 
+import app.ui.components.utils.resize_rotate_tab as tab_module
 import app.ui.components.utils.right_periodic_cut_block_widget as cut_module
 import app.ui.components.utils.right_resize_block_widget as resize_module
 import app.ui.components.utils.right_rotate_block_widget as rotate_module
@@ -31,6 +32,7 @@ from app.ui_v2.color_block import ColorBlock
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import label_buttons, wordify_labels
+from app.ui_v2.output_names import dated_output
 from app.ui_v2.widgets import ActionBar, ToolSections, strip_group_titles
 
 RIGHT_WIDTH = 360
@@ -188,6 +190,15 @@ class ResizePageV2(ResizeRotateTab):
     def set_video_path(self, file_path):
         super().set_video_path(file_path)
         self.right_layout.color_block.set_video(file_path)
+
+    # ----- export -----
+    def on_apply_rotate(self, rotate_option):
+        with dated_output(tab_module, "UtilWorker", "Rotate", self.current_video_path):
+            super().on_apply_rotate(rotate_option)
+
+    def on_apply_resize(self):
+        with dated_output(tab_module, "UtilWorker", "Resize", self.current_video_path):
+            super().on_apply_resize()
 
     # ----- colour and fade -----
     def on_apply_color(self):
