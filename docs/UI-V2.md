@@ -100,12 +100,12 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 
 ## Quy ước làm việc
 - Mỗi chức năng nhỏ một commit, test xong mới commit. Không commit `CLAUDE.md`, `.claude/`, video/frame mẫu của user.
-- Khi ngữ cảnh gần 400k token: ghi handoff ra `docs/handoff-mmddYY.md`, thêm link ở mục dưới, rồi báo user mở phiên mới.
+- Khi ngữ cảnh gần 400k token: ghi handoff ra `docs/handoff-mmddYY-HHmmss.md`, thêm link ở mục dưới, rồi báo user mở phiên mới.
 
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Tóm tắt phiên, lỗi chưa sửa và việc còn lại: [handoff-122226.md](handoff-122226.md). Đã merge vào master và phát hành v1.0.46; làm tiếp trên `feature/ui-v2`. Cuối phiên làm autocli (chỉ có trên máy), app không đổi. Cả 7 trang đã làm xong; suite pass (879).
+**Cập nhật 2026-12-22.** Tóm tắt phiên, lỗi chưa sửa và việc còn lại: [handoff-122226-235221.md](handoff-122226-235221.md). Đã merge vào master và phát hành v1.0.46; làm tiếp trên `feature/ui-v2`. Cuối phiên làm autocli (chỉ có trên máy), app không đổi. Cả 7 trang đã làm xong; suite pass (879).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
