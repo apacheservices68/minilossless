@@ -6,6 +6,8 @@ It builds the same tabs, workers and project handling as the v1 window (MainWind
 frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
 as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
 """
+from contextlib import ExitStack, contextmanager
+
 from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
@@ -25,6 +27,7 @@ from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
 from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
+from app.ui_v2.page_undo import make_undo
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 from app.ui_v2.widgets import Reveal, escape_mnemonic
@@ -82,6 +85,7 @@ class MainWindowV2(MainWindow):
         self.make_log_drawer()
         self.enable_click_seek()
         self.enable_player_keys()
+        self.page_undo = make_undo(self)
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -209,6 +213,16 @@ class MainWindowV2(MainWindow):
         worker = self.crop_tab.follow.worker
         return super().running_jobs() + ([worker] if worker is not None and worker.isRunning() else [])
 
+    # ----- undo: opening or closing a video is not a step, and there is nothing to undo after it -----
+    @contextmanager
+    def fresh_undo(self):
+        with ExitStack() as stack:
+            for undo in self.page_undo:
+                stack.enter_context(undo.quiet())
+            yield
+        for undo in self.page_undo:
+            undo.reset()
+
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
         bar = QWidget()
@@ -333,8 +347,8 @@ class MainWindowV2(MainWindow):
     def show_shortcuts(self):
         """12212026 Only the keys that really work (MainWindow.keyPressEvent, enable_player_keys, KeyframeTab)."""
         rows = [("Space", _("Play / pause (every page)")), ("]", _("Faster by 0.1 (up to 10x)")), ("[", _("Slower by 0.1 (down to 0.2x)")),
-                ("I", _("Set start (Cut, Audio)")), ("O", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo a change of the layers (Keyframes)")),
-                ("Ctrl + Shift + Z / Cmd + Shift + Z", _("Redo (Keyframes)")),
+                ("I", _("Set start (Cut, Audio)")), ("O", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo the last change of the page")),
+                ("Ctrl + Shift + Z / Cmd + Shift + Z", _("Redo")),
                 ("Ctrl + W / Cmd + W", _("Close the current video"))]
         text = "\n".join(f"{keys}    {what}" for keys, what in rows)
         QMessageBox.information(self, _("Keyboard shortcuts"), text)
@@ -388,11 +402,13 @@ class MainWindowV2(MainWindow):
         self.statusBar().showMessage(first_line)
 
     def _load_video(self, video_path, restore_project=True):
-        super()._load_video(video_path, restore_project)
+        with self.fresh_undo():
+            super()._load_video(video_path, restore_project)
         self.refresh_edit_menu(self.tabs.currentIndex())  # 12212026 A video is open: the commands can be used
 
     def reset_workspace(self):
-        super().reset_workspace()
+        with self.fresh_undo():
+            super().reset_workspace()
         self.engine.forget()
         if hasattr(self, "page_actions"):
             self.refresh_edit_menu(self.tabs.currentIndex())

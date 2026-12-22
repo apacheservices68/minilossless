@@ -28,6 +28,8 @@
 - Log console là ngăn kéo ở đáy cột phải, đóng sẵn, có Copy / Clear.
 - Mỗi trang có **một nút chính màu xanh** (`ActionBar`) ở cùng một chỗ: đáy cột phải, ngay trên Log, ngoài vùng cuộn. Không tô xanh nút khác.
 
+Mọi trang có Undo / Redo ở đầu menu Edit.
+
 | Trang | Menu Edit chứa |
 |---|---|
 | Cut, Audio | Add / Update / Delete segment, Set start `I`, Set end `O` |
@@ -103,7 +105,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (782).
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (797).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
@@ -153,6 +155,8 @@ Việc kế tiếp:
 - Crop bám theo mặt: nút "Bám theo mặt" (`crop_follow.py`). `CropFaceSearchWorker` dò cả video một lần (không đo góc nghiêng, khoảng 1/4 thời lượng video),
   bám mặt gần khung nhất tại playhead, đi cả hai chiều. `crop_follow_service.Camera` tính đường đi: đứng yên khi mặt còn gần giữa, lướt mềm khi mặt đi xa, nhảy khi
   chuyển cảnh. Đổi cỡ khung hoặc kéo khung thì tính lại ngay, không dò lại. Xuất bằng `CropFollowWorker`: vị trí ghi vào file cho filter `sendcmd`, tên ra `_cropped` (không ghi đè).
+- Hoàn tác / làm lại ở mọi trang (user yêu cầu 2026-12-22): `page_undo.py`. Mỗi trang khai báo `read` / `write` trạng thái; `PageUndo` đọc lại khi có tín hiệu và chuột đã nhả,
+  khác thì ghi một bước. Trang Keyframes giữ undo riêng của v1. Mở / đóng video thì bắt đầu lại (`fresh_undo`). Không hoàn tác file đã xuất.
 - Smart Mute của trang Audio xếp lại trong `mute_panel.py` (widget và logic v1 giữ nguyên).
 
 Lưu ý khi làm tiếp:

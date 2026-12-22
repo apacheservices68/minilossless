@@ -79,9 +79,9 @@ def edit_texts(window):
 
 
 def test_edit_menu_follows_page(window):
-    assert edit_texts(window)[:3] == ["Add segment", "Update segment", "Delete segment"]
+    assert edit_texts(window)[:5] == ["Undo", "Redo", "Add segment", "Update segment", "Delete segment"]
     window.tabs.setCurrentIndex(1)
-    assert edit_texts(window) == ["Add text overlay", "Add image watermark", "Delete selected overlay"]
+    assert edit_texts(window) == ["Undo", "Redo", "Add text overlay", "Add image watermark", "Delete selected overlay"]
     window.tabs.setCurrentIndex(6)
     assert "Add pixelate area" in edit_texts(window)
     window.tabs.setCurrentIndex(4)

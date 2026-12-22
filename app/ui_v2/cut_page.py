@@ -5,7 +5,7 @@
 It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
 v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
 """
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
     QVBoxLayout, QWidget,
@@ -27,6 +27,8 @@ RIGHT_WIDTH = 348
 
 
 class CutPageV2(BasicCutTab):
+    edited = pyqtSignal()  # 12222026 the segments or the tracks may have changed (page_undo)
+
     def init_ui(self):
         root = QHBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)
@@ -190,6 +192,15 @@ class CutPageV2(BasicCutTab):
     def on_smartcut_segment(self, number, total):
         if not self.segments_widget.btn_export.isEnabled():
             self.segments_widget.btn_export.setText(f"{number}/{total}")
+
+    # ----- undo: every change of these two ends here -----
+    def update_segments_table_without_save(self):
+        super().update_segments_table_without_save()
+        self.edited.emit()
+
+    def update_tracks_button(self):
+        super().update_tracks_button()
+        self.edited.emit()
 
     # ----- waveform: read together with the keyframes, dropped with them -----
     def set_video_path_only(self, file_path):

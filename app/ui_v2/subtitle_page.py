@@ -6,7 +6,7 @@ It is SubtitleTab with a new constructor: lines, auto caption, style, preview an
 methods, unchanged. The preview is drawn on the shared player (graphics item), as the subtitle preview items live in
 its scene.
 """
-from PyQt6.QtCore import QTimer, Qt
+from PyQt6.QtCore import QTimer, Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.subtitle.right_edit_block_widget as edit_module
@@ -77,6 +77,8 @@ class RightLayoutV2(RightLayoutWidget):
 
 
 class SubtitlePageV2(SubtitleTab):
+    edited = pyqtSignal()  # 12222026 the lines or their style may have changed (page_undo)
+
     def __init__(self, main_window, parent=None):
         # 12212026 Not SubtitleTab.__init__: it would build a player of its own
         QWidget.__init__(self, parent)
@@ -132,6 +134,11 @@ class SubtitlePageV2(SubtitleTab):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""
         engine = self.main_window.engine
         return engine.player if engine.load(file_path) else None
+
+    def request_save(self, *args):
+        """Every change of the lines and the style ends here."""
+        super().request_save(*args)
+        self.edited.emit()
 
     def reset_ui(self):
         super().reset_ui()

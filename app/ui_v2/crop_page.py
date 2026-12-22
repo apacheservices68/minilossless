@@ -6,7 +6,7 @@ It is CropVideoTab with a new constructor: the crop logic (overlay, spin boxes, 
 code, unchanged. The preview is the window's shared video widget placed in the v1 VideoContainer, which gives it the
 exact frame of the picture so the crop overlay lines up with it.
 """
-from PyQt6.QtCore import QCoreApplication, QRect, QSizeF, Qt, QUrl
+from PyQt6.QtCore import QCoreApplication, QRect, QSizeF, Qt, QUrl, pyqtSignal
 from PyQt6.QtGui import QTransform
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import (
@@ -178,6 +178,8 @@ class RightLayoutV2(RightLayoutWidget):
 
 
 class CropPageV2(CropVideoTab):
+    edited = pyqtSignal()  # 12222026 the crop box may have changed (page_undo)
+
     def __init__(self, main_window, parent=None):
         # 12212026 Not CropVideoTab.__init__: it would build a player of its own
         QWidget.__init__(self, parent)
@@ -246,9 +248,15 @@ class CropPageV2(CropVideoTab):
         width, height = self.overlay_widget.video_width, self.overlay_widget.video_height
         return (width, height) if width > 1 and height > 1 else None
 
-    def choose_ratio(self, name: str):
+    def show_ratio(self, name: str):
         self.right_layout.ratio_buttons[name].setChecked(True)
         self.overlay_widget.ratio = geometry.RATIOS[name]
+
+    def show_box(self, x: int, y: int, width: int, height: int):
+        self.overlay_widget.show_box(QRect(x, y, width, height))
+
+    def choose_ratio(self, name: str):
+        self.show_ratio(name)
         size = self.picture_size()
         if size and self.overlay_widget.ratio is not None:
             self.overlay_widget.show_box(geometry.with_ratio(self.overlay_widget.crop_rect, self.overlay_widget.ratio, *size))
@@ -279,6 +287,7 @@ class CropPageV2(CropVideoTab):
     def update_spinboxes_from_rect(self, rect):
         super().update_spinboxes_from_rect(rect)
         self.right_layout.preview.show_box(rect)
+        self.edited.emit()
 
     def reset_crop_to_default(self):
         self.follow.stop()

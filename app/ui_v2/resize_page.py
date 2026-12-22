@@ -104,6 +104,7 @@ class ResizePageV2(ResizeRotateTab):
         QWidget.__init__(self, parent)
         self.main_window = main_window
         self.current_video_path = None
+        self.previewed_rotation = "None"  # 12222026 what the viewer shows; part of the undo state
         self.worker = None
         self.speed_worker = None
         self.cut_worker = None
@@ -145,6 +146,11 @@ class ResizePageV2(ResizeRotateTab):
         engine = self.main_window.engine
         return engine.player if engine.load(file_path) else None
 
+    def on_preview_rotate(self, option):
+        self.previewed_rotation = option
+        super().on_preview_rotate(option)
+
     def reset_ui(self):
+        self.previewed_rotation = "None"
         super().reset_ui()
         self.main_window.engine.forget()

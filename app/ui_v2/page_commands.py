@@ -5,7 +5,7 @@
 Each command calls the method v1 already has; nothing here does any work itself. `hint` is shown at the right of
 the menu entry. It is only text: the real keys are shortcuts of the window (MainWindowV2.enable_player_keys).
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Optional
 
 from app.core.i18n import _
@@ -25,7 +25,10 @@ def page_commands(window) -> list:
     segments = cut.segments_widget
     manager = audio.segment_manager
     keyframes = window.keyframe_tab
-    return [
+    # 12222026 Undo and Redo come first on every page
+    undo = [[Command(_("Undo"), page.undo, "Ctrl+Z"), Command(_("Redo"), page.redo, "Ctrl+Shift+Z")]
+            for page in (*window.page_undo, keyframes)]
+    pages = [
         # Cut
         [Command(_("Add segment"), cut.add_segment_action),
          Command(_("Update segment"), cut.update_segment_action),
@@ -54,9 +57,7 @@ def page_commands(window) -> list:
         # Subtitle
         [Command(_("Add a line at the playhead"), window.subtitle_tab.on_add_line)],
         # Keyframes
-        [Command(_("Undo"), keyframes.undo, "Ctrl+Z"),
-         Command(_("Redo"), keyframes.redo, "Ctrl+Shift+Z"),
-         Command(_("Add text layer"), keyframes.add_text_layer, "", True),
+        [Command(_("Add text layer"), keyframes.add_text_layer),
          Command(_("Add picture layer"), keyframes.add_image_layer),
          Command(_("Add pixelate area"), keyframes.add_pixelate_layer),
          Command(_("Follow a face with the pixelate area"), keyframes.follow_face),
@@ -66,3 +67,5 @@ def page_commands(window) -> list:
          Command(_("Delete layer from the playhead"), keyframes.delete_layer, "", True),
          Command(_("Remove the whole layer"), keyframes.remove_layer)],
     ]
+    # The first command of the page itself gets a line above it
+    return [first + [replace(commands[0], separator_before=True)] + commands[1:] for first, commands in zip(undo, pages)]

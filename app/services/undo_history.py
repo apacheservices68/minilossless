@@ -18,6 +18,11 @@ class UndoHistory:
         self._undone = []
         self._last_key, self._last_time = None, 0.0
 
+    @property
+    def current(self):
+        """12222026 The state the last step led to."""
+        return self._current
+
     def record(self, state, merge_key=None) -> None:
         """The state after a change. Changes that follow each other quickly with the same `merge_key` are one step."""
         if state == self._current:

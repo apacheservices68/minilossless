@@ -6,7 +6,7 @@ box changes where in it the face is. The preview shows the box moving; the expor
 """
 import time
 
-from PyQt6.QtCore import QCoreApplication, QObject, QRect, QTimer
+from PyQt6.QtCore import QCoreApplication, QObject, QRect, QTimer, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer
 
 from app.core.i18n import _
@@ -17,7 +17,19 @@ TICK_MS = 33
 LONGEST_GUESS = 0.25  # seconds; the player tells its position only a few times per second
 
 
+class FacePath:
+    """What a search found. Compared by identity: an undo step holds it, and it can be large."""
+
+    def __init__(self, runs):
+        self.runs = runs
+
+    def __deepcopy__(self, _memo):
+        return self
+
+
 class CropFollow(QObject):
+    changed = pyqtSignal()  # started, stopped, or another framing
+
     def __init__(self, page):
         super().__init__(page)
         self.page = page
@@ -25,7 +37,7 @@ class CropFollow(QObject):
         self.overlay = page.overlay_widget
         self.player = page.main_window.engine.player
         self.worker = None
-        self.runs = []
+        self.path = None
         self.camera = None
         self.offset = (0, 0)
         self._showing = False  # the box is being set by the camera, not by the user
@@ -82,7 +94,7 @@ class CropFollow(QObject):
         if worker.error:
             self.page.log_message.emit(_("The crop box does not follow a face: {error}").format(error=worker.error))
         else:
-            self.runs, self.offset = worker.runs, (0, 0)
+            self.path, self.offset = FacePath(worker.runs), (0, 0)
             self.make_camera()
             self.page.log_message.emit(
                 _("The crop box follows the face. Play the video to check it; drag the box to change where the face is."))
@@ -101,7 +113,15 @@ class CropFollow(QObject):
             self.worker.cancel()
             self.drop_worker()
         self.timer.stop()
-        self.camera, self.runs = None, []
+        self.camera, self.path = None, None
+        self.refresh_button()
+        self.changed.emit()
+
+    def resume(self, path: FacePath, size: tuple, offset: tuple):
+        """Follow a path found before, with this size and framing of the box (undo and redo)."""
+        self.path, self.offset, self.camera = path, offset, None
+        self.page.show_box(self.overlay.crop_rect.x(), self.overlay.crop_rect.y(), *size)
+        self.make_camera()
         self.refresh_button()
 
     def refresh_button(self):
@@ -113,9 +133,10 @@ class CropFollow(QObject):
     def make_camera(self):
         box, size = self.overlay.crop_rect, self.page.picture_size()
         even = tuple(max(2, side - side % 2) for side in (box.width(), box.height()))  # H.264 needs even sides
-        self.camera = Camera(self.runs, even, size, self.offset)
+        self.camera = Camera(self.path.runs, even, size, self.offset)
         self.show_box()
         self.on_state(self.player.playbackState())
+        self.changed.emit()
 
     def on_box_changed(self, _box):
         if self.active and not self._showing and not self.overlay.dragging:
