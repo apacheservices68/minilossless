@@ -16,6 +16,7 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 - [Usage](#usage)
 - [Changelog](docs/CHANGELOG.md)
 - [User Documentation](docs/DOCUMENTATION.md)
+- [User Documentation of the new interface (v2)](docs/DOCUMENTATION_V2.md)
 - [FFmpeg commands used by the app](docs/FFMPEG-COMMANDS.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Tests](docs/TESTING.md)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
 - [Your Files and Data](#your-files-and-data)

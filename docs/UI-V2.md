@@ -133,8 +133,8 @@ Trang có overlay hoặc xem thử xoay phải vẽ video vào `QGraphicsVideoIt
 nên trên máy thật nó đè lên overlay. Khối công cụ phụ thu gọn bằng `CollapsibleSection`.
 
 Việc kế tiếp:
-0. User đã yêu cầu, CHƯA làm: file hướng dẫn sử dụng v2 trong `docs/`, có ảnh chụp. Dùng video tự tạo, không dùng video của user.
-   Chụp có hình video: chạy app với `QT_QPA_PLATFORM=xcb` trên `Xvfb`, rồi `app.primaryScreen().grabWindow(0)`.
+0. Hướng dẫn sử dụng v2 đã có: `docs/DOCUMENTATION_V2.md`, `DOCUMENTATION_V2_Vi.md`, ảnh ở `docs/images/v2/`. Đổi giao diện thì cập nhật cả hai.
+   Chụp lại: `QT_QPA_PLATFORM=xcb` trên `Xvfb` (mỗi ngôn ngữ một màn hình riêng), `primaryScreen().grabWindow(0)`, video tự tạo.
 1. CI Windows xanh trước khi bàn giao (cần user cho đẩy nhánh / tag; không tự đẩy).
 2. Còn thiếu so với bản vẽ (chưa làm, cần user quyết định có làm không): icon thanh trang.
 3. Hộp thoại v1 (xoá file gốc, Merge, ngôn ngữ, tải model) đã chụp thử dưới theme tối: đọc được, nhận theme của cửa sổ cha. Chưa chụp Track và Preview AV1.
