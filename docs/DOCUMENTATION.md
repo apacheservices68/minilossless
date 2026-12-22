@@ -170,7 +170,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 
 **Pixelate area (▦)**
 
-- A red frame on the preview: drag to move, drag a corner to resize; its size is shown inside the frame. X, Y, Width and Height are keyframed like any layer.
+- A red frame on the preview: drag to move, drag a corner to resize, drag just outside a corner to turn it (`Shift`: steps of 15°); its size is shown inside the frame. X, Y, Width, Height and Rotation are keyframed like any layer.
 - When you add it, a small window asks for **Block Size X / Y** (how coarse the mosaic is) and the interpolation. These cannot be changed later: delete the area and add it again.
 - Block Size is only shown while a pixelate area is selected.
 

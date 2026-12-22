@@ -541,7 +541,7 @@ def test_pixelate_area_editing(tab):
             return QPointF(400, 250)
 
     item.mouseMoveEvent(Event())
-    assert item.rect_values() == {"x": 100, "y": 100, "w": 300, "h": 150}
+    assert item.rect_values() == {"x": 100, "y": 100, "w": 300, "h": 150, "angle": 0.0}
     item.set_rect(0, 0, 1, 1)  # never smaller than a handle
     assert item.rect_values()["w"] >= 8
     tab.reset_ui()
@@ -557,6 +557,65 @@ def test_pixelate_area_editing(tab):
     back = tab.layers[0]
     assert back.kind == "pixelate" and back.static["block_x"] == 30 and back.interp == "discrete"
     assert tab.items[back.id].rect_values()["w"] == pytest.approx(500)  # the playhead is still at 2 s
+
+
+def test_turning_a_pixelate_area(tab):
+    # 12222026 dragging just outside a corner turns it and makes a keyframe
+    from PyQt6.QtCore import QPointF, Qt
+    layer = tab.add_pixelate(16, 16, "linear")
+    item = tab.items[layer.id]
+    item.set_rect(100, 100, 200, 100)
+    tab.on_item_changed(item)
+    assert not tab.right_layout.keyframes_block.spins["angle"].isHidden()
+    at(tab, 2)
+
+    class Event:
+        def __init__(self, x, y, shift=False):
+            self.point, self.shift = QPointF(x, y), shift
+
+        def pos(self):
+            return item.mapFromScene(self.point)
+
+        def scenePos(self):
+            return self.point
+
+        def button(self):
+            return Qt.MouseButton.LeftButton
+
+        def modifiers(self):
+            return Qt.KeyboardModifier.ShiftModifier if self.shift else Qt.KeyboardModifier.NoModifier
+
+        def accept(self):
+            pass
+
+    assert item.isSelected()
+    item.mousePressEvent(Event(320, 210))  # outside the bottom right corner; the centre is (200, 150)
+    item.mouseMoveEvent(Event(140, 270))  # a quarter turn clockwise
+    assert item.rotation() == pytest.approx(90)
+    item.mouseMoveEvent(Event(80, 90))
+    item.mouseMoveEvent(Event(260, 30))
+    assert item.rotation() == pytest.approx(270)  # keeps counting past 180
+    item.mouseMoveEvent(Event(255, 30, shift=True))
+    assert item.rotation() % 15 == 0
+    item.mouseReleaseEvent(Event(255, 30))
+    assert layer.keyframes[-1].time == pytest.approx(2) and layer.keyframes[-1].values["angle"] == item.rotation()
+    assert layer.keyframes[0].values["angle"] == 0
+
+    # a turned area is resized along its own sides and the opposite corner stays
+    item.set_rect(100, 100, 200, 100, 30)
+    fixed = item.mapToScene(QPointF(0, 0))
+    target = item.mapToScene(QPointF(260, 140))
+    grab = item.mapToScene(QPointF(200, 100))
+    item.mousePressEvent(Event(grab.x(), grab.y()))
+    item.mouseMoveEvent(Event(target.x(), target.y()))
+    values = item.rect_values()
+    assert (values["w"], values["h"], values["angle"]) == pytest.approx((260, 140, 30))
+    now = item.mapToScene(QPointF(0, 0))
+    assert (now.x(), now.y()) == pytest.approx((fixed.x(), fixed.y()))
+    item.mouseReleaseEvent(Event(target.x(), target.y()))
+
+    tab.on_value_edited("angle", -12.5)  # typed
+    assert item.rotation() == pytest.approx(-12.5)
 
 
 def test_pixelate_dialog_and_button(tab, monkeypatch, app):

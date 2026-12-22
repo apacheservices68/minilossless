@@ -17,7 +17,9 @@ KIND_PIXELATE = "pixelate"  # 12072026 An area of the video made blocky; it has 
 # 12062026 The numbers a keyframe holds. A picture keeps its four corners as q0..q7 (x0, y0, x1, y1 ...).
 TEXT_FIELDS = ("x", "y", "font_size", "angle", "opacity")
 IMAGE_FIELDS = tuple(f"q{i}" for i in range(8)) + ("opacity",)
-PIXELATE_FIELDS = ("x", "y", "w", "h")
+PIXELATE_FIELDS = ("x", "y", "w", "h", "angle")  # 12222026 x, y, w, h are the upright area; it turns around its centre
+# 12222026 Projects saved before pixelate areas could turn have no angle
+FIELD_DEFAULTS = {KIND_PIXELATE: {"angle": 0.0}}
 FIELDS = {KIND_TEXT: TEXT_FIELDS, KIND_IMAGE: IMAGE_FIELDS, KIND_PIXELATE: PIXELATE_FIELDS}
 MIN_BOX = 8.0  # smallest width or height of a pixelate area
 MIN_BLOCK, MAX_BLOCK, DEFAULT_BLOCK = 2, 500, 16  # block size in pixels
@@ -81,7 +83,7 @@ def new_pixelate_layer(at: float, rect: tuple, block_x: int = DEFAULT_BLOCK, blo
     layer = Layer(new_id(), KIND_PIXELATE, static, start=max(0.0, at),
                   interp=interp if interp in INTERPOLATIONS else INTERP_LINEAR)
     layer.keyframes = [Keyframe(max(0.0, at), {"x": float(x), "y": float(y), "w": max(MIN_BOX, float(w)),
-                                               "h": max(MIN_BOX, float(h))})]
+                                               "h": max(MIN_BOX, float(h)), "angle": 0.0})]
     return layer
 
 
@@ -346,7 +348,8 @@ def from_data(data) -> list:
             if not isinstance(raw, dict) or not isinstance(raw.get("values"), dict):
                 continue
             time = _number(raw.get("time"))
-            values = {name: _number(raw["values"].get(name)) for name in FIELDS[kind]}
+            defaults = FIELD_DEFAULTS.get(kind, {})
+            values = {name: _number(raw["values"].get(name, defaults.get(name))) for name in FIELDS[kind]}
             if time is None or time < 0 or any(value is None for value in values.values()):
                 continue
             keys.append(Keyframe(time, values))

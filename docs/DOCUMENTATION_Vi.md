@@ -170,7 +170,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 
 **Vùng pixelate (▦)**
 
-- Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ; kích thước hiện trong khung. X, Y, Width, Height có keyframe như layer khác.
+- Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ, kéo ngay ngoài góc để xoay (`Shift`: từng nấc 15°); kích thước hiện trong khung. X, Y, Width, Height và Rotation có keyframe như layer khác.
 - Khi thêm, một cửa sổ nhỏ hỏi **Block Size X / Y** (độ thô của mosaic) và kiểu nội suy. Không đổi được sau đó: xoá vùng rồi thêm lại.
 - Block Size chỉ hiện khi đang chọn vùng pixelate.
 

@@ -99,7 +99,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (675).
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (680).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
@@ -109,8 +109,11 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 - 7 trang: Cut (`cut_page.py`), Watermark & AI (`watermark_page.py`), Audio (`audio_page.py`), Crop (`crop_page.py`, `ruler_v2.py`),
   Resize & Rotate (`resize_page.py`), Subtitle (`subtitle_page.py`), Keyframes (`keyframes_page.py`). `graphics_player.py`: `RotatePlayerView`, `LeftHolder`.
 - `seek_slider.py`: click lên thanh thời gian / âm lượng thì nhảy tới điểm click (chỉ v2).
-- Logic AI (ngoài UI v2): hình blur mặt nghiêng theo góc đầu (`app/ai/detectors.py` `roll_degrees`, `app/ai/pipeline.py` `tilted_shape_mask`,
-  `TILT_GAIN = 1.30`; user thấy 1.1 và 1.2 chưa sát, 1.3 chưa xác nhận). Nếu vẫn chưa sát thì kiểm tra tâm xoay và kích thước hình, xin user một khung hình mẫu.
+- Logic AI (ngoài UI v2): hình blur mặt nghiêng theo trục giữa hai mắt → giữa miệng (`app/ai/detectors.py` `roll_degrees`), xoay quanh tâm mặt
+  (`app/ai/pipeline.py` `tilted_shape_mask`). Đã bỏ `TILT_GAIN`: đo trên video thật, tỉ lệ so với đường mắt là khoảng 1.37 khi mặt gần chính diện
+  nhưng 0.69 khi mặt quay ngang, nên không có hệ số cố định nào đúng. Không đo được góc thì giữ góc trước đó của mặt.
+- Vùng Pixelate (tab Keyframes, code dùng chung v1 và v2) xoay được: giá trị keyframe `angle`, kéo ngay ngoài góc khung (Shift: nấc 15°) hoặc ô Rotation;
+  mask export xoay theo (`keyframe_renderer._turned_mask`). Project cũ không có `angle` thì là 0. Chưa có tự bám theo mặt: góc do user đặt bằng keyframe.
 - Smoke test `ui v2` kiểm cả 7 trang là trang v2. Build local (`./scripts/build.sh`) chạy được và `ui v2` OK trong binary;
   các mục khác FAIL vì build local không gom assets/model như CI (`--collect-all ...` trong `release.yml`), không liên quan v2.
 

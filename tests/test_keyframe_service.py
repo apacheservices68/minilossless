@@ -206,7 +206,7 @@ def test_pixelate_layer_keeps_its_area_block_size_and_interpolation():
     layer = kf.new_pixelate_layer(2, (10, 20, 300, 100), 70, 100, kf.INTERP_SMOOTH)
     assert layer.kind == kf.KIND_PIXELATE and layer.interp == kf.INTERP_SMOOTH
     assert layer.static == {"block_x": 70, "block_y": 100}
-    assert layer.keyframes[0].values == {"x": 10, "y": 20, "w": 300, "h": 100}
+    assert layer.keyframes[0].values == {"x": 10, "y": 20, "w": 300, "h": 100, "angle": 0.0}
     assert "opacity" not in kf.set_keyframe(layer, 5, {"x": 50, "w": 1}).values
     assert kf.values_at(layer, 5)["w"] == kf.MIN_BOX  # never smaller than a handle
 
@@ -216,6 +216,19 @@ def test_pixelate_area_moves_and_resizes_between_keyframes():
     kf.set_keyframe(layer, 10, {"x": 200, "w": 300})
     middle = kf.values_at(layer, 5)
     assert middle["x"] == pytest.approx(100) and middle["w"] == pytest.approx(200) and middle["h"] == 50
+
+
+def test_pixelate_area_turns_between_keyframes_and_old_projects_stay_upright():
+    # 12222026
+    layer = kf.new_pixelate_layer(0, (0, 0, 100, 50))
+    kf.set_keyframe(layer, 10, {"angle": 40})
+    assert kf.values_at(layer, 5)["angle"] == pytest.approx(20)
+    assert kf.signature([layer], 5) != kf.signature([layer], 6)  # a turn alone redraws the mask
+    data = json.loads(json.dumps(kf.to_data([layer])))
+    assert kf.from_data(data)[0].keyframes[1].values["angle"] == 40
+    for key in data[0]["keyframes"]:
+        del key["values"]["angle"]  # saved before areas could turn
+    assert [key.values["angle"] for key in kf.from_data(data)[0].keyframes] == [0.0, 0.0]
 
 
 def test_block_size_is_kept_in_range_and_pixelate_round_trips():

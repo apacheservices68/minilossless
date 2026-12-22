@@ -1,5 +1,8 @@
 # Author: Banh Vinh (@apacheservices68)
 """Draws the keyframed layers of one moment onto a transparent frame, with the same item code as the preview."""
+import math
+
+import cv2
 import numpy as np
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QImage, QPainter
@@ -36,7 +39,7 @@ def make_item(layer: kf.Layer):
 def apply_values(layer: kf.Layer, item, values: dict) -> None:
     """Put the values of one moment on the item."""
     if layer.kind == kf.KIND_PIXELATE:
-        item.set_rect(values["x"], values["y"], values["w"], values["h"])
+        item.set_rect(values["x"], values["y"], values["w"], values["h"], values.get("angle", 0.0))
     elif layer.kind == kf.KIND_TEXT:
         item.setPos(values["x"], values["y"])
         item.update_style(font_size=font_points(values["font_size"]), angle=values["angle"],
@@ -76,6 +79,9 @@ class FrameRenderer:
                 pictures.append(self._black)
                 continue
             values = kf.values_at(layer, t)
+            if values.get("angle", 0.0) % 360:
+                pictures.append(self._turned_mask(values))
+                continue
             left = max(0, min(self.width, int(round(values["x"]))))
             top = max(0, min(self.height, int(round(values["y"]))))
             right = max(left, min(self.width, int(round(values["x"] + values["w"]))))
@@ -85,6 +91,22 @@ class FrameRenderer:
             picture[top:bottom, left:right, :3] = 255
             pictures.append(picture.tobytes())
         return b"".join(pictures)
+
+    def _turned_mask(self, values: dict) -> bytes:
+        """12222026 The mask of an area turned around its centre (degrees, clockwise on screen, like QGraphicsItem)."""
+        angle = math.radians(values["angle"])
+        cos_a, sin_a = math.cos(angle), math.sin(angle)
+        # A pixel index names the middle of a pixel, and OpenCV fills the outline too: hence the half pixels
+        center_x, center_y = values["x"] + values["w"] / 2 - 0.5, values["y"] + values["h"] / 2 - 0.5
+        half_w, half_h = (values["w"] - 1) / 2, (values["h"] - 1) / 2
+        points = [(center_x + dx * cos_a - dy * sin_a, center_y + dx * sin_a + dy * cos_a)
+                  for dx, dy in ((-half_w, -half_h), (half_w, -half_h), (half_w, half_h), (-half_w, half_h))]
+        picture = np.zeros((self.height, self.width, 4), dtype=np.uint8)
+        picture[:, :, 3] = 255
+        shift = 3  # sub-pixel corners, so a slow turn does not step
+        corners_fixed = np.array(points) * (1 << shift)
+        cv2.fillConvexPoly(picture, np.round(corners_fixed).astype(np.int32), (255, 255, 255, 255), cv2.LINE_AA, shift)
+        return picture.tobytes()
 
     def render(self, t: float) -> QImage:
         image = QImage(self.width, self.height, QImage.Format.Format_ARGB32_Premultiplied)

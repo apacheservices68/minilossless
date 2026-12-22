@@ -146,3 +146,18 @@ def test_masks_are_white_where_the_area_is_and_black_when_it_is_hidden(app):
     assert white(middle, 60, 20) and not white(middle, 20, 20)
     assert not any(frames.masks(9)[::4][:2000])  # past its end: all black
     assert frames.render(0).pixelColor(30, 30).alpha() == 0  # nothing drawn on the overlay
+
+
+def test_the_mask_turns_like_the_frame_on_the_preview(app):
+    # 12222026
+    import numpy as np
+    from PyQt6.QtCore import QPointF
+    area = kf.new_pixelate_layer(0, (60, 60, 80, 20), 8, 8)
+    kf.set_keyframe(area, 0, {"angle": 30})
+    mask = np.frombuffer(renderer.FrameRenderer([area], W, H).masks(0), np.uint8).reshape(H, W, 4)[:, :, 0]
+    item = renderer.make_item(area)
+    renderer.apply_values(area, item, area.keyframes[0].values)
+    for x, y, inside in ((3, 10, True), (77, 10, True), (40, 3, True), (-4, 10, False), (84, 10, False), (40, 25, False)):
+        point = item.mapToScene(QPointF(x, y))
+        assert (mask[int(point.y()), int(point.x())] == 255) == inside, (x, y)
+    assert (mask > 127).sum() == pytest.approx(80 * 20, rel=0.03)
