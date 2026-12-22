@@ -103,7 +103,7 @@ class CapturePanelV2(SnapshotWidget):
 
 
 class SegmentsPanelV2(SegmentsWidget):
-    """Segment table with Start / End, then the export settings and the Export button."""
+    """Segment table with Start / End, then the export settings. The Export button goes to the action bar."""
 
     def init_ui(self):
         layout = QVBoxLayout(self)
@@ -162,10 +162,8 @@ class SegmentsPanelV2(SegmentsWidget):
         self.chk_cleanup.setChecked(True)
         self.chk_cleanup.setEnabled(False)
         layout.addWidget(self.chk_cleanup)
-        self.btn_export = QPushButton(_("Export Segments (Lossless)"))
-        self.btn_export.setProperty("accent", True)
-        self.btn_export.setMinimumHeight(32)
-        layout.addWidget(self.btn_export)
+        # 12222026 The page puts it in its action bar, under the scroll area
+        self.btn_export = QPushButton(_("Export Segments (Lossless)"), self)
 
         self.btn_add_seg.clicked.connect(self.main_window.add_segment_action)
         self.btn_update_seg.clicked.connect(self.main_window.update_segment_action)

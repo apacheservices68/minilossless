@@ -7,7 +7,7 @@ segments) is the v1 method, unchanged. The v1 widgets (segments, mute controls, 
 they are, with text buttons instead of emoji buttons, and the player is this page's view of the shared player.
 """
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.audio.audio_fix_widget as audio_fix_module
 import app.ui.components.audio.mute_control_widget as mute_module
@@ -23,7 +23,7 @@ from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
 from app.ui_v2.shared_player import PlayerViewV2
-from app.ui_v2.widgets import Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles
 
 LEFT_WIDTH = 340
 RIGHT_WIDTH = 396
@@ -93,9 +93,17 @@ class AudioPageV2(AudioProcessingTab):
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
-        inner.addWidget(Panel(_("Mute / Audio Controls"), self.mute_controls))
-        inner.addWidget(Panel(_("Volume (dB) and Loudness"), self.volume))
-        inner.addWidget(Panel(_("Audio Fix (prevent gif)"), self.audio_fix))
+        # 12222026 One tool is open at a time and its button is the one in the action bar
+        self.action_bar = ActionBar()
+        self.tools = ToolSections(self.action_bar)
+        self.tools.add_tool(_("Mute / Audio Controls"), self.padded(self.mute_controls), self.mute_controls.export_button)
+        self.tools.add_tool(_("Volume (dB)"), self.padded(self.volume), self.volume.btn_run)
+        loudness = QLabel(_("Target loudness for the normalisation"))
+        loudness.setObjectName("muted")
+        loudness.setWordWrap(True)
+        self.tools.add_tool(_("Loudness"), self.padded(loudness, self.volume.cb_target), self.volume.btn_normalize)
+        self.tools.add_tool(_("Audio Fix (prevent gif)"), self.padded(self.audio_fix), self.audio_fix.btn_run)
+        inner.addWidget(self.tools)
         inner.addStretch()
         content = QWidget()
         content.setLayout(inner)
@@ -109,6 +117,7 @@ class AudioPageV2(AudioProcessingTab):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(6)
         right.addWidget(scroll, 1)
+        right.addWidget(self.action_bar)
         self.log_slot = QVBoxLayout()  # the Global Log Console is moved here while this page is open
         right.addLayout(self.log_slot)
         right_box = QWidget()
@@ -117,6 +126,17 @@ class AudioPageV2(AudioProcessingTab):
         root.addWidget(right_box)
 
         self.connect_signals()
+
+    @staticmethod
+    def padded(*widgets) -> QWidget:
+        """12222026 The content of a tool section, with the margins of a panel."""
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(12, 8, 12, 10)
+        layout.setSpacing(6)
+        for widget in widgets:
+            layout.addWidget(widget)
+        return box
 
     def load_player(self, video_path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""

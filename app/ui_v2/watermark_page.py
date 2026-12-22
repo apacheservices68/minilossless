@@ -25,7 +25,7 @@ from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.video_player_preview_widget import ResizableGraphicsView, VideoPlayerPreviewWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
-from app.ui_v2.widgets import CollapsibleSection, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles
 
 RIGHT_WIDTH = 400
 MODULES = (ai_module, export_module, overlay_module, preview_module)
@@ -64,7 +64,6 @@ class PreviewV2(VideoPlayerPreviewWidget):
         bar.setContentsMargins(10, 6, 10, 8)
         bar.setSpacing(6)
         self.btn_play_pause = LabelButton("Play", states={"Play": ("▶️", _("Play")), "Pause": ("⏸️", _("Pause"))})
-        self.btn_play_pause.setProperty("accent", True)
         self.btn_play_pause.clicked.connect(self.toggle_play_pause)
         self.slider_timeline = QSlider(Qt.Orientation.Horizontal)
         self.slider_timeline.setRange(0, 0)
@@ -145,7 +144,13 @@ class WatermarkPageV2(AdvanceWatermarkTab):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(6)
         right.addWidget(scroll, 1)
-        right.addWidget(Panel(_("Export"), self.export_widget))  # always in sight, outside the scroll
+        # 12222026 The v1 export widget keeps its button, bar and status; only their place is new
+        export = self.export_widget
+        export.setParent(self)
+        export.hide()
+        self.action_bar = ActionBar(export.btn_start_process)
+        self.action_bar.add_status(export.lbl_progress_status, export.progress_bar)
+        right.addWidget(self.action_bar)
         right.addLayout(self.log_slot)
         right_box = QWidget()
         right_box.setFixedWidth(RIGHT_WIDTH)

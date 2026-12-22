@@ -1,7 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
-"""12212026 Small building blocks of the v2 look: a titled panel and a collapsible section."""
+"""12212026 Small building blocks of the v2 look: panels, collapsible sections and the bar of the main button."""
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 
 def escape_mnemonic(text: str) -> str:
@@ -42,8 +42,7 @@ class CollapsibleSection(QWidget):
         self.header.setChecked(expanded)
         self.header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.header.setArrowType(Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
-        self.header.setStyleSheet("QToolButton { border: none; border-top: 1px solid #2b2e34; padding: 8px 12px;"
-                                  " font-weight: 600; text-align: left; background: #1f2227; }")
+        self.header.setObjectName("sectionHeader")  # 12222026 its look is in theme.py
         self.header.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.header.toggled.connect(self.set_expanded)
         layout = QVBoxLayout(self)
@@ -60,6 +59,79 @@ class CollapsibleSection(QWidget):
         self.header.setChecked(expanded)
         self.header.setArrowType(Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
         self.content.setVisible(expanded)
+
+
+class ActionBar(QFrame):
+    """
+    12222026 The place of the main button (Export, Apply, Burn...). Every page puts one at the same spot, at the bottom of
+    its right column, outside the scroll area: it is always in sight, and it is the only blue button of the page.
+    """
+
+    def __init__(self, *buttons, parent=None):
+        super().__init__(parent)
+        self.setObjectName("actionBar")
+        self.buttons = []
+        self.box = QVBoxLayout(self)
+        self.box.setContentsMargins(10, 10, 10, 10)
+        self.box.setSpacing(6)
+        for button in buttons:
+            self.add_button(button)
+
+    def add_button(self, button: QPushButton):
+        """Take a button of the page (its signals stay connected). With several, show_only picks the visible one."""
+        button.setProperty("accent", True)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.buttons.append(button)
+        self.box.addWidget(button)
+
+    def add_status(self, *widgets):
+        """Progress and status go above the button, so the button keeps the same place on every page."""
+        for index, widget in enumerate(widgets):
+            self.box.insertWidget(index, widget)
+
+    def show_only(self, button: QPushButton):
+        for other in self.buttons:
+            other.setVisible(other is button)
+
+    def current_button(self) -> QPushButton:
+        return next(button for button in self.buttons if not button.isHidden())
+
+
+class ToolSections(QFrame):
+    """
+    12222026 The tools of a page that has several: exactly one is open, and the action bar shows the button of that one.
+    So there is a single main button to look for, and it always belongs to the settings on the screen.
+    """
+
+    def __init__(self, action_bar: ActionBar, parent=None):
+        super().__init__(parent)
+        self.setObjectName("panel")
+        self.action_bar = action_bar
+        self.sections = []
+        self.tool_buttons = []
+        self.box = QVBoxLayout(self)
+        self.box.setContentsMargins(1, 1, 1, 1)
+        self.box.setSpacing(0)
+
+    def add_tool(self, title: str, content: QWidget, button: QPushButton):
+        section = CollapsibleSection(title, content)
+        section.header.setProperty("tool", True)
+        index = len(self.sections)
+        section.header.clicked.connect(lambda _checked=False, i=index: self.open_tool(i))
+        self.sections.append(section)
+        self.tool_buttons.append(button)
+        self.box.addWidget(section)
+        self.action_bar.add_button(button)
+        self.open_tool(0)
+
+    def open_tool(self, index: int):
+        """Open one tool and close the others. A click on the open one leaves it open: a tool is always chosen."""
+        for i, section in enumerate(self.sections):
+            section.set_expanded(i == index)
+        self.action_bar.show_only(self.tool_buttons[index])
+
+    def current_tool(self) -> int:
+        return next(i for i, section in enumerate(self.sections) if section.is_expanded())
 
 
 def strip_group_titles(widget: QWidget) -> QWidget:

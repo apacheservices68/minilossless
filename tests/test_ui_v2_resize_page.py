@@ -88,11 +88,21 @@ def test_log_has_copy_and_clear(window):
     assert window.log_output.toPlainText() == ""
 
 
-def test_speed_cut_and_stabilize_are_collapsed_and_open_on_click(window):
+def test_one_tool_is_open_and_the_main_button_is_the_one_of_that_tool(window):
     window.tabs.setCurrentIndex(PAGE)
     right = window.resize_tab.right_layout
-    assert right.rotate_block.isVisible() and right.resize_block.isVisible()
-    for block in (right.speed_block, right.cut_block, right.stabilize_block):
-        assert not block.isVisible()
-        block.parentWidget().header.click()
-        assert block.isVisible()
+    blocks = (right.rotate_block, right.resize_block, right.speed_block, right.cut_block, right.stabilize_block)
+    for index, block in enumerate(blocks):
+        right.tools.sections[index].header.click()
+        assert [b.isVisible() for b in blocks] == [b is block for b in blocks]
+        assert [b.apply_button.isVisible() for b in blocks] == [b is block for b in blocks]
+        right.tools.sections[index].header.click()  # a second click does not leave the page without a tool
+        assert block.isVisible() and right.action_bar.current_button() is block.apply_button
+
+
+def test_the_apply_button_keeps_the_state_the_v1_block_gives_it(window):
+    block = window.resize_tab.right_layout.speed_block
+    block.set_idle(False)
+    assert not block.apply_button.isEnabled()
+    block.set_idle(True)
+    assert block.apply_button.isEnabled()

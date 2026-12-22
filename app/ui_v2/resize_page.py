@@ -32,14 +32,15 @@ from app.ui.components.utils.timeline_segment_overlay import TimelineSegmentOver
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
 from app.ui_v2.label_button import label_buttons, wordify_labels
-from app.ui_v2.widgets import CollapsibleSection, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles
 
 RIGHT_WIDTH = 360
 BLOCK_MODULES = (rotate_module, resize_module, speed_module, cut_module, stabilize_module, controls_module)
 
 
 def stack_stabilize_block(block):
-    """12212026 v1 puts the stabilize fields and button in one row, too wide once the icons are words: use a grid."""
+    """12212026 v1 puts the stabilize fields and button in one row, too wide once the icons are words: use a grid.
+    The button goes to the action bar (12222026)."""
     strength, zoom = block.findChildren(QLabel)[:2]
     holder = QWidget()
     holder.setLayout(block.layout())  # drop the v1 row; the grid below takes the widgets back
@@ -49,12 +50,11 @@ def stack_stabilize_block(block):
     grid.addWidget(block.cb_level, 0, 1)
     grid.addWidget(zoom, 1, 0)
     grid.addWidget(block.spin_zoom, 1, 1)
-    grid.addWidget(block.apply_button, 2, 0, 1, 2, Qt.AlignmentFlag.AlignRight)
     holder.deleteLater()
 
 
 class RightLayoutV2(RightLayoutWidget):
-    """The same blocks and attributes as v1's RightLayoutWidget, each in a Panel, in a column that scrolls."""
+    """The same blocks and attributes as v1's RightLayoutWidget, one tool open at a time, in a column that scrolls."""
 
     def init_ui(self):
         with label_buttons(*BLOCK_MODULES):
@@ -68,16 +68,16 @@ class RightLayoutV2(RightLayoutWidget):
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
+        # 12222026 One tool is open at a time and its button is the one in the action bar
+        self.action_bar = ActionBar()
+        self.tools = ToolSections(self.action_bar)
         for block in (self.rotate_block, self.resize_block, self.speed_block, self.cut_block, self.stabilize_block):
             title = block.title()
             block.setTitle("")  # the block is itself the group box, which strip_group_titles does not reach
             strip_group_titles(block)
             wordify_labels(block)
-            # Rotate and Resize are the everyday tools; the rest open when they are needed
-            if block in (self.rotate_block, self.resize_block):
-                inner.addWidget(Panel(title, block))
-            else:
-                inner.addWidget(CollapsibleSection(title, block))
+            self.tools.add_tool(title, block, block.apply_button)
+        inner.addWidget(self.tools)
         inner.addStretch()
         content = QWidget()
         content.setLayout(inner)
@@ -95,7 +95,8 @@ class RightLayoutV2(RightLayoutWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
         layout.addWidget(scroll, 1)
-        layout.addWidget(self.lbl_progress_status)
+        self.action_bar.add_status(self.lbl_progress_status)
+        layout.addWidget(self.action_bar)
         layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
 

@@ -26,7 +26,7 @@ from app.ui.components.keyframe.right_props_block_widget import RightPropsBlockW
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
 from app.ui_v2.label_button import label_buttons, wordify_labels
-from app.ui_v2.widgets import Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, Panel, strip_group_titles
 
 RIGHT_WIDTH = 420
 BLOCK_MODULES = (keyframes_module, layers_module, props_module, controls_module)
@@ -111,7 +111,9 @@ class RightLayoutV2(RightLayoutWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
         layout.addWidget(scroll, 1)
-        layout.addWidget(self.lbl_progress_status)
+        self.action_bar = ActionBar(self.apply_button)
+        self.action_bar.add_status(self.lbl_progress_status)
+        layout.addWidget(self.action_bar)
         layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
 

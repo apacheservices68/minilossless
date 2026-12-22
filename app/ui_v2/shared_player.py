@@ -90,7 +90,6 @@ class PlayerViewV2(VideoPlayerWidget):
         self.lbl_time.setObjectName("mono")
         self.btn_prev_seg = QPushButton(_("Prev segment"))
         self.btn_play_pause = QPushButton("Play")
-        self.btn_play_pause.setProperty("accent", True)
         self.btn_play_pause.setToolTip(_("Play (Space)"))
         self.btn_next_seg = QPushButton(_("Next segment"))
         self.btn_set_start = QPushButton(_("Set start ["))

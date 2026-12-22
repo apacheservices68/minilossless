@@ -75,6 +75,13 @@ QPushButton:checked {{ background: {c['selection']}; border-color: {c['accent']}
 QPushButton[accent="true"] {{ background: {c['accent']}; border-color: {c['accent']}; color: white; font-weight: 600; }}
 QPushButton[accent="true"]:hover {{ background: {c['accent_hover']}; }}
 QPushButton[accent="true"]:disabled {{ background: {c['selection']}; border-color: {c['selection']}; color: {c['muted']}; }}
+QFrame#actionBar {{ background: {c['panel']}; border: 1px solid {c['border']}; border-radius: 6px; }}
+QFrame#actionBar QPushButton {{ font-size: 13px; min-height: 28px; }}
+QToolButton#sectionHeader {{ border: none; border-top: 1px solid {c['border']}; padding: 8px 12px; font-weight: 600;
+    text-align: left; background: {c['panel_alt']}; }}
+QToolButton#sectionHeader:hover {{ background: {c['button_hover']}; }}
+QToolButton#sectionHeader[tool="true"] {{ border-left: 3px solid transparent; color: {c['muted']}; }}
+QToolButton#sectionHeader[tool="true"]:checked {{ border-left-color: {c['accent']}; color: {c['text']}; }}
 QPushButton[flat="true"] {{ background: transparent; border-color: transparent; }}
 
 QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox {{ background: {c['field']};

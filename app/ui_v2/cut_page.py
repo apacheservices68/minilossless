@@ -19,7 +19,7 @@ from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
 from app.ui_v2.shared_player import PlayerViewV2
-from app.ui_v2.widgets import CollapsibleSection, Panel
+from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel
 
 LEFT_WIDTH = 236
 RIGHT_WIDTH = 348
@@ -94,6 +94,8 @@ class CutPageV2(BasicCutTab):
         right.setContentsMargins(0, 0, 0, 0)
         right.setSpacing(6)
         right.addWidget(scroll, 1)
+        self.action_bar = ActionBar(self.segments_widget.btn_export)
+        right.addWidget(self.action_bar)
         # Slot for the Global Log Console (MainWindow moves it here while this page is open)
         self.log_slot = QVBoxLayout()
         right.addLayout(self.log_slot)

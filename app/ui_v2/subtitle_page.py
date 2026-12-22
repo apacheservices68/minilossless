@@ -26,7 +26,7 @@ from app.ui.components.subtitle.subtitle_tab import SAVE_DELAY_MS, SubtitleTab
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
-from app.ui_v2.widgets import CollapsibleSection, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles
 
 RIGHT_WIDTH = 400
 BLOCK_MODULES = (edit_module, layout_module, source_module, style_module, controls_module)
@@ -41,7 +41,6 @@ class RightLayoutV2(RightLayoutWidget):
             self.edit_block = RightEditBlockWidget()
             self.style_block = RightStyleBlockWidget()
             self.apply_button = LabelButton("🎬", _("Apply (burn the subtitles into a new video)"))
-        self.apply_button.setProperty("accent", True)
 
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
@@ -72,8 +71,9 @@ class RightLayoutV2(RightLayoutWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(6)
         layout.addWidget(scroll, 1)
-        layout.addWidget(self.apply_button)  # v1 puts it in the line-count row, which is too narrow for words
-        layout.addWidget(self.lbl_progress_status)
+        self.action_bar = ActionBar(self.apply_button)
+        self.action_bar.add_status(self.lbl_progress_status)
+        layout.addWidget(self.action_bar)
         layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
 
