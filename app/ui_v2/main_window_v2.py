@@ -26,6 +26,7 @@ from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
+from app.ui_v2.widgets import escape_mnemonic
 
 
 def page_titles() -> list:
@@ -38,11 +39,6 @@ V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2, "CropVi
             "ResizeRotateTab": ResizePageV2, "SubtitleTab": SubtitlePageV2,
             "AdvanceWatermarkTab": WatermarkPageV2,
             "KeyframeTab": KeyframesPageV2}
-
-
-def escape_mnemonic(text: str) -> str:
-    """12212026 Qt reads a single "&" as a keyboard mnemonic and hides it; "&&" shows the character."""
-    return text.replace("&", "&&")
 
 
 class MainWindowV2(MainWindow):

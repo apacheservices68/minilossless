@@ -4,6 +4,11 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 
+def escape_mnemonic(text: str) -> str:
+    """12212026 Qt reads a single "&" as a keyboard mnemonic and hides it; "&&" shows the character."""
+    return text.replace("&", "&&")
+
+
 class Panel(QFrame):
     """A framed block with an upper-case title row, like the panels of an editor."""
 
@@ -32,7 +37,7 @@ class CollapsibleSection(QWidget):
         super().__init__(parent)
         self.content = content
         self.header = QToolButton()
-        self.header.setText(title)
+        self.header.setText(escape_mnemonic(title))
         self.header.setCheckable(True)
         self.header.setChecked(expanded)
         self.header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)

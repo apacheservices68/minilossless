@@ -30,3 +30,8 @@ def test_strip_group_titles(app):
     group = QGroupBox("Volume", holder)
     strip_group_titles(holder)
     assert group.title() == ""
+
+
+def test_a_section_title_shows_its_ampersand(app):
+    """12222026 "Speed up & Slow down" was drawn as "Speed up _Slow down"."""
+    assert CollapsibleSection("Speed up & Slow down", QLabel("x")).header.text() == "Speed up && Slow down"
