@@ -84,6 +84,19 @@ def _check_face_follow():
         worker = FaceFollowWorker(path, "", 0.0, 1.0, (0, 0), (320, 240))
         worker.run()
         assert worker.done and worker.error == i18n._("No face was found from the playhead on."), worker.error
+        # The crop box that follows a face: the same search, then FFmpeg reads its moves from a file
+        from app.services import crop_follow_service, face_follow_service
+        from app.services.crop_follow_worker import CropFaceSearchWorker, CropFollowWorker
+        search = CropFaceSearchWorker(path, 0.0, (0, 0), (320, 240))
+        search.run()
+        assert search.error == i18n._("No face was found in the video."), search.error
+        run = [face_follow_service.Sample(i / 25, 60 + 20 * i, 120, 40, 40, 0) for i in range(10)]
+        camera = crop_follow_service.Camera([run], (100, 200), (320, 240))
+        export = CropFollowWorker(path, crop_follow_service.output_path(path), camera, (320, 240))
+        results = []
+        export.finished_signal.connect(lambda ok, result: results.append((ok, result)))
+        export.run()
+        assert results and results[0][0], f"crop follow: {results}"
 
 
 def _check_mediapipe():

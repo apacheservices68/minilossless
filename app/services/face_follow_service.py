@@ -119,19 +119,21 @@ def _open_at(video_path: str, start: float):
     return capture
 
 
-def find_path(video_path: str, start: float, end: float, center: tuple, frame_size: tuple,
-              on_progress=lambda percent: None, check=lambda: None) -> Path:
+def scan_faces(video_path: str, start: float, end: float, frame_size: tuple,
+               on_progress=lambda percent: None, check=lambda: None, tilt: bool = True, max_fps: float = MAX_FPS):
     """
-    Follow the face nearest to `center` from `start` to `end` (seconds). `center` and the result are in the
-    coordinates of `frame_size` (width, height). `check` may raise to stop.
+    12222026 Yields (time, faces) for the frames from `start` to `end` (seconds), the faces in the coordinates of
+    `frame_size`. Without `tilt` the angle of the heads is not measured, which takes less than half the time.
     """
     detector = get_face_detector()
     if detector is None:
         raise FileNotFoundError(_("The face detection model is missing."))
     detector.angle_smoothing = 0.0  # it would trail behind the head; the whole path is smoothed afterwards
-    follower = FaceFollower(center[0], center[1], start)
     capture = None
+    meter = getattr(detector, "face_meter", None)
     try:
+        if not tilt and meter is not None:
+            detector.face_meter = None
         capture = _open_at(video_path, start)
         fps = capture.get(cv2.CAP_PROP_FPS)
         half_frame = 0.5 / fps if fps and fps > 0 else 0.02
@@ -145,14 +147,27 @@ def find_path(video_path: str, start: float, end: float, center: tuple, frame_si
                 ok, frame = capture.retrieve()
                 if ok:
                     height, width = frame.shape[:2]
-                    follower.add(time, _faces_of(detector, frame, time, frame_size[0] / width, frame_size[1] / height))
-                    next_time = max(next_time + 1 / MAX_FPS, time + half_frame)
+                    yield time, _faces_of(detector, frame, time, frame_size[0] / width, frame_size[1] / height)
+                    next_time = max(next_time + 1 / max_fps, time + half_frame)
                 on_progress(max(0, min(99, int((time - start) * 100 / max(0.001, end - start)))))
             grabbed = capture.grab()
     finally:
         if capture is not None:
             capture.release()
+        if not tilt and meter is not None:
+            detector.face_meter = meter  # close() releases it too
         detector.close()
+
+
+def find_path(video_path: str, start: float, end: float, center: tuple, frame_size: tuple,
+              on_progress=lambda percent: None, check=lambda: None) -> Path:
+    """
+    Follow the face nearest to `center` from `start` to `end` (seconds). `center` and the result are in the
+    coordinates of `frame_size` (width, height). `check` may raise to stop.
+    """
+    follower = FaceFollower(center[0], center[1], start)
+    for time, faces in scan_faces(video_path, start, end, frame_size, on_progress, check):
+        follower.add(time, faces)
     if not follower.runs:
         raise NoFaceFound(_("No face was found from the playhead on."))
     return follower.path(end)

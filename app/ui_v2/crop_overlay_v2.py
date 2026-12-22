@@ -3,7 +3,7 @@
 12222026 The crop box of the v2 preview. v1 can only draw a new box; here the box is moved by dragging inside it, resized
 by its eight handles, and a new one is drawn by dragging outside it. A chosen ratio is kept in all three.
 """
-from PyQt6.QtCore import QPoint, QRect, Qt
+from PyQt6.QtCore import QPoint, QRect, Qt, pyqtSignal
 
 from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
 from app.ui_v2 import crop_geometry as geometry
@@ -16,10 +16,16 @@ CURSORS = {(-1, -1): Qt.CursorShape.SizeFDiagCursor, (1, 1): Qt.CursorShape.Size
 
 
 class CropOverlayV2(CropOverlayWidget):
+    drag_finished = pyqtSignal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.ratio = None  # width / height, or None: free
         self._drag = None  # ("move" / "draw" / a handle, point at the press, box at the press)
+
+    @property
+    def dragging(self) -> bool:
+        return self._drag is not None
 
     def to_video(self, point: QPoint) -> QPoint:
         return QPoint(round(point.x() * self.video_width / max(1, self.width())),
@@ -74,7 +80,9 @@ class CropOverlayV2(CropOverlayWidget):
         if event.button() != Qt.MouseButton.LeftButton:
             event.ignore()
             return
-        self._drag = None
+        if self._drag is not None:
+            self._drag = None
+            self.drag_finished.emit()
 
     def reset_ui(self):
         self._drag = None

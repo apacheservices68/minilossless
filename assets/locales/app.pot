@@ -69,7 +69,8 @@ msgid "[Warning] {problem}"
 msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100 app/services/face_follow_worker.py:38
+#: app/services/audio_fix_service.py:100 app/services/crop_follow_worker.py:45
+#: app/services/crop_follow_worker.py:76 app/services/face_follow_worker.py:38
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
@@ -115,11 +116,12 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:294
-#: app/services/loudness_service.py:44 app/services/loudness_service.py:85
-#: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
-#: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
-#: app/services/subtitle_service.py:553 app/services/volume_service.py:35
+#: app/services/audio_fix_service.py:33 app/services/crop_follow_service.py:138
+#: app/services/keyframe_service.py:294 app/services/loudness_service.py:44
+#: app/services/loudness_service.py:85 app/services/periodic_cut_service.py:98
+#: app/services/speed_service.py:145 app/services/stabilize_service.py:49
+#: app/services/stabilize_service.py:56 app/services/subtitle_service.py:553
+#: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -199,9 +201,25 @@ msgstr ""
 msgid "FFmpeg export failed: {error}"
 msgstr ""
 
-#: app/services/crop_worker.py:33
+#: app/services/crop_follow_worker.py:88 app/services/crop_worker.py:33
 #, python-brace-format
 msgid "Starting Crop process using: {mode}"
+msgstr ""
+
+#: app/services/crop_follow_worker.py:92
+#: app/services/keyframe_export_worker.py:47
+#: app/services/periodic_cut_worker.py:46 app/services/speed_worker.py:46
+#: app/services/stabilize_worker.py:57 app/services/subtitle_worker.py:52
+msgid "GPU encoding failed, trying the CPU instead..."
+msgstr ""
+
+#: app/services/crop_follow_worker.py:116
+#: app/services/keyframe_export_worker.py:100
+#: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
+#: app/services/stabilize_worker.py:88 app/services/subtitle_worker.py:82
+#: app/services/util_worker.py:88
+#, python-brace-format
+msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
 #: app/services/crop_worker.py:67
@@ -343,25 +361,11 @@ msgstr ""
 msgid "Starting keyframe export using: {mode}"
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:47
-#: app/services/periodic_cut_worker.py:46 app/services/speed_worker.py:46
-#: app/services/stabilize_worker.py:57 app/services/subtitle_worker.py:52
-msgid "GPU encoding failed, trying the CPU instead..."
-msgstr ""
-
 #: app/services/keyframe_export_worker.py:61
 #: app/ui/components/keyframe/keyframe_tab.py:178
 #: app/ui/components/keyframe/keyframe_tab.py:624
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
-msgstr ""
-
-#: app/services/keyframe_export_worker.py:100
-#: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
-#: app/services/stabilize_worker.py:88 app/services/subtitle_worker.py:82
-#: app/services/util_worker.py:88
-#, python-brace-format
-msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
 #: app/services/keyframe_service.py:284
@@ -741,8 +745,12 @@ msgstr ""
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr ""
 
-#: app/services/face_follow_service.py:157 app/smoke_test.py:86
+#: app/services/face_follow_service.py:172 app/smoke_test.py:86
 msgid "No face was found from the playhead on."
+msgstr ""
+
+#: app/services/crop_follow_worker.py:43 app/smoke_test.py:92
+msgid "No face was found in the video."
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:99
@@ -957,7 +965,7 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr ""
 
-#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:105
+#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:108
 msgid "Audio Fix (prevent gif)"
 msgstr ""
 
@@ -1037,7 +1045,8 @@ msgstr ""
 msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:24 app/ui_v2/audio_page.py:99
+#: app/ui/components/audio/mute_control_widget.py:24
+#: app/ui_v2/audio_page.py:102
 msgid "Mute / Audio Controls"
 msgstr ""
 
@@ -1057,15 +1066,15 @@ msgstr ""
 msgid "Enable Smart AI Mute"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:44
+#: app/ui/components/audio/mute_control_widget.py:44 app/ui_v2/mute_panel.py:44
 msgid "Threshold"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:49
+#: app/ui/components/audio/mute_control_widget.py:49 app/ui_v2/mute_panel.py:45
 msgid "Min Duration (s)"
 msgstr ""
 
-#: app/ui/components/audio/mute_control_widget.py:54
+#: app/ui/components/audio/mute_control_widget.py:54 app/ui_v2/mute_panel.py:46
 msgid "Padding (s)"
 msgstr ""
 
@@ -1152,7 +1161,7 @@ msgstr ""
 msgid "Broadcast: -23 LUFS"
 msgstr ""
 
-#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:101
+#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:104
 msgid "Target loudness for the normalisation"
 msgstr ""
 
@@ -1218,11 +1227,11 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:116
+#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:119
 msgid "Pos X"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:116
+#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:119
 msgid "Pos Y"
 msgstr ""
 
@@ -1236,14 +1245,14 @@ msgstr ""
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/crop_page.py:117 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:120 app/ui_v2/label_button.py:31
 msgid "Width"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/crop_page.py:117 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:120 app/ui_v2/label_button.py:31
 msgid "Height"
 msgstr ""
 
@@ -1251,11 +1260,11 @@ msgstr ""
 msgid "Process Output"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:159
+#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:167
 msgid "Process Crop Video"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/crop_page.py:126
+#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/crop_page.py:129
 #: app/ui_v2/label_button.py:20
 msgid "Reset"
 msgstr ""
@@ -1325,7 +1334,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:331
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:344
 #: app/ui_v2/resize_page.py:88 app/ui_v2/subtitle_page.py:65
 msgid "Idle"
 msgstr ""
@@ -1384,7 +1393,7 @@ msgstr ""
 msgid "The playhead is at the end of the pixelate area: nothing to follow."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:511
+#: app/ui/components/keyframe/keyframe_tab.py:511 app/ui_v2/crop_follow.py:70
 msgid "Looking for the face..."
 msgstr ""
 
@@ -1465,7 +1474,8 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:115
 #: app/ui/components/utils/resize_rotate_tab.py:152
 #: app/ui/components/utils/resize_rotate_tab.py:199
-#: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_page.py:286
+#: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_follow.py:58
+#: app/ui_v2/crop_page.py:314
 msgid "Please select a video file first."
 msgstr ""
 
@@ -1787,7 +1797,7 @@ msgid "No preview was made, so the picture may stay black."
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:22
-#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:73
+#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:76
 #: app/ui_v2/cut_page.py:83
 msgid "Segments Manager"
 msgstr ""
@@ -1876,7 +1886,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:299
+#: app/ui_v2/main_window_v2.py:312
 msgid "Capture frame"
 msgstr ""
 
@@ -2879,7 +2889,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:304
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:317
 msgid "Language"
 msgstr ""
 
@@ -3039,7 +3049,7 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:307
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:320
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr ""
@@ -3052,111 +3062,144 @@ msgid ""
 "video."
 msgstr ""
 
-#: app/ui_v2/audio_page.py:72 app/ui_v2/cut_page.py:43
+#: app/ui_v2/audio_page.py:75 app/ui_v2/cut_page.py:43
 msgid "Source"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:100
+#: app/ui_v2/audio_page.py:103
 msgid "Volume (dB)"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:104
+#: app/ui_v2/audio_page.py:107
 msgid "Loudness"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:127
+#: app/ui_v2/crop_follow.py:63
+msgid ""
+"The crop box is as large as the picture: choose a ratio or make it "
+"smaller first."
+msgstr ""
+
+#: app/ui_v2/crop_follow.py:75
+#, python-brace-format
+msgid "Stop {percent}%"
+msgstr ""
+
+#: app/ui_v2/crop_follow.py:83
+#, python-brace-format
+msgid "The crop box does not follow a face: {error}"
+msgstr ""
+
+#: app/ui_v2/crop_follow.py:88
+msgid ""
+"The crop box follows the face. Play the video to check it; drag the box "
+"to change where the face is."
+msgstr ""
+
+#: app/ui_v2/crop_follow.py:110 app/ui_v2/crop_page.py:156
+#: app/ui_v2/label_button.py:24
+msgid "Follow face"
+msgstr ""
+
+#: app/ui_v2/crop_page.py:130
 msgid "Crop area"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:129
+#: app/ui_v2/crop_page.py:132
 msgid "Keep the crop box at this ratio, also while it is dragged"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:131
+#: app/ui_v2/crop_page.py:134
 msgid "Free"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:131
+#: app/ui_v2/crop_page.py:134
 msgid "Any shape"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:139
+#: app/ui_v2/crop_page.py:142
 msgid "Left"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:139
+#: app/ui_v2/crop_page.py:142
 msgid "Move the box to the left edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:140
+#: app/ui_v2/crop_page.py:143
 msgid "Center"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:140
+#: app/ui_v2/crop_page.py:143
 msgid "Move the box to the middle of the picture"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:141
+#: app/ui_v2/crop_page.py:144
 msgid "Right"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:141
+#: app/ui_v2/crop_page.py:144
 msgid "Move the box to the right edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:143
+#: app/ui_v2/crop_page.py:146
 msgid "Top"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:143
+#: app/ui_v2/crop_page.py:146
 msgid "Move the box to the top edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:144
+#: app/ui_v2/crop_page.py:147
 msgid "Largest"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:144
+#: app/ui_v2/crop_page.py:147
 msgid "Make the box as large as the picture allows"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:145
+#: app/ui_v2/crop_page.py:148
 msgid "Bottom"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:145
+#: app/ui_v2/crop_page.py:148
 msgid "Move the box to the bottom edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:149 app/ui_v2/crop_page.py:303
+#: app/ui_v2/crop_page.py:152 app/ui_v2/crop_page.py:331
 msgid "Find black bars"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:150
+#: app/ui_v2/crop_page.py:153
 msgid ""
 "Look for black bars around the video and fit the box to the picture "
 "inside them"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:157
+#: app/ui_v2/crop_page.py:159
+msgid ""
+"Move the crop box with the face, through the whole video. It follows the "
+"face nearest to the box."
+msgstr ""
+
+#: app/ui_v2/crop_page.py:165
 msgid "Result"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:290 app/ui_v2/cut_page.py:185
+#: app/ui_v2/crop_page.py:318 app/ui_v2/cut_page.py:185
 #: app/ui_v2/label_button.py:20 app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:314
+#: app/ui_v2/crop_page.py:342
 msgid "No black bars found."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:318
+#: app/ui_v2/crop_page.py:347
 #, python-brace-format
 msgid "Black bars found: the crop box is now {width} x {height}."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:324
+#: app/ui_v2/crop_page.py:353
 #, python-brace-format
 msgid "Could not look for black bars: {error}"
 msgstr ""
@@ -3170,7 +3213,7 @@ msgid "Find speech"
 msgstr ""
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:257
+#: app/ui_v2/main_window_v2.py:270
 msgid "Close video"
 msgstr ""
 
@@ -3288,10 +3331,6 @@ msgid "Remove key"
 msgstr ""
 
 #: app/ui_v2/label_button.py:24
-msgid "Follow face"
-msgstr ""
-
-#: app/ui_v2/label_button.py:24
 msgid "Stop"
 msgstr ""
 
@@ -3371,120 +3410,120 @@ msgstr ""
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:173 app/ui_v2/main_window_v2.py:290
+#: app/ui_v2/main_window_v2.py:173 app/ui_v2/main_window_v2.py:303
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:255
+#: app/ui_v2/main_window_v2.py:268
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:256
+#: app/ui_v2/main_window_v2.py:269
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:259
+#: app/ui_v2/main_window_v2.py:272
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:261
+#: app/ui_v2/main_window_v2.py:274
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:264
+#: app/ui_v2/main_window_v2.py:277
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:267
+#: app/ui_v2/main_window_v2.py:280
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:280
+#: app/ui_v2/main_window_v2.py:293
 msgid "Fit to the window"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:281
+#: app/ui_v2/main_window_v2.py:294
 msgid "Actual size (1:1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:295
+#: app/ui_v2/main_window_v2.py:308
 msgid "Tools"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:296
+#: app/ui_v2/main_window_v2.py:309
 msgid "Watermark (re-encode)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:297
+#: app/ui_v2/main_window_v2.py:310
 msgid "Merge videos..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:298
+#: app/ui_v2/main_window_v2.py:311
 msgid "Remove silence"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:301
+#: app/ui_v2/main_window_v2.py:314
 msgid "Clear cache"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:308 app/ui_v2/main_window_v2.py:327
+#: app/ui_v2/main_window_v2.py:321 app/ui_v2/main_window_v2.py:340
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:310
+#: app/ui_v2/main_window_v2.py:323
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:322
+#: app/ui_v2/main_window_v2.py:335
 msgid "Play / pause (every page)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:322
+#: app/ui_v2/main_window_v2.py:335
 msgid "Faster by 0.1 (up to 10x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:322
+#: app/ui_v2/main_window_v2.py:335
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:323
+#: app/ui_v2/main_window_v2.py:336
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:323
+#: app/ui_v2/main_window_v2.py:336
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:323
+#: app/ui_v2/main_window_v2.py:336
 msgid "Undo a change of the layers (Keyframes)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:324
+#: app/ui_v2/main_window_v2.py:337
 msgid "Redo (Keyframes)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:325
+#: app/ui_v2/main_window_v2.py:338
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:336
+#: app/ui_v2/main_window_v2.py:349
 msgid "Ready"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:353
+#: app/ui_v2/main_window_v2.py:366
 msgid "FFmpeg ... | NVENC ..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:369
+#: app/ui_v2/main_window_v2.py:382
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:370
+#: app/ui_v2/main_window_v2.py:383
 msgid "not found"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:370
+#: app/ui_v2/main_window_v2.py:383
 msgid "not available"
 msgstr ""
 

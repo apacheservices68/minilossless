@@ -17,9 +17,12 @@ from PyQt6.QtWidgets import (
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.i18n import _
 from app.services.black_bars_service import BlackBarsWorker
+from app.services.crop_follow_service import output_path
+from app.services.crop_follow_worker import CropFollowWorker
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
 from app.ui_v2 import crop_geometry as geometry
+from app.ui_v2.crop_follow import CropFollow
 from app.ui_v2.crop_overlay_v2 import CropOverlayV2
 from app.ui_v2.crop_preview import CropPreview
 from app.ui_v2.cut_panels import SourceBarV2
@@ -150,8 +153,13 @@ class RightLayoutV2(RightLayoutWidget):
         self.bars_button.setToolTip(_("Look for black bars around the video and fit the box to the picture inside them"))
         last = QHBoxLayout()
         last.setSpacing(4)
-        last.addWidget(self.bars_button, 2)
-        last.addWidget(self.reset_button, 1)
+        self.follow_button = QPushButton(_("Follow face"))
+        self.follow_button.setCheckable(True)
+        self.follow_button.setToolTip(
+            _("Move the crop box with the face, through the whole video. It follows the face nearest to the box."))
+        for button, share in ((self.follow_button, 4), (self.bars_button, 4), (self.reset_button, 3)):
+            button.setProperty("small", True)
+            last.addWidget(button, share)
         panel.body.addLayout(last)
         self.preview = CropPreview(self.preview_scene)
         preview_panel = Panel(_("Result"), self.preview)
@@ -223,6 +231,7 @@ class CropPageV2(CropVideoTab):
 
     def connect_signals(self):
         super().connect_signals()
+        self.follow = CropFollow(self)
         right = self.right_layout
         for name, button in right.ratio_buttons.items():
             button.clicked.connect(lambda _checked=False, n=name: self.choose_ratio(n))
@@ -272,13 +281,32 @@ class CropPageV2(CropVideoTab):
         self.right_layout.preview.show_box(rect)
 
     def reset_crop_to_default(self):
+        self.follow.stop()
         self.choose_ratio("free")
         super().reset_crop_to_default()
 
     def set_video_path_only(self, file_path):
+        self.follow.stop()
         self.stop_black_bars()
         self.choose_ratio("free")
         super().set_video_path_only(file_path)
+
+    # ----- export -----
+    def start_crop_process(self):
+        """A box that stands still is exported by the v1 code; one that follows a face has a worker of its own."""
+        if not self.follow.active:
+            super().start_crop_process()
+            return
+        if self.crop_worker is not None and self.crop_worker.isRunning():
+            return
+        self.right_layout.process_button.setEnabled(False)
+        self.right_layout.process_button.setText("⏳")
+        self.crop_worker = CropFollowWorker(self.current_video_path, output_path(self.current_video_path),
+                                            self.follow.camera, self.picture_size())
+        self.crop_worker.log_signal.connect(self.log_message.emit)
+        self.crop_worker.progress.connect(self.on_crop_progress)
+        self.crop_worker.finished_signal.connect(self.on_crop_finished)
+        self.crop_worker.start()
 
     # ----- black bars -----
     def find_black_bars(self):
@@ -313,6 +341,7 @@ class CropPageV2(CropVideoTab):
         if box is None:
             self.log_message.emit(_("No black bars found."))
             return
+        self.follow.stop()
         self.choose_ratio("free")
         self.overlay_widget.show_box(QRect(*box))
         self.log_message.emit(_("Black bars found: the crop box is now {width} x {height}.").format(
@@ -329,6 +358,7 @@ class CropPageV2(CropVideoTab):
         return engine.player if engine.load(file_path) else None
 
     def reset_ui(self):
+        self.follow.stop()
         self.stop_black_bars()
         self.choose_ratio("free")
         super().reset_ui()

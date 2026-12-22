@@ -103,7 +103,7 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (764).
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (782).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
@@ -150,7 +150,10 @@ Việc kế tiếp:
   `crop_overlay_v2.py` (kéo trong khung là di chuyển, 8 nút là đổi cỡ, kéo ngoài khung là vẽ mới), `crop_preview.py` (view thứ hai trên scene của player),
   `app/services/black_bars_service.py` (cropdetect ở 6 điểm, gộp hộp). Lệnh export crop giữ nguyên.
 - Khối thu gọn và ngăn Log đóng mở mượt 0,25 giây: `Reveal` trong `widgets.py`. Test phải `wait_until` nội dung ẩn, vì nó chỉ ẩn khi trượt xong.
-- Đề xuất làm sau (đợt riêng): crop bám theo mặt.
+- Crop bám theo mặt: nút "Bám theo mặt" (`crop_follow.py`). `CropFaceSearchWorker` dò cả video một lần (không đo góc nghiêng, khoảng 1/4 thời lượng video),
+  bám mặt gần khung nhất tại playhead, đi cả hai chiều. `crop_follow_service.Camera` tính đường đi: đứng yên khi mặt còn gần giữa, lướt mềm khi mặt đi xa, nhảy khi
+  chuyển cảnh. Đổi cỡ khung hoặc kéo khung thì tính lại ngay, không dò lại. Xuất bằng `CropFollowWorker`: vị trí ghi vào file cho filter `sendcmd`, tên ra `_cropped` (không ghi đè).
+- Smart Mute của trang Audio xếp lại trong `mute_panel.py` (widget và logic v1 giữ nguyên).
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.

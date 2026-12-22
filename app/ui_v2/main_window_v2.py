@@ -204,6 +204,11 @@ class MainWindowV2(MainWindow):
     def copy_log(self):
         QApplication.clipboard().setText(self.log_output.toPlainText())
 
+    def running_jobs(self):
+        """12222026 v1 does not know the search for a face on the Crop page."""
+        worker = self.crop_tab.follow.worker
+        return super().running_jobs() + ([worker] if worker is not None and worker.isRunning() else [])
+
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
         bar = QWidget()
