@@ -24,21 +24,23 @@ def _cpu_base_options(model_path: str):
         delegate=python.BaseOptions.Delegate.CPU
     )
 
-MIN_EYE_GAP = 0.25  # of the face width: closer eyes (a profile view) say nothing about the tilt
+MIN_EYE_MOUTH = 0.2  # of the face width: a shorter eyes-to-mouth distance says nothing about the tilt
 ANGLE_SMOOTHING = 0.5  # weight of the previous tilt of a followed face
 MAX_ROLL = 80.0     # degrees; beyond this the landmarks are not trusted
 
 
-def roll_degrees(right_eye, left_eye, face_width) -> float:
+def roll_degrees(right_eye, left_eye, mouth, face_width):
     """
-    21122026 Tilt of the head in the picture: the angle of the line from the subject's right eye to the left eye.
-    Positive = clockwise on screen. 0 when the eyes are too close or the angle is implausible.
+    12222026 Tilt of the face in the picture, from the line between the middle of the eyes and the middle of the mouth.
+    The eye line is not used: on a face turned to the side it reads far from the tilt one sees, and on a profile the
+    eyes fall together. Positive = clockwise on screen. None when the landmarks do not tell.
     """
-    dx, dy = left_eye[0] - right_eye[0], left_eye[1] - right_eye[1]
-    if face_width <= 0 or math.hypot(dx, dy) < MIN_EYE_GAP * face_width:
-        return 0.0
-    angle = math.degrees(math.atan2(dy, dx))
-    return angle if abs(angle) <= MAX_ROLL else 0.0
+    dx = mouth[0] - (right_eye[0] + left_eye[0]) / 2
+    dy = mouth[1] - (right_eye[1] + left_eye[1]) / 2
+    if face_width <= 0 or math.hypot(dx, dy) < MIN_EYE_MOUTH * face_width:
+        return None
+    angle = math.degrees(math.atan2(-dx, dy))
+    return angle if abs(angle) <= MAX_ROLL else None
 
 
 class CombinedFaceDetector:
@@ -61,7 +63,9 @@ class CombinedFaceDetector:
         boxes = []
         for row in (rows if rows is not None else []):
             x, y, w, h = [float(v) / scale for v in row[:4]]
-            angle = roll_degrees((float(row[4]), float(row[5])), (float(row[6]), float(row[7])), float(row[2]))
+            # Landmarks: right eye, left eye, nose tip, right and left corner of the mouth
+            mouth = ((float(row[10]) + float(row[12])) / 2, (float(row[11]) + float(row[13])) / 2)
+            angle = roll_degrees((float(row[4]), float(row[5])), (float(row[6]), float(row[7])), mouth, float(row[2]))
             # Median offset between the two models measured on real videos
             cx, cy = x + w / 2 + 0.02 * w, y + h / 2 + 0.12 * h
             w, h = w * 1.2, h * 1.2
@@ -92,7 +96,7 @@ class CombinedFaceDetector:
         def partner_angle(box, others):
             """Tilt from the YuNet box that overlaps this one (its landmarks are the steadier ones), or None."""
             for other, _, angle in others:
-                if _iou(box, other) > 0.3 and angle != 0.0:
+                if _iou(box, other) > 0.3 and angle is not None:
                     return angle
             return None
 
@@ -115,7 +119,7 @@ class CombinedFaceDetector:
             if not too_weak_small(box, score):
                 angle = partner_angle(box, yunet)
                 if angle is None:
-                    angle = rest[0] if rest else 0.0
+                    angle = rest[0] if rest else None
                 candidates.append((box, level(score, AI_BLAZE_STRONG_SCORE, AI_BLAZE_FAIR_SCORE, partner_score(box, yunet)), angle))
         for box, score, angle in yunet:
             if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, _, _ in candidates):
@@ -123,7 +127,7 @@ class CombinedFaceDetector:
             candidates.append((box, level(score, AI_YUNET_STRONG_SCORE, 2.0, partner_score(box, blaze)), angle))
         has_strong = any(lvl == 2 for _, lvl, _ in candidates)
 
-        accepted = []  # (box, solid, angle)
+        accepted = []  # (box, solid, angle); 12222026 an angle of None means the landmarks did not tell
         for box, lvl, angle in candidates:
             if lvl == 2 or (lvl == 1 and not has_strong):
                 accepted.append((box, True, angle))
@@ -143,10 +147,15 @@ class CombinedFaceDetector:
             if match is None:
                 if is_solid:
                     self._tracks.append({"box": box, "trust": 1.0, "missed": 0, "angle": angle})
-                angles.append(angle)
+                angles.append(angle or 0.0)
                 continue
-            match["angle"] = ANGLE_SMOOTHING * match.get("angle", angle) + (1 - ANGLE_SMOOTHING) * angle
-            angles.append(match["angle"])
+            # 12222026 No tilt measured in this frame: the face keeps the one it had instead of springing upright
+            previous = match.get("angle")
+            if previous is None:
+                match["angle"] = angle
+            elif angle is not None:
+                match["angle"] = ANGLE_SMOOTHING * previous + (1 - ANGLE_SMOOTHING) * angle
+            angles.append(match["angle"] or 0.0)
             match["box"], match["missed"] = box, 0
             match["trust"] = (min(AI_TRACK_MAX_TRUST, match["trust"] + 1) if is_solid
                               else max(0.0, match["trust"] - AI_TRACK_WEAK_COST))
@@ -239,15 +248,17 @@ def _blaze_scored(detector, frame: np.ndarray) -> list[tuple[tuple[int, int, int
     for detection in result.detections:
         b = detection.bounding_box
         score = detection.categories[0].score if detection.categories else 1.0
-        angle = 0.0
+        angle = None
         keypoints = getattr(detection, "keypoints", None)
-        if isinstance(keypoints, (list, tuple)) and len(keypoints) >= 2:
+        if isinstance(keypoints, (list, tuple)) and len(keypoints) >= 4:
             size = float(AI_FACE_DETECT_SIZE)  # keypoints are normalised to the square canvas
+            # Order: right eye, left eye, nose tip, middle of the mouth
             try:
                 angle = roll_degrees((keypoints[0].x * size, keypoints[0].y * size),
-                                     (keypoints[1].x * size, keypoints[1].y * size), float(b.width))
+                                     (keypoints[1].x * size, keypoints[1].y * size),
+                                     (keypoints[3].x * size, keypoints[3].y * size), float(b.width))
             except (AttributeError, TypeError):
-                angle = 0.0
+                angle = None
         boxes.append(((int(b.origin_x / scale), int(b.origin_y / scale),
                        int(b.width / scale), int(b.height / scale)), float(score), angle))
     return boxes

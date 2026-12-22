@@ -169,9 +169,10 @@ def _combined(mocker, blaze, yunet_rows=None):
 def _yunet_array(rows):
     if not rows:
         return None
-    # 21122026 A row is (x, y, w, h, score), or the same plus the eyes: right x, y and left x, y
-    return np.array([[r[0], r[1], r[2], r[3], *(r[5:9] if len(r) == 9 else (0, 0, 0, 0)), 0, 0, 0, 0, 0, 0, r[4]]
-                     for r in rows], dtype=np.float32)
+    # 12222026 A row is (x, y, w, h, score), or the same plus eyes and mouth corners: right x, y and left x, y of each
+    def landmarks(r):
+        return (*r[5:9], 0, 0, *r[9:13]) if len(r) == 13 else (0,) * 10
+    return np.array([[*r[:4], *landmarks(r), r[4]] for r in rows], dtype=np.float32)
 
 FRAME = np.zeros((1000, 800, 3), np.uint8)
 
@@ -262,30 +263,51 @@ def cv2_blur(img):
 
 
 # ---- 21122026 Tilted heads: the blur shape turns with the head ----
-def test_roll_degrees_from_the_eyes():
+def test_roll_degrees_from_the_eyes_and_the_mouth():
     from app.ai.detectors import roll_degrees
-    assert roll_degrees((100, 100), (200, 100), 150) == pytest.approx(0.0)
-    assert roll_degrees((100, 100), (170.7, 170.7), 150) == pytest.approx(45.0, abs=0.1)  # clockwise on screen
-    assert roll_degrees((100, 100), (110, 100), 150) == 0.0  # eyes too close: a profile, no tilt
-    assert roll_degrees((100, 100), (100, 200), 150) == 0.0  # implausible (90 degrees)
+    assert roll_degrees((100, 100), (200, 100), (150, 200), 150) == pytest.approx(0.0)
+    assert roll_degrees((100, 100), (170, 170), (65, 205), 150) == pytest.approx(45.0, abs=0.1)  # clockwise on screen
+    # 12222026 A profile: the eyes fall together but the face still leans
+    assert roll_degrees((100, 100), (104, 100), (52, 150), 150) == pytest.approx(45.0, abs=0.1)
+    # a face turned to the side: the eye line is slanted, the face is upright
+    assert roll_degrees((100, 100), (150, 110), (125, 190), 150) == pytest.approx(0.0, abs=0.1)
+    assert roll_degrees((100, 100), (200, 100), (150, 105), 150) is None  # mouth on the eyes: no telling
+    assert roll_degrees((100, 100), (100, 200), (10, 150), 150) is None  # implausible (90 degrees)
+
+
+# rows of (box, score, eyes, mouth corners) in the 0.5x input
+TILTED_45 = (100, 100, 100, 100, 0.95, 100, 100, 150, 150, 65, 135, 115, 185)
+UPRIGHT = (100, 100, 100, 100, 0.95, 110, 120, 160, 120, 115, 170, 155, 170)
+NO_TILT = (100, 100, 100, 100, 0.95)  # all landmarks on one point
 
 
 def test_yunet_landmarks_give_the_tilt(mocker):
-    # eyes: right eye (x=100,y=100), left eye (x=150,y=150) in the 0.5x input -> 45 degrees
-    row = (100, 100, 100, 100, 0.95, 100, 100, 150, 150)
-    det, _, _ = _combined(mocker, [], [row])
+    det, _, _ = _combined(mocker, [], [TILTED_45])
     boxes = det.detect_boxes(np.zeros((1000, 800, 3), np.uint8))
     assert len(boxes) == 1
     assert det.last_angles[0] == pytest.approx(45.0, abs=0.5)
 
 
 def test_the_tilt_is_smoothed_along_a_track(mocker):
-    det, _, yunet = _combined(mocker, [], [(100, 100, 100, 100, 0.95, 100, 100, 150, 150)])
+    det, _, yunet = _combined(mocker, [], [TILTED_45])
     frame = np.zeros((1000, 800, 3), np.uint8)
     det.detect_boxes(frame)
-    yunet.detect.return_value = (1, _yunet_array([(100, 100, 100, 100, 0.95, 100, 100, 160, 100)]))
+    yunet.detect.return_value = (1, _yunet_array([UPRIGHT]))
     det.detect_boxes(frame)
     assert 15 < det.last_angles[0] < 35  # between 45 and 0, not a jump
+
+
+def test_a_face_keeps_its_tilt_while_the_landmarks_do_not_tell(mocker):
+    det, _, yunet = _combined(mocker, [], [NO_TILT])
+    frame = np.zeros((1000, 800, 3), np.uint8)
+    det.detect_boxes(frame)
+    assert det.last_angles == [0.0]
+    yunet.detect.return_value = (1, _yunet_array([TILTED_45]))
+    det.detect_boxes(frame)
+    assert det.last_angles[0] == pytest.approx(45.0, abs=0.5)  # the first measured tilt counts in full
+    yunet.detect.return_value = (1, _yunet_array([NO_TILT]))
+    det.detect_boxes(frame)
+    assert det.last_angles[0] == pytest.approx(45.0, abs=0.5)
 
 
 def test_tilted_shape_mask_turns_with_the_head():
@@ -329,15 +351,19 @@ def test_pipeline_keeps_the_upright_shape_without_tilt(mocker):
     assert out[133 + 2, 133 + 2].sum() == 0  # corner of the upright square is covered
 
 
-def test_the_shape_turns_a_little_more_than_the_measured_tilt(mocker):
+@pytest.mark.parametrize("box", [(150, 150, 100, 100), (0, 0, 100, 100)])
+def test_the_shape_turns_by_the_measured_tilt_around_the_face(mocker, box):
+    # 12222026 Also at the edge of the frame, where the shape sticks out
     from app.ai import pipeline
     seen = []
     real = pipeline.tilted_shape_mask
-    mocker.patch("app.ai.pipeline.tilted_shape_mask", side_effect=lambda *a: seen.append(a[3]) or real(*a))
+    mocker.patch("app.ai.pipeline.tilted_shape_mask", side_effect=lambda *a: seen.append(a) or real(*a))
     detector = MagicMock()
     detector.last_angles = [30.0]
-    mocker.patch("app.ai.pipeline.detect_faces", return_value=[(150, 150, 100, 100)])
+    mocker.patch("app.ai.pipeline.detect_faces", return_value=[box])
     pipe = pipeline.AIPipeline(detector=detector)
     for _ in range(2):
         pipe.process_frame(_striped(), True, 0.0, "Square", "", "blackout", 10, False, 0)
-    assert seen and seen[-1] == pytest.approx(30.0 * pipeline.TILT_GAIN)
+    _shape, rect, pivot, angle, _size = seen[-1]
+    assert angle == 30.0 and pivot == (box[0] + 50, box[1] + 50)
+    assert rect == (box[0] - 17, box[1] - 20, 135, 125)
