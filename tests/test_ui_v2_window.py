@@ -39,10 +39,31 @@ def test_log_reaches_console_and_status_bar(window):
     assert window.statusBar().currentMessage() == "Hello"
 
 
-def test_log_toggle_hides_console(window):
+def test_the_log_is_a_drawer_closed_at_first(app, window):
+    """12222026 Its row, the View menu and what is shown always agree; closing it gives the room back."""
+    window.resize(1366, 768)
     window.show()
+    app.processEvents()
+    assert window.log_output.isHidden() and window.log_buttons.isHidden()
+    assert not window.act_log.isChecked() and window.log_header.isVisible()
+    closed = window.log_group.height()
+    window.log_header.click()
+    app.processEvents()
+    assert window.act_log.isChecked() and window.log_output.isVisible() and window.log_copy_button.isVisible()
+    assert window.log_group.height() > closed + 100
     window.act_log.setChecked(False)
-    assert window.log_group.isHidden()
+    assert not window.log_header.isChecked() and window.log_output.isHidden()
+    from tests.helpers import wait_until
+    wait_until(lambda: window.log_group.height() == closed, timeout=5)
+    assert window.log_group.height() == closed
+
+
+def test_the_log_stays_open_on_the_next_page(app, window):
+    window.show()
+    window.log_header.click()
+    window.tabs.setCurrentIndex(4)
+    app.processEvents()
+    assert window.log_output.isVisible()
 
 
 def test_classic_signal(window):

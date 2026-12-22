@@ -6,10 +6,11 @@ It builds the same tabs, workers and project handling as the v1 window (MainWind
 frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
 as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
 """
-from PyQt6.QtCore import QTimer, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QActionGroup
 from PyQt6.QtWidgets import (
-    QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSlider, QToolButton,
+    QVBoxLayout, QWidget,
 )
 
 from app.core.i18n import _
@@ -27,6 +28,8 @@ from app.ui_v2.page_commands import page_commands
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 from app.ui_v2.widgets import escape_mnemonic
+
+LOG_HEIGHT = 110  # of the text, when the console is open
 
 
 def page_titles() -> list:
@@ -73,8 +76,9 @@ class MainWindowV2(MainWindow):
 
         # 12212026 Look of the log console and its size in the v2 window only
         self.log_output.setObjectName("log")
-        self.log_group.setMaximumHeight(170)
+        self.log_group.setObjectName("logGroup")
         self.add_log_buttons()
+        self.make_log_drawer()
         self.enable_click_seek()
         self.build_menu_bar()
         self.build_status_bar()
@@ -97,13 +101,46 @@ class MainWindowV2(MainWindow):
         clear_button.setToolTip(_("Clear the log"))
         copy_button.clicked.connect(self.copy_log)
         clear_button.clicked.connect(self.log_output.clear)
-        row = QHBoxLayout()
+        self.log_buttons = QWidget()
+        row = QHBoxLayout(self.log_buttons)
         row.setContentsMargins(0, 0, 0, 0)
         row.addStretch()
         row.addWidget(copy_button)
         row.addWidget(clear_button)
-        self.log_group.layout().addLayout(row)
+        self.log_group.layout().addWidget(self.log_buttons)
         self.log_copy_button, self.log_clear_button = copy_button, clear_button
+
+    def make_log_drawer(self):
+        """
+        12222026 The console starts as one row at the bottom of the column and opens on a click (or View > Log console):
+        on a small screen it took the room of the settings. The status bar always shows the latest line.
+        """
+        self.log_group.setTitle("")
+        self.log_group.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.log_header = QToolButton()
+        self.log_header.setObjectName("sectionHeader")
+        self.log_header.setText(_("Log console"))
+        self.log_header.setCheckable(True)
+        self.log_header.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.log_header.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.log_output.setFixedHeight(LOG_HEIGHT)
+        layout = self.log_group.layout()
+        layout.setContentsMargins(1, 1, 1, 1)
+        layout.setSpacing(4)
+        layout.insertWidget(0, self.log_header)
+        self.log_header.toggled.connect(self.open_log)
+        self.open_log(False)
+
+    def open_log(self, opened: bool):
+        self.log_header.setChecked(opened)
+        self.log_header.setArrowType(Qt.ArrowType.DownArrow if opened else Qt.ArrowType.RightArrow)
+        self.log_output.setVisible(opened)
+        self.log_buttons.setVisible(opened)
+        if hasattr(self, "act_log"):
+            self.act_log.setChecked(opened)
+        if opened:  # show the end, where the news is
+            bar = self.log_output.verticalScrollBar()
+            QTimer.singleShot(0, lambda: bar.setValue(bar.maximum()))
 
     def copy_log(self):
         QApplication.clipboard().setText(self.log_output.toPlainText())
@@ -190,8 +227,8 @@ class MainWindowV2(MainWindow):
         view_menu.addSeparator()
         self.act_log = view_menu.addAction(_("Log console"))
         self.act_log.setCheckable(True)
-        self.act_log.setChecked(True)
-        self.act_log.toggled.connect(self.log_group.setVisible)
+        self.act_log.setChecked(self.log_header.isChecked())
+        self.act_log.toggled.connect(self.open_log)
 
         tools_menu = menu_bar.addMenu(_("Tools"))
         self.add_action(tools_menu, _("Watermark (re-encode)"), self.basic_tab.watermark_video_action)
