@@ -65,7 +65,7 @@ class RightLayoutV2(RightLayoutWidget):
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
-        # 12222026 One tool is open at a time and its button is the one in the action bar
+        # 12222026 The action bar shows the button of the tool opened or edited last
         self.action_bar = ActionBar()
         self.tools = ToolSections(self.action_bar)
         for block in (self.rotate_block, self.resize_block, self.speed_block, self.cut_block, self.stabilize_block):

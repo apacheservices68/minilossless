@@ -93,7 +93,7 @@ class AudioPageV2(AudioProcessingTab):
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
-        # 12222026 One tool is open at a time and its button is the one in the action bar
+        # 12222026 The action bar shows the button of the tool opened or edited last
         self.action_bar = ActionBar()
         self.tools = ToolSections(self.action_bar)
         self.tools.add_tool(_("Mute / Audio Controls"), self.padded(self.mute_controls), self.mute_controls.export_button)

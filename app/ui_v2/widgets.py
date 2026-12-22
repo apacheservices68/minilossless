@@ -1,7 +1,10 @@
 # Author: Banh Vinh (@apacheservices68)
 """12212026 Small building blocks of the v2 look: panels, collapsible sections and the bar of the main button."""
-from PyQt6.QtCore import QEasingCurve, Qt, QVariantAnimation
-from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QEasingCurve, QEvent, Qt, QVariantAnimation
+from PyQt6.QtWidgets import (
+    QAbstractSlider, QAbstractSpinBox, QComboBox, QFrame, QGroupBox, QLabel, QPushButton, QSizePolicy, QToolButton,
+    QVBoxLayout, QWidget,
+)
 
 
 def escape_mnemonic(text: str) -> str:
@@ -164,9 +167,10 @@ class ActionBar(QFrame):
 
 class ToolSections(QFrame):
     """
-    12222026 The tools of a page that has several: exactly one is open, and the action bar shows the button of that one.
-    So there is a single main button to look for, and it always belongs to the settings on the screen.
+    12222026 The tools of a page that has several. Each one opens and closes on its own click. The action bar shows the
+    button of the current tool: the one opened or edited last, marked by the blue line at its title.
     """
+    VALUE_WIDGETS = (QAbstractSpinBox, QComboBox, QAbstractSlider)  # the wheel changes them without a click
 
     def __init__(self, action_bar: ActionBar, parent=None):
         super().__init__(parent)
@@ -174,29 +178,58 @@ class ToolSections(QFrame):
         self.action_bar = action_bar
         self.sections = []
         self.tool_buttons = []
+        self.recent = []  # indexes of the tools, the current one last
         self.box = QVBoxLayout(self)
         self.box.setContentsMargins(1, 1, 1, 1)
         self.box.setSpacing(0)
 
     def add_tool(self, title: str, content: QWidget, button: QPushButton):
-        section = CollapsibleSection(title, content)
-        section.header.setProperty("tool", True)
         index = len(self.sections)
-        section.header.clicked.connect(lambda _checked=False, i=index: self.open_tool(i))
+        section = CollapsibleSection(title, content, expanded=index == 0)
+        section.header.setProperty("tool", True)
+        section.header.toggled.connect(lambda opened, i=index: self.on_toggled(i, opened))
         self.sections.append(section)
         self.tool_buttons.append(button)
+        self.recent.insert(0, index)
         self.box.addWidget(section)
         self.action_bar.add_button(button)
-        self.open_tool(0)
+        for widget in (content, *content.findChildren(QWidget)):
+            widget.installEventFilter(self)
+        self.set_current(self.current_tool())
 
-    def open_tool(self, index: int):
-        """Open one tool and close the others. A click on the open one leaves it open: a tool is always chosen."""
+    def on_toggled(self, index: int, opened: bool):
+        if opened:
+            self.set_current(index)
+        elif index == self.current_tool():
+            # The tool used before it that is still open; with all closed, the button stays as it is
+            still_open = [i for i in self.recent if self.sections[i].is_expanded()]
+            if still_open:
+                self.set_current(still_open[-1])
+
+    def set_current(self, index: int):
+        self.recent.remove(index)
+        self.recent.append(index)
         for i, section in enumerate(self.sections):
-            section.set_expanded(i == index)
+            if section.header.property("current") != (i == index):
+                section.header.setProperty("current", i == index)
+                section.header.style().unpolish(section.header)
+                section.header.style().polish(section.header)
         self.action_bar.show_only(self.tool_buttons[index])
 
     def current_tool(self) -> int:
-        return next(i for i, section in enumerate(self.sections) if section.is_expanded())
+        return self.recent[-1]
+
+    def eventFilter(self, watched, event):
+        """Work on the settings of an open tool makes it the current one, so the button never runs another tool."""
+        kind = event.type()
+        if kind in (QEvent.Type.MouseButtonPress, QEvent.Type.KeyPress) or (
+                kind == QEvent.Type.Wheel and isinstance(watched, self.VALUE_WIDGETS)):
+            for index, section in enumerate(self.sections):
+                if index != self.current_tool() and section.is_expanded() and (
+                        watched is section.content or section.content.isAncestorOf(watched)):
+                    self.set_current(index)
+                    break
+        return super().eventFilter(watched, event)
 
 
 def tighten(widget: QWidget) -> QWidget:

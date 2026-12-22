@@ -137,7 +137,7 @@ Việc kế tiếp:
 4. User cần kiểm trên máy thật: overlay khung crop hiện trên video (Crop), xem thử xoay, overlay Subtitle/Watermark.
 
 Đợt sửa khuyết điểm UI (2026-12-22, chỉ trong `app/ui_v2/`, không đụng v1 và logic):
-- `ActionBar` (nút chính), `ToolSections` (Audio và Resize: mở một công cụ một lúc, nút chính đổi theo công cụ đó; nút vẫn là nút thật của block v1).
+- `ActionBar` (nút chính), `ToolSections` (Audio và Resize: mỗi công cụ tự mở/đóng riêng, nút chính theo công cụ vừa mở hoặc vừa chỉnh, có vạch xanh ở tiêu đề; nút vẫn là nút thật của block v1).
 - `theme.py`: mũi tên combo/spin, dấu tick, trạng thái khoá; icon PNG ở `assets/icons/` (đóng gói theo `assets`, có bản `@2x`).
 - `transport_bar.py`: hàng nút player tự xếp 2 dòng khi hẹp; cửa sổ thu được tới khoảng 1200 px (trước 1595).
 - `SourceBarV2` (Source một hàng), `make_log_drawer`, `enable_space_key`, `pixelate_item_v2.py` (viền trắng, chỉ preview v2), `tighten` (bỏ lề thừa của block v1).

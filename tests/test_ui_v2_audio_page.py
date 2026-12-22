@@ -118,13 +118,12 @@ def test_segment_added_in_the_manager_reaches_the_timeline_and_the_project(windo
 
 
 def test_each_tool_brings_its_own_main_button(window):
-    """12222026 Four tools, one place for the button: it follows the tool that is open."""
+    """12222026 Four tools, one place for the button: it follows the tool that was opened last."""
     window.tabs.setCurrentIndex(2)
     tab = window.audio_tab
     buttons = (tab.mute_controls.export_button, tab.volume.btn_run, tab.volume.btn_normalize, tab.audio_fix.btn_run)
     for index, button in enumerate(buttons):
-        tab.tools.sections[index].header.click()
+        if index:  # the first one is open from the start
+            tab.tools.sections[index].header.click()
         assert [b.isVisible() for b in buttons] == [b is button for b in buttons]
-    tab.tools.open_tool(2)
-    assert tab.volume.cb_target.isVisible()
-    wait_until(lambda: not tab.volume.slider.isVisible())  # it slides away
+    assert tab.volume.cb_target.isVisible() and tab.volume.slider.isVisible()  # they all stay open

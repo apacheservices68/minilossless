@@ -3,6 +3,9 @@
 import subprocess
 
 import pytest
+from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QWidget
 
 import app.ui.main_window as main_window_module
 from app.core.ffmpeg_resolver import get_ffmpeg_path
@@ -89,16 +92,42 @@ def test_log_has_copy_and_clear(window):
     assert window.log_output.toPlainText() == ""
 
 
-def test_one_tool_is_open_and_the_main_button_is_the_one_of_that_tool(window):
+def test_each_tool_opens_and_closes_on_its_own(window):
+    """12222026 Opening one leaves the others as they are; the main button is the one of the tool opened last."""
     window.tabs.setCurrentIndex(PAGE)
     right = window.resize_tab.right_layout
+    tools = right.tools
     blocks = (right.rotate_block, right.resize_block, right.speed_block, right.cut_block, right.stabilize_block)
-    for index, block in enumerate(blocks):
-        right.tools.sections[index].header.click()
-        wait_until(lambda: [b.isVisible() for b in blocks] == [b is block for b in blocks])
+    opened = lambda: [section.is_expanded() for section in tools.sections]
+    assert opened() == [True, False, False, False, False]
+    for index, block in enumerate(blocks[1:], 1):
+        tools.sections[index].header.click()
+        assert opened() == [i <= index for i in range(5)]
         assert [b.apply_button.isVisible() for b in blocks] == [b is block for b in blocks]
-        right.tools.sections[index].header.click()  # a second click does not leave the page without a tool
-        assert block.isVisible() and right.action_bar.current_button() is block.apply_button
+    wait_until(lambda: all(section.reveal.animation.state() == section.reveal.animation.State.Stopped
+                           for section in tools.sections))
+    assert all(b.isVisible() for b in blocks)
+    # Closing the current one gives the button to the tool used before it; closing another one changes nothing
+    tools.sections[4].header.click()
+    assert opened() == [True, True, True, True, False] and tools.current_tool() == 3
+    tools.sections[0].header.click()
+    assert opened() == [False, True, True, True, False] and tools.current_tool() == 3
+    for index in (1, 2, 3):
+        tools.sections[index].header.click()
+    assert not any(opened()) and right.action_bar.current_button() is blocks[3].apply_button
+
+
+def test_work_on_an_open_tool_gives_it_the_main_button(window):
+    """12222026 With several open, the button must run the tool whose settings were just changed."""
+    window.tabs.setCurrentIndex(PAGE)
+    right = window.resize_tab.right_layout
+    right.tools.sections[2].header.click()
+    assert right.action_bar.current_button() is right.speed_block.apply_button
+    field = next(w for w in right.rotate_block.findChildren(QWidget) if w.isEnabled() and w.isVisible())
+    QTest.mousePress(field, Qt.MouseButton.LeftButton)
+    QTest.mouseRelease(field, Qt.MouseButton.LeftButton)
+    assert right.action_bar.current_button() is right.rotate_block.apply_button
+    assert [s.header.property("current") for s in right.tools.sections] == [True, False, False, False, False]
 
 
 def test_the_apply_button_keeps_the_state_the_v1_block_gives_it(window):
