@@ -44,7 +44,8 @@ def stylesheet() -> str:
     return f"""
 QWidget {{ background: {c['bg']}; color: {c['text']}; font-family: {FONT_FAMILY}; font-size: 12px; }}
 QMainWindow, QDialog {{ background: {c['bg']}; }}
-QLabel {{ background: transparent; }}
+QLabel, QSlider {{ background: transparent; }}
+QWidget#clear {{ background: transparent; }}
 QToolTip {{ background: #0d0e10; color: {c['text']}; border: 1px solid {c['button_border']}; padding: 4px 6px; }}
 
 QMenuBar {{ background: {c['bar']}; border-bottom: 1px solid {c['border']}; padding: 2px 6px; }}

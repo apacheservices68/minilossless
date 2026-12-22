@@ -24,7 +24,7 @@ from app.ui.components.subtitle.subtitle_tab import SAVE_DELAY_MS, SubtitleTab
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
-from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles, tighten
 
 RIGHT_WIDTH = 400
 BLOCK_MODULES = (edit_module, layout_module, source_module, style_module)
@@ -51,7 +51,7 @@ class RightLayoutV2(RightLayoutWidget):
             if block is self.style_block:
                 inner.addWidget(CollapsibleSection(title, block))
             else:
-                inner.addWidget(Panel(title, block))
+                inner.addWidget(Panel(title, tighten(block)))
         inner.addStretch()
         content = QWidget()
         content.setLayout(inner)

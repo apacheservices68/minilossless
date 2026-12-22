@@ -7,7 +7,7 @@ and v1 methods, unchanged. The preview is the v1 graphics scene (the layers are 
 """
 from PyQt6 import sip
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.keyframe.right_keyframes_block_widget as keyframes_module
 import app.ui.components.keyframe.right_layers_block_widget as layers_module
@@ -26,7 +26,7 @@ from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import label_buttons, wordify_labels
 from app.ui_v2.pixelate_item_v2 import PixelateItemV2
-from app.ui_v2.widgets import ActionBar, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, Panel, strip_group_titles, tighten
 
 RIGHT_WIDTH = 420
 BLOCK_MODULES = (keyframes_module, layers_module, props_module)
@@ -50,6 +50,7 @@ def regroup(layout, index, rows):
 
 def regroup_widget(widget, rows):
     """The same for a widget whose own layout is the row: it gets a vertical layout of shorter rows."""
+    widget.setObjectName("clear")
     old = widget.layout()
     while old.count():
         old.takeAt(0)
@@ -86,6 +87,13 @@ class RightLayoutV2(RightLayoutWidget):
         captions = visible.findChildren(QLabel)
         regroup_widget(visible, [[captions[0], keys.time_from, captions[1], keys.time_to], [keys.chk_until_end]])
 
+        # Room for a 768 px screen: "Follow face" takes the cell left of Rotation, which is empty for a pixelate area
+        layers.list.setMinimumHeight(52)
+        fields = next(keys.layout().itemAt(i).layout() for i in range(keys.layout().count())
+                      if isinstance(keys.layout().itemAt(i).layout(), QGridLayout))
+        size_row = fields.getItemPosition(fields.indexOf(keys.spins["font_size"]))[0]
+        fields.addWidget(self.props_block.btn_follow, size_row, 0, 1, 2)
+
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
@@ -93,7 +101,7 @@ class RightLayoutV2(RightLayoutWidget):
             title = block.title()
             block.setTitle("")  # the block is itself the group box, which strip_group_titles does not reach
             strip_group_titles(block)
-            inner.addWidget(Panel(title, block))
+            inner.addWidget(Panel(title, tighten(block)))
         inner.addStretch()
         content = QWidget()
         content.setLayout(inner)

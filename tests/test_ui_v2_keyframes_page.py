@@ -111,3 +111,19 @@ def test_the_pixelate_frame_is_seen_on_red(app):
 
     assert differing(PixelateOverlayItem(120, 60)) == 0  # v1: red on red
     assert differing(PixelateItemV2(120, 60)) >= 4
+
+
+def test_follow_face_is_in_sight_on_a_small_screen(app, window, video):
+    """12222026 It was below the fold at 1366x768. A text layer shows its size at that place instead."""
+    window.resize(1366, 768)
+    window.set_active_video(video)
+    tab = window.keyframe_tab
+    tab.add_pixelate(8, 8, "linear")
+    for _round in range(5):
+        app.processEvents()
+    right = tab.right_layout
+    button = right.props_block.btn_follow
+    assert button.isVisible() and button.visibleRegion().boundingRect().height() == button.height()
+    assert right.options_scroll.verticalScrollBar().maximum() == 0
+    tab.add_text_layer()
+    assert not button.isVisible() and right.keyframes_block.spins["font_size"].isVisible()

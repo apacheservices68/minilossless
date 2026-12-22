@@ -23,7 +23,7 @@ class Panel(QFrame):
         self.title_label.setFixedHeight(30)
         layout.addWidget(self.title_label)
         self.body = QVBoxLayout()
-        self.body.setContentsMargins(12, 4, 12, 12)
+        self.body.setContentsMargins(12, 4, 12, 10)
         self.body.setSpacing(8)
         layout.addLayout(self.body)
         if content is not None:
@@ -132,6 +132,14 @@ class ToolSections(QFrame):
 
     def current_tool(self) -> int:
         return next(i for i, section in enumerate(self.sections) if section.is_expanded())
+
+
+def tighten(widget: QWidget) -> QWidget:
+    """12222026 A v1 block brings the margins of its group box; inside a Panel, which has its own, they are wasted room."""
+    for box in [widget, *widget.findChildren(QGroupBox)]:
+        if box.layout() is not None:
+            box.layout().setContentsMargins(0, 0, 0, 0)
+    return widget
 
 
 def strip_group_titles(widget: QWidget) -> QWidget:

@@ -25,7 +25,7 @@ from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.video_player_preview_widget import ResizableGraphicsView, VideoPlayerPreviewWidget
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
-from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles
+from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles, tighten
 
 RIGHT_WIDTH = 400
 MODULES = (ai_module, export_module, overlay_module, preview_module)
@@ -128,7 +128,7 @@ class WatermarkPageV2(AdvanceWatermarkTab):
         inner = QVBoxLayout()
         inner.setContentsMargins(0, 0, 0, 0)
         inner.setSpacing(6)
-        inner.addWidget(Panel(_("Text & Image Overlays"), self.text_editor_widget))
+        inner.addWidget(Panel(_("Text & Image Overlays"), tighten(self.text_editor_widget)))
         inner.addWidget(CollapsibleSection(_("AI Filters"), self.ai_filters_widget))  # opens when it is needed
         inner.addStretch()
         content = QWidget()

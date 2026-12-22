@@ -23,7 +23,7 @@ from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
 from app.ui_v2.shared_player import PlayerViewV2
-from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles
+from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles, tighten
 
 LEFT_WIDTH = 340
 RIGHT_WIDTH = 396
@@ -70,7 +70,7 @@ class AudioPageV2(AudioProcessingTab):
         left.setContentsMargins(0, 0, 0, 0)
         left.setSpacing(6)
         left.addWidget(Panel(_("Source"), self.video_source_widget))
-        left.addWidget(Panel(_("Segments Manager"), self.segment_manager))
+        left.addWidget(Panel(_("Segments Manager"), tighten(self.segment_manager)))
         left.addStretch()
         left_box = QWidget()
         left_box.setFixedWidth(LEFT_WIDTH)
@@ -131,6 +131,7 @@ class AudioPageV2(AudioProcessingTab):
     def padded(*widgets) -> QWidget:
         """12222026 The content of a tool section, with the margins of a panel."""
         box = QWidget()
+        box.setObjectName("clear")
         layout = QVBoxLayout(box)
         layout.setContentsMargins(12, 8, 12, 10)
         layout.setSpacing(6)

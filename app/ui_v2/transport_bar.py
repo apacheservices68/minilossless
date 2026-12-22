@@ -25,6 +25,7 @@ class TransportBar(QWidget):
     @staticmethod
     def _part(widgets) -> QWidget:
         part = QWidget()
+        part.setObjectName("clear")
         row = QHBoxLayout(part)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(SPACING)
