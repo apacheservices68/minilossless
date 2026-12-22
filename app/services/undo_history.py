@@ -1,5 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
-"""12222026 The earlier states of something that can be saved as plain data, for Undo. No Qt here."""
+"""12222026 The earlier states of something that can be saved as plain data, for Undo and Redo. No Qt here."""
 import time
 
 MAX_STEPS = 100
@@ -15,6 +15,7 @@ class UndoHistory:
         """Start again from `state`: nothing to undo (another project was opened)."""
         self._current = state
         self._earlier = []
+        self._undone = []
         self._last_key, self._last_time = None, 0.0
 
     def record(self, state, merge_key=None) -> None:
@@ -25,6 +26,7 @@ class UndoHistory:
         merged = merge_key is not None and merge_key == self._last_key and now - self._last_time <= MERGE_SECONDS
         if not merged:
             self._earlier = (self._earlier + [self._current])[-MAX_STEPS:]
+        self._undone = []  # a new change: what was undone cannot come back
         self._current = state
         self._last_key, self._last_time = merge_key, now
 
@@ -32,6 +34,16 @@ class UndoHistory:
         """The state before the last step, which is now the current one; None when there is none."""
         if not self._earlier:
             return None
+        self._undone.append(self._current)
         self._current = self._earlier.pop()
+        self._last_key = None
+        return self._current
+
+    def redo(self):
+        """The state that the last undo() left; None when there is none, or when something was changed since."""
+        if not self._undone:
+            return None
+        self._earlier.append(self._current)
+        self._current = self._undone.pop()
         self._last_key = None
         return self._current

@@ -841,6 +841,10 @@ def test_ctrl_z_works_from_the_fields_too(tab, window, app):
         QTest.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
         app.processEvents()
         assert tab.layers[0].keyframes[0].values["x"] != 5, target
+        QTest.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+        app.processEvents()
+        assert tab.layers[0].keyframes[0].values["x"] == 5, target
+        tab.undo()
     window.tabs.setCurrentIndex(0)  # another tab: its layers stay as they are
     tab.on_value_edited("x", 5)
     QTest.keyClick(window, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)

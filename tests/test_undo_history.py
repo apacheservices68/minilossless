@@ -14,6 +14,18 @@ def test_steps_come_back_in_reverse_order():
     assert history.undo() is None
 
 
+def test_redo_until_something_new_is_done():
+    history = UndoHistory(0)
+    history.record(1)
+    history.record(2)
+    assert history.redo() is None
+    assert [history.undo(), history.undo()] == [1, 0]
+    assert [history.redo(), history.redo(), history.redo()] == [1, 2, None]
+    assert history.undo() == 1
+    history.record(5)
+    assert history.redo() is None and history.undo() == 1
+
+
 def test_quick_changes_of_one_thing_are_one_step():
     now = [0.0]
     history = UndoHistory("", clock=lambda: now[0])

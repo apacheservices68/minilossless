@@ -168,7 +168,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 3. The bar shows a diamond per keyframe (red when the playhead is on it) for the selected layer. ⏮️ / ⏭️ jump to the previous / next keyframe. The ◆ button adds a keyframe; on a keyframe it shows ◇ and deletes it. The layer itself always stays.
 4. The select next to the keyframe buttons sets the interpolation of the layer, and applies at once: **Linear** (even), **Discrete** (jumps at each keyframe), **Smooth** (eased curve).
 
-**Undo**: `Ctrl+Z` takes back the last change of the layers (adding, deleting, moving, keyframes, typed values, following a face), up to 100 steps. Opening another video clears the steps.
+**Undo**: `Ctrl+Z` takes back the last change of the layers (adding, deleting, moving, keyframes, typed values, following a face), up to 100 steps; `Ctrl+Shift+Z` makes it again. Opening another video clears the steps.
 
 **Pixelate area (▦)**
 

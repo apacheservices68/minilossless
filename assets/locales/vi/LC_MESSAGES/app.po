@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:47+0700\n"
+"POT-Creation-Date: 2026-12-22 11:02+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -367,7 +367,7 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr "Đây không phải ảnh được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc BMP."
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:294
+#: app/ui/components/keyframe/keyframe_tab.py:314
 msgid "The image cannot be read."
 msgstr "Không đọc được ảnh."
 
@@ -388,8 +388,8 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
 #: app/services/keyframe_export_worker.py:61
-#: app/ui/components/keyframe/keyframe_tab.py:157
-#: app/ui/components/keyframe/keyframe_tab.py:604
+#: app/ui/components/keyframe/keyframe_tab.py:178
+#: app/ui/components/keyframe/keyframe_tab.py:624
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
@@ -798,7 +798,7 @@ msgid ""
 msgstr "Không phát hiện GPU NVIDIA hỗ trợ CUDA. Chuyển về chế độ CPU."
 
 #: app/ui/advance_watermark_tab.py:135
-#: app/ui/components/keyframe/keyframe_tab.py:259
+#: app/ui/components/keyframe/keyframe_tab.py:279
 #, python-brace-format
 msgid "Text {number}"
 msgstr "Chữ {number}"
@@ -810,18 +810,18 @@ msgstr "Đã thêm lớp chữ: '{text_val}'"
 
 #: app/ui/advance_watermark_tab.py:147
 #: app/ui/components/img_watermark_widget.py:71
-#: app/ui/components/keyframe/keyframe_tab.py:286
+#: app/ui/components/keyframe/keyframe_tab.py:306
 msgid "Select Watermark Image"
 msgstr "Chọn ảnh watermark"
 
 #: app/ui/advance_watermark_tab.py:148
-#: app/ui/components/keyframe/keyframe_tab.py:286
+#: app/ui/components/keyframe/keyframe_tab.py:306
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr "Tệp ảnh ({patterns})"
 
 #: app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:294
+#: app/ui/components/keyframe/keyframe_tab.py:314
 msgid "Invalid Image"
 msgstr "Ảnh không hợp lệ"
 
@@ -931,7 +931,7 @@ msgid "Gaussian (smooth)"
 msgstr "Gaussian (làm mờ mịn)"
 
 #: app/ui/components/ai_filters_widget.py:44
-#: app/ui/components/keyframe/keyframe_tab.py:225 app/ui_v2/label_button.py:23
+#: app/ui/components/keyframe/keyframe_tab.py:245 app/ui_v2/label_button.py:23
 msgid "Pixelate"
 msgstr "Mô-sắc (pixel)"
 
@@ -1361,8 +1361,8 @@ msgstr "Tiến độ: %p%"
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/keyframe/keyframe_tab.py:508
-#: app/ui/components/keyframe/keyframe_tab.py:566
+#: app/ui/components/keyframe/keyframe_tab.py:528
+#: app/ui/components/keyframe/keyframe_tab.py:586
 #: app/ui/components/keyframe/right_layout_widget.py:30
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
@@ -1393,70 +1393,78 @@ msgstr "Dùng ảnh làm watermark"
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr "File ảnh (*.png *.jpg *.jpeg *.bmp)"
 
-#: app/ui/components/keyframe/keyframe_tab.py:145
+#: app/ui/components/keyframe/keyframe_tab.py:150
 msgid "Nothing to undo."
 msgstr "Không còn gì để hoàn tác."
 
-#: app/ui/components/keyframe/keyframe_tab.py:170
+#: app/ui/components/keyframe/keyframe_tab.py:153
 msgid "Undid the last change."
 msgstr "Đã hoàn tác thay đổi vừa rồi."
 
-#: app/ui/components/keyframe/keyframe_tab.py:278
+#: app/ui/components/keyframe/keyframe_tab.py:161
+msgid "Nothing to redo."
+msgstr "Không còn gì để làm lại."
+
+#: app/ui/components/keyframe/keyframe_tab.py:164
+msgid "Made the change again."
+msgstr "Đã làm lại thay đổi."
+
+#: app/ui/components/keyframe/keyframe_tab.py:298
 #, python-brace-format
 msgid "Pixelate {number}"
 msgstr "Làm nhòe {number}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:313
+#: app/ui/components/keyframe/keyframe_tab.py:333
 #, python-brace-format
 msgid "Added layer: {name}"
 msgstr "Đã thêm layer: {name}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:324
+#: app/ui/components/keyframe/keyframe_tab.py:344
 msgid "The layer now ends at the playhead."
 msgstr "Layer sẽ kết thúc tại vị trí đầu phát."
 
-#: app/ui/components/keyframe/keyframe_tab.py:338
+#: app/ui/components/keyframe/keyframe_tab.py:358
 msgid "Deleted the selected layer."
 msgstr "Đã xóa layer đang chọn."
 
-#: app/ui/components/keyframe/keyframe_tab.py:469
+#: app/ui/components/keyframe/keyframe_tab.py:489
 msgid "Select a pixelate area first."
 msgstr "Hãy chọn một vùng pixelate trước."
 
-#: app/ui/components/keyframe/keyframe_tab.py:478
+#: app/ui/components/keyframe/keyframe_tab.py:498
 msgid "The playhead is at the end of the pixelate area: nothing to follow."
 msgstr "Vị trí đang phát ở cuối vùng pixelate: không còn gì để bám theo."
 
-#: app/ui/components/keyframe/keyframe_tab.py:491
+#: app/ui/components/keyframe/keyframe_tab.py:511
 msgid "Looking for the face..."
 msgstr "Đang tìm khuôn mặt..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:496
+#: app/ui/components/keyframe/keyframe_tab.py:516
 msgid "Follow a face"
 msgstr "Bám theo mặt"
 
-#: app/ui/components/keyframe/keyframe_tab.py:496
+#: app/ui/components/keyframe/keyframe_tab.py:516
 msgid "The keyframes of this area after the playhead will be replaced. Continue?"
 msgstr "Các keyframe của vùng này sau vị trí đang phát sẽ bị thay thế. Tiếp tục?"
 
-#: app/ui/components/keyframe/keyframe_tab.py:499
+#: app/ui/components/keyframe/keyframe_tab.py:519
 #, python-brace-format
 msgid "Following the face... {percent}%"
 msgstr "Đang bám theo mặt... {percent}%"
 
-#: app/ui/components/keyframe/keyframe_tab.py:517
+#: app/ui/components/keyframe/keyframe_tab.py:537
 #, python-brace-format
 msgid "The area does not follow a face: {error}"
 msgstr "Vùng chưa bám theo mặt: {error}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:526
+#: app/ui/components/keyframe/keyframe_tab.py:546
 #, python-brace-format
 msgid ""
 "{name} now follows the face ({count} keyframes). Play the video to check "
 "it."
 msgstr "{name} đã bám theo mặt ({count} keyframe). Hãy phát video để kiểm tra."
 
-#: app/ui/components/keyframe/keyframe_tab.py:529
+#: app/ui/components/keyframe/keyframe_tab.py:549
 #, python-brace-format
 msgid ""
 "The face was not seen for {seconds:.1f} s from {time:.1f} s on. Check the"
@@ -1465,7 +1473,7 @@ msgstr ""
 "Không thấy khuôn mặt trong {seconds:.1f} giây, từ giây {time:.1f}. Hãy "
 "kiểm tra vùng ở đoạn đó."
 
-#: app/ui/components/keyframe/keyframe_tab.py:552
+#: app/ui/components/keyframe/keyframe_tab.py:572
 #: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:97
 #: app/ui/components/utils/resize_rotate_tab.py:132
@@ -1475,14 +1483,14 @@ msgstr ""
 msgid "Processing..."
 msgstr "Đang xử lý..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:562
+#: app/ui/components/keyframe/keyframe_tab.py:582
 #: app/ui/components/subtitle/subtitle_tab.py:286
 #: app/ui/components/utils/resize_rotate_tab.py:303
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr "Đang xử lý... {percent}%"
 
-#: app/ui/components/keyframe/keyframe_tab.py:568
+#: app/ui/components/keyframe/keyframe_tab.py:588
 #: app/ui/components/subtitle/subtitle_tab.py:292
 #: app/ui/components/utils/resize_rotate_tab.py:182
 #: app/ui/components/utils/resize_rotate_tab.py:227
@@ -1492,7 +1500,7 @@ msgstr "Đang xử lý... {percent}%"
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:570
+#: app/ui/components/keyframe/keyframe_tab.py:590
 #: app/ui/components/subtitle/subtitle_tab.py:294
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #: app/ui/components/utils/resize_rotate_tab.py:229
@@ -1502,7 +1510,7 @@ msgstr "Xử lý thành công! File kết quả: {result_msg}"
 msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:627
+#: app/ui/components/keyframe/keyframe_tab.py:647
 #: app/ui/components/subtitle/subtitle_tab.py:109
 #: app/ui/components/subtitle/subtitle_tab.py:261
 #: app/ui/components/subtitle/subtitle_tab.py:311
@@ -1514,11 +1522,11 @@ msgstr "Xử lý thất bại: {result_msg}"
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
-#: app/ui/components/keyframe/keyframe_tab.py:650
+#: app/ui/components/keyframe/keyframe_tab.py:670
 msgid "Terminating Keyframe Tab..."
 msgstr "Đang đóng tab Keyframe..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:660
+#: app/ui/components/keyframe/keyframe_tab.py:680
 msgid "Keyframe export cancelled."
 msgstr "Đã hủy xuất keyframe."
 
@@ -1643,7 +1651,7 @@ msgid "Delete the layer from the playhead on"
 msgstr "Xóa layer từ vị trí đầu phát trở đi"
 
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
-#: app/ui_v2/page_commands.py:67
+#: app/ui_v2/page_commands.py:68
 msgid "Remove the whole layer"
 msgstr "Xóa toàn bộ layer"
 
@@ -3501,34 +3509,38 @@ msgid "Undo"
 msgstr "Hoàn tác"
 
 #: app/ui_v2/page_commands.py:59
+msgid "Redo"
+msgstr "Làm lại"
+
+#: app/ui_v2/page_commands.py:60
 msgid "Add text layer"
 msgstr "Thêm lớp chữ"
 
-#: app/ui_v2/page_commands.py:60
+#: app/ui_v2/page_commands.py:61
 msgid "Add picture layer"
 msgstr "Thêm lớp ảnh"
 
-#: app/ui_v2/page_commands.py:61
+#: app/ui_v2/page_commands.py:62
 msgid "Add pixelate area"
 msgstr "Thêm vùng pixelate"
 
-#: app/ui_v2/page_commands.py:62
+#: app/ui_v2/page_commands.py:63
 msgid "Follow a face with the pixelate area"
 msgstr "Cho vùng pixelate bám theo mặt"
 
-#: app/ui_v2/page_commands.py:63
+#: app/ui_v2/page_commands.py:64
 msgid "Add / delete keyframe"
 msgstr "Thêm / xoá keyframe"
 
-#: app/ui_v2/page_commands.py:64
+#: app/ui_v2/page_commands.py:65
 msgid "Previous keyframe"
 msgstr "Keyframe trước"
 
-#: app/ui_v2/page_commands.py:65
+#: app/ui_v2/page_commands.py:66
 msgid "Next keyframe"
 msgstr "Keyframe sau"
 
-#: app/ui_v2/page_commands.py:66
+#: app/ui_v2/page_commands.py:67
 msgid "Delete layer from the playhead"
 msgstr "Xoá lớp từ vị trí hiện tại"
 

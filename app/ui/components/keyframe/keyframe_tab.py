@@ -23,6 +23,7 @@ from app.ui.utils import get_formatted_time_str, toggle_play_pause
 from .pixelate_dialog import PixelateDialog
 from .right_layout_widget import RightLayoutWidget
 
+REDO_KEY = "Ctrl+Shift+Z"  # 12222026 Qt makes it Cmd+Shift+Z on macOS
 SAVE_DELAY_MS = 500  # wait for editing to pause before the project file is written
 TEXT_SIZE_FRACTION = 0.06  # a new text is this fraction of the video height
 STACK_BASE = 100  # z value of the bottom layer
@@ -124,14 +125,18 @@ class KeyframeTab(QWidget):
         self.history = UndoHistory([])
         self.undo_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Undo), self)
         self.undo_shortcut.activated.connect(self.undo)
+        self.redo_shortcut = QShortcut(QKeySequence(REDO_KEY), self)
+        self.redo_shortcut.activated.connect(self.redo)
         for kind in (QLineEdit, QAbstractSpinBox):
             for field in right.findChildren(kind):
                 field.installEventFilter(self)
 
     # ---- undo ----
     def eventFilter(self, watched, event):
-        """12222026 The number and text fields would keep Ctrl+Z for themselves; here it undoes the last change."""
-        if event.type() == QEvent.Type.ShortcutOverride and event.matches(QKeySequence.StandardKey.Undo):
+        """12222026 The number and text fields would keep Ctrl+Z and Ctrl+Shift+Z for themselves; here they are for the layers."""
+        if event.type() == QEvent.Type.ShortcutOverride and (
+                event.matches(QKeySequence.StandardKey.Undo)
+                or QKeySequence(event.keyCombination()) == QKeySequence(REDO_KEY)):
             event.ignore()
             return True
         return super().eventFilter(watched, event)
@@ -144,6 +149,22 @@ class KeyframeTab(QWidget):
         if data is None:
             self.log_message.emit(_("Nothing to undo."))
             return
+        self._show_state(data)
+        self.log_message.emit(_("Undid the last change."))
+
+    def redo(self):
+        """12222026 Make the change again that Undo took back; not possible once something else was changed."""
+        if not self.current_video_path:
+            return
+        data = self.history.redo()
+        if data is None:
+            self.log_message.emit(_("Nothing to redo."))
+            return
+        self._show_state(data)
+        self.log_message.emit(_("Made the change again."))
+
+    def _show_state(self, data: list):
+        """Replace the layers by those of an earlier or later step; the selected layer stays selected if it is there."""
         selected = self.selected_layer()
         old_row = self.layers.index(selected) if selected is not None else 0
         old_items = dict(self.items)
@@ -167,7 +188,6 @@ class KeyframeTab(QWidget):
         self.sync_items()
         self.on_list_selection_changed(row)
         self._save_timer.start()
-        self.log_message.emit(_("Undid the last change."))
 
     # ---- playhead ----
     def playhead_seconds(self) -> float:
