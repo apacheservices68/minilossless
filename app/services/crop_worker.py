@@ -3,6 +3,7 @@ import re
 from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import parse_ffmpeg_progress
 from app.core.process_control import Job
+from app.services import export_options
 from app.services.crop_service import CropService
 from app.core.i18n import _
 
@@ -23,6 +24,7 @@ class CropWorker(QThread):
         self.service = CropService()
         self._is_cancelled = False
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def run(self):
         with self.job.running(self.output_path):
@@ -35,6 +37,7 @@ class CropWorker(QThread):
         cmd = self.service.build_crop_command(
             self.input_path, self.output_path, self.x, self.y, self.w, self.h
         )
+        cmd = export_options.adapt(cmd, self.export, self.input_path, (self.w, self.h))
         # self.log_signal.emit(f"Executing Command: {' '.join(cmd)}")
 
         try:

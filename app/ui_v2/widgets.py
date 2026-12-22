@@ -2,7 +2,7 @@
 """12212026 Small building blocks of the v2 look: panels, collapsible sections and the bar of the main button."""
 from PyQt6.QtCore import QEasingCurve, QEvent, Qt, QVariantAnimation
 from PyQt6.QtWidgets import (
-    QAbstractSlider, QAbstractSpinBox, QComboBox, QFrame, QGroupBox, QLabel, QPushButton, QSizePolicy, QToolButton,
+    QAbstractSlider, QAbstractSpinBox, QComboBox, QFrame, QGroupBox, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -142,6 +142,9 @@ class ActionBar(QFrame):
         self.box = QVBoxLayout(self)
         self.box.setContentsMargins(10, 10, 10, 10)
         self.box.setSpacing(6)
+        self.button_row = QHBoxLayout()
+        self.button_row.setSpacing(6)
+        self.box.addLayout(self.button_row)
         for button in buttons:
             self.add_button(button)
 
@@ -150,7 +153,11 @@ class ActionBar(QFrame):
         button.setProperty("accent", True)
         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.buttons.append(button)
-        self.box.addWidget(button)
+        self.button_row.addWidget(button, 1)
+
+    def add_side_button(self, button: QPushButton):
+        """12222026 A plain button. It goes to the left, so the main button ends at the same spot on every page."""
+        self.button_row.insertWidget(0, button)
 
     def add_status(self, *widgets):
         """Progress and status go above the button, so the button keeps the same place on every page."""

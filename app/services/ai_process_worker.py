@@ -2,6 +2,7 @@
 from PyQt6.QtCore import pyqtSignal, QThread
 
 from app.core.process_control import Job
+from app.services import export_options
 from app.services.ai_processor import AIProcessorSignals
 from app.services.ffmpeg_service import process_video_ai
 
@@ -26,6 +27,7 @@ class AIProcessWorker(QThread):
 
         self._is_cancelled = False
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def run(self):
         with self.job.running(self.output_path):

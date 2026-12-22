@@ -7,7 +7,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import check_cuda_support, parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import periodic_cut_service as svc
+from app.services import export_options, periodic_cut_service as svc
 
 
 class PeriodicCutWorker(QThread):
@@ -22,6 +22,7 @@ class PeriodicCutWorker(QThread):
         self.period = period
         self.output_path = svc.output_path(input_path, keep, period)
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def cancel(self):
         self.job.cancel()
@@ -56,6 +57,7 @@ class PeriodicCutWorker(QThread):
     def _encode(self, info, total, use_gpu) -> str:
         """Run FFmpeg once; return an error text, or "" when it succeeded."""
         cmd = svc.build_command(self.input_path, self.output_path, self.keep, self.period, info, use_gpu)
+        cmd = export_options.adapt(cmd, self.export, self.input_path)
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")
         self.job.add(process)

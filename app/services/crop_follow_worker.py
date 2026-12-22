@@ -10,7 +10,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import check_cuda_support, parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import crop_follow_service, face_follow_service, speed_service
+from app.services import crop_follow_service, export_options, face_follow_service, speed_service
 
 
 class CropFaceSearchWorker(QThread):
@@ -62,6 +62,7 @@ class CropFollowWorker(QThread):
         self.camera = camera
         self.frame_size = frame_size
         self.job = Job()
+        self.export = export_options.current()
 
     def cancel(self):
         self.job.cancel()
@@ -101,6 +102,7 @@ class CropFollowWorker(QThread):
         """Run FFmpeg inside work_dir, where the moves are; return an error text, or "" when it succeeded."""
         cmd = crop_follow_service.build_command(self.input_path, self.output_path, self.camera.size, self.frame_size,
                                                 moves[0][1:], use_gpu, info.fps)
+        cmd = export_options.adapt(cmd, self.export, self.input_path, self.camera.size)
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    cwd=work_dir, text=True, encoding="utf-8", errors="replace")
         tail = []

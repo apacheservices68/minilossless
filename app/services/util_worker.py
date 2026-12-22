@@ -3,6 +3,7 @@ import re
 from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import parse_ffmpeg_progress
 from app.core.process_control import Job
+from app.services import export_options
 from app.services.util_service import UtilService
 from app.core.i18n import _
 
@@ -30,6 +31,7 @@ class UtilWorker(QThread):
         self.service = UtilService()
         self._is_cancelled = False
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def run(self):
         with self.job.running(self.output_path):
@@ -57,6 +59,9 @@ class UtilWorker(QThread):
             self.finished_signal.emit(False, _("Failed to build FFmpeg command."))
             return
 
+        resizing = self.mode == "resize"  # its own size is the one that counts
+        cmd = export_options.adapt(cmd, self.export, self.input_path, self.target_size if resizing else None,
+                                   resize=not resizing)
         self.log_signal.emit(_("Executing Command: {command}").format(command=' '.join(cmd)))
 
         try:

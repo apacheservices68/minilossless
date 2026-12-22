@@ -28,12 +28,13 @@ from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
+from app.ui_v2.export_settings import ExportSettings
 from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.page_undo import make_undo
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
-from app.ui_v2.widgets import Reveal, escape_mnemonic
+from app.ui_v2.widgets import ActionBar, Reveal, escape_mnemonic
 from app.ui_v2.window_drop import WindowDrop, is_subtitle
 
 LOG_HEIGHT = 110  # of the text, when the console is open
@@ -67,6 +68,7 @@ class MainWindowV2(MainWindow):
             for name, original in originals.items():
                 setattr(main_window_module, name, original)
         self.basic_tab.waveform_loader.loaded.connect(self.audio_tab.segment_timeline.set_waveform)
+        self.add_export_buttons()
         self.setWindowTitle(_("Mini LosslessCut v2"))
         self.setStyleSheet(theme.stylesheet())
         self.tabs.tabBar().hide()
@@ -98,6 +100,13 @@ class MainWindowV2(MainWindow):
         self.file_drop = WindowDrop(self)
         self.file_drop.accepts = lambda path: bool(self.selected_video_path) or not is_subtitle(path)
         self.file_drop.dropped.connect(self.open_dropped_file)
+
+    def add_export_buttons(self):
+        """12222026 On the pages that encode the picture; Cut and Audio copy it."""
+        self.export_settings = ExportSettings(self)
+        for page in (self.advance_tab, self.crop_tab, self.resize_tab, self.subtitle_tab, self.keyframe_tab):
+            bar = page.findChild(ActionBar)
+            bar.add_side_button(self.export_settings.make_button())
 
     def enable_click_seek(self):
         """12212026 A click on any time or volume slider jumps to the clicked point (a plain slider only pages)."""

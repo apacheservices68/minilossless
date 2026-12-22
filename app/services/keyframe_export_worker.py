@@ -8,7 +8,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import check_cuda_support
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import keyframe_renderer, keyframe_service, subtitle_service
+from app.services import export_options, keyframe_renderer, keyframe_service, subtitle_service
 
 
 class KeyframeExportWorker(QThread):
@@ -22,6 +22,7 @@ class KeyframeExportWorker(QThread):
         self.layers = layers
         self.output_path = keyframe_service.output_path(input_path)
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def cancel(self):
         self.job.cancel()
@@ -63,6 +64,7 @@ class KeyframeExportWorker(QThread):
         blocks = [(layer.static["block_x"], layer.static["block_y"]) for layer in frames.pixelate]
         cmd = keyframe_service.build_command(self.input_path, self.output_path, size.width, size.height,
                                              size.fps, use_gpu, blocks)
+        cmd = export_options.adapt(cmd, self.export, self.input_path)
         # 12062026 The error text goes to a file, not a pipe: nothing has to read it while the frames are written
         log = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
         process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=log)

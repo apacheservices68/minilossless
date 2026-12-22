@@ -7,7 +7,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import check_cuda_support, parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import speed_service
+from app.services import export_options, speed_service
 
 
 class SpeedWorker(QThread):
@@ -21,6 +21,7 @@ class SpeedWorker(QThread):
         self.options = options
         self.output_path = speed_service.output_path(input_path, options.video_speed)
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def cancel(self):
         self.job.cancel()
@@ -56,6 +57,7 @@ class SpeedWorker(QThread):
     def _encode(self, info, total, use_gpu) -> str:
         """Run FFmpeg once; return an error text, or "" when it succeeded."""
         cmd = speed_service.build_command(self.input_path, self.output_path, self.options, info, use_gpu)
+        cmd = export_options.adapt(cmd, self.export, self.input_path)
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")
         tail = []

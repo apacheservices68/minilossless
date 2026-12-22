@@ -70,15 +70,15 @@ msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/crop_follow_worker.py:45
-#: app/services/crop_follow_worker.py:76 app/services/face_follow_worker.py:38
-#: app/services/keyframe_export_worker.py:34
-#: app/services/keyframe_export_worker.py:50
+#: app/services/crop_follow_worker.py:77 app/services/face_follow_worker.py:38
+#: app/services/keyframe_export_worker.py:35
+#: app/services/keyframe_export_worker.py:51
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
-#: app/services/periodic_cut_worker.py:34
-#: app/services/periodic_cut_worker.py:49 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49 app/services/stabilize_worker.py:39
-#: app/services/stabilize_worker.py:60 app/services/stabilize_worker.py:85
-#: app/services/subtitle_worker.py:35 app/services/subtitle_worker.py:60
+#: app/services/periodic_cut_worker.py:35
+#: app/services/periodic_cut_worker.py:50 app/services/speed_worker.py:34
+#: app/services/speed_worker.py:50 app/services/stabilize_worker.py:40
+#: app/services/stabilize_worker.py:61 app/services/stabilize_worker.py:87
+#: app/services/subtitle_worker.py:36 app/services/subtitle_worker.py:61
 #: app/services/transcribe_worker.py:30 app/services/volume_service.py:67
 #: app/services/volume_service.py:85
 msgid "Cancelled by user."
@@ -140,7 +140,7 @@ msgid "FFmpeg process exited with code {code}"
 msgstr ""
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:190
-#: app/services/crop_worker.py:54 app/services/util_worker.py:76
+#: app/services/crop_worker.py:57 app/services/util_worker.py:81
 msgid "Process cancelled by user."
 msgstr ""
 
@@ -201,28 +201,28 @@ msgstr ""
 msgid "FFmpeg export failed: {error}"
 msgstr ""
 
-#: app/services/crop_follow_worker.py:88 app/services/crop_worker.py:33
+#: app/services/crop_follow_worker.py:89 app/services/crop_worker.py:35
 #, python-brace-format
 msgid "Starting Crop process using: {mode}"
 msgstr ""
 
-#: app/services/crop_follow_worker.py:92
-#: app/services/keyframe_export_worker.py:47
-#: app/services/periodic_cut_worker.py:46 app/services/speed_worker.py:46
-#: app/services/stabilize_worker.py:57 app/services/subtitle_worker.py:52
+#: app/services/crop_follow_worker.py:93
+#: app/services/keyframe_export_worker.py:48
+#: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
+#: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
-#: app/services/crop_follow_worker.py:116
-#: app/services/keyframe_export_worker.py:100
-#: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
-#: app/services/stabilize_worker.py:88 app/services/subtitle_worker.py:82
-#: app/services/util_worker.py:88
+#: app/services/crop_follow_worker.py:118
+#: app/services/keyframe_export_worker.py:102
+#: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
+#: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
+#: app/services/util_worker.py:93
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
-#: app/services/crop_worker.py:67
+#: app/services/crop_worker.py:70
 #, python-brace-format
 msgid "FFmpeg failed with exit code {code}"
 msgstr ""
@@ -241,7 +241,7 @@ msgid ""
 "{stderr}"
 msgstr ""
 
-#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:123
+#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:124
 #, python-brace-format
 msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
 msgstr ""
@@ -251,7 +251,7 @@ msgstr ""
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr ""
 
-#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:315
+#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:316
 #, python-brace-format
 msgid "Cannot open input video: {input_video_path}"
 msgstr ""
@@ -260,11 +260,11 @@ msgstr ""
 msgid "The face detection model is missing."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:43
+#: app/services/ffmpeg_service.py:44
 msgid "ffprobe executable not found."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:119
+#: app/services/ffmpeg_service.py:120
 #, python-brace-format
 msgid ""
 "FFmpeg lossless_cut failed with return code {returncode}.\n"
@@ -274,59 +274,59 @@ msgid ""
 "{stderr}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:127
+#: app/services/ffmpeg_service.py:128
 #, python-brace-format
 msgid "An unexpected error occurred during lossless_cut: {error}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:134 app/services/ffmpeg_service.py:159
+#: app/services/ffmpeg_service.py:135 app/services/ffmpeg_service.py:160
 msgid "No video files provided for merging."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:265
+#: app/services/ffmpeg_service.py:266
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:372
+#: app/services/ffmpeg_service.py:375
 msgid "Processing cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:398
+#: app/services/ffmpeg_service.py:401
 #, python-brace-format
 msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:403
+#: app/services/ffmpeg_service.py:406
 #, python-brace-format
 msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:423
+#: app/services/ffmpeg_service.py:426
 msgid "Process was cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:435
+#: app/services/ffmpeg_service.py:438
 #, python-brace-format
 msgid "FFmpeg exited with code {return_code}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:438
+#: app/services/ffmpeg_service.py:441
 #, python-brace-format
 msgid ""
 "FFmpeg Render Error (Exit Code {return_code}):\n"
 "{short_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:441
+#: app/services/ffmpeg_service.py:444
 msgid "Done!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:443
+#: app/services/ffmpeg_service.py:446
 msgid "Processing completed successfully!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:450
+#: app/services/ffmpeg_service.py:453
 #, python-brace-format
 msgid ""
 "Processing Failed:\n"
@@ -356,12 +356,12 @@ msgstr ""
 msgid "The image is larger than {side} pixels on one side."
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:43
+#: app/services/keyframe_export_worker.py:44
 #, python-brace-format
 msgid "Starting keyframe export using: {mode}"
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:61
+#: app/services/keyframe_export_worker.py:62
 #: app/ui/components/keyframe/keyframe_tab.py:178
 #: app/ui/components/keyframe/keyframe_tab.py:624
 #, python-brace-format
@@ -473,7 +473,7 @@ msgstr ""
 msgid "Cannot read the duration of this video."
 msgstr ""
 
-#: app/services/periodic_cut_worker.py:42
+#: app/services/periodic_cut_worker.py:43
 #, python-brace-format
 msgid "Starting periodic cut using: {mode}"
 msgstr ""
@@ -600,16 +600,16 @@ msgstr ""
 msgid "The speed must be different from 1.0."
 msgstr ""
 
-#: app/services/speed_worker.py:42
+#: app/services/speed_worker.py:43
 #, python-brace-format
 msgid "Starting speed change using: {mode}"
 msgstr ""
 
-#: app/services/stabilize_worker.py:47
+#: app/services/stabilize_worker.py:48
 msgid "Measuring the shake (pass 1 of 2)..."
 msgstr ""
 
-#: app/services/stabilize_worker.py:53
+#: app/services/stabilize_worker.py:54
 #, python-brace-format
 msgid "Correcting the picture (pass 2 of 2) using: {mode}"
 msgstr ""
@@ -652,7 +652,7 @@ msgstr ""
 msgid "Invalid color: {color}"
 msgstr ""
 
-#: app/services/subtitle_worker.py:44
+#: app/services/subtitle_worker.py:45
 #, python-brace-format
 msgid "Starting subtitle burn using: {mode}"
 msgstr ""
@@ -702,21 +702,21 @@ msgstr ""
 msgid "The GPU failed ({error}), trying the CPU instead..."
 msgstr ""
 
-#: app/services/util_worker.py:40
+#: app/services/util_worker.py:42
 #, python-brace-format
 msgid "Starting resize & rotate process using: {mode_str}"
 msgstr ""
 
-#: app/services/util_worker.py:53
+#: app/services/util_worker.py:55
 #, python-brace-format
 msgid "Invalid mode: {mode}"
 msgstr ""
 
-#: app/services/util_worker.py:57
+#: app/services/util_worker.py:59
 msgid "Failed to build FFmpeg command."
 msgstr ""
 
-#: app/services/util_worker.py:60
+#: app/services/util_worker.py:65
 #, python-brace-format
 msgid "Executing Command: {command}"
 msgstr ""
@@ -1334,7 +1334,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:413
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:422
 #: app/ui_v2/resize_page.py:88 app/ui_v2/subtitle_page.py:65
 msgid "Idle"
 msgstr ""
@@ -1546,7 +1546,7 @@ msgid "Rotation"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Keyframes"
 msgstr ""
 
@@ -1710,7 +1710,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:161
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:170
 msgid "Clear"
 msgstr ""
 
@@ -1886,7 +1886,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:375
+#: app/ui_v2/main_window_v2.py:384
 msgid "Capture frame"
 msgstr ""
 
@@ -2482,6 +2482,7 @@ msgid "Light"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:18
+#: app/ui_v2/export_settings.py:74
 msgid "Medium"
 msgstr ""
 
@@ -2867,11 +2868,11 @@ msgstr ""
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:44
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:45
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:44
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:45
 msgid "Subtitle"
 msgstr ""
 
@@ -2889,7 +2890,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:380
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:389
 msgid "Language"
 msgstr ""
 
@@ -3013,11 +3014,11 @@ msgid "Type"
 msgstr ""
 
 #: app/ui/tracks_dialog.py:39
-msgid "Codec"
+msgid "Metadata"
 msgstr ""
 
-#: app/ui/tracks_dialog.py:39
-msgid "Metadata"
+#: app/ui/tracks_dialog.py:39 app/ui_v2/export_settings.py:87
+msgid "Codec"
 msgstr ""
 
 #: app/ui/tracks_dialog.py:48
@@ -3044,12 +3045,12 @@ msgstr ""
 #: app/ui/components/preview_dialog.py:15
 #: app/ui/components/subtitle/model_download_dialog.py:38
 #: app/ui/components/subtitle/right_auto_caption_widget.py:39
-#: app/ui/tracks_dialog.py:64
+#: app/ui/tracks_dialog.py:64 app/ui_v2/export_settings.py:94
 msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:383
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:392
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr ""
@@ -3213,7 +3214,7 @@ msgid "Find speech"
 msgstr ""
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:333
+#: app/ui_v2/main_window_v2.py:342
 msgid "Close video"
 msgstr ""
 
@@ -3244,6 +3245,80 @@ msgstr ""
 
 #: app/ui_v2/cut_panels.py:204 app/ui_v2/label_button.py:19
 msgid "Export"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:16
+msgid "TikTok / Reels"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:16
+msgid "YouTube"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:16 app/ui_v2/export_settings.py:74
+#: app/ui_v2/export_settings.py:80
+msgid "Original"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:17
+msgid "Zalo / Telegram"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:17
+msgid "Custom"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:40
+#, python-brace-format
+msgid "Settings: {name}"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:52
+msgid "Export settings: quality, H.264 / H.265, resolution"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:69
+msgid "Export settings"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:74
+msgid "High"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:75
+msgid "Small file"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:77
+msgid "H.264 (plays everywhere)"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:78
+msgid "H.265 (smaller file)"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:86
+msgid "Preset"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:86
+msgid "Quality"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:87
+msgid "Resolution"
+msgstr ""
+
+#: app/ui_v2/export_settings.py:89
+msgid ""
+"Used by Watermark & AI, Crop, Resize & Rotate, Subtitle and Keyframes. "
+"Cut and Audio do not encode the picture, so they keep it as it is. A "
+"smaller video is never enlarged. H.265 needs an MP4, MOV, MKV or TS file;"
+" other files stay H.264."
+msgstr ""
+
+#: app/ui_v2/export_settings.py:94
+msgid "Use these settings"
 msgstr ""
 
 #: app/ui_v2/keyframes_page.py:78
@@ -3286,7 +3361,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:45
 msgid "Crop"
 msgstr ""
 
@@ -3382,174 +3457,174 @@ msgstr ""
 msgid "Try v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Watermark & AI"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Audio"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:44 app/ui_v2/resize_page.py:64
+#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:64
 msgid "Cut"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:70
+#: app/ui_v2/main_window_v2.py:72
 msgid "Mini LosslessCut v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:160
+#: app/ui_v2/main_window_v2.py:169
 msgid "Copy"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:162
+#: app/ui_v2/main_window_v2.py:171
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:163
+#: app/ui_v2/main_window_v2.py:172
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:184 app/ui_v2/main_window_v2.py:366
+#: app/ui_v2/main_window_v2.py:193 app/ui_v2/main_window_v2.py:375
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:246
+#: app/ui_v2/main_window_v2.py:255
 msgid "Clear this list"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:253
+#: app/ui_v2/main_window_v2.py:262
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:328
+#: app/ui_v2/main_window_v2.py:337
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:329
+#: app/ui_v2/main_window_v2.py:338
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:330
+#: app/ui_v2/main_window_v2.py:339
 msgid "Open recent"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:335
+#: app/ui_v2/main_window_v2.py:344
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:337
+#: app/ui_v2/main_window_v2.py:346
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:340
+#: app/ui_v2/main_window_v2.py:349
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:343
+#: app/ui_v2/main_window_v2.py:352
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:356
+#: app/ui_v2/main_window_v2.py:365
 msgid "Fit to the window"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:357
+#: app/ui_v2/main_window_v2.py:366
 msgid "Actual size (1:1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:371
+#: app/ui_v2/main_window_v2.py:380
 msgid "Tools"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:372
+#: app/ui_v2/main_window_v2.py:381
 msgid "Watermark (re-encode)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:373
+#: app/ui_v2/main_window_v2.py:382
 msgid "Merge videos..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:374
+#: app/ui_v2/main_window_v2.py:383
 msgid "Remove silence"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:377
+#: app/ui_v2/main_window_v2.py:386
 msgid "Clear cache"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:384 app/ui_v2/main_window_v2.py:409
+#: app/ui_v2/main_window_v2.py:393 app/ui_v2/main_window_v2.py:418
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:385
+#: app/ui_v2/main_window_v2.py:394
 msgid "Tell me about new versions"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:386
+#: app/ui_v2/main_window_v2.py:395
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/main_window_v2.py:401
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Play / pause (every page)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Faster by 0.1 (up to 10x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Undo the last change of the page"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:406 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:415 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:407
+#: app/ui_v2/main_window_v2.py:416
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:422
+#: app/ui_v2/main_window_v2.py:431
 msgid "Ready"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:443
+#: app/ui_v2/main_window_v2.py:452
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:470
+#: app/ui_v2/main_window_v2.py:479
 msgid "FFmpeg ... | NVENC ..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:486
+#: app/ui_v2/main_window_v2.py:495
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:487
+#: app/ui_v2/main_window_v2.py:496
 msgid "not found"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:487
+#: app/ui_v2/main_window_v2.py:496
 msgid "not available"
 msgstr ""
 

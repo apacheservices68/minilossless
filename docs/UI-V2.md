@@ -161,6 +161,9 @@ Việc kế tiếp:
 - Tiện ích: kéo thả video vào bất cứ đâu trên cửa sổ (`window_drop.py`, bắt sự kiện ở cửa sổ native; file .srt/.vtt vào bảng phụ đề khi đang mở video),
   10 file gần đây (`app/core/recent_files.py`), báo bản mới (`update_service.py`, launcher gọi, tối đa 1 lần/ngày, tắt ở menu Help).
   Khi phát hành: sửa `APP_VERSION` trong `app/core/version.py` cùng lúc với `docs/CHANGELOG.md` (có test so hai chỗ).
+- Tuỳ chọn xuất: nút "Cài đặt: ..." cạnh nút chính của 5 trang có nén lại hình (`export_settings.py`). `app/services/export_options.py` `adapt()` sửa phần mã hoá của lệnh
+  mà công cụ đã dựng; mặc định "Như gốc" thì lệnh trả về nguyên vẹn, v1 không bao giờ đặt tuỳ chọn nên không đổi. Mỗi worker chụp tuỳ chọn lúc được tạo.
+  Chất lượng là phần của bitrate gốc (Cao 150%, Vừa 70%, Nhẹ 40%; H.265 nhân 0,65). Công cụ mới có nén lại hình phải gọi `adapt()`.
 
 Để dành, chưa làm: xuất gộp nhiều tab một lần (user quyết định 2026-12-22: chưa cần, khá rắc rối và lo ảnh hưởng chất lượng đầu ra; không tự làm khi user chưa bảo)
 - Vấn đề: mỗi tab xuất một file riêng, nên crop + phụ đề + blur là 3 lần xuất, 3 lần nén.

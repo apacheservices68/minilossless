@@ -63,6 +63,14 @@ def no_update_check(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def default_export_options():
+    """12222026 The options of the v2 window are one choice for the process: a test must not leave them changed."""
+    yield
+    from app.services import export_options
+    export_options.use(export_options.DEFAULT)
+
+
+@pytest.fixture(autouse=True)
 def english_ui():
     """12052026 A test that switches language must not leak into the next one."""
     yield

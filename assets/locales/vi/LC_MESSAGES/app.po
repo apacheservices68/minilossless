@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 13:12+0700\n"
+"POT-Creation-Date: 2026-12-22 13:19+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -92,15 +92,15 @@ msgstr "[Cảnh báo] {problem}"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
 #: app/services/audio_fix_service.py:100 app/services/crop_follow_worker.py:45
-#: app/services/crop_follow_worker.py:76 app/services/face_follow_worker.py:38
-#: app/services/keyframe_export_worker.py:34
-#: app/services/keyframe_export_worker.py:50
+#: app/services/crop_follow_worker.py:77 app/services/face_follow_worker.py:38
+#: app/services/keyframe_export_worker.py:35
+#: app/services/keyframe_export_worker.py:51
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
-#: app/services/periodic_cut_worker.py:34
-#: app/services/periodic_cut_worker.py:49 app/services/speed_worker.py:33
-#: app/services/speed_worker.py:49 app/services/stabilize_worker.py:39
-#: app/services/stabilize_worker.py:60 app/services/stabilize_worker.py:85
-#: app/services/subtitle_worker.py:35 app/services/subtitle_worker.py:60
+#: app/services/periodic_cut_worker.py:35
+#: app/services/periodic_cut_worker.py:50 app/services/speed_worker.py:34
+#: app/services/speed_worker.py:50 app/services/stabilize_worker.py:40
+#: app/services/stabilize_worker.py:61 app/services/stabilize_worker.py:87
+#: app/services/subtitle_worker.py:36 app/services/subtitle_worker.py:61
 #: app/services/transcribe_worker.py:30 app/services/volume_service.py:67
 #: app/services/volume_service.py:85
 msgid "Cancelled by user."
@@ -162,7 +162,7 @@ msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
 
 #: app/services/audio_worker.py:56 app/services/audio_worker.py:190
-#: app/services/crop_worker.py:54 app/services/util_worker.py:76
+#: app/services/crop_worker.py:57 app/services/util_worker.py:81
 msgid "Process cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
 
@@ -225,28 +225,28 @@ msgstr "[INFO] Đã dọn dẹp các file tạm."
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
 
-#: app/services/crop_follow_worker.py:88 app/services/crop_worker.py:33
+#: app/services/crop_follow_worker.py:89 app/services/crop_worker.py:35
 #, python-brace-format
 msgid "Starting Crop process using: {mode}"
 msgstr "Bắt đầu crop bằng: {mode}"
 
-#: app/services/crop_follow_worker.py:92
-#: app/services/keyframe_export_worker.py:47
-#: app/services/periodic_cut_worker.py:46 app/services/speed_worker.py:46
-#: app/services/stabilize_worker.py:57 app/services/subtitle_worker.py:52
+#: app/services/crop_follow_worker.py:93
+#: app/services/keyframe_export_worker.py:48
+#: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
+#: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
-#: app/services/crop_follow_worker.py:116
-#: app/services/keyframe_export_worker.py:100
-#: app/services/periodic_cut_worker.py:72 app/services/speed_worker.py:70
-#: app/services/stabilize_worker.py:88 app/services/subtitle_worker.py:82
-#: app/services/util_worker.py:88
+#: app/services/crop_follow_worker.py:118
+#: app/services/keyframe_export_worker.py:102
+#: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
+#: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
+#: app/services/util_worker.py:93
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr "FFmpeg thất bại với mã {returncode}"
 
-#: app/services/crop_worker.py:67
+#: app/services/crop_worker.py:70
 #, python-brace-format
 msgid "FFmpeg failed with exit code {code}"
 msgstr "FFmpeg thất bại với mã {code}"
@@ -270,7 +270,7 @@ msgstr ""
 "Lỗi:\n"
 "{stderr}"
 
-#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:123
+#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:124
 #, python-brace-format
 msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
 msgstr "Không tìm thấy lệnh ffmpeg: {error}. Hãy kiểm tra ffmpeg có trong PATH."
@@ -280,7 +280,7 @@ msgstr "Không tìm thấy lệnh ffmpeg: {error}. Hãy kiểm tra ffmpeg có tr
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr "Lỗi không mong đợi khi exact_cut: {error}"
 
-#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:315
+#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:316
 #, python-brace-format
 msgid "Cannot open input video: {input_video_path}"
 msgstr "Không mở được video đầu vào: {input_video_path}"
@@ -289,11 +289,11 @@ msgstr "Không mở được video đầu vào: {input_video_path}"
 msgid "The face detection model is missing."
 msgstr "Thiếu model nhận diện khuôn mặt."
 
-#: app/services/ffmpeg_service.py:43
+#: app/services/ffmpeg_service.py:44
 msgid "ffprobe executable not found."
 msgstr "Không tìm thấy ffprobe."
 
-#: app/services/ffmpeg_service.py:119
+#: app/services/ffmpeg_service.py:120
 #, python-brace-format
 msgid ""
 "FFmpeg lossless_cut failed with return code {returncode}.\n"
@@ -308,44 +308,44 @@ msgstr ""
 "Lỗi:\n"
 "{stderr}"
 
-#: app/services/ffmpeg_service.py:127
+#: app/services/ffmpeg_service.py:128
 #, python-brace-format
 msgid "An unexpected error occurred during lossless_cut: {error}"
 msgstr "Lỗi không mong đợi khi lossless_cut: {error}"
 
-#: app/services/ffmpeg_service.py:134 app/services/ffmpeg_service.py:159
+#: app/services/ffmpeg_service.py:135 app/services/ffmpeg_service.py:160
 msgid "No video files provided for merging."
 msgstr "Không có file video nào để ghép."
 
-#: app/services/ffmpeg_service.py:265
+#: app/services/ffmpeg_service.py:266
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
 msgstr "Không ghi được lớp chữ: {output_path}"
 
-#: app/services/ffmpeg_service.py:372
+#: app/services/ffmpeg_service.py:375
 msgid "Processing cancelled by user."
 msgstr "Người dùng đã hủy xử lý."
 
-#: app/services/ffmpeg_service.py:398
+#: app/services/ffmpeg_service.py:401
 #, python-brace-format
 msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
 msgstr "Lỗi ghi Pipe sang FFmpeg: {pipe_err}"
 
-#: app/services/ffmpeg_service.py:403
+#: app/services/ffmpeg_service.py:406
 #, python-brace-format
 msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
 msgstr "Đang render khung hình {frame_idx}/{total_frames} ({pct}%)"
 
-#: app/services/ffmpeg_service.py:423
+#: app/services/ffmpeg_service.py:426
 msgid "Process was cancelled by user."
 msgstr "Quá trình đã bị người dùng hủy."
 
-#: app/services/ffmpeg_service.py:435
+#: app/services/ffmpeg_service.py:438
 #, python-brace-format
 msgid "FFmpeg exited with code {return_code}"
 msgstr "FFmpeg kết thúc với mã {return_code}"
 
-#: app/services/ffmpeg_service.py:438
+#: app/services/ffmpeg_service.py:441
 #, python-brace-format
 msgid ""
 "FFmpeg Render Error (Exit Code {return_code}):\n"
@@ -354,15 +354,15 @@ msgstr ""
 "Lỗi render FFmpeg (mã {return_code}):\n"
 "{short_err}"
 
-#: app/services/ffmpeg_service.py:441
+#: app/services/ffmpeg_service.py:444
 msgid "Done!"
 msgstr "Xong!"
 
-#: app/services/ffmpeg_service.py:443
+#: app/services/ffmpeg_service.py:446
 msgid "Processing completed successfully!"
 msgstr "Xử lý thành công!"
 
-#: app/services/ffmpeg_service.py:450
+#: app/services/ffmpeg_service.py:453
 #, python-brace-format
 msgid ""
 "Processing Failed:\n"
@@ -394,12 +394,12 @@ msgstr "Không đọc được ảnh."
 msgid "The image is larger than {side} pixels on one side."
 msgstr "Ảnh có một cạnh dài hơn {side} pixel."
 
-#: app/services/keyframe_export_worker.py:43
+#: app/services/keyframe_export_worker.py:44
 #, python-brace-format
 msgid "Starting keyframe export using: {mode}"
 msgstr "Bắt đầu xuất keyframe bằng: {mode}"
 
-#: app/services/keyframe_export_worker.py:61
+#: app/services/keyframe_export_worker.py:62
 #: app/ui/components/keyframe/keyframe_tab.py:178
 #: app/ui/components/keyframe/keyframe_tab.py:624
 #, python-brace-format
@@ -511,7 +511,7 @@ msgstr "Không tìm thấy luồng video."
 msgid "Cannot read the duration of this video."
 msgstr "Không đọc được độ dài của video này."
 
-#: app/services/periodic_cut_worker.py:42
+#: app/services/periodic_cut_worker.py:43
 #, python-brace-format
 msgid "Starting periodic cut using: {mode}"
 msgstr "Bắt đầu cắt nhiều đoạn bằng: {mode}"
@@ -642,16 +642,16 @@ msgstr "Video đã ghép: {name}"
 msgid "The speed must be different from 1.0."
 msgstr "Tốc độ phải khác 1.0."
 
-#: app/services/speed_worker.py:42
+#: app/services/speed_worker.py:43
 #, python-brace-format
 msgid "Starting speed change using: {mode}"
 msgstr "Bắt đầu đổi tốc độ bằng: {mode}"
 
-#: app/services/stabilize_worker.py:47
+#: app/services/stabilize_worker.py:48
 msgid "Measuring the shake (pass 1 of 2)..."
 msgstr "Đang đo độ rung (lượt 1/2)..."
 
-#: app/services/stabilize_worker.py:53
+#: app/services/stabilize_worker.py:54
 #, python-brace-format
 msgid "Correcting the picture (pass 2 of 2) using: {mode}"
 msgstr "Đang chỉnh hình (lượt 2/2) bằng: {mode}"
@@ -694,7 +694,7 @@ msgstr "Dòng {number}: thời gian kết thúc phải sau thời gian bắt đ�
 msgid "Invalid color: {color}"
 msgstr "Màu không hợp lệ: {color}"
 
-#: app/services/subtitle_worker.py:44
+#: app/services/subtitle_worker.py:45
 #, python-brace-format
 msgid "Starting subtitle burn using: {mode}"
 msgstr "Bắt đầu chèn phụ đề bằng: {mode}"
@@ -744,21 +744,21 @@ msgstr "Đang nhận dạng giọng nói bằng: {device}"
 msgid "The GPU failed ({error}), trying the CPU instead..."
 msgstr "GPU bị lỗi ({error}), thử lại bằng CPU..."
 
-#: app/services/util_worker.py:40
+#: app/services/util_worker.py:42
 #, python-brace-format
 msgid "Starting resize & rotate process using: {mode_str}"
 msgstr "Bắt đầu đổi cỡ / xoay bằng: {mode_str}"
 
-#: app/services/util_worker.py:53
+#: app/services/util_worker.py:55
 #, python-brace-format
 msgid "Invalid mode: {mode}"
 msgstr "Chế độ không hợp lệ: {mode}"
 
-#: app/services/util_worker.py:57
+#: app/services/util_worker.py:59
 msgid "Failed to build FFmpeg command."
 msgstr "Không tạo được lệnh FFmpeg."
 
-#: app/services/util_worker.py:60
+#: app/services/util_worker.py:65
 #, python-brace-format
 msgid "Executing Command: {command}"
 msgstr "Đang chạy lệnh: {command}"
@@ -1385,7 +1385,7 @@ msgstr "Tiến độ: %p%"
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:413
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:422
 #: app/ui_v2/resize_page.py:88 app/ui_v2/subtitle_page.py:65
 msgid "Idle"
 msgstr "Đang chờ"
@@ -1599,7 +1599,7 @@ msgid "Rotation"
 msgstr "Xoay"
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Keyframes"
 msgstr "Keyframe"
 
@@ -1765,7 +1765,7 @@ msgstr "Sắp xếp A→Z"
 msgid "Remove"
 msgstr "Xóa khỏi danh sách"
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:161
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:170
 msgid "Clear"
 msgstr "Xóa hết"
 
@@ -1947,7 +1947,7 @@ msgid "Capture Frames"
 msgstr "Chụp khung hình"
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:375
+#: app/ui_v2/main_window_v2.py:384
 msgid "Capture frame"
 msgstr "Chụp khung hình"
 
@@ -2553,6 +2553,7 @@ msgid "Light"
 msgstr "Nhẹ"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:18
+#: app/ui_v2/export_settings.py:74
 msgid "Medium"
 msgstr "Vừa"
 
@@ -2944,11 +2945,11 @@ msgstr "Xử lý âm thanh"
 msgid "Crop Video"
 msgstr "Crop video"
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:44
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:45
 msgid "Resize & Rotate"
 msgstr "Đổi cỡ & Xoay"
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:44
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:45
 msgid "Subtitle"
 msgstr "Phụ đề"
 
@@ -2966,7 +2967,7 @@ msgid ""
 "language to English"
 msgstr "Quên lựa chọn \"xóa file gốc\" đã nhớ và đặt lại ngôn ngữ về tiếng Anh"
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:380
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:389
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -3092,12 +3093,12 @@ msgid "Type"
 msgstr "Loại"
 
 #: app/ui/tracks_dialog.py:39
-msgid "Codec"
-msgstr "Codec"
-
-#: app/ui/tracks_dialog.py:39
 msgid "Metadata"
 msgstr "Metadata"
+
+#: app/ui/tracks_dialog.py:39 app/ui_v2/export_settings.py:87
+msgid "Codec"
+msgstr "Codec"
 
 #: app/ui/tracks_dialog.py:48
 msgid "Metadata for selected track"
@@ -3123,12 +3124,12 @@ msgstr "Lưu"
 #: app/ui/components/preview_dialog.py:15
 #: app/ui/components/subtitle/model_download_dialog.py:38
 #: app/ui/components/subtitle/right_auto_caption_widget.py:39
-#: app/ui/tracks_dialog.py:64
+#: app/ui/tracks_dialog.py:64 app/ui_v2/export_settings.py:94
 msgid "Cancel"
 msgstr "Hủy"
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:383
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:392
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr "Trợ giúp"
@@ -3296,7 +3297,7 @@ msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:333
+#: app/ui_v2/main_window_v2.py:342
 msgid "Close video"
 msgstr "Đóng video"
 
@@ -3328,6 +3329,83 @@ msgstr "Xoá"
 #: app/ui_v2/cut_panels.py:204 app/ui_v2/label_button.py:19
 msgid "Export"
 msgstr "Xuất"
+
+#: app/ui_v2/export_settings.py:16
+msgid "TikTok / Reels"
+msgstr "TikTok / Reels"
+
+#: app/ui_v2/export_settings.py:16
+msgid "YouTube"
+msgstr "YouTube"
+
+#: app/ui_v2/export_settings.py:16 app/ui_v2/export_settings.py:74
+#: app/ui_v2/export_settings.py:80
+msgid "Original"
+msgstr "Như gốc"
+
+#: app/ui_v2/export_settings.py:17
+msgid "Zalo / Telegram"
+msgstr "Zalo / Telegram"
+
+#: app/ui_v2/export_settings.py:17
+msgid "Custom"
+msgstr "Tuỳ chỉnh"
+
+#: app/ui_v2/export_settings.py:40
+#, python-brace-format
+msgid "Settings: {name}"
+msgstr "Cài đặt: {name}"
+
+#: app/ui_v2/export_settings.py:52
+msgid "Export settings: quality, H.264 / H.265, resolution"
+msgstr "Cài đặt xuất: chất lượng, H.264 / H.265, độ phân giải"
+
+#: app/ui_v2/export_settings.py:69
+msgid "Export settings"
+msgstr "Cài đặt xuất"
+
+#: app/ui_v2/export_settings.py:74
+msgid "High"
+msgstr "Cao"
+
+#: app/ui_v2/export_settings.py:75
+msgid "Small file"
+msgstr "Nhẹ"
+
+#: app/ui_v2/export_settings.py:77
+msgid "H.264 (plays everywhere)"
+msgstr "H.264 (máy nào cũng phát được)"
+
+#: app/ui_v2/export_settings.py:78
+msgid "H.265 (smaller file)"
+msgstr "H.265 (file nhỏ hơn)"
+
+#: app/ui_v2/export_settings.py:86
+msgid "Preset"
+msgstr "Mẫu sẵn"
+
+#: app/ui_v2/export_settings.py:86
+msgid "Quality"
+msgstr "Chất lượng"
+
+#: app/ui_v2/export_settings.py:87
+msgid "Resolution"
+msgstr "Độ phân giải"
+
+#: app/ui_v2/export_settings.py:89
+msgid ""
+"Used by Watermark & AI, Crop, Resize & Rotate, Subtitle and Keyframes. "
+"Cut and Audio do not encode the picture, so they keep it as it is. A "
+"smaller video is never enlarged. H.265 needs an MP4, MOV, MKV or TS file;"
+" other files stay H.264."
+msgstr ""
+"Áp dụng cho Watermark & AI, Crop, Resize & Rotate, Subtitle và Keyframes."
+" Cut và Audio không nén lại hình nên giữ nguyên. Video nhỏ hơn không bị "
+"phóng to. H.265 cần file MP4, MOV, MKV hoặc TS; loại khác vẫn là H.264."
+
+#: app/ui_v2/export_settings.py:94
+msgid "Use these settings"
+msgstr "Dùng cài đặt này"
 
 #: app/ui_v2/keyframes_page.py:78
 msgid "Delete from here"
@@ -3369,7 +3447,7 @@ msgstr "Xoay"
 msgid "Preview"
 msgstr "Xem thử"
 
-#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:45
 msgid "Crop"
 msgstr "Crop"
 
@@ -3469,174 +3547,174 @@ msgstr "Giữ giao diện cũ"
 msgid "Try v2"
 msgstr "Dùng thử v2"
 
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Watermark & AI"
 msgstr "Watermark & AI"
 
-#: app/ui_v2/main_window_v2.py:44
+#: app/ui_v2/main_window_v2.py:45
 msgid "Audio"
 msgstr "Âm thanh"
 
-#: app/ui_v2/main_window_v2.py:44 app/ui_v2/resize_page.py:64
+#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:64
 msgid "Cut"
 msgstr "Cắt"
 
-#: app/ui_v2/main_window_v2.py:70
+#: app/ui_v2/main_window_v2.py:72
 msgid "Mini LosslessCut v2"
 msgstr "Mini LosslessCut v2"
 
-#: app/ui_v2/main_window_v2.py:160
+#: app/ui_v2/main_window_v2.py:169
 msgid "Copy"
 msgstr "Sao chép"
 
-#: app/ui_v2/main_window_v2.py:162
+#: app/ui_v2/main_window_v2.py:171
 msgid "Copy the log to the clipboard"
 msgstr "Sao chép nhật ký vào bộ nhớ tạm"
 
-#: app/ui_v2/main_window_v2.py:163
+#: app/ui_v2/main_window_v2.py:172
 msgid "Clear the log"
 msgstr "Xoá nhật ký"
 
-#: app/ui_v2/main_window_v2.py:184 app/ui_v2/main_window_v2.py:366
+#: app/ui_v2/main_window_v2.py:193 app/ui_v2/main_window_v2.py:375
 msgid "Log console"
 msgstr "Nhật ký"
 
-#: app/ui_v2/main_window_v2.py:246
+#: app/ui_v2/main_window_v2.py:255
 msgid "Clear this list"
 msgstr "Xoá danh sách này"
 
-#: app/ui_v2/main_window_v2.py:253
+#: app/ui_v2/main_window_v2.py:262
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr "File không còn ở đó: {path}"
 
-#: app/ui_v2/main_window_v2.py:328
+#: app/ui_v2/main_window_v2.py:337
 msgid "File"
 msgstr "Tệp"
 
-#: app/ui_v2/main_window_v2.py:329
+#: app/ui_v2/main_window_v2.py:338
 msgid "Open video..."
 msgstr "Mở video..."
 
-#: app/ui_v2/main_window_v2.py:330
+#: app/ui_v2/main_window_v2.py:339
 msgid "Open recent"
 msgstr "Mở gần đây"
 
-#: app/ui_v2/main_window_v2.py:335
+#: app/ui_v2/main_window_v2.py:344
 msgid "Export segments"
 msgstr "Xuất các đoạn"
 
-#: app/ui_v2/main_window_v2.py:337
+#: app/ui_v2/main_window_v2.py:346
 msgid "Exit"
 msgstr "Thoát"
 
-#: app/ui_v2/main_window_v2.py:340
+#: app/ui_v2/main_window_v2.py:349
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
-#: app/ui_v2/main_window_v2.py:343
+#: app/ui_v2/main_window_v2.py:352
 msgid "View"
 msgstr "Xem"
 
-#: app/ui_v2/main_window_v2.py:356
+#: app/ui_v2/main_window_v2.py:365
 msgid "Fit to the window"
 msgstr "Vừa khung"
 
-#: app/ui_v2/main_window_v2.py:357
+#: app/ui_v2/main_window_v2.py:366
 msgid "Actual size (1:1)"
 msgstr "Kích thước thật (1:1)"
 
-#: app/ui_v2/main_window_v2.py:371
+#: app/ui_v2/main_window_v2.py:380
 msgid "Tools"
 msgstr "Công cụ"
 
-#: app/ui_v2/main_window_v2.py:372
+#: app/ui_v2/main_window_v2.py:381
 msgid "Watermark (re-encode)"
 msgstr "Watermark (mã hoá lại)"
 
-#: app/ui_v2/main_window_v2.py:373
+#: app/ui_v2/main_window_v2.py:382
 msgid "Merge videos..."
 msgstr "Ghép video..."
 
-#: app/ui_v2/main_window_v2.py:374
+#: app/ui_v2/main_window_v2.py:383
 msgid "Remove silence"
 msgstr "Xoá khoảng lặng"
 
-#: app/ui_v2/main_window_v2.py:377
+#: app/ui_v2/main_window_v2.py:386
 msgid "Clear cache"
 msgstr "Xoá bộ nhớ đệm"
 
-#: app/ui_v2/main_window_v2.py:384 app/ui_v2/main_window_v2.py:409
+#: app/ui_v2/main_window_v2.py:393 app/ui_v2/main_window_v2.py:418
 msgid "Keyboard shortcuts"
 msgstr "Phím tắt"
 
-#: app/ui_v2/main_window_v2.py:385
+#: app/ui_v2/main_window_v2.py:394
 msgid "Tell me about new versions"
 msgstr "Báo khi có bản mới"
 
-#: app/ui_v2/main_window_v2.py:386
+#: app/ui_v2/main_window_v2.py:395
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr "Mỗi ngày hỏi trang tải một lần. Không tự tải gì về."
 
-#: app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/main_window_v2.py:401
 msgid "Switch to classic UI (v1)"
 msgstr "Chuyển sang giao diện cũ (v1)"
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Play / pause (every page)"
 msgstr "Phát / tạm dừng (mọi trang)"
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Faster by 0.1 (up to 10x)"
 msgstr "Nhanh hơn 0.1 (tối đa 10x)"
 
-#: app/ui_v2/main_window_v2.py:404
+#: app/ui_v2/main_window_v2.py:413
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr "Chậm hơn 0.1 (tối thiểu 0.2x)"
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Set start (Cut, Audio)"
 msgstr "Đặt điểm bắt đầu (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Set end (Cut, Audio)"
 msgstr "Đặt điểm kết thúc (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:405
+#: app/ui_v2/main_window_v2.py:414
 msgid "Undo the last change of the page"
 msgstr "Hoàn tác thay đổi gần nhất của trang"
 
-#: app/ui_v2/main_window_v2.py:406 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:415 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr "Làm lại"
 
-#: app/ui_v2/main_window_v2.py:407
+#: app/ui_v2/main_window_v2.py:416
 msgid "Close the current video"
 msgstr "Đóng video hiện tại"
 
-#: app/ui_v2/main_window_v2.py:422
+#: app/ui_v2/main_window_v2.py:431
 msgid "Ready"
 msgstr "Sẵn sàng"
 
-#: app/ui_v2/main_window_v2.py:443
+#: app/ui_v2/main_window_v2.py:452
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr "Đã có bản {version}"
 
-#: app/ui_v2/main_window_v2.py:470
+#: app/ui_v2/main_window_v2.py:479
 msgid "FFmpeg ... | NVENC ..."
 msgstr "FFmpeg ... | NVENC ..."
 
-#: app/ui_v2/main_window_v2.py:486
+#: app/ui_v2/main_window_v2.py:495
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr "FFmpeg {ffmpeg} | NVENC {nvenc}"
 
-#: app/ui_v2/main_window_v2.py:487
+#: app/ui_v2/main_window_v2.py:496
 msgid "not found"
 msgstr "không thấy"
 
-#: app/ui_v2/main_window_v2.py:487
+#: app/ui_v2/main_window_v2.py:496
 msgid "not available"
 msgstr "không có"
 
