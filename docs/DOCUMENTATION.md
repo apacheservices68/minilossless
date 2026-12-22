@@ -173,6 +173,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 - A red frame on the preview: drag to move, drag a corner to resize, drag just outside a corner to turn it (`Shift`: steps of 15°); its size is shown inside the frame. X, Y, Width, Height and Rotation are keyframed like any layer.
 - When you add it, a small window asks for **Block Size X / Y** (how coarse the mosaic is) and the interpolation. These cannot be changed later: delete the area and add it again.
 - Block Size is only shown while a pixelate area is selected.
+- **Follow a face (🙂)**: put the playhead where the face appears, drag the area near it, and click 🙂 in *Layer Properties* (click again to stop). From the playhead to the end of the area, keyframes for position, size and rotation are made so the area stays on that face, and the interpolation becomes Linear. Existing keyframes after the playhead are replaced (you are asked first). Play the video to check the result; the log tells when the face was out of sight for more than a second.
 
 **Export**: click 🎬 (the last button on the keyframe row). The layers are drawn frame by frame into `<name>_kf.mp4`. This re-encodes the video, and is slower the more layers move.
 

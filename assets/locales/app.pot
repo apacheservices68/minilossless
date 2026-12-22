@@ -69,7 +69,7 @@ msgid "[Warning] {problem}"
 msgstr ""
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100
+#: app/services/audio_fix_service.py:100 app/services/face_follow_worker.py:38
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
@@ -115,7 +115,7 @@ msgstr ""
 msgid "Middle Right"
 msgstr ""
 
-#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
+#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:294
 #: app/services/loudness_service.py:44 app/services/loudness_service.py:85
 #: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
 #: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
@@ -233,6 +233,15 @@ msgstr ""
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr ""
 
+#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:315
+#, python-brace-format
+msgid "Cannot open input video: {input_video_path}"
+msgstr ""
+
+#: app/services/face_follow_service.py:130
+msgid "The face detection model is missing."
+msgstr ""
+
 #: app/services/ffmpeg_service.py:43
 msgid "ffprobe executable not found."
 msgstr ""
@@ -259,11 +268,6 @@ msgstr ""
 #: app/services/ffmpeg_service.py:265
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
-msgstr ""
-
-#: app/services/ffmpeg_service.py:315
-#, python-brace-format
-msgid "Cannot open input video: {input_video_path}"
 msgstr ""
 
 #: app/services/ffmpeg_service.py:372
@@ -325,7 +329,7 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr ""
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:240
+#: app/ui/components/keyframe/keyframe_tab.py:244
 msgid "The image cannot be read."
 msgstr ""
 
@@ -346,7 +350,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
 #: app/services/keyframe_export_worker.py:61
-#: app/ui/components/keyframe/keyframe_tab.py:463
+#: app/ui/components/keyframe/keyframe_tab.py:550
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr ""
@@ -359,7 +363,7 @@ msgstr ""
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
 
-#: app/services/keyframe_service.py:282
+#: app/services/keyframe_service.py:284
 msgid "Add at least one text or picture layer."
 msgstr ""
 
@@ -736,6 +740,10 @@ msgstr ""
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr ""
 
+#: app/services/face_follow_service.py:157 app/smoke_test.py:86
+msgid "No face was found from the playhead on."
+msgstr ""
+
 #: app/ui/advance_watermark_tab.py:99
 msgid "CUDA Not Available"
 msgstr ""
@@ -747,7 +755,7 @@ msgid ""
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:135
-#: app/ui/components/keyframe/keyframe_tab.py:205
+#: app/ui/components/keyframe/keyframe_tab.py:209
 #, python-brace-format
 msgid "Text {number}"
 msgstr ""
@@ -759,18 +767,18 @@ msgstr ""
 
 #: app/ui/advance_watermark_tab.py:147
 #: app/ui/components/img_watermark_widget.py:71
-#: app/ui/components/keyframe/keyframe_tab.py:232
+#: app/ui/components/keyframe/keyframe_tab.py:236
 msgid "Select Watermark Image"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:148
-#: app/ui/components/keyframe/keyframe_tab.py:232
+#: app/ui/components/keyframe/keyframe_tab.py:236
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr ""
 
 #: app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:240
+#: app/ui/components/keyframe/keyframe_tab.py:244
 msgid "Invalid Image"
 msgstr ""
 
@@ -880,7 +888,7 @@ msgid "Gaussian (smooth)"
 msgstr ""
 
 #: app/ui/components/ai_filters_widget.py:44
-#: app/ui/components/keyframe/keyframe_tab.py:171 app/ui_v2/label_button.py:23
+#: app/ui/components/keyframe/keyframe_tab.py:175 app/ui_v2/label_button.py:23
 msgid "Pixelate"
 msgstr ""
 
@@ -1220,21 +1228,21 @@ msgstr ""
 #: app/ui/components/crop/right_layout_widget.py:38
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/subtitle/right_style_block_widget.py:71
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Size"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Width"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Height"
 msgstr ""
 
@@ -1301,7 +1309,8 @@ msgstr ""
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/keyframe/keyframe_tab.py:429
+#: app/ui/components/keyframe/keyframe_tab.py:458
+#: app/ui/components/keyframe/keyframe_tab.py:516
 #: app/ui/components/keyframe/right_layout_widget.py:30
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
@@ -1315,7 +1324,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:106 app/ui_v2/main_window_v2.py:234
+#: app/ui_v2/keyframes_page.py:107 app/ui_v2/main_window_v2.py:234
 #: app/ui_v2/resize_page.py:91 app/ui_v2/subtitle_page.py:68
 msgid "Idle"
 msgstr ""
@@ -1332,25 +1341,69 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:224
+#: app/ui/components/keyframe/keyframe_tab.py:228
 #, python-brace-format
 msgid "Pixelate {number}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:259
+#: app/ui/components/keyframe/keyframe_tab.py:263
 #, python-brace-format
 msgid "Added layer: {name}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:270
+#: app/ui/components/keyframe/keyframe_tab.py:274
 msgid "The layer now ends at the playhead."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:284
+#: app/ui/components/keyframe/keyframe_tab.py:288
 msgid "Deleted the selected layer."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:415
+#: app/ui/components/keyframe/keyframe_tab.py:419
+msgid "Select a pixelate area first."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:428
+msgid "The playhead is at the end of the pixelate area: nothing to follow."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:441
+msgid "Looking for the face..."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:446
+msgid "Follow a face"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:446
+msgid "The keyframes of this area after the playhead will be replaced. Continue?"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:449
+#, python-brace-format
+msgid "Following the face... {percent}%"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:467
+#, python-brace-format
+msgid "The area does not follow a face: {error}"
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:476
+#, python-brace-format
+msgid ""
+"{name} now follows the face ({count} keyframes). Play the video to check "
+"it."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:479
+#, python-brace-format
+msgid ""
+"The face was not seen for {seconds:.1f} s from {time:.1f} s on. Check the"
+" area there."
+msgstr ""
+
+#: app/ui/components/keyframe/keyframe_tab.py:502
 #: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:97
 #: app/ui/components/utils/resize_rotate_tab.py:132
@@ -1360,14 +1413,14 @@ msgstr ""
 msgid "Processing..."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:425
+#: app/ui/components/keyframe/keyframe_tab.py:512
 #: app/ui/components/subtitle/subtitle_tab.py:286
 #: app/ui/components/utils/resize_rotate_tab.py:303
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:431
+#: app/ui/components/keyframe/keyframe_tab.py:518
 #: app/ui/components/subtitle/subtitle_tab.py:292
 #: app/ui/components/utils/resize_rotate_tab.py:182
 #: app/ui/components/utils/resize_rotate_tab.py:227
@@ -1377,7 +1430,7 @@ msgstr ""
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:433
+#: app/ui/components/keyframe/keyframe_tab.py:520
 #: app/ui/components/subtitle/subtitle_tab.py:294
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #: app/ui/components/utils/resize_rotate_tab.py:229
@@ -1387,7 +1440,7 @@ msgstr ""
 msgid "Process failed: {result_msg}"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:485
+#: app/ui/components/keyframe/keyframe_tab.py:572
 #: app/ui/components/subtitle/subtitle_tab.py:109
 #: app/ui/components/subtitle/subtitle_tab.py:261
 #: app/ui/components/subtitle/subtitle_tab.py:311
@@ -1399,11 +1452,11 @@ msgstr ""
 msgid "Please select a video file first."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:508
+#: app/ui/components/keyframe/keyframe_tab.py:595
 msgid "Terminating Keyframe Tab..."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:517
+#: app/ui/components/keyframe/keyframe_tab.py:605
 msgid "Keyframe export cancelled."
 msgstr ""
 
@@ -1427,12 +1480,12 @@ msgid "Smooth"
 msgstr ""
 
 #: app/ui/components/keyframe/pixelate_dialog.py:24
-#: app/ui/components/keyframe/right_props_block_widget.py:42
+#: app/ui/components/keyframe/right_props_block_widget.py:46
 msgid "Block Size X"
 msgstr ""
 
 #: app/ui/components/keyframe/pixelate_dialog.py:25
-#: app/ui/components/keyframe/right_props_block_widget.py:42
+#: app/ui/components/keyframe/right_props_block_widget.py:46
 msgid "Block Size Y"
 msgstr ""
 
@@ -1447,12 +1500,12 @@ msgid ""
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "X"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Y"
 msgstr ""
 
@@ -1461,7 +1514,7 @@ msgid "Opacity %"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:33
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Rotation"
 msgstr ""
 
@@ -1528,7 +1581,7 @@ msgid "Delete the layer from the playhead on"
 msgstr ""
 
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
-#: app/ui_v2/page_commands.py:65
+#: app/ui_v2/page_commands.py:66
 msgid "Remove the whole layer"
 msgstr ""
 
@@ -1540,44 +1593,54 @@ msgstr ""
 msgid "Move the layer down"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:16
+#: app/ui/components/keyframe/right_props_block_widget.py:20
 msgid "Layer Properties"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:20
+#: app/ui/components/keyframe/right_props_block_widget.py:24
 #: app/ui/components/subtitle/right_style_block_widget.py:39
 msgid "Text color"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:21
+#: app/ui/components/keyframe/right_props_block_widget.py:25
 #: app/ui/components/subtitle/right_style_block_widget.py:40
 msgid "Outline color"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:26
+#: app/ui/components/keyframe/right_props_block_widget.py:30
 #: app/ui/components/subtitle/right_style_block_widget.py:46
 msgid "Outline thickness as a percent of the font size"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/keyframe/right_props_block_widget.py:33
 #: app/ui/components/subtitle/right_edit_block_widget.py:53
 #: app/ui/components/subtitle/right_source_block_widget.py:84
-#: app/ui_v2/label_button.py:23 app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:23 app/ui_v2/label_button.py:33
 msgid "Text"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/keyframe/right_props_block_widget.py:33
 #: app/ui/components/subtitle/right_style_block_widget.py:74
 msgid "Color"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:30
+#: app/ui/components/keyframe/right_props_block_widget.py:34
 #: app/ui/components/subtitle/right_style_block_widget.py:76
 msgid "Outline"
 msgstr ""
 
-#: app/ui/components/keyframe/right_props_block_widget.py:47
+#: app/ui/components/keyframe/right_props_block_widget.py:51
 msgid "Fixed when the area was added. Delete it and add it again to change it."
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:76
+msgid "Stop following the face"
+msgstr ""
+
+#: app/ui/components/keyframe/right_props_block_widget.py:77
+msgid ""
+"Follow a face: from the playhead on, keyframes are made that keep the "
+"area on the face nearest to it"
 msgstr ""
 
 #: app/ui/components/lazy_player.py:66
@@ -2031,7 +2094,7 @@ msgid "Background"
 msgstr ""
 
 #: app/ui/components/subtitle/right_style_block_widget.py:82
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Opacity"
 msgstr ""
 
@@ -2412,12 +2475,12 @@ msgid "Stabilize the video (a new file is saved next to the original)"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:32
-#: app/ui_v2/label_button.py:30 app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:31 app/ui_v2/label_button.py:34
 msgid "Strength"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:34
-#: app/ui_v2/label_button.py:31
+#: app/ui_v2/label_button.py:32
 msgid "Zoom"
 msgstr ""
 
@@ -2958,7 +3021,7 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:25 app/ui_v2/main_window_v2.py:212
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:212
 #: app/ui_v2/shared_player.py:111
 msgid "Help"
 msgstr ""
@@ -2971,7 +3034,7 @@ msgid ""
 msgstr ""
 
 #: app/ui_v2/audio_page.py:72 app/ui_v2/crop_page.py:111
-#: app/ui_v2/cut_page.py:42 app/ui_v2/keyframes_page.py:153
+#: app/ui_v2/cut_page.py:42 app/ui_v2/keyframes_page.py:155
 #: app/ui_v2/resize_page.py:130 app/ui_v2/subtitle_page.py:115
 #: app/ui_v2/watermark_page.py:110
 msgid "Source"
@@ -2986,7 +3049,7 @@ msgid "Find speech"
 msgstr ""
 
 #: app/ui_v2/cut_page.py:180 app/ui_v2/label_button.py:20
-#: app/ui_v2/label_button.py:25
+#: app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr ""
 
@@ -3024,15 +3087,15 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: app/ui_v2/keyframes_page.py:76
+#: app/ui_v2/keyframes_page.py:77
 msgid "Delete from here"
 msgstr ""
 
-#: app/ui_v2/keyframes_page.py:77
+#: app/ui_v2/keyframes_page.py:78
 msgid "Remove layer"
 msgstr ""
 
-#: app/ui_v2/keyframes_page.py:78 app/ui_v2/label_button.py:20
+#: app/ui_v2/keyframes_page.py:79 app/ui_v2/label_button.py:20
 msgid "Apply"
 msgstr ""
 
@@ -3109,30 +3172,38 @@ msgid "Remove key"
 msgstr ""
 
 #: app/ui_v2/label_button.py:24
-msgid "Prev key"
+msgid "Follow face"
 msgstr ""
 
 #: app/ui_v2/label_button.py:24
-msgid "Next key"
+msgid "Stop"
 msgstr ""
 
 #: app/ui_v2/label_button.py:25
+msgid "Prev key"
+msgstr ""
+
+#: app/ui_v2/label_button.py:25
+msgid "Next key"
+msgstr ""
+
+#: app/ui_v2/label_button.py:26
 msgid "Run AI export"
 msgstr ""
 
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Colour"
 msgstr ""
 
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Border"
 msgstr ""
 
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Shape"
 msgstr ""
 
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Image"
 msgstr ""
 
@@ -3346,18 +3417,22 @@ msgid "Add pixelate area"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:61
-msgid "Add / delete keyframe"
+msgid "Follow a face with the pixelate area"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:62
-msgid "Previous keyframe"
+msgid "Add / delete keyframe"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:63
-msgid "Next keyframe"
+msgid "Previous keyframe"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:64
+msgid "Next keyframe"
+msgstr ""
+
+#: app/ui_v2/page_commands.py:65
 msgid "Delete layer from the playhead"
 msgstr ""
 

@@ -5,12 +5,16 @@ from PyQt6.QtWidgets import QDoubleSpinBox, QGridLayout, QGroupBox, QLabel, QLin
 from app.core.i18n import _
 from app.services import keyframe_service as kf
 from app.ui.components.color_picker_button import ColorPickerButton
+from app.ui.components.icon_button import IconButton
+
+FOLLOW_ICON, STOP_ICON = "🙂", "⏹️"
 
 
 class RightPropsBlockWidget(QGroupBox):
     """What does not change over time: the text and its colors, or the name of the picture."""
 
     changed = pyqtSignal(dict)  # the static values that changed
+    follow_requested = pyqtSignal()  # 12222026 also sent to stop it while it runs
 
     def __init__(self, parent=None):
         super().__init__(_("Layer Properties"), parent)
@@ -49,6 +53,11 @@ class RightPropsBlockWidget(QGroupBox):
         layout.addWidget(self.spin_block_x, 3, 1)
         layout.addWidget(self.pixelate_widgets[2], 3, 2)
         layout.addWidget(self.spin_block_y, 3, 3)
+        self.btn_follow = IconButton(FOLLOW_ICON, "")
+        self.set_following(False)
+        self.btn_follow.clicked.connect(lambda: self.follow_requested.emit())
+        self.pixelate_widgets.append(self.btn_follow)
+        layout.addWidget(self.btn_follow, 4, 0, 1, 2)
         layout.setColumnStretch(5, 1)
 
         self.txt_text.textEdited.connect(lambda text: self._emit({"text": text}))
@@ -60,6 +69,12 @@ class RightPropsBlockWidget(QGroupBox):
     def _emit(self, values: dict):
         if not self._loading:
             self.changed.emit(values)
+
+    def set_following(self, running: bool):
+        """12222026 While the face is being looked for, the same button stops it."""
+        self.btn_follow.setText(STOP_ICON if running else FOLLOW_ICON)
+        self.btn_follow.setToolTip(_("Stop following the face") if running else _(
+            "Follow a face: from the playhead on, keyframes are made that keep the area on the face nearest to it"))
 
     def set_layer(self, layer):
         """Show a layer's fixed properties. No signal is sent."""

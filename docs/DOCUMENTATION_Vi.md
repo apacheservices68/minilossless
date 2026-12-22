@@ -173,6 +173,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 - Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ, kéo ngay ngoài góc để xoay (`Shift`: từng nấc 15°); kích thước hiện trong khung. X, Y, Width, Height và Rotation có keyframe như layer khác.
 - Khi thêm, một cửa sổ nhỏ hỏi **Block Size X / Y** (độ thô của mosaic) và kiểu nội suy. Không đổi được sau đó: xoá vùng rồi thêm lại.
 - Block Size chỉ hiện khi đang chọn vùng pixelate.
+- **Bám theo mặt (🙂)**: đưa playhead tới chỗ mặt xuất hiện, kéo vùng lại gần mặt đó rồi bấm 🙂 trong *Layer Properties* (bấm lần nữa để dừng). Từ playhead đến hết vùng, app tự tạo keyframe vị trí, kích thước và góc xoay để vùng nằm trên khuôn mặt đó, kiểu nội suy chuyển thành Linear. Keyframe cũ sau playhead bị thay thế (app hỏi trước). Hãy phát video để kiểm tra; log báo khi không thấy mặt quá một giây.
 
 **Xuất**: bấm 🎬 (nút cuối của hàng keyframe). Các layer được vẽ từng khung hình vào `<tên>_kf.mp4`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
 

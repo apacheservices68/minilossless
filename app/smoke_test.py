@@ -7,6 +7,7 @@ import sys
 import tempfile
 import traceback
 
+import cv2
 import numpy as np
 from PyQt6.QtCore import qVersion
 from PyQt6.QtGui import QFontDatabase
@@ -14,6 +15,7 @@ from PyQt6.QtWidgets import QApplication
 
 from app.ai.detectors import get_face_detector, get_selfie_segmenter, prepare_ai_input_frame, detect_faces
 from app.ai.vad_detector import VADDetector
+from app.core import i18n
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
@@ -70,6 +72,20 @@ def _check_models():
         assert os.path.isfile(os.path.join(MODELS_DIR, name)), f"thiếu model {name}"
 
 
+def _check_face_follow():
+    """12222026 The Keyframes tab reads a video and looks for faces in it; a gray clip has none."""
+    from app.services.face_follow_worker import FaceFollowWorker
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "gray.avi")
+        writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"MJPG"), 25, (320, 240))
+        for _index in range(10):
+            writer.write(np.full((240, 320, 3), 128, dtype=np.uint8))
+        writer.release()
+        worker = FaceFollowWorker(path, "", 0.0, 1.0, (0, 0), (320, 240))
+        worker.run()
+        assert worker.done and worker.error == i18n._("No face was found from the playhead on."), worker.error
+
+
 def _check_mediapipe():
     image, _, _ = prepare_ai_input_frame(np.zeros((240, 320, 3), dtype=np.uint8))
     detector = get_face_detector()
@@ -77,6 +93,7 @@ def _check_mediapipe():
     assert detector.yunet is not None, "không nạp được model YuNet"
     assert detect_faces(detector, np.zeros((240, 320, 3), dtype=np.uint8)) == []
     detector.close()
+    _check_face_follow()
     segmenter = get_selfie_segmenter()
     segmenter.segment(image)
     segmenter.close()

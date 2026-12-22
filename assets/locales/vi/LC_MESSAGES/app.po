@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:11+0700\n"
+"POT-Creation-Date: 2026-12-22 10:42+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -91,7 +91,7 @@ msgid "[Warning] {problem}"
 msgstr "[Cảnh báo] {problem}"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100
+#: app/services/audio_fix_service.py:100 app/services/face_follow_worker.py:38
 #: app/services/keyframe_export_worker.py:34
 #: app/services/keyframe_export_worker.py:50
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
@@ -137,7 +137,7 @@ msgstr "Giữa trái"
 msgid "Middle Right"
 msgstr "Giữa phải"
 
-#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:292
+#: app/services/audio_fix_service.py:33 app/services/keyframe_service.py:294
 #: app/services/loudness_service.py:44 app/services/loudness_service.py:85
 #: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
 #: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
@@ -262,6 +262,15 @@ msgstr "Không tìm thấy lệnh ffmpeg: {error}. Hãy kiểm tra ffmpeg có tr
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr "Lỗi không mong đợi khi exact_cut: {error}"
 
+#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:315
+#, python-brace-format
+msgid "Cannot open input video: {input_video_path}"
+msgstr "Không mở được video đầu vào: {input_video_path}"
+
+#: app/services/face_follow_service.py:130
+msgid "The face detection model is missing."
+msgstr "Thiếu model nhận diện khuôn mặt."
+
 #: app/services/ffmpeg_service.py:43
 msgid "ffprobe executable not found."
 msgstr "Không tìm thấy ffprobe."
@@ -294,11 +303,6 @@ msgstr "Không có file video nào để ghép."
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
 msgstr "Không ghi được lớp chữ: {output_path}"
-
-#: app/services/ffmpeg_service.py:315
-#, python-brace-format
-msgid "Cannot open input video: {input_video_path}"
-msgstr "Không mở được video đầu vào: {input_video_path}"
 
 #: app/services/ffmpeg_service.py:372
 msgid "Processing cancelled by user."
@@ -363,7 +367,7 @@ msgid "This is not a supported image. Use PNG, JPG, WEBP or BMP."
 msgstr "Đây không phải ảnh được hỗ trợ. Hãy dùng PNG, JPG, WEBP hoặc BMP."
 
 #: app/services/image_validation.py:35 app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:240
+#: app/ui/components/keyframe/keyframe_tab.py:244
 msgid "The image cannot be read."
 msgstr "Không đọc được ảnh."
 
@@ -384,7 +388,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
 #: app/services/keyframe_export_worker.py:61
-#: app/ui/components/keyframe/keyframe_tab.py:463
+#: app/ui/components/keyframe/keyframe_tab.py:550
 #, python-brace-format
 msgid "Skipped a layer whose picture cannot be read: {path}"
 msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
@@ -397,7 +401,7 @@ msgstr "Đã bỏ qua một layer vì không đọc được ảnh: {path}"
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr "FFmpeg thất bại với mã {returncode}"
 
-#: app/services/keyframe_service.py:282
+#: app/services/keyframe_service.py:284
 msgid "Add at least one text or picture layer."
 msgstr "Hãy thêm ít nhất một layer chữ hoặc ảnh."
 
@@ -778,6 +782,10 @@ msgstr "Đã hủy chèn watermark."
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr "Chèn watermark ({watermark_type}) thất bại: {error}"
 
+#: app/services/face_follow_service.py:157 app/smoke_test.py:86
+msgid "No face was found from the playhead on."
+msgstr "Không tìm thấy khuôn mặt nào từ vị trí đang phát trở đi."
+
 #: app/ui/advance_watermark_tab.py:99
 msgid "CUDA Not Available"
 msgstr "Không có CUDA"
@@ -789,7 +797,7 @@ msgid ""
 msgstr "Không phát hiện GPU NVIDIA hỗ trợ CUDA. Chuyển về chế độ CPU."
 
 #: app/ui/advance_watermark_tab.py:135
-#: app/ui/components/keyframe/keyframe_tab.py:205
+#: app/ui/components/keyframe/keyframe_tab.py:209
 #, python-brace-format
 msgid "Text {number}"
 msgstr "Chữ {number}"
@@ -801,18 +809,18 @@ msgstr "Đã thêm lớp chữ: '{text_val}'"
 
 #: app/ui/advance_watermark_tab.py:147
 #: app/ui/components/img_watermark_widget.py:71
-#: app/ui/components/keyframe/keyframe_tab.py:232
+#: app/ui/components/keyframe/keyframe_tab.py:236
 msgid "Select Watermark Image"
 msgstr "Chọn ảnh watermark"
 
 #: app/ui/advance_watermark_tab.py:148
-#: app/ui/components/keyframe/keyframe_tab.py:232
+#: app/ui/components/keyframe/keyframe_tab.py:236
 #, python-brace-format
 msgid "Image Files ({patterns})"
 msgstr "Tệp ảnh ({patterns})"
 
 #: app/ui/advance_watermark_tab.py:155
-#: app/ui/components/keyframe/keyframe_tab.py:240
+#: app/ui/components/keyframe/keyframe_tab.py:244
 msgid "Invalid Image"
 msgstr "Ảnh không hợp lệ"
 
@@ -922,7 +930,7 @@ msgid "Gaussian (smooth)"
 msgstr "Gaussian (làm mờ mịn)"
 
 #: app/ui/components/ai_filters_widget.py:44
-#: app/ui/components/keyframe/keyframe_tab.py:171 app/ui_v2/label_button.py:23
+#: app/ui/components/keyframe/keyframe_tab.py:175 app/ui_v2/label_button.py:23
 msgid "Pixelate"
 msgstr "Mô-sắc (pixel)"
 
@@ -1264,21 +1272,21 @@ msgstr "Vị trí Y"
 #: app/ui/components/crop/right_layout_widget.py:38
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/subtitle/right_style_block_widget.py:71
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Size"
 msgstr "Kích thước"
 
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Width"
 msgstr "Chiều rộng"
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Height"
 msgstr "Chiều cao"
 
@@ -1352,7 +1360,8 @@ msgstr "Tiến độ: %p%"
 
 #: app/ui/components/export_pipeline_widget.py:37
 #: app/ui/components/export_pipeline_widget.py:50
-#: app/ui/components/keyframe/keyframe_tab.py:429
+#: app/ui/components/keyframe/keyframe_tab.py:458
+#: app/ui/components/keyframe/keyframe_tab.py:516
 #: app/ui/components/keyframe/right_layout_widget.py:30
 #: app/ui/components/keyframe/right_layout_widget.py:44
 #: app/ui/components/subtitle/right_layout_widget.py:35
@@ -1366,7 +1375,7 @@ msgstr "Tiến độ: %p%"
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:106 app/ui_v2/main_window_v2.py:234
+#: app/ui_v2/keyframes_page.py:107 app/ui_v2/main_window_v2.py:234
 #: app/ui_v2/resize_page.py:91 app/ui_v2/subtitle_page.py:68
 msgid "Idle"
 msgstr "Đang chờ"
@@ -1383,25 +1392,71 @@ msgstr "Dùng ảnh làm watermark"
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr "File ảnh (*.png *.jpg *.jpeg *.bmp)"
 
-#: app/ui/components/keyframe/keyframe_tab.py:224
+#: app/ui/components/keyframe/keyframe_tab.py:228
 #, python-brace-format
 msgid "Pixelate {number}"
 msgstr "Làm nhòe {number}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:259
+#: app/ui/components/keyframe/keyframe_tab.py:263
 #, python-brace-format
 msgid "Added layer: {name}"
 msgstr "Đã thêm layer: {name}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:270
+#: app/ui/components/keyframe/keyframe_tab.py:274
 msgid "The layer now ends at the playhead."
 msgstr "Layer sẽ kết thúc tại vị trí đầu phát."
 
-#: app/ui/components/keyframe/keyframe_tab.py:284
+#: app/ui/components/keyframe/keyframe_tab.py:288
 msgid "Deleted the selected layer."
 msgstr "Đã xóa layer đang chọn."
 
-#: app/ui/components/keyframe/keyframe_tab.py:415
+#: app/ui/components/keyframe/keyframe_tab.py:419
+msgid "Select a pixelate area first."
+msgstr "Hãy chọn một vùng pixelate trước."
+
+#: app/ui/components/keyframe/keyframe_tab.py:428
+msgid "The playhead is at the end of the pixelate area: nothing to follow."
+msgstr "Vị trí đang phát ở cuối vùng pixelate: không còn gì để bám theo."
+
+#: app/ui/components/keyframe/keyframe_tab.py:441
+msgid "Looking for the face..."
+msgstr "Đang tìm khuôn mặt..."
+
+#: app/ui/components/keyframe/keyframe_tab.py:446
+msgid "Follow a face"
+msgstr "Bám theo mặt"
+
+#: app/ui/components/keyframe/keyframe_tab.py:446
+msgid "The keyframes of this area after the playhead will be replaced. Continue?"
+msgstr "Các keyframe của vùng này sau vị trí đang phát sẽ bị thay thế. Tiếp tục?"
+
+#: app/ui/components/keyframe/keyframe_tab.py:449
+#, python-brace-format
+msgid "Following the face... {percent}%"
+msgstr "Đang bám theo mặt... {percent}%"
+
+#: app/ui/components/keyframe/keyframe_tab.py:467
+#, python-brace-format
+msgid "The area does not follow a face: {error}"
+msgstr "Vùng chưa bám theo mặt: {error}"
+
+#: app/ui/components/keyframe/keyframe_tab.py:476
+#, python-brace-format
+msgid ""
+"{name} now follows the face ({count} keyframes). Play the video to check "
+"it."
+msgstr "{name} đã bám theo mặt ({count} keyframe). Hãy phát video để kiểm tra."
+
+#: app/ui/components/keyframe/keyframe_tab.py:479
+#, python-brace-format
+msgid ""
+"The face was not seen for {seconds:.1f} s from {time:.1f} s on. Check the"
+" area there."
+msgstr ""
+"Không thấy khuôn mặt trong {seconds:.1f} giây, từ giây {time:.1f}. Hãy "
+"kiểm tra vùng ở đoạn đó."
+
+#: app/ui/components/keyframe/keyframe_tab.py:502
 #: app/ui/components/subtitle/subtitle_tab.py:276
 #: app/ui/components/utils/resize_rotate_tab.py:97
 #: app/ui/components/utils/resize_rotate_tab.py:132
@@ -1411,14 +1466,14 @@ msgstr "Đã xóa layer đang chọn."
 msgid "Processing..."
 msgstr "Đang xử lý..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:425
+#: app/ui/components/keyframe/keyframe_tab.py:512
 #: app/ui/components/subtitle/subtitle_tab.py:286
 #: app/ui/components/utils/resize_rotate_tab.py:303
 #, python-brace-format
 msgid "Processing... {percent}%"
 msgstr "Đang xử lý... {percent}%"
 
-#: app/ui/components/keyframe/keyframe_tab.py:431
+#: app/ui/components/keyframe/keyframe_tab.py:518
 #: app/ui/components/subtitle/subtitle_tab.py:292
 #: app/ui/components/utils/resize_rotate_tab.py:182
 #: app/ui/components/utils/resize_rotate_tab.py:227
@@ -1428,7 +1483,7 @@ msgstr "Đang xử lý... {percent}%"
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:433
+#: app/ui/components/keyframe/keyframe_tab.py:520
 #: app/ui/components/subtitle/subtitle_tab.py:294
 #: app/ui/components/utils/resize_rotate_tab.py:184
 #: app/ui/components/utils/resize_rotate_tab.py:229
@@ -1438,7 +1493,7 @@ msgstr "Xử lý thành công! File kết quả: {result_msg}"
 msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
 
-#: app/ui/components/keyframe/keyframe_tab.py:485
+#: app/ui/components/keyframe/keyframe_tab.py:572
 #: app/ui/components/subtitle/subtitle_tab.py:109
 #: app/ui/components/subtitle/subtitle_tab.py:261
 #: app/ui/components/subtitle/subtitle_tab.py:311
@@ -1450,11 +1505,11 @@ msgstr "Xử lý thất bại: {result_msg}"
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
-#: app/ui/components/keyframe/keyframe_tab.py:508
+#: app/ui/components/keyframe/keyframe_tab.py:595
 msgid "Terminating Keyframe Tab..."
 msgstr "Đang đóng tab Keyframe..."
 
-#: app/ui/components/keyframe/keyframe_tab.py:517
+#: app/ui/components/keyframe/keyframe_tab.py:605
 msgid "Keyframe export cancelled."
 msgstr "Đã hủy xuất keyframe."
 
@@ -1478,12 +1533,12 @@ msgid "Smooth"
 msgstr "Mượt"
 
 #: app/ui/components/keyframe/pixelate_dialog.py:24
-#: app/ui/components/keyframe/right_props_block_widget.py:42
+#: app/ui/components/keyframe/right_props_block_widget.py:46
 msgid "Block Size X"
 msgstr "Cỡ khối X"
 
 #: app/ui/components/keyframe/pixelate_dialog.py:25
-#: app/ui/components/keyframe/right_props_block_widget.py:42
+#: app/ui/components/keyframe/right_props_block_widget.py:46
 msgid "Block Size Y"
 msgstr "Cỡ khối Y"
 
@@ -1498,12 +1553,12 @@ msgid ""
 msgstr "Không đổi được sau khi thêm vùng. Muốn đổi thì xóa rồi thêm lại."
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "X"
 msgstr "X"
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
-#: app/ui_v2/label_button.py:30
+#: app/ui_v2/label_button.py:31
 msgid "Y"
 msgstr "Y"
 
@@ -1512,7 +1567,7 @@ msgid "Opacity %"
 msgstr "Độ mờ %"
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:33
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Rotation"
 msgstr "Xoay"
 
@@ -1579,7 +1634,7 @@ msgid "Delete the layer from the playhead on"
 msgstr "Xóa layer từ vị trí đầu phát trở đi"
 
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
-#: app/ui_v2/page_commands.py:65
+#: app/ui_v2/page_commands.py:66
 msgid "Remove the whole layer"
 msgstr "Xóa toàn bộ layer"
 
@@ -1591,45 +1646,57 @@ msgstr "Đưa layer lên trên"
 msgid "Move the layer down"
 msgstr "Đưa layer xuống dưới"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:16
+#: app/ui/components/keyframe/right_props_block_widget.py:20
 msgid "Layer Properties"
 msgstr "Thuộc tính layer"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:20
+#: app/ui/components/keyframe/right_props_block_widget.py:24
 #: app/ui/components/subtitle/right_style_block_widget.py:39
 msgid "Text color"
 msgstr "Màu chữ"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:21
+#: app/ui/components/keyframe/right_props_block_widget.py:25
 #: app/ui/components/subtitle/right_style_block_widget.py:40
 msgid "Outline color"
 msgstr "Màu viền"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:26
+#: app/ui/components/keyframe/right_props_block_widget.py:30
 #: app/ui/components/subtitle/right_style_block_widget.py:46
 msgid "Outline thickness as a percent of the font size"
 msgstr "Độ dày viền theo % cỡ chữ"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/keyframe/right_props_block_widget.py:33
 #: app/ui/components/subtitle/right_edit_block_widget.py:53
 #: app/ui/components/subtitle/right_source_block_widget.py:84
-#: app/ui_v2/label_button.py:23 app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:23 app/ui_v2/label_button.py:33
 msgid "Text"
 msgstr "Nội dung"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:29
+#: app/ui/components/keyframe/right_props_block_widget.py:33
 #: app/ui/components/subtitle/right_style_block_widget.py:74
 msgid "Color"
 msgstr "Màu"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:30
+#: app/ui/components/keyframe/right_props_block_widget.py:34
 #: app/ui/components/subtitle/right_style_block_widget.py:76
 msgid "Outline"
 msgstr "Viền"
 
-#: app/ui/components/keyframe/right_props_block_widget.py:47
+#: app/ui/components/keyframe/right_props_block_widget.py:51
 msgid "Fixed when the area was added. Delete it and add it again to change it."
 msgstr "Đã cố định khi thêm vùng. Muốn đổi thì xóa rồi thêm lại."
+
+#: app/ui/components/keyframe/right_props_block_widget.py:76
+msgid "Stop following the face"
+msgstr "Dừng bám theo mặt"
+
+#: app/ui/components/keyframe/right_props_block_widget.py:77
+msgid ""
+"Follow a face: from the playhead on, keyframes are made that keep the "
+"area on the face nearest to it"
+msgstr ""
+"Bám theo mặt: từ vị trí đang phát trở đi, tự tạo keyframe để giữ vùng "
+"trên khuôn mặt gần nó nhất"
 
 #: app/ui/components/lazy_player.py:66
 msgid "Loading video..."
@@ -2096,7 +2163,7 @@ msgid "Background"
 msgstr "Màu nền"
 
 #: app/ui/components/subtitle/right_style_block_widget.py:82
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Opacity"
 msgstr "Độ đậm"
 
@@ -2479,12 +2546,12 @@ msgid "Stabilize the video (a new file is saved next to the original)"
 msgstr "Ổn định hình (lưu thành file mới cạnh file gốc)"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:32
-#: app/ui_v2/label_button.py:30 app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:31 app/ui_v2/label_button.py:34
 msgid "Strength"
 msgstr "Độ mạnh"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:34
-#: app/ui_v2/label_button.py:31
+#: app/ui_v2/label_button.py:32
 msgid "Zoom"
 msgstr "Phóng to"
 
@@ -3033,7 +3100,7 @@ msgid "Cancel"
 msgstr "Hủy"
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:25 app/ui_v2/main_window_v2.py:212
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:212
 #: app/ui_v2/shared_player.py:111
 msgid "Help"
 msgstr "Trợ giúp"
@@ -3046,7 +3113,7 @@ msgid ""
 msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
 
 #: app/ui_v2/audio_page.py:72 app/ui_v2/crop_page.py:111
-#: app/ui_v2/cut_page.py:42 app/ui_v2/keyframes_page.py:153
+#: app/ui_v2/cut_page.py:42 app/ui_v2/keyframes_page.py:155
 #: app/ui_v2/resize_page.py:130 app/ui_v2/subtitle_page.py:115
 #: app/ui_v2/watermark_page.py:110
 msgid "Source"
@@ -3061,7 +3128,7 @@ msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
 
 #: app/ui_v2/cut_page.py:180 app/ui_v2/label_button.py:20
-#: app/ui_v2/label_button.py:25
+#: app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr "Đang xử lý..."
 
@@ -3099,15 +3166,15 @@ msgstr "Xoá"
 msgid "Export"
 msgstr "Xuất"
 
-#: app/ui_v2/keyframes_page.py:76
+#: app/ui_v2/keyframes_page.py:77
 msgid "Delete from here"
 msgstr "Xoá từ đây"
 
-#: app/ui_v2/keyframes_page.py:77
+#: app/ui_v2/keyframes_page.py:78
 msgid "Remove layer"
 msgstr "Xoá lớp"
 
-#: app/ui_v2/keyframes_page.py:78 app/ui_v2/label_button.py:20
+#: app/ui_v2/keyframes_page.py:79 app/ui_v2/label_button.py:20
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -3184,30 +3251,38 @@ msgid "Remove key"
 msgstr "Bỏ khoá"
 
 #: app/ui_v2/label_button.py:24
+msgid "Follow face"
+msgstr "Bám theo mặt"
+
+#: app/ui_v2/label_button.py:24
+msgid "Stop"
+msgstr "Dừng"
+
+#: app/ui_v2/label_button.py:25
 msgid "Prev key"
 msgstr "Khoá trước"
 
-#: app/ui_v2/label_button.py:24
+#: app/ui_v2/label_button.py:25
 msgid "Next key"
 msgstr "Khoá sau"
 
-#: app/ui_v2/label_button.py:25
+#: app/ui_v2/label_button.py:26
 msgid "Run AI export"
 msgstr "Xuất bằng AI"
 
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Colour"
 msgstr "Màu"
 
-#: app/ui_v2/label_button.py:32
+#: app/ui_v2/label_button.py:33
 msgid "Border"
 msgstr "Viền"
 
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Shape"
 msgstr "Hình dạng"
 
-#: app/ui_v2/label_button.py:33
+#: app/ui_v2/label_button.py:34
 msgid "Image"
 msgstr "Ảnh"
 
@@ -3425,18 +3500,22 @@ msgid "Add pixelate area"
 msgstr "Thêm vùng pixelate"
 
 #: app/ui_v2/page_commands.py:61
+msgid "Follow a face with the pixelate area"
+msgstr "Cho vùng pixelate bám theo mặt"
+
+#: app/ui_v2/page_commands.py:62
 msgid "Add / delete keyframe"
 msgstr "Thêm / xoá keyframe"
 
-#: app/ui_v2/page_commands.py:62
+#: app/ui_v2/page_commands.py:63
 msgid "Previous keyframe"
 msgstr "Keyframe trước"
 
-#: app/ui_v2/page_commands.py:63
+#: app/ui_v2/page_commands.py:64
 msgid "Next keyframe"
 msgstr "Keyframe sau"
 
-#: app/ui_v2/page_commands.py:64
+#: app/ui_v2/page_commands.py:65
 msgid "Delete layer from the playhead"
 msgstr "Xoá lớp từ vị trí hiện tại"
 

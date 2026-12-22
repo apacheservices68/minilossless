@@ -58,6 +58,7 @@ def page_commands(window) -> list:
         [Command(_("Add text layer"), keyframes.add_text_layer),
          Command(_("Add picture layer"), keyframes.add_image_layer),
          Command(_("Add pixelate area"), keyframes.add_pixelate_layer),
+         Command(_("Follow a face with the pixelate area"), keyframes.follow_face),
          Command(_("Add / delete keyframe"), keyframes.toggle_keyframe, "", True),
          Command(_("Previous keyframe"), lambda: keyframes.go_to_neighbour(0)),
          Command(_("Next keyframe"), lambda: keyframes.go_to_neighbour(1)),

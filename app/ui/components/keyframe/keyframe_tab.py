@@ -9,6 +9,8 @@ from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
 from app.core.watermark_constants import DEFAULT_FONT_FAMILY, DEFAULT_FONT_PATH
 from app.services import keyframe_renderer, keyframe_service as kf
+from app.services import face_follow_service
+from app.services.face_follow_worker import FaceFollowWorker
 from app.services.image_validation import FILE_DIALOG_FILTER, validate_overlay_image
 from app.services.keyframe_export_worker import KeyframeExportWorker
 from app.ui.components.utils.left_layout_widget import LeftLayoutWidget
@@ -48,6 +50,7 @@ class KeyframeTab(QWidget):
         self.main_window = main_window
         self.current_video_path = None
         self.worker = None
+        self.follow_worker = None  # 12222026 looks for the face a pixelate area should follow
         self.layers = []  # bottom to top
         self.items = {}  # layer id -> its item in the preview scene
         self._loading = False
@@ -114,6 +117,7 @@ class KeyframeTab(QWidget):
         keys.interpolation_changed.connect(self.on_interpolation_changed)
         keys.apply_requested.connect(self.on_apply)
         right.props_block.changed.connect(self.on_props_changed)
+        right.props_block.follow_requested.connect(self.on_follow_clicked)
 
     # ---- playhead ----
     def playhead_seconds(self) -> float:
@@ -397,9 +401,92 @@ class KeyframeTab(QWidget):
         self.right_layout.layers_block.set_label(self.layers.index(layer), self.layer_label(layer))
         self.request_save()
 
+    # ---- follow a face ----
+    def on_follow_clicked(self):
+        if self.follow_worker is not None:
+            self.follow_worker.cancel()
+        else:
+            self.follow_face()
+
+    def follow_face(self):
+        """12222026 Keyframes that keep the selected pixelate area on a face, from the playhead to the area's end."""
+        if self.follow_worker is not None or (self.worker is not None and self.worker.isRunning()):
+            return
+        if not self._require_video():
+            return
+        layer = self.selected_layer()
+        if layer is None or layer.kind != kf.KIND_PIXELATE:
+            self.log_message.emit(_("Select a pixelate area first."))
+            return
+        start = max(layer.start, self.playhead_seconds())
+        if start - layer.start <= kf.SAME_TIME:
+            start = layer.start
+        end = self.duration_ms() / 1000.0
+        if layer.end is not None:
+            end = min(end, layer.end)
+        if end - start <= kf.SAME_TIME:
+            self.log_message.emit(_("The playhead is at the end of the pixelate area: nothing to follow."))
+            return
+        if any(key.time > start + kf.SAME_TIME for key in layer.keyframes) and not self._confirm_replace():
+            return
+        values = kf.values_at(layer, start)
+        center = (values["x"] + values["w"] / 2, values["y"] + values["h"] / 2)
+        worker = FaceFollowWorker(self.current_video_path, layer.id, start, end, center, self.frame_size())
+        worker.progress.connect(self.on_follow_progress)
+        worker.finished_signal.connect(self.on_follow_finished)
+        self.follow_worker = worker
+        self.right_layout.apply_button.setEnabled(False)
+        self.right_layout.props_block.set_following(True)
+        self.on_follow_progress(0)
+        self.log_message.emit(_("Looking for the face..."))
+        worker.start()
+
+    def _confirm_replace(self) -> bool:
+        return self.main_window.ask_yes_no(
+            _("Follow a face"), _("The keyframes of this area after the playhead will be replaced. Continue?"))
+
+    def on_follow_progress(self, percent):
+        self.right_layout.lbl_progress_status.setText(_("Following the face... {percent}%").format(percent=percent))
+
+    def _drop_follow_worker(self):
+        worker, self.follow_worker = self.follow_worker, None
+        if worker is not None:
+            worker.wait()
+            worker.deleteLater()
+        self.right_layout.apply_button.setEnabled(True)
+        self.right_layout.props_block.set_following(False)
+        self.right_layout.lbl_progress_status.setText(_("Idle"))
+        return worker
+
+    def on_follow_finished(self):
+        # The signal of a worker that was dropped (another video was opened) may still arrive
+        if self.follow_worker is None or not self.follow_worker.done:
+            return
+        worker = self._drop_follow_worker()
+        if worker.error:
+            self.log_message.emit(_("The area does not follow a face: {error}").format(error=worker.error))
+            return
+        layer = next((item for item in self.layers if item.id == worker.layer_id), None)
+        if layer is None:
+            return  # deleted meanwhile
+        face_follow_service.apply_to_layer(layer, worker.start_time, worker.keyframes)
+        self.sync_items()
+        self.refresh_panel()
+        self.request_save()
+        self.log_message.emit(_("{name} now follows the face ({count} keyframes). Play the video to check it.").format(
+            name=self.layer_label(layer), count=len(worker.keyframes)))
+        if worker.path.longest_gap > 1.0:
+            self.log_message.emit(_("The face was not seen for {seconds:.1f} s from {time:.1f} s on. Check the area there.").format(
+                seconds=worker.path.longest_gap, time=worker.path.gap_at))
+
+    def _stop_following(self):
+        if self.follow_worker is not None:
+            self.follow_worker.cancel()
+            self._drop_follow_worker()
+
     # ---- export ----
     def on_apply(self):
-        if self.worker is not None and self.worker.isRunning():
+        if self.follow_worker is not None or (self.worker is not None and self.worker.isRunning()):
             return
         if not self._require_video():
             return
@@ -509,18 +596,22 @@ class KeyframeTab(QWidget):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
+        self._stop_following()
         self.player.stop()
 
     def cancel(self):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.log_message.emit(_("Keyframe export cancelled."))
+        if self.follow_worker is not None:
+            self.follow_worker.cancel()  # it reports through on_follow_finished
 
     def reset_ui(self):
         if self.worker and self.worker.isRunning():
             self.worker.cancel()
             self.worker.wait()
             self.worker = None
+        self._stop_following()
         self.current_video_path = None
         self._loading = True  # clearing is not an edit to save
         try:

@@ -54,6 +54,7 @@ def test_buttons_are_words(window):
     assert right.layers_block.btn_delete.text() == "Delete from here"
     assert right.keyframes_block.btn_toggle.text() == "Add key"
     assert right.apply_button.text() == "Apply"
+    assert right.props_block.btn_follow.text() == "Follow face"
 
 
 def test_a_text_layer_and_a_keyframe_work(window, video):

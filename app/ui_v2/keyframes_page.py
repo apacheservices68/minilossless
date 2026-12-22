@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayou
 import app.ui.components.crop.player_control_widget as controls_module
 import app.ui.components.keyframe.right_keyframes_block_widget as keyframes_module
 import app.ui.components.keyframe.right_layers_block_widget as layers_module
+import app.ui.components.keyframe.right_props_block_widget as props_module
 from PyQt6.QtGui import QFontDatabase
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
@@ -28,7 +29,7 @@ from app.ui_v2.label_button import label_buttons, wordify_labels
 from app.ui_v2.widgets import Panel, strip_group_titles
 
 RIGHT_WIDTH = 420
-BLOCK_MODULES = (keyframes_module, layers_module, controls_module)
+BLOCK_MODULES = (keyframes_module, layers_module, props_module, controls_module)
 
 
 def regroup(layout, index, rows):
@@ -122,6 +123,7 @@ class KeyframesPageV2(KeyframeTab):
         self.main_window = main_window
         self.current_video_path = None
         self.worker = None
+        self.follow_worker = None
         self.layers = []
         self.items = {}
         self._loading = False

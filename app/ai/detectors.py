@@ -52,6 +52,7 @@ class CombinedFaceDetector:
     def __init__(self, blaze, yunet=None):
         self.blaze = blaze
         self.yunet = yunet
+        self.angle_smoothing = ANGLE_SMOOTHING  # 12222026 0 gives the tilt as measured in each frame
         self._tracks = []  # {box, trust, missed, angle}: faces followed from frame to frame
         self.last_angles = []  # 21122026 Tilt in degrees of each box that detect_boxes returned last, same order
 
@@ -154,7 +155,7 @@ class CombinedFaceDetector:
             if previous is None:
                 match["angle"] = angle
             elif angle is not None:
-                match["angle"] = ANGLE_SMOOTHING * previous + (1 - ANGLE_SMOOTHING) * angle
+                match["angle"] = self.angle_smoothing * previous + (1 - self.angle_smoothing) * angle
             angles.append(match["angle"] or 0.0)
             match["box"], match["missed"] = box, 0
             match["trust"] = (min(AI_TRACK_MAX_TRUST, match["trust"] + 1) if is_solid

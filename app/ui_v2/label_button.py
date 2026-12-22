@@ -21,6 +21,7 @@ LABELS = {
     "⏩": N_("Apply speed"), "🎥": N_("Stabilize"), "🎬": N_("Burn subtitles"), "⏱️": N_("Now"), "✔️": N_("Update line"),
     "🧹": N_("Clear all"), "🎯": N_("Reset position"), "🖼️": N_("Add image"),
     "🅣": N_("Text"), "▦": N_("Pixelate"), "◆": N_("Add key"), "◇": N_("Remove key"),
+    "🙂": N_("Follow face"), "⏹️": N_("Stop"),
     "⏮️": N_("Prev key"), "⏭️": N_("Next key"),
     "Idle": N_("Run AI export"), "Processing": N_("Working..."), "❓": N_("Help"),
 }
