@@ -31,6 +31,8 @@ class PlayerEngine(QObject):
         self.video_widget.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, False)
         self.video_widget.setMinimumHeight(240)
         self.video_widget.setStyleSheet("background-color: black;")
+        # 12222026 A click on the video leaves the text field that was being typed in, so Space plays again
+        self.video_widget.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.video_widget.hide()  # until a page claims it
         self.player = SafeMediaPlayer()  # see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         self.audio_output = QAudioOutput()

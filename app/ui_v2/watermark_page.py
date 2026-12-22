@@ -63,7 +63,8 @@ class PreviewV2(VideoPlayerPreviewWidget):
         bar = QHBoxLayout()
         bar.setContentsMargins(10, 6, 10, 8)
         bar.setSpacing(6)
-        self.btn_play_pause = LabelButton("Play", states={"Play": ("▶️", _("Play")), "Pause": ("⏸️", _("Pause"))})
+        self.btn_play_pause = LabelButton("Play", states={"Play": ("▶️", _("Play (Space)")),
+                                                          "Pause": ("⏸️", _("Pause (Space)"))})
         self.btn_play_pause.clicked.connect(self.toggle_play_pause)
         self.slider_timeline = QSlider(Qt.Orientation.Horizontal)
         self.slider_timeline.setRange(0, 0)

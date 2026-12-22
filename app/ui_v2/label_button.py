@@ -51,6 +51,13 @@ class LabelButton(QPushButton):
         self.setToolTip(tooltip)
         self.setText(text)
 
+    def set_states(self, states: dict):
+        """12222026 Replace the logical states (text -> (icon, tooltip)) and show the current one again."""
+        current = next((name for name, (icon, _tip) in self._states.items() if self.text() in (name, icon)), None)
+        self._states = states
+        if current in states:
+            self.setText(current)
+
     def setText(self, text):
         if text in self._states:  # a logical state such as "Play" / "Pause": the tooltip follows the state
             self.setToolTip(self._states[text][1])

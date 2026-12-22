@@ -7,8 +7,12 @@ from PyQt6.QtCore import Qt, QTimer, QUrl
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import QFrame, QGraphicsScene, QGraphicsView, QWidget
 
+import app.ui.components.crop.player_control_widget as controls_module
 from app.core.control import KeyboardSeekController
+from app.core.i18n import _
+from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.utils.video_player_widget import VideoPlayerWidget
+from app.ui_v2.label_button import label_buttons
 
 
 class RotatePlayerView(VideoPlayerWidget):
@@ -47,6 +51,14 @@ class RotatePlayerView(VideoPlayerWidget):
         """This page is open: the shared player draws into the graphics item."""
         self.engine.player.setVideoOutput(self.video_item)
         QTimer.singleShot(100, self._on_video_size_changed)  # the sink may not repeat a size it already knew
+
+
+def player_controls() -> PlayerControlsWidget:
+    """12222026 The v1 row under the video (play, time, sound) with words; its tooltips name the Space key."""
+    with label_buttons(controls_module):
+        controls = PlayerControlsWidget()
+    controls.btn_play_pause.set_states({"Play": ("▶️", _("Play (Space)")), "Pause": ("⏸️", _("Pause (Space)"))})
+    return controls
 
 
 class LeftHolder:

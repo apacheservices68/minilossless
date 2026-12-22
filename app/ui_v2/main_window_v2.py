@@ -6,10 +6,10 @@ It builds the same tabs, workers and project handling as the v1 window (MainWind
 frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
 as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
 """
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QAction, QActionGroup
+from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSlider, QToolButton,
+    QAbstractSpinBox, QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSizePolicy, QSlider, QToolButton,
     QVBoxLayout, QWidget,
 )
 
@@ -80,6 +80,7 @@ class MainWindowV2(MainWindow):
         self.add_log_buttons()
         self.make_log_drawer()
         self.enable_click_seek()
+        self.enable_space_key()
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -92,6 +93,37 @@ class MainWindowV2(MainWindow):
             if owner is not None and slider in (getattr(owner, "slider_timeline", None),
                                                 getattr(owner, "slider_volume", None)):
                 click_to_seek(slider)
+
+    def enable_space_key(self):
+        """
+        12222026 Space plays or pauses the video on every page, and does nothing else: as a shortcut it comes before the
+        button or checkbox that has the focus, which would otherwise be pressed. Text fields still get their space.
+        """
+        self.space_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
+        self.space_shortcut.setAutoRepeat(False)
+        self.space_shortcut.activated.connect(self.toggle_play_pause)
+        for box in self.findChildren(QAbstractSpinBox):
+            box.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        """12222026 A number box claims Space as text it can never accept: leave the key to the shortcut."""
+        if (event.type() == QEvent.Type.ShortcutOverride and event.key() == Qt.Key.Key_Space
+                and isinstance(watched, QAbstractSpinBox)):
+            event.ignore()
+            return True
+        return super().eventFilter(watched, event)
+
+    def play_button(self) -> QPushButton:
+        """The Play button of the open page."""
+        page = self.tabs.currentWidget()
+        for owner in (page.player_view, getattr(page, "player_controls", None),
+                      getattr(getattr(page, "left_layout", None), "player_controls_widget", None)):
+            if hasattr(owner, "btn_play_pause"):
+                return owner.btn_play_pause
+        raise AttributeError(f"no Play button on {type(page).__name__}")
+
+    def toggle_play_pause(self):
+        self.play_button().click()  # the v1 slot of that page does the work
 
     def add_log_buttons(self):
         """12212026 Copy and Clear under the log, as in the design."""
@@ -256,9 +288,11 @@ class MainWindowV2(MainWindow):
         return action
 
     def show_shortcuts(self):
-        """12212026 Only the keys v1 really handles (see MainWindow.keyPressEvent)."""
-        rows = [("Space", _("Play / pause (Cut, Audio)")), ("[", _("Set start (Cut, Audio)")),
-                ("]", _("Set end (Cut, Audio)")), ("Ctrl + W / Cmd + W", _("Close the current video"))]
+        """12212026 Only the keys that really work (MainWindow.keyPressEvent, enable_space_key, KeyframeTab)."""
+        rows = [("Space", _("Play / pause (every page)")), ("[", _("Set start (Cut, Audio)")),
+                ("]", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo a change of the layers (Keyframes)")),
+                ("Ctrl + Shift + Z / Cmd + Shift + Z", _("Redo (Keyframes)")),
+                ("Ctrl + W / Cmd + W", _("Close the current video"))]
         text = "\n".join(f"{keys}    {what}" for keys, what in rows)
         QMessageBox.information(self, _("Keyboard shortcuts"), text)
 

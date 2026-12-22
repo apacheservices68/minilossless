@@ -9,7 +9,6 @@ from PyQt6 import sip
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-import app.ui.components.crop.player_control_widget as controls_module
 import app.ui.components.keyframe.right_keyframes_block_widget as keyframes_module
 import app.ui.components.keyframe.right_layers_block_widget as layers_module
 import app.ui.components.keyframe.right_props_block_widget as props_module
@@ -17,19 +16,18 @@ from PyQt6.QtGui import QFontDatabase
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
 from app.core.watermark_constants import DEFAULT_FONT_FAMILY, DEFAULT_FONT_PATH
-from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.keyframe.keyframe_tab import SAVE_DELAY_MS, KeyframeTab
 from app.ui.components.keyframe.right_keyframes_block_widget import RightKeyframesBlockWidget
 from app.ui.components.keyframe.right_layers_block_widget import RightLayersBlockWidget
 from app.ui.components.keyframe.right_layout_widget import RightLayoutWidget
 from app.ui.components.keyframe.right_props_block_widget import RightPropsBlockWidget
 from app.ui_v2.cut_panels import SourceBarV2
-from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
+from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import label_buttons, wordify_labels
 from app.ui_v2.widgets import ActionBar, Panel, strip_group_titles
 
 RIGHT_WIDTH = 420
-BLOCK_MODULES = (keyframes_module, layers_module, props_module, controls_module)
+BLOCK_MODULES = (keyframes_module, layers_module, props_module)
 
 
 def regroup(layout, index, rows):
@@ -158,8 +156,7 @@ class KeyframesPageV2(KeyframeTab):
         view = RotatePlayerView(self.main_window.engine)
         self.player_view = view  # the window calls claim() when this page opens
         centre.addWidget(view, 1)
-        with label_buttons(controls_module):
-            controls = PlayerControlsWidget()
+        controls = player_controls()
         centre.addWidget(controls)
         root.addLayout(centre, 1)
         self.left_layout = LeftHolder(source, view, controls)

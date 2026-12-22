@@ -14,16 +14,15 @@ from PyQt6.QtWidgets import (
     QFrame, QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout, QWidget,
 )
 
-import app.ui.components.crop.player_control_widget as controls_module
 from app.core.control import KeyboardSeekController, KeyboardVolumeController
 from app.core.i18n import _
 from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
 from app.ui.components.crop.crop_video_tab import CropVideoTab
-from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
 from app.ui.components.crop.video_container import VideoContainer
 from app.ui_v2.cut_panels import SourceBarV2
-from app.ui_v2.label_button import LabelButton, label_buttons
+from app.ui_v2.graphics_player import player_controls
+from app.ui_v2.label_button import LabelButton
 from app.ui_v2.ruler_v2 import RulerV2
 from app.ui_v2.widgets import ActionBar, Panel
 
@@ -160,8 +159,7 @@ class CropPageV2(CropVideoTab):
         self.video_container.video_resized.connect(self.video_player_widget.fit_in_view)
         centre.addWidget(self.video_container, 1)
 
-        with label_buttons(controls_module):
-            self.player_controls = PlayerControlsWidget()
+        self.player_controls = player_controls()
         centre.addWidget(self.player_controls)
         root.addLayout(centre, 1)
 
