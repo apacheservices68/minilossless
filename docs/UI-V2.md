@@ -36,7 +36,7 @@
 
 ## Phím tắt thật của v1 (không thêm phím mới khi chưa hỏi)
 `[` Set start, `]` Set end, `Space` Play/Pause (chỉ Cut và Audio), `Ctrl+W` / `Cmd+W` đóng video.
-`Ctrl+Z` / `Cmd+Z` hoàn tác thay đổi layer ở tab Keyframes (user yêu cầu 2026-12-22; `app/services/undo_history.py`, ghi bước trong `KeyframeTab.request_save`). Chưa có redo.
+`Ctrl+Z` / `Cmd+Z` hoàn tác thay đổi layer ở tab Keyframes (user yêu cầu 2026-12-22; `app/services/undo_history.py`, ghi bước trong `KeyframeTab.request_save`), `Ctrl+Shift+Z` / `Cmd+Shift+Z` làm lại.
 Phím mũi tên / âm lượng do `KeyboardSeekController`, `KeyboardVolumeController` xử lý (`app/core/control.py`).
 
 ## Đối chiếu tính năng v1 (v2 phải có đủ)
@@ -113,6 +113,9 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 - Logic AI (ngoài UI v2): hình blur mặt nghiêng theo trục giữa hai mắt → giữa miệng (`app/ai/detectors.py` `roll_degrees`), xoay quanh tâm mặt
   (`app/ai/pipeline.py` `tilted_shape_mask`). Đã bỏ `TILT_GAIN`: đo trên video thật, tỉ lệ so với đường mắt là khoảng 1.37 khi mặt gần chính diện
   nhưng 0.69 khi mặt quay ngang, nên không có hệ số cố định nào đúng. Không đo được góc thì giữ góc trước đó của mặt.
+  YuNet đọc góc thiếu khi mặt nghiêng nhiều (nghiêng 30° chỉ đọc khoảng một nửa), nên góc do `FaceMeter` đo bằng MediaPipe face landmarker
+  (478 điểm, model `face_landmarker.task` 3,7 MB, tự tải như các model khác): sai số 0,2-2°, thêm khoảng 10-20 ms mỗi khung. Nó cũng nới hộp về phía tai đang lộ.
+  Thiếu model thì quay về góc của YuNet.
 - Vùng Pixelate (tab Keyframes, code dùng chung v1 và v2) xoay được: giá trị keyframe `angle`, kéo ngay ngoài góc khung (Shift: nấc 15°) hoặc ô Rotation;
   mask export xoay theo (`keyframe_renderer._turned_mask`). Project cũ không có `angle` thì là 0. 
 - Nút "Bám theo mặt" (khối thuộc tính của vùng Pixelate, cả v1 và v2): `app/services/face_follow_service.py` + `face_follow_worker.py`. Dò mặt từ playhead đến

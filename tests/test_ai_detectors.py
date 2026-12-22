@@ -29,12 +29,16 @@ def test_get_face_detector_exists_cpu_delegate(mocker):
     mock_face_detector_options_cls = mocker.patch("app.ai.detectors.vision.FaceDetectorOptions")
     mock_create_from_options = mocker.patch("app.ai.detectors.vision.FaceDetector.create_from_options")
     
+    mocker.patch("app.ai.detectors.vision.FaceLandmarkerOptions")
+    landmarker = mocker.patch("app.ai.detectors.vision.FaceLandmarker.create_from_options")
     detector = get_face_detector()
     
     # Assert that BaseOptions was initialized with the correct model path and CPU delegate
-    mock_base_options_cls.assert_called_once()
-    kwargs = mock_base_options_cls.call_args[1]
+    # 12222026 Twice: the face detector and the face landmarker
+    assert mock_base_options_cls.call_count == 2 and landmarker.called
+    kwargs = mock_base_options_cls.call_args_list[0][1]
     opened.assert_any_call(FACE_MODEL_PATH, "rb")
+    assert all(call[1] == kwargs for call in mock_base_options_cls.call_args_list)
     assert kwargs["model_asset_buffer"] == b"model"
     
     # Check that delegate is CPU
@@ -367,3 +371,82 @@ def test_the_shape_turns_by_the_measured_tilt_around_the_face(mocker, box):
     _shape, rect, pivot, angle, _size = seen[-1]
     assert angle == 30.0 and pivot == (box[0] + 50, box[1] + 50)
     assert rect == (box[0] - 17, box[1] - 20, 135, 125)
+
+
+# ---- 12222026 The tilt and the ears, from the points of the face landmarker ----
+class MeshFace:
+    """Stands in for the landmarker: a flat face that leans by `tilt` and looks to the side by `yaw` degrees."""
+
+    def __init__(self, tilt, yaw=0.0, blind_below=None):
+        self.tilt, self.yaw, self.blind_below, self.turned, self.closed = tilt, yaw, blind_below, 0.0, False
+
+    def detect(self, _picture):
+        import math
+        from types import SimpleNamespace
+        from app.ai.detectors import FaceMeter
+        if self.blind_below is not None and self.turned < self.blind_below:
+            return SimpleNamespace(face_landmarks=[])
+        face = np.zeros((478, 3))
+        for index, x, y in ((33, -20, -15), (263, 20, -15), (61, -12, 20), (291, 12, 20), (10, 0, -50), (152, 0, 50),
+                            (234, -35, 0), (454, 35, 0)):
+            face[index] = x, y, 0
+        yaw, lean = math.radians(self.yaw), math.radians(self.tilt - self.turned)
+        x, y, z = face[:, 0] * math.cos(yaw), face[:, 1], face[:, 0] * math.sin(yaw)
+        x, y = x * math.cos(lean) - y * math.sin(lean), x * math.sin(lean) + y * math.cos(lean)
+        side = FaceMeter.SIDE
+        points = [SimpleNamespace(x=0.5 + a / side, y=0.5 + b / side, z=c / side) for a, b, c in zip(x, y, z)]
+        return SimpleNamespace(face_landmarks=[points])
+
+    def close(self):
+        self.closed = True
+
+
+def _meter(mocker, face):
+    import cv2
+    from app.ai.detectors import FaceMeter
+    real = cv2.getRotationMatrix2D
+
+    def turn(center, angle, scale):
+        face.turned = angle
+        return real(center, angle, scale)
+    mocker.patch("app.ai.detectors.cv2.getRotationMatrix2D", side_effect=turn)
+    return FaceMeter(face)
+
+
+@pytest.mark.parametrize("tilt,near", [(-45.0, 0.0), (0.0, 20.0), (30.0, 30.0), (100.0, 60.0)])
+def test_the_face_meter_reads_the_tilt_however_the_picture_is_turned(mocker, tilt, near):
+    found, left, right = _meter(mocker, MeshFace(tilt)).measure(FRAME, (300, 300, 120, 120), near)
+    assert found == pytest.approx(tilt, abs=0.1)
+    assert -left == pytest.approx(right, abs=1)  # it looks straight ahead: both ears are as far
+
+
+def test_the_face_meter_reaches_for_the_ear_that_shows(mocker):
+    _tilt, left, right = _meter(mocker, MeshFace(20, yaw=40)).measure(FRAME, (300, 300, 120, 120))
+    _tilt, other_left, other_right = _meter(mocker, MeshFace(20, yaw=-40)).measure(FRAME, (300, 300, 120, 120))
+    assert abs(abs(left) - right) > 20
+    assert (-left, right) == pytest.approx((other_right, -other_left), abs=1)
+
+
+def test_the_face_meter_turns_the_picture_when_it_sees_no_face(mocker):
+    face = MeshFace(70, blind_below=40)
+    assert _meter(mocker, face).measure(FRAME, (300, 300, 120, 120), 0.0)[0] == pytest.approx(70, abs=0.1)
+    assert _meter(mocker, MeshFace(0, blind_below=999)).measure(FRAME, (300, 300, 120, 120)) is None
+
+
+def test_the_detector_uses_the_measured_tilt_and_covers_the_ear(mocker):
+    det, _, _ = _combined(mocker, [], [TILTED_45])
+    plain = det.detect_boxes(FRAME)[0]
+    det, _, _ = _combined(mocker, [], [TILTED_45])
+    meter = det.face_meter = MagicMock()
+    meter.measure.side_effect = [(90.0, -0.5 * plain[2], 1.0 * plain[2]), None]
+    x, y, w, h = det.detect_boxes(FRAME)[0]
+    assert meter.measure.call_args[0][2] == pytest.approx(45, abs=0.5)  # searched from the rough tilt
+    assert det.last_angles == [90.0]
+    # wider on the right of the face, which points down in the picture
+    assert w == pytest.approx(plain[2] * (0.675 + 1.0) / 1.35, abs=1) and h == plain[3]
+    assert x + w / 2 == pytest.approx(plain[0] + plain[2] / 2, abs=1)
+    assert y + h / 2 == pytest.approx(plain[1] + plain[3] / 2 + plain[2] * (1.0 - 0.675) / 2, abs=1)
+    assert det.detect_boxes(FRAME)[0] == (x, y, w, h)  # not measured in this frame: tilt and reach stay
+    assert meter.measure.call_args[0][2] == 90.0 and det.last_angles == [90.0]
+    det.close()
+    assert meter.close.called

@@ -91,6 +91,7 @@ def _check_mediapipe():
     detector = get_face_detector()
     # 14122026 Both face models must load inside the packaged app, not silently fall back to BlazeFace only
     assert detector.yunet is not None, "không nạp được model YuNet"
+    assert detector.face_meter is not None, "không nạp được model face landmarker"
     assert detect_faces(detector, np.zeros((240, 320, 3), dtype=np.uint8)) == []
     detector.close()
     _check_face_follow()
