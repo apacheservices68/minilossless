@@ -3,6 +3,7 @@
 import pytest
 
 from app.ui_v2.main_window_v2 import MainWindowV2, page_titles
+from tests.helpers import wait_until
 
 
 @pytest.fixture
@@ -44,16 +45,16 @@ def test_the_log_is_a_drawer_closed_at_first(app, window):
     window.resize(1366, 768)
     window.show()
     app.processEvents()
-    assert window.log_output.isHidden() and window.log_buttons.isHidden()
+    assert not window.log_output.isVisible() and not window.log_buttons.isVisible()
     assert not window.act_log.isChecked() and window.log_header.isVisible()
     closed = window.log_group.height()
     window.log_header.click()
     app.processEvents()
     assert window.act_log.isChecked() and window.log_output.isVisible() and window.log_copy_button.isVisible()
-    assert window.log_group.height() > closed + 100
+    wait_until(lambda: window.log_group.height() > closed + 100)
     window.act_log.setChecked(False)
-    assert not window.log_header.isChecked() and window.log_output.isHidden()
-    from tests.helpers import wait_until
+    assert not window.log_header.isChecked()
+    wait_until(lambda: not window.log_output.isVisible())
     wait_until(lambda: window.log_group.height() == closed, timeout=5)
     assert window.log_group.height() == closed
 
@@ -121,6 +122,5 @@ def test_the_probe_fills_the_status_bar_in_the_background(window, mocker):
     mocker.patch("app.core.helpers.check_cuda_support", return_value=True)
     window.start_hardware_probe()
     assert "..." in window.lbl_hardware.text()
-    from tests.helpers import wait_until
     wait_until(lambda: "NVENC OK" in window.lbl_hardware.text(), timeout=5)
     assert window.lbl_hardware.text().endswith("NVENC OK")

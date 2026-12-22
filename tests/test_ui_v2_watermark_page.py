@@ -68,11 +68,11 @@ def test_add_text_overlay_goes_in_the_scene(window, video):
 def test_ai_filters_open_on_click(window):
     ai = window.advance_tab.ai_filters_widget
     assert not ai.isVisible()
-    ai.parentWidget().header.click()
+    ai.parentWidget().parentWidget().header.click()
     assert ai.isVisible()
 
 
 def test_no_sideways_overflow_in_the_right_column(window):
     scroll = window.advance_tab.options_scroll
-    window.advance_tab.ai_filters_widget.parentWidget().header.click()  # the widest block, opened
+    window.advance_tab.ai_filters_widget.parentWidget().parentWidget().header.click()  # the widest block, opened
     assert scroll.widget().minimumSizeHint().width() <= scroll.viewport().width()

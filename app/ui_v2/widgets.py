@@ -1,6 +1,6 @@
 # Author: Banh Vinh (@apacheservices68)
 """12212026 Small building blocks of the v2 look: panels, collapsible sections and the bar of the main button."""
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QEasingCurve, Qt, QVariantAnimation
 from PyQt6.QtWidgets import QFrame, QGroupBox, QLabel, QPushButton, QSizePolicy, QToolButton, QVBoxLayout, QWidget
 
 
@@ -30,6 +30,71 @@ class Panel(QFrame):
             self.body.addWidget(content)
 
 
+class Reveal(QWidget):
+    """
+    12222026 Slides its content open and closed. The content keeps its full height and is cut off at the bottom, so its
+    fields are not squeezed on the way. Off the screen (building a page, another page open) the change is immediate.
+    """
+    DURATION_MS = 250
+    NO_LIMIT = 16777215  # QWIDGETSIZE_MAX, which PyQt6 does not export
+
+    def __init__(self, content: QWidget, opened: bool = False, parent=None):
+        super().__init__(parent)
+        self.setObjectName("clear")
+        self.content = content
+        self.opened = opened
+        self.content_minimum = None  # its own minimum height, while the animation replaces it
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(content)
+        self.animation = QVariantAnimation(self)
+        self.animation.setDuration(self.DURATION_MS)
+        self.animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self.animation.valueChanged.connect(self.setFixedHeight)
+        self.animation.finished.connect(self.settle)
+        self.settle()
+
+    def set_open(self, opened: bool):
+        if opened == self.opened:
+            return
+        start = self.height() if not self.isHidden() else 0
+        self.opened = opened
+        self.animation.stop()
+        self.release()
+        parent = self.parentWidget()
+        if parent is None or not parent.isVisible():
+            self.settle()
+            return
+        self.setFixedHeight(start)  # before it is shown, or the full height would flash
+        self.content.show()
+        self.show()
+        full = self.full_height()
+        self.content_minimum = self.content.minimumHeight()
+        self.content.setMinimumHeight(full)
+        self.animation.setStartValue(start)
+        self.animation.setEndValue(full if opened else 0)
+        self.animation.start()
+
+    def full_height(self) -> int:
+        # Its own width is not known before the first time it is shown
+        layout, width = self.layout(), self.parentWidget().contentsRect().width()
+        layout.activate()
+        return layout.totalHeightForWidth(width) if layout.hasHeightForWidth() else layout.totalSizeHint().height()
+
+    def release(self):
+        """Give the heights back to the layouts."""
+        if self.content_minimum is not None:
+            self.content.setMinimumHeight(self.content_minimum)
+            self.content_minimum = None
+        self.setMinimumHeight(0)
+        self.setMaximumHeight(self.NO_LIMIT)
+
+    def settle(self):
+        self.content.setVisible(self.opened)
+        self.setVisible(self.opened)
+        self.release()
+
+
 class CollapsibleSection(QWidget):
     """A header you click to show or hide its content. Collapsed by default, so a tall tool list stays short."""
 
@@ -49,8 +114,8 @@ class CollapsibleSection(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.header)
-        layout.addWidget(content)
-        content.setVisible(expanded)
+        self.reveal = Reveal(content, expanded)
+        layout.addWidget(self.reveal)
 
     def is_expanded(self) -> bool:
         return self.header.isChecked()
@@ -58,7 +123,7 @@ class CollapsibleSection(QWidget):
     def set_expanded(self, expanded: bool):
         self.header.setChecked(expanded)
         self.header.setArrowType(Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
-        self.content.setVisible(expanded)
+        self.reveal.set_open(expanded)
 
 
 class ActionBar(QFrame):

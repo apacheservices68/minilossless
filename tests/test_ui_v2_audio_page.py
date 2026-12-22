@@ -126,4 +126,5 @@ def test_each_tool_brings_its_own_main_button(window):
         tab.tools.sections[index].header.click()
         assert [b.isVisible() for b in buttons] == [b is button for b in buttons]
     tab.tools.open_tool(2)
-    assert tab.volume.cb_target.isVisible() and not tab.volume.slider.isVisible()
+    assert tab.volume.cb_target.isVisible()
+    wait_until(lambda: not tab.volume.slider.isVisible())  # it slides away

@@ -1,10 +1,9 @@
 # Author: Banh Vinh (@apacheservices68)
 """12212026 Panel and CollapsibleSection."""
-from PyQt6.QtWidgets import QLabel
-
-from PyQt6.QtWidgets import QGroupBox
+from PyQt6.QtWidgets import QGroupBox, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from app.ui_v2.widgets import CollapsibleSection, Panel, strip_group_titles
+from tests.helpers import wait_until
 
 
 def test_panel_title_is_upper_case_and_holds_content(app):
@@ -22,7 +21,50 @@ def test_collapsible_is_closed_by_default_and_toggles(app):
     section.header.click()
     assert section.is_expanded() and not content.isHidden()
     section.set_expanded(False)
-    assert content.isHidden() and not section.header.isChecked()
+    assert not section.header.isChecked()
+    wait_until(content.isHidden)
+
+
+def test_a_section_slides_and_its_content_is_not_squeezed(app):
+    """12222026 0.25 s, both ways; a click on the way turns it around from where it is."""
+    content = QWidget()
+    content.setMinimumHeight(30)
+    column = QVBoxLayout(content)
+    for _row in range(6):
+        column.addWidget(QPushButton("x"))
+    holder = QWidget()
+    outer = QVBoxLayout(holder)
+    section = CollapsibleSection("Merge", content)
+    outer.addWidget(section)
+    outer.addStretch()
+    holder.resize(300, 500)
+    holder.show()
+    app.processEvents()
+    reveal, animation = section.reveal, section.reveal.animation
+    assert animation.duration() == 250
+    section.header.click()
+    full = animation.endValue()
+    animation.pause()
+    animation.setCurrentTime(125)
+    app.processEvents()
+    assert 0 < reveal.height() < full and content.height() == full and content.y() == 0
+    half = reveal.height()
+    section.header.click()
+    assert animation.startValue() == half and animation.endValue() == 0
+    section.header.click()
+    wait_until(lambda: animation.state() == animation.State.Stopped)
+    wait_until(lambda: reveal.height() == full)
+    assert content.minimumHeight() == 30  # no jump at the end, nothing left behind
+    assert reveal.maximumHeight() == reveal.NO_LIMIT
+
+
+def test_a_section_off_the_screen_changes_at_once(app):
+    content = QLabel("x")
+    section = CollapsibleSection("Merge", content)
+    section.set_expanded(True)
+    assert not content.isHidden() and section.reveal.animation.state() == section.reveal.animation.State.Stopped
+    section.set_expanded(False)
+    assert content.isHidden()
 
 
 def test_strip_group_titles(app):

@@ -27,7 +27,7 @@ from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
-from app.ui_v2.widgets import escape_mnemonic
+from app.ui_v2.widgets import Reveal, escape_mnemonic
 
 LOG_HEIGHT = 110  # of the text, when the console is open
 
@@ -179,14 +179,22 @@ class MainWindowV2(MainWindow):
         layout.setContentsMargins(1, 1, 1, 1)
         layout.setSpacing(4)
         layout.insertWidget(0, self.log_header)
+        log_body = QWidget()
+        log_body.setObjectName("clear")
+        body = QVBoxLayout(log_body)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(4)
+        body.addWidget(self.log_output)
+        body.addWidget(self.log_buttons)
+        self.log_reveal = Reveal(log_body)
+        layout.addWidget(self.log_reveal)
         self.log_header.toggled.connect(self.open_log)
         self.open_log(False)
 
     def open_log(self, opened: bool):
         self.log_header.setChecked(opened)
         self.log_header.setArrowType(Qt.ArrowType.DownArrow if opened else Qt.ArrowType.RightArrow)
-        self.log_output.setVisible(opened)
-        self.log_buttons.setVisible(opened)
+        self.log_reveal.set_open(opened)
         if hasattr(self, "act_log"):
             self.act_log.setChecked(opened)
         if opened:  # show the end, where the news is

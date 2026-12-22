@@ -58,7 +58,7 @@ def test_style_is_collapsed_and_opens_on_click(window):
     window.tabs.setCurrentIndex(PAGE)
     style = window.subtitle_tab.right_layout.style_block
     assert not style.isVisible()
-    section = style.parentWidget()
+    section = style.parentWidget().parentWidget()
     section.header.click()
     assert style.isVisible()
 

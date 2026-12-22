@@ -149,6 +149,7 @@ Việc kế tiếp:
 - Crop: tỉ lệ 9:16 / 1:1 / 4:5 / 16:9 / Free, căn nhanh, tìm viền đen, khung kết quả trực tiếp. `crop_geometry.py` (tính toán thuần),
   `crop_overlay_v2.py` (kéo trong khung là di chuyển, 8 nút là đổi cỡ, kéo ngoài khung là vẽ mới), `crop_preview.py` (view thứ hai trên scene của player),
   `app/services/black_bars_service.py` (cropdetect ở 6 điểm, gộp hộp). Lệnh export crop giữ nguyên.
+- Khối thu gọn và ngăn Log đóng mở mượt 0,25 giây: `Reveal` trong `widgets.py`. Test phải `wait_until` nội dung ẩn, vì nó chỉ ẩn khi trượt xong.
 - Đề xuất làm sau (đợt riêng): crop bám theo mặt.
 
 Lưu ý khi làm tiếp:

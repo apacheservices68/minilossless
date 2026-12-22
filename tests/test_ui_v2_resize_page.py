@@ -8,6 +8,7 @@ import app.ui.main_window as main_window_module
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.ui.components.utils.resize_rotate_tab import ResizeRotateTab
 from app.ui_v2.label_button import LabelButton
+from tests.helpers import wait_until
 from app.ui_v2.main_window_v2 import MainWindowV2
 from app.ui_v2.resize_page import ResizePageV2
 
@@ -94,7 +95,7 @@ def test_one_tool_is_open_and_the_main_button_is_the_one_of_that_tool(window):
     blocks = (right.rotate_block, right.resize_block, right.speed_block, right.cut_block, right.stabilize_block)
     for index, block in enumerate(blocks):
         right.tools.sections[index].header.click()
-        assert [b.isVisible() for b in blocks] == [b is block for b in blocks]
+        wait_until(lambda: [b.isVisible() for b in blocks] == [b is block for b in blocks])
         assert [b.apply_button.isVisible() for b in blocks] == [b is block for b in blocks]
         right.tools.sections[index].header.click()  # a second click does not leave the page without a tool
         assert block.isVisible() and right.action_bar.current_button() is block.apply_button
