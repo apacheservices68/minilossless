@@ -22,6 +22,7 @@ from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
+from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
@@ -35,7 +36,8 @@ def page_titles() -> list:
 # 12212026 Pages already redesigned: name used in app.ui.main_window -> v2 class
 V2_PAGES = {"BasicCutTab": CutPageV2, "AudioProcessingTab": AudioPageV2, "CropVideoTab": CropPageV2,
             "ResizeRotateTab": ResizePageV2, "SubtitleTab": SubtitlePageV2,
-            "AdvanceWatermarkTab": WatermarkPageV2}
+            "AdvanceWatermarkTab": WatermarkPageV2,
+            "KeyframeTab": KeyframesPageV2}
 
 
 def escape_mnemonic(text: str) -> str:
