@@ -13,7 +13,8 @@ from app.core.i18n import _
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.utils.video_player_widget import VideoPlayerWidget
 from app.ui_v2.label_button import label_buttons
-from app.ui_v2.viewer_tools import SpeedButton
+from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
+from app.ui_v2.zoom import leave_actual_size, show_actual_size
 
 
 class RotatePlayerView(VideoPlayerWidget):
@@ -48,9 +49,17 @@ class RotatePlayerView(VideoPlayerWidget):
     def terminate(self):
         """Nothing to release: the player belongs to the window."""
 
+    def fit_video_to_view(self):
+        if self.engine.actual_size:
+            show_actual_size(self.view)
+        else:
+            leave_actual_size(self.view)
+            super().fit_video_to_view()
+
     def claim(self):
         """This page is open: the shared player draws into the graphics item."""
         self.engine.player.setVideoOutput(self.video_item)
+        self.fit_video_to_view()  # 1:1 or fit may have been chosen on another page
         QTimer.singleShot(100, self._on_video_size_changed)  # the sink may not repeat a size it already knew
 
 
@@ -60,8 +69,9 @@ def player_controls(engine) -> PlayerControlsWidget:
         controls = PlayerControlsWidget()
     controls.btn_play_pause.set_states({"Play": ("▶️", _("Play (Space)")), "Pause": ("⏸️", _("Pause (Space)"))})
     row = controls.layout()
-    controls.btn_speed = SpeedButton(engine)
+    controls.btn_speed, controls.btn_zoom = SpeedButton(engine), ZoomButton(engine)
     row.insertWidget(row.indexOf(controls.lbl_time) + 1, controls.btn_speed)
+    row.insertWidget(row.indexOf(controls.lbl_time) + 2, controls.btn_zoom)
     return controls
 
 

@@ -18,7 +18,8 @@ from app.ui.components.safe_media_player import SafeMediaPlayer
 from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.utils import get_formatted_time_str, show_first_frame
 from app.ui_v2.transport_bar import TransportBar
-from app.ui_v2.viewer_tools import SpeedButton
+from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
+from app.ui_v2.zoom import ActualSizeView
 
 
 class EnginePlayer(SafeMediaPlayer):
@@ -31,6 +32,7 @@ class PlayerEngine(QObject):
     """Exactly one per window. Holds the media player, the audio output and the video widget."""
 
     speed_changed = pyqtSignal(float)
+    zoom_changed = pyqtSignal(bool)  # True: 1:1, False: fit
     SPEED_MIN, SPEED_MAX, SPEED_STEP = 0.2, 10.0, 0.1
 
     def __init__(self, parent_widget=None):
@@ -50,6 +52,15 @@ class PlayerEngine(QObject):
         self.player.setVideoOutput(self.video_widget)
         self.loaded_path = ""
         self.speed = 1.0
+        self.actual_size = False
+        self.actual_view = ActualSizeView(parent_widget)  # takes the place of the video widget in 1:1
+        self.actual_view.hide()
+
+    def set_actual_size(self, actual: bool):
+        """12222026 1:1 or fit, for every page; the open page draws itself again on zoom_changed."""
+        if actual != self.actual_size:
+            self.actual_size = actual
+            self.zoom_changed.emit(actual)
 
     def set_speed(self, speed: float):
         """12222026 Playback speed of the preview, kept for the next video too. No export reads it."""
@@ -70,9 +81,10 @@ class PlayerEngine(QObject):
         return True
 
     def use_widget(self):
-        """Draw the video in the video widget (the Crop page moves it to its own graphics item)."""
-        if self.player.videoOutput() is not self.video_widget:
-            self.player.setVideoOutput(self.video_widget)
+        """Draw the video in the widget of the Cut and Audio pages; the other pages have a graphics item of their own."""
+        output = self.actual_view.video_item if self.actual_size else self.video_widget
+        if self.player.videoOutput() is not output:
+            self.player.setVideoOutput(output)
 
     def forget(self):
         """The workspace was reset: the next load always sets the source again."""
@@ -124,14 +136,14 @@ class PlayerViewV2(VideoPlayerWidget):
         self.slider_volume = QSlider(Qt.Orientation.Horizontal)
         self.slider_volume.setRange(0, 100)
         self.slider_volume.setValue(100)
-        self.slider_volume.setFixedWidth(100)
+        self.slider_volume.setFixedWidth(80)
         self.slider_volume.setToolTip(_("Volume"))
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setToolTip(_("Help"))
 
-        self.btn_speed = SpeedButton(self.engine)
+        self.btn_speed, self.btn_zoom = SpeedButton(self.engine), ZoomButton(self.engine)
         self.transport = TransportBar(
-            [self.lbl_time, self.btn_speed],
+            [self.lbl_time, self.btn_speed, self.btn_zoom],
             [self.btn_prev_seg, self.btn_play_pause, self.btn_next_seg, self.btn_set_start, self.btn_set_end],
             [self.btn_mute, self.slider_volume, self.btn_help_close])
         layout.addWidget(self.transport)
@@ -143,7 +155,10 @@ class PlayerViewV2(VideoPlayerWidget):
     # ----- sharing -----
     def claim(self):
         """Show the video in this page and bring this page's controls up to date with the engine."""
-        video = self.engine.video_widget
+        video, other = self.engine.video_widget, self.engine.actual_view
+        if self.engine.actual_size:
+            video, other = other, video
+        other.hide()
         self.engine.use_widget()  # the Crop page draws the video in a graphics view instead
         if video.parentWidget() is not self or self.viewer_layout.indexOf(video) < 0:
             self.viewer_layout.addWidget(video)

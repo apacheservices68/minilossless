@@ -19,12 +19,12 @@ from app.core.i18n import _
 from app.ui.components.crop.crop_overlay_widget import CropOverlayWidget
 from app.ui.components.crop.crop_video_tab import CropVideoTab
 from app.ui.components.crop.right_layout_widget import RightLayoutWidget
-from app.ui.components.crop.video_container import VideoContainer
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import player_controls
 from app.ui_v2.label_button import LabelButton
 from app.ui_v2.ruler_v2 import RulerV2
 from app.ui_v2.widgets import ActionBar, Panel
+from app.ui_v2.zoom import VideoContainerV2
 
 RIGHT_WIDTH = 300
 
@@ -40,6 +40,7 @@ class _CropPlayerView:
         self.engine = engine
         self.player = engine.player
         self.audio_output = engine.audio_output
+        self.container = None  # set by the page
         self.overlay = None  # set by the page: its resolution is the display size of the video
         self.scene = QGraphicsScene()
         self.video_item = QGraphicsVideoItem()
@@ -76,7 +77,7 @@ class _CropPlayerView:
         """This page is open: the shared player draws into the graphics item."""
         self.engine.player.setVideoOutput(self.video_item)
         self.view.show()
-        self.fit_in_view()
+        self.container.set_actual_size(self.engine.actual_size)  # places the picture, which also calls fit_in_view
 
 
 class RightLayoutV2(RightLayoutWidget):
@@ -153,9 +154,10 @@ class CropPageV2(CropVideoTab):
         self.video_player_widget = _CropPlayerView(self.main_window.engine)
         self.video_player_widget.overlay = self.overlay_widget
         self.player_view = self.video_player_widget  # the window calls claim() when this page opens
-        self.video_container = VideoContainer(
+        self.video_container = VideoContainerV2(
             self.video_player_widget.view, self.overlay_widget, self.h_ruler, self.v_ruler
         )
+        self.video_player_widget.container = self.video_container
         self.video_container.video_resized.connect(self.video_player_widget.fit_in_view)
         centre.addWidget(self.video_container, 1)
 

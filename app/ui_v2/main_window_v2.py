@@ -85,6 +85,7 @@ class MainWindowV2(MainWindow):
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
+        self.engine.zoom_changed.connect(lambda _actual: self.claim_player(self.tabs.currentIndex()))
         self.claim_player(self.tabs.currentIndex())
 
     def enable_click_seek(self):
@@ -274,6 +275,17 @@ class MainWindowV2(MainWindow):
             self.page_actions.append(action)
         self.page_actions[self.tabs.currentIndex()].setChecked(True)
         self.refresh_edit_menu(self.tabs.currentIndex())
+        view_menu.addSeparator()
+        zoom_group = QActionGroup(self)
+        self.act_fit, self.act_actual_size = view_menu.addAction(_("Fit to the window")), view_menu.addAction(
+            _("Actual size (1:1)"))
+        for action, actual in ((self.act_fit, False), (self.act_actual_size, True)):
+            action.setCheckable(True)
+            action.setActionGroup(zoom_group)
+            action.setChecked(actual == self.engine.actual_size)
+            action.triggered.connect(lambda _checked, value=actual: self.engine.set_actual_size(value))
+        self.engine.zoom_changed.connect(
+            lambda actual: (self.act_actual_size if actual else self.act_fit).setChecked(True))
         view_menu.addSeparator()
         self.act_log = view_menu.addAction(_("Log console"))
         self.act_log.setCheckable(True)

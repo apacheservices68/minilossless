@@ -25,8 +25,9 @@ from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.video_player_preview_widget import ResizableGraphicsView, VideoPlayerPreviewWidget
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
-from app.ui_v2.viewer_tools import SpeedButton
+from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles, tighten
+from app.ui_v2.zoom import leave_actual_size, show_actual_size
 
 RIGHT_WIDTH = 400
 MODULES = (ai_module, export_module, overlay_module, preview_module)
@@ -81,10 +82,18 @@ class PreviewV2(VideoPlayerPreviewWidget):
         bar.addWidget(self.btn_play_pause)
         bar.addWidget(self.slider_timeline, 1)
         bar.addWidget(self.lbl_time)
-        self.btn_speed = SpeedButton(self.engine)
+        self.btn_speed, self.btn_zoom = SpeedButton(self.engine), ZoomButton(self.engine)
         bar.addWidget(self.btn_speed)
+        bar.addWidget(self.btn_zoom)
         bar.addWidget(self.btn_help_close)
         layout.addLayout(bar)
+
+    def fit_video_in_view(self):
+        if self.engine.actual_size:
+            show_actual_size(self.view)
+        else:
+            leave_actual_size(self.view)
+            super().fit_video_in_view()
 
     def load_source(self, path):
         self.engine.load(path)
