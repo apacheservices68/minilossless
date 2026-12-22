@@ -8,7 +8,7 @@ transport bar and timeline row of that page, with the same attributes as VideoPl
 tab works on it unchanged. The video widget is a single widget that moves into the page that is open (claim), and
 the position, volume and mute state go with it, because they belong to the engine.
 """
-from PyQt6.QtCore import QObject, Qt, QUrl
+from PyQt6.QtCore import Q_ARG, QObject, Qt, QUrl, pyqtSignal
 from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout
@@ -18,10 +18,20 @@ from app.ui.components.safe_media_player import SafeMediaPlayer
 from app.ui.components.video_player_widget import VideoPlayerWidget
 from app.ui.utils import get_formatted_time_str, show_first_frame
 from app.ui_v2.transport_bar import TransportBar
+from app.ui_v2.viewer_tools import SpeedButton
+
+
+class EnginePlayer(SafeMediaPlayer):
+    def set_rate(self, rate: float):
+        """12222026 Queued like the other calls of SafeMediaPlayer, so it cannot freeze with the audio thread."""
+        self._queue("setPlaybackRate", Q_ARG(float, rate))
 
 
 class PlayerEngine(QObject):
     """Exactly one per window. Holds the media player, the audio output and the video widget."""
+
+    speed_changed = pyqtSignal(float)
+    SPEED_MIN, SPEED_MAX, SPEED_STEP = 0.2, 10.0, 0.1
 
     def __init__(self, parent_widget=None):
         super().__init__(parent_widget)
@@ -34,11 +44,21 @@ class PlayerEngine(QObject):
         # 12222026 A click on the video leaves the text field that was being typed in, so Space plays again
         self.video_widget.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
         self.video_widget.hide()  # until a page claims it
-        self.player = SafeMediaPlayer()  # see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
+        self.player = EnginePlayer()  # see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
         self.player.setVideoOutput(self.video_widget)
         self.loaded_path = ""
+        self.speed = 1.0
+
+    def set_speed(self, speed: float):
+        """12222026 Playback speed of the preview, kept for the next video too. No export reads it."""
+        speed = round(max(self.SPEED_MIN, min(speed, self.SPEED_MAX)), 1)
+        if speed == self.speed:
+            return
+        self.speed = speed
+        self.player.set_rate(speed)
+        self.speed_changed.emit(speed)
 
     def load(self, path: str) -> bool:
         """Give the player a video. Returns False (and keeps the position) when it already holds that video."""
@@ -92,12 +112,12 @@ class PlayerViewV2(VideoPlayerWidget):
         self.btn_play_pause = QPushButton("Play")
         self.btn_play_pause.setToolTip(_("Play (Space)"))
         self.btn_next_seg = QPushButton(_("Next segment"))
-        self.btn_set_start = QPushButton(_("Set start ["))
-        self.btn_set_end = QPushButton(_("Set end ]"))
+        self.btn_set_start = QPushButton(_("Set start (I)"))
+        self.btn_set_end = QPushButton(_("Set end (O)"))
         self.btn_prev_seg.setToolTip(_("Previous Segment"))
         self.btn_next_seg.setToolTip(_("Next Segment"))
-        self.btn_set_start.setToolTip(_("Set Start ["))
-        self.btn_set_end.setToolTip(_("Set End ]"))
+        self.btn_set_start.setToolTip(_("Set the start of the segment at the playhead (key I)"))
+        self.btn_set_end.setToolTip(_("Set the end of the segment at the playhead (key O)"))
         self.btn_mute = QPushButton("🔈")
         self.btn_mute.setCheckable(True)
         self.btn_mute.setToolTip(_("Mute / Unmute"))
@@ -109,8 +129,9 @@ class PlayerViewV2(VideoPlayerWidget):
         self.btn_help_close = QPushButton("?")
         self.btn_help_close.setToolTip(_("Help"))
 
+        self.btn_speed = SpeedButton(self.engine)
         self.transport = TransportBar(
-            [self.lbl_time],
+            [self.lbl_time, self.btn_speed],
             [self.btn_prev_seg, self.btn_play_pause, self.btn_next_seg, self.btn_set_start, self.btn_set_end],
             [self.btn_mute, self.slider_volume, self.btn_help_close])
         layout.addWidget(self.transport)

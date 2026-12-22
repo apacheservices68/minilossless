@@ -13,6 +13,7 @@ from app.core.i18n import _
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.utils.video_player_widget import VideoPlayerWidget
 from app.ui_v2.label_button import label_buttons
+from app.ui_v2.viewer_tools import SpeedButton
 
 
 class RotatePlayerView(VideoPlayerWidget):
@@ -53,11 +54,14 @@ class RotatePlayerView(VideoPlayerWidget):
         QTimer.singleShot(100, self._on_video_size_changed)  # the sink may not repeat a size it already knew
 
 
-def player_controls() -> PlayerControlsWidget:
+def player_controls(engine) -> PlayerControlsWidget:
     """12222026 The v1 row under the video (play, time, sound) with words; its tooltips name the Space key."""
     with label_buttons(controls_module):
         controls = PlayerControlsWidget()
     controls.btn_play_pause.set_states({"Play": ("▶️", _("Play (Space)")), "Pause": ("⏸️", _("Pause (Space)"))})
+    row = controls.layout()
+    controls.btn_speed = SpeedButton(engine)
+    row.insertWidget(row.indexOf(controls.lbl_time) + 1, controls.btn_speed)
     return controls
 
 

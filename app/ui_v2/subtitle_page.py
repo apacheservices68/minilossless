@@ -114,7 +114,7 @@ class SubtitlePageV2(SubtitleTab):
         view = RotatePlayerView(self.main_window.engine)
         self.player_view = view  # the window calls claim() when this page opens
         centre.addWidget(view, 1)
-        controls = player_controls()
+        controls = player_controls(self.main_window.engine)
         centre.addWidget(controls)
         root.addLayout(centre, 1)
         self.left_layout = LeftHolder(source, view, controls)

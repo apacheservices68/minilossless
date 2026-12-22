@@ -159,7 +159,7 @@ class CropPageV2(CropVideoTab):
         self.video_container.video_resized.connect(self.video_player_widget.fit_in_view)
         centre.addWidget(self.video_container, 1)
 
-        self.player_controls = player_controls()
+        self.player_controls = player_controls(self.main_window.engine)
         centre.addWidget(self.player_controls)
         root.addLayout(centre, 1)
 

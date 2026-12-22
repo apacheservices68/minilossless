@@ -3,8 +3,7 @@
 12212026 Commands of the Edit menu, one list per page (same order as the v1 tabs).
 
 Each command calls the method v1 already has; nothing here does any work itself. `hint` is shown at the right of
-the menu entry. It is only text: the real keys ([ ] and Space) are handled by MainWindow.keyPressEvent, and a menu
-shortcut on "[" would fire while typing in a text box.
+the menu entry. It is only text: the real keys are shortcuts of the window (MainWindowV2.enable_player_keys).
 """
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -31,8 +30,8 @@ def page_commands(window) -> list:
         [Command(_("Add segment"), cut.add_segment_action),
          Command(_("Update segment"), cut.update_segment_action),
          Command(_("Delete segment"), cut.delete_segment_action),
-         Command(_("Set start"), cut.set_start_to_current, "[", True),
-         Command(_("Set end"), cut.set_end_to_current, "]")],
+         Command(_("Set start"), cut.set_start_to_current, "I", True),
+         Command(_("Set end"), cut.set_end_to_current, "O")],
         # Watermark & AI
         [Command(_("Add text overlay"), window.advance_tab.add_new_text_overlay),
          Command(_("Add image watermark"), window.advance_tab.add_new_image_overlay),
@@ -41,8 +40,8 @@ def page_commands(window) -> list:
         [Command(_("Add segment"), manager.add_segment),
          Command(_("Update segment"), manager.update_selected_segment),
          Command(_("Delete segment"), manager.delete_selected_segment),
-         Command(_("Set start"), audio.set_segment_start, "[", True),
-         Command(_("Set end"), audio.set_segment_end, "]")],
+         Command(_("Set start"), audio.set_segment_start, "I", True),
+         Command(_("Set end"), audio.set_segment_end, "O")],
         # Crop
         [Command(_("Reset crop"), window.crop_tab.reset_crop_to_default)],
         # Resize & Rotate: the same buttons as the page (a locked button does nothing)

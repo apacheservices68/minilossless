@@ -100,7 +100,7 @@ def test_set_start_command_calls_the_v1_method(window):
     window.selected_video_path = "/tmp/x.mp4"
     window.refresh_edit_menu(0)
     set_start = next(a for a in window.edit_menu.actions() if a.text().startswith("Set start"))
-    assert set_start.text().endswith("[")
+    assert set_start.text().endswith("I")
     set_start.trigger()
     assert window.basic_tab.segments_widget.txt_manual_start.text() == "00:00:00.000"
 

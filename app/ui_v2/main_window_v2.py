@@ -80,7 +80,7 @@ class MainWindowV2(MainWindow):
         self.add_log_buttons()
         self.make_log_drawer()
         self.enable_click_seek()
-        self.enable_space_key()
+        self.enable_player_keys()
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -94,24 +94,41 @@ class MainWindowV2(MainWindow):
                                                 getattr(owner, "slider_volume", None)):
                 click_to_seek(slider)
 
-    def enable_space_key(self):
+    def enable_player_keys(self):
         """
-        12222026 Space plays or pauses the video on every page, and does nothing else: as a shortcut it comes before the
-        button or checkbox that has the focus, which would otherwise be pressed. Text fields still get their space.
+        12222026 The keys of the player, the same on every page. Space plays or pauses and does nothing else: as a
+        shortcut it comes before the button or checkbox that has the focus, which would otherwise be pressed. As in mpv,
+        ] and [ change the speed; I and O set the start and the end of a segment, as in other editors (v1 uses [ and ]
+        for that). A text field still gets all of them as text.
         """
-        self.space_shortcut = QShortcut(QKeySequence(Qt.Key.Key_Space), self)
-        self.space_shortcut.setAutoRepeat(False)
-        self.space_shortcut.activated.connect(self.toggle_play_pause)
+        engine = self.engine
+        self.player_keys = {
+            Qt.Key.Key_Space: self.toggle_play_pause,
+            Qt.Key.Key_BracketRight: lambda: engine.set_speed(engine.speed + engine.SPEED_STEP),
+            Qt.Key.Key_BracketLeft: lambda: engine.set_speed(engine.speed - engine.SPEED_STEP),
+            Qt.Key.Key_I: lambda: self.set_mark("btn_set_start"),
+            Qt.Key.Key_O: lambda: self.set_mark("btn_set_end"),
+        }
+        for key, action in self.player_keys.items():
+            shortcut = QShortcut(QKeySequence(key), self)
+            shortcut.setAutoRepeat(key in (Qt.Key.Key_BracketLeft, Qt.Key.Key_BracketRight))  # hold to go on
+            shortcut.activated.connect(action)
         for box in self.findChildren(QAbstractSpinBox):
             box.installEventFilter(self)
 
     def eventFilter(self, watched, event):
-        """12222026 A number box claims Space as text it can never accept: leave the key to the shortcut."""
-        if (event.type() == QEvent.Type.ShortcutOverride and event.key() == Qt.Key.Key_Space
-                and isinstance(watched, QAbstractSpinBox)):
+        """12222026 A number box claims these keys as text it can never accept: leave them to the shortcuts."""
+        if (event.type() == QEvent.Type.ShortcutOverride and event.key() in self.player_keys
+                and not event.modifiers() and isinstance(watched, QAbstractSpinBox)):
             event.ignore()
             return True
         return super().eventFilter(watched, event)
+
+    def set_mark(self, button_name: str):
+        """Press "Set start" or "Set end" of the open page; a page without segments has none."""
+        button = getattr(self.tabs.currentWidget().player_view, button_name, None)
+        if button is not None:
+            button.click()
 
     def play_button(self) -> QPushButton:
         """The Play button of the open page."""
@@ -288,9 +305,9 @@ class MainWindowV2(MainWindow):
         return action
 
     def show_shortcuts(self):
-        """12212026 Only the keys that really work (MainWindow.keyPressEvent, enable_space_key, KeyframeTab)."""
-        rows = [("Space", _("Play / pause (every page)")), ("[", _("Set start (Cut, Audio)")),
-                ("]", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo a change of the layers (Keyframes)")),
+        """12212026 Only the keys that really work (MainWindow.keyPressEvent, enable_player_keys, KeyframeTab)."""
+        rows = [("Space", _("Play / pause (every page)")), ("]", _("Faster by 0.1 (up to 10x)")), ("[", _("Slower by 0.1 (down to 0.2x)")),
+                ("I", _("Set start (Cut, Audio)")), ("O", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo a change of the layers (Keyframes)")),
                 ("Ctrl + Shift + Z / Cmd + Shift + Z", _("Redo (Keyframes)")),
                 ("Ctrl + W / Cmd + W", _("Close the current video"))]
         text = "\n".join(f"{keys}    {what}" for keys, what in rows)

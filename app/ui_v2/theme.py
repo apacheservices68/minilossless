@@ -84,6 +84,8 @@ QToolButton#sectionHeader {{ border: none; border-top: 1px solid {c['border']}; 
 QToolButton#sectionHeader:hover {{ background: {c['button_hover']}; }}
 QToolButton#sectionHeader[tool="true"] {{ border-left: 3px solid transparent; color: {c['muted']}; }}
 QToolButton#sectionHeader[tool="true"]:checked {{ border-left-color: {c['accent']}; color: {c['text']}; }}
+QPushButton[tool="true"] {{ padding: 3px 4px; min-width: 32px; color: {c['muted']}; }}
+QPushButton[tool="true"][active="true"] {{ color: {c['text']}; border-color: {c['accent']}; background: {c['selection']}; }}
 QPushButton[flat="true"] {{ background: transparent; border-color: transparent; }}
 
 QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox {{ background: {c['field']};
