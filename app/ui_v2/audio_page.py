@@ -19,10 +19,10 @@ from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
 from app.ui.components.audio.mute_control_widget import MuteControlWidget
 from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.audio.volume_widget import VolumeWidget
-from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
 from app.ui_v2.shared_player import PlayerViewV2
+from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles, tighten
 
 LEFT_WIDTH = 340
@@ -81,7 +81,7 @@ class AudioPageV2(AudioProcessingTab):
         view = PlayerViewV2(main_window.engine)
         self.player_view = view
         self.left_widget = _PlayerHolder(view)
-        self.segment_timeline = SegmentTimelineWidget()
+        self.segment_timeline = WaveformTimeline()
         view.use_timeline(self.segment_timeline)
         player_panel = QFrame()
         player_panel.setObjectName("panel")

@@ -59,6 +59,7 @@ class MainWindowV2(MainWindow):
         finally:
             for name, original in originals.items():
                 setattr(main_window_module, name, original)
+        self.basic_tab.waveform_loader.loaded.connect(self.audio_tab.segment_timeline.set_waveform)
         self.setWindowTitle(_("Mini LosslessCut v2"))
         self.setStyleSheet(theme.stylesheet())
         self.tabs.tabBar().hide()

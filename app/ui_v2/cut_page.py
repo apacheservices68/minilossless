@@ -14,11 +14,12 @@ from PyQt6.QtWidgets import (
 from app.core.i18n import _
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.services.keyframe_worker import KeyframeLoader
+from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
-from app.ui.components.segment_timeline_widget import SegmentTimelineWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
 from app.ui_v2.shared_player import PlayerViewV2
+from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel
 
 LEFT_WIDTH = 248
@@ -52,10 +53,12 @@ class CutPageV2(BasicCutTab):
         # ----- centre: the shared player (viewer, timeline, transport) -----
         self.video_player_widget = PlayerViewV2(self.main_window.engine)
         self.player_view = self.video_player_widget  # the window moves the shared video into it
-        self.segment_timeline = SegmentTimelineWidget()
+        self.segment_timeline = WaveformTimeline()
         self.video_player_widget.use_timeline(self.segment_timeline)
         self.keyframe_loader = KeyframeLoader(self)
         self.keyframe_loader.loaded.connect(self.segment_timeline.set_keyframes)
+        self.waveform_loader = WaveformLoader(self)  # the Audio page shows its result too (see MainWindowV2)
+        self.waveform_loader.loaded.connect(self.segment_timeline.set_waveform)
         self.player_panel = QFrame()
         self.player_panel.setObjectName("panel")
         self.player_layout = QVBoxLayout(self.player_panel)
@@ -187,6 +190,16 @@ class CutPageV2(BasicCutTab):
     def on_smartcut_segment(self, number, total):
         if not self.segments_widget.btn_export.isEnabled():
             self.segments_widget.btn_export.setText(f"{number}/{total}")
+
+    # ----- waveform: read together with the keyframes, dropped with them -----
+    def set_video_path_only(self, file_path):
+        super().set_video_path_only(file_path)
+        self.waveform_loader.load(file_path)
+
+    def clear_keyframes(self):
+        super().clear_keyframes()
+        self.waveform_loader.stop()
+        self.waveform_loader.loaded.emit([])  # both timelines
 
     # ----- shared player -----
     def load_player(self, file_path):
