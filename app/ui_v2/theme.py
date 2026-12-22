@@ -1,5 +1,8 @@
 # Author: Banh Vinh (@apacheservices68)
 """12212026 Dark theme of the v2 interface, as one Qt style sheet. Only v2 windows use it."""
+import os
+
+from app.core.constants import BASE_DIR
 
 # 12212026 Colours of the mockup (docs/UI-V2.md); text on panels has a contrast of at least 4.5:1
 COLORS = {
@@ -26,6 +29,14 @@ COLORS = {
 
 FONT_FAMILY = '"Inter", "Segoe UI", "Ubuntu", "Helvetica Neue", "DejaVu Sans", sans-serif'
 MONO_FAMILY = '"JetBrains Mono", "Consolas", "DejaVu Sans Mono", monospace'
+
+ICON_DIR = os.path.join(BASE_DIR, "assets", "icons")
+
+
+def icon_url(name: str) -> str:
+    """12222026 A bundled icon for a style sheet: quoted (the folder may have spaces), "/" on every system."""
+    path = os.path.join(ICON_DIR, name + ".png").replace("\\", "/")
+    return f'url("{path}")'
 
 
 def stylesheet() -> str:
@@ -66,11 +77,27 @@ QPushButton[accent="true"]:hover {{ background: {c['accent_hover']}; }}
 QPushButton[accent="true"]:disabled {{ background: {c['selection']}; border-color: {c['selection']}; color: {c['muted']}; }}
 QPushButton[flat="true"] {{ background: transparent; border-color: transparent; }}
 
-QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox, QDoubleSpinBox, QComboBox {{ background: {c['field']};
+QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox, QComboBox {{ background: {c['field']};
     border: 1px solid {c['border_field']}; border-radius: 5px; padding: 3px 7px; selection-background-color: {c['accent']}; }}
-QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{ border-color: {c['accent']}; }}
-QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled {{ color: {c['dim']}; }}
-QComboBox::drop-down {{ border: none; width: 20px; }}
+QLineEdit:focus, QAbstractSpinBox:focus, QComboBox:focus {{ border-color: {c['accent']}; }}
+QLineEdit:disabled, QAbstractSpinBox:disabled, QComboBox:disabled {{ color: {c['dim']}; }}
+QComboBox {{ background: {c['button']}; padding-right: 4px; }}
+QComboBox:hover {{ background: {c['button_hover']}; }}
+QComboBox:disabled {{ background: {c['panel']}; }}
+QComboBox::drop-down {{ subcontrol-origin: border; subcontrol-position: center right; border: none; width: 22px; }}
+QComboBox::down-arrow {{ image: {icon_url("arrow_down")}; width: 10px; height: 7px; }}
+QComboBox::down-arrow:disabled {{ image: {icon_url("arrow_down_dim")}; }}
+QAbstractSpinBox {{ padding-right: 2px; }}
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{ subcontrol-origin: border; width: 18px;
+    background: {c['button']}; border: none; border-left: 1px solid {c['border_field']}; margin: 1px 1px 0 0; }}
+QAbstractSpinBox::up-button {{ subcontrol-position: top right; border-top-right-radius: 4px; }}
+QAbstractSpinBox::down-button {{ subcontrol-position: bottom right; border-bottom-right-radius: 4px; margin: 0 1px 1px 0; }}
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover {{ background: {c['button_border']}; }}
+QAbstractSpinBox::up-button:pressed, QAbstractSpinBox::down-button:pressed {{ background: {c['selection']}; }}
+QAbstractSpinBox::up-arrow {{ image: {icon_url("spin_up")}; width: 8px; height: 6px; }}
+QAbstractSpinBox::down-arrow {{ image: {icon_url("spin_down")}; width: 8px; height: 6px; }}
+QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {{ image: {icon_url("spin_up_dim")}; }}
+QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {{ image: {icon_url("spin_down_dim")}; }}
 QComboBox QAbstractItemView {{ background: {c['panel']}; border: 1px solid {c['button_border']};
     selection-background-color: {c['selection']}; outline: 0; }}
 QTextEdit#log {{ font-family: {MONO_FAMILY}; font-size: 11px; color: #c3c9d1; background: #0d0e10; }}
@@ -80,7 +107,13 @@ QCheckBox::indicator, QRadioButton::indicator {{ width: 14px; height: 14px; bord
     background: {c['field']}; }}
 QCheckBox::indicator {{ border-radius: 3px; }}
 QRadioButton::indicator {{ border-radius: 8px; }}
-QCheckBox::indicator:checked, QRadioButton::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; }}
+QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {c['accent']}; }}
+QCheckBox::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; image: {icon_url("tick")}; }}
+QRadioButton::indicator:checked {{ width: 6px; height: 6px; border: 5px solid {c['accent']}; background: white; }}
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: {c['panel']}; border-color: {c['border']}; }}
+QCheckBox::indicator:checked:disabled {{ background: {c['button']}; border-color: {c['button_border']};
+    image: {icon_url("tick_dim")}; }}
+QRadioButton::indicator:checked:disabled {{ border-color: {c['button_border']}; background: {c['dim']}; }}
 QCheckBox:disabled, QRadioButton:disabled {{ color: {c['dim']}; }}
 
 QSlider::groove:horizontal {{ height: 4px; background: {c['button_border']}; border-radius: 2px; }}
