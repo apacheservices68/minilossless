@@ -107,6 +107,9 @@ def _check_ui_v2():
         window.page_buttons[index].click()
         QApplication.processEvents()
     assert window.engine.player is not None
+    # 12222026 All seven pages are v2 pages: a missing module in the package would leave a v1 page behind
+    for index in range(window.tabs.count()):
+        assert type(window.tabs.widget(index)).__module__.startswith("app.ui_v2"), index
     window.close()
 
 
