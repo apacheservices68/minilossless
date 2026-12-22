@@ -16,6 +16,7 @@ from PyQt6.QtGui import QFontDatabase
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
 from app.core.watermark_constants import DEFAULT_FONT_FAMILY, DEFAULT_FONT_PATH
+from app.services import keyframe_service as kf
 from app.ui.components.keyframe.keyframe_tab import SAVE_DELAY_MS, KeyframeTab
 from app.ui.components.keyframe.right_keyframes_block_widget import RightKeyframesBlockWidget
 from app.ui.components.keyframe.right_layers_block_widget import RightLayersBlockWidget
@@ -24,6 +25,7 @@ from app.ui.components.keyframe.right_props_block_widget import RightPropsBlockW
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import label_buttons, wordify_labels
+from app.ui_v2.pixelate_item_v2 import PixelateItemV2
 from app.ui_v2.widgets import ActionBar, Panel, strip_group_titles
 
 RIGHT_WIDTH = 420
@@ -164,6 +166,23 @@ class KeyframesPageV2(KeyframeTab):
         self.right_layout = RightLayoutV2()
         root.addWidget(self.right_layout)
         self.log_slot = self.right_layout.log_slot
+
+    # ----- the v2 look of a pixelate area; v1 and the export keep making their own items -----
+    @staticmethod
+    def preview_item(layer):
+        values = layer.keyframes[0].values
+        return PixelateItemV2(values["w"], values["h"])
+
+    def _add_layer(self, layer, item=None):
+        if layer.kind == kf.KIND_PIXELATE:
+            item = self.preview_item(layer)
+        super()._add_layer(layer, item)
+
+    def _attach(self, layer, item):
+        """Undo and opening a project make their items in v1 code and pass them here."""
+        if layer.kind == kf.KIND_PIXELATE and not isinstance(item, PixelateItemV2):
+            item = self.preview_item(layer)
+        super()._attach(layer, item)
 
     def load_player(self, file_path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""

@@ -76,3 +76,38 @@ def test_the_edit_menu_commands_exist(window):
 def test_no_sideways_overflow_in_the_right_column(window):
     scroll = window.keyframe_tab.right_layout.options_scroll
     assert scroll.widget().minimumSizeHint().width() <= scroll.viewport().width()
+
+
+def test_the_pixelate_frame_is_the_v2_one_also_after_undo_and_a_reload(window, video):
+    """12222026 Only the preview of v2 draws it; v1 and the export keep the v1 item."""
+    from app.services import keyframe_renderer
+    from app.ui_v2.pixelate_item_v2 import PixelateItemV2
+    window.set_active_video(video)
+    tab = window.keyframe_tab
+    layer = tab.add_pixelate(8, 8, "linear")
+    item = tab.items[layer.id]
+    assert type(item) is PixelateItemV2 and item.scene() is tab.scene and item.isSelected()
+    tab.add_text_layer()
+    tab.undo()
+    assert [type(i) for i in tab.items.values()] == [PixelateItemV2]
+    tab.set_state(tab.get_state())
+    assert [type(i) for i in tab.items.values()] == [PixelateItemV2]
+    assert type(keyframe_renderer.make_item(layer)) is keyframe_renderer.PixelateOverlayItem
+
+
+def test_the_pixelate_frame_is_seen_on_red(app):
+    from PyQt6.QtGui import QColor, QImage, QPainter
+    from app.ui.overlay.pixelate_overlay_item import FRAME_COLOR, PixelateOverlayItem
+    from app.ui_v2.pixelate_item_v2 import PixelateItemV2
+
+    def differing(item):
+        image = QImage(200, 120, QImage.Format.Format_RGB32)
+        image.fill(QColor(FRAME_COLOR))
+        painter = QPainter(image)
+        painter.translate(40, 30)
+        item.paint(painter, None)
+        painter.end()
+        return sum(image.pixelColor(100, y) != QColor(FRAME_COLOR) for y in range(120))
+
+    assert differing(PixelateOverlayItem(120, 60)) == 0  # v1: red on red
+    assert differing(PixelateItemV2(120, 60)) >= 4
