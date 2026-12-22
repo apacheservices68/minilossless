@@ -16,12 +16,12 @@
 ## Khung giao diện (tham chiếu DaVinci Resolve)
 - Nền tối, màu nhấn xanh `#2f81f7`, font Inter, timecode JetBrains Mono (nếu thiếu font thì dùng font hệ thống).
 - **Menu bar** trên cùng (góc trái):
-  - File: Open video, Close video (`Ctrl+W`), Export segments, Exit.
+  - File: Open video, Open recent, Close video (`Ctrl+W`), Export segments, Exit.
   - Edit: **đổi theo trang đang mở** (xem bảng dưới). Lệnh không dùng được ở trang hiện tại thì làm xám.
   - View: chuyển 7 trang, bật/tắt Log console, Fit / 1:1.
   - Tools: Watermark, Merge, Remove silence, Capture frame, Clear cache.
   - Language: danh sách ngôn ngữ như v1.
-  - Help: Keyboard shortcuts, Switch to classic UI (v1).
+  - Help: Keyboard shortcuts, Tell me about new versions, Switch to classic UI (v1).
 - **Thanh trang** ở đáy: Cut, Watermark & AI, Audio, Subtitle, Keyframes.
 - Giữa: viewer dùng chung (+ thanh transport). Dưới viewer: timeline của trang. Trái/phải: panel của trang.
 - Thanh trạng thái cuối: dòng log mới nhất, trạng thái (Idle / Processing), NVENC, FFmpeg.
@@ -158,6 +158,9 @@ Việc kế tiếp:
 - Hoàn tác / làm lại ở mọi trang (user yêu cầu 2026-12-22): `page_undo.py`. Mỗi trang khai báo `read` / `write` trạng thái; `PageUndo` đọc lại khi có tín hiệu và chuột đã nhả,
   khác thì ghi một bước. Trang Keyframes giữ undo riêng của v1. Mở / đóng video thì bắt đầu lại (`fresh_undo`). Không hoàn tác file đã xuất.
 - Smart Mute của trang Audio xếp lại trong `mute_panel.py` (widget và logic v1 giữ nguyên).
+- Tiện ích: kéo thả video vào bất cứ đâu trên cửa sổ (`window_drop.py`, bắt sự kiện ở cửa sổ native; file .srt/.vtt vào bảng phụ đề khi đang mở video),
+  10 file gần đây (`app/core/recent_files.py`), báo bản mới (`update_service.py`, launcher gọi, tối đa 1 lần/ngày, tắt ở menu Help).
+  Khi phát hành: sửa `APP_VERSION` trong `app/core/version.py` cùng lúc với `docs/CHANGELOG.md` (có test so hai chỗ).
 
 Để dành, chưa làm: xuất gộp nhiều tab một lần (user quyết định 2026-12-22: chưa cần, khá rắc rối và lo ảnh hưởng chất lượng đầu ra; không tự làm khi user chưa bảo)
 - Vấn đề: mỗi tab xuất một file riêng, nên crop + phụ đề + blur là 3 lần xuất, 3 lần nén.

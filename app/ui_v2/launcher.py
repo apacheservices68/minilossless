@@ -86,6 +86,7 @@ def create_window(choice: str):
         window = MainWindowV2()
         window.switch_to_classic.connect(lambda: switch_interface(window, V1))
         window.start_hardware_probe()
+        window.start_update_check()
         return window
     from app.ui.main_window import MainWindow
     return MainWindow()

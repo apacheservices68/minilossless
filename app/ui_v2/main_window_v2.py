@@ -6,6 +6,7 @@ It builds the same tabs, workers and project handling as the v1 window (MainWind
 frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
 as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
 """
+import os
 from contextlib import ExitStack, contextmanager
 
 from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
@@ -15,7 +16,9 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from app.core import recent_files
 from app.core.i18n import _
+from app.services import update_service
 import app.ui.main_window as main_window_module
 from app.ui.main_window import MainWindow
 from app.ui_v2 import theme
@@ -31,6 +34,7 @@ from app.ui_v2.page_undo import make_undo
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 from app.ui_v2.widgets import Reveal, escape_mnemonic
+from app.ui_v2.window_drop import WindowDrop, is_subtitle
 
 LOG_HEIGHT = 110  # of the text, when the console is open
 
@@ -91,6 +95,9 @@ class MainWindowV2(MainWindow):
         self.tabs.currentChanged.connect(self.on_page_changed)
         self.engine.zoom_changed.connect(lambda _actual: self.claim_player(self.tabs.currentIndex()))
         self.claim_player(self.tabs.currentIndex())
+        self.file_drop = WindowDrop(self)
+        self.file_drop.accepts = lambda path: bool(self.selected_video_path) or not is_subtitle(path)
+        self.file_drop.dropped.connect(self.open_dropped_file)
 
     def enable_click_seek(self):
         """12212026 A click on any time or volume slider jumps to the clicked point (a plain slider only pages)."""
@@ -213,6 +220,44 @@ class MainWindowV2(MainWindow):
         worker = self.crop_tab.follow.worker
         return super().running_jobs() + ([worker] if worker is not None and worker.isRunning() else [])
 
+    # ----- files dropped on the window, files opened before -----
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.file_drop.watch()
+
+    def open_dropped_file(self, path: str):
+        """12222026 A video is opened as with the Open button; subtitles go to the table of the Subtitle page."""
+        if not is_subtitle(path):
+            self.set_active_video(path)
+            return
+        self.tabs.setCurrentWidget(self.subtitle_tab)
+        source = self.subtitle_tab.right_layout.source_block
+        source.radio_file.setChecked(True)
+        source.load_file(path)
+
+    def fill_recent_menu(self):
+        self.recent_menu.clear()
+        files = recent_files.load()
+        for number, path in enumerate(files, start=1):
+            text = f"{number}. {escape_mnemonic(os.path.basename(path))}"
+            self.add_action(self.recent_menu, text, lambda p=path: self.open_recent(p)).setToolTip(path)
+        if files:
+            self.recent_menu.addSeparator()
+            self.add_action(self.recent_menu, _("Clear this list"), self.clear_recent)
+        self.recent_menu.setEnabled(bool(files))
+
+    def open_recent(self, path: str):
+        if os.path.isfile(path):
+            self.set_active_video(path)
+            return
+        self.log(_("The file is no longer there: {path}").format(path=path))
+        recent_files.remove(path)
+        self.fill_recent_menu()
+
+    def clear_recent(self):
+        recent_files.clear()
+        self.fill_recent_menu()
+
     # ----- undo: opening or closing a video is not a step, and there is nothing to undo after it -----
     @contextmanager
     def fresh_undo(self):
@@ -259,6 +304,7 @@ class MainWindowV2(MainWindow):
 
     def on_page_changed(self, index: int):
         self.claim_player(index)
+        self.file_drop.watch()
         self.page_buttons[index].setChecked(True)
         if hasattr(self, "page_actions"):
             self.page_actions[index].setChecked(True)
@@ -281,6 +327,9 @@ class MainWindowV2(MainWindow):
 
         file_menu = menu_bar.addMenu(_("File"))
         self.act_open = self.add_action(file_menu, _("Open video..."), self.basic_tab.open_video)
+        self.recent_menu = file_menu.addMenu(_("Open recent"))
+        self.recent_menu.setToolTipsVisible(True)  # the full path
+        self.fill_recent_menu()
         self.act_close = self.add_action(file_menu, _("Close video"), self.close_video, "Ctrl+W")
         file_menu.addSeparator()
         self.act_export = self.add_action(file_menu, _("Export segments"), self.basic_tab.export_segments_action)
@@ -333,6 +382,12 @@ class MainWindowV2(MainWindow):
 
         help_menu = menu_bar.addMenu(_("Help"))
         self.add_action(help_menu, _("Keyboard shortcuts"), self.show_shortcuts)
+        self.act_updates = help_menu.addAction(_("Tell me about new versions"))
+        self.act_updates.setToolTip(_("Asks the download page once a day. Nothing is downloaded."))
+        self.act_updates.setCheckable(True)
+        self.act_updates.setChecked(update_service.is_enabled())
+        self.act_updates.toggled.connect(self.set_update_check)
+        help_menu.setToolTipsVisible(True)
         help_menu.addSeparator()
         self.add_action(help_menu, _("Switch to classic UI (v1)"), self.switch_to_classic.emit)
 
@@ -358,9 +413,44 @@ class MainWindowV2(MainWindow):
         self.lbl_state = QLabel(_("Idle"))
         self.lbl_hardware = QLabel("")  # FFmpeg and NVENC, filled by start_hardware_probe
         self.lbl_hardware.setObjectName("dim")
+        self.lbl_update = QLabel("")  # 12222026 A newer version, with a link to its page
+        self.lbl_update.setOpenExternalLinks(True)
+        self.lbl_update.hide()
+        self.statusBar().addPermanentWidget(self.lbl_update)
         self.statusBar().addPermanentWidget(self.lbl_hardware)
         self.statusBar().addPermanentWidget(self.lbl_state)
         self.statusBar().showMessage(_("Ready"))
+
+    def start_update_check(self):
+        """12222026 Ask for a newer version in the background. Started by the launcher, so no test goes online."""
+        import threading
+        result = {}
+        threading.Thread(target=lambda: result.update(version=update_service.check()), daemon=True).start()
+        timer = self._update_timer = QTimer(self)
+        timer.setInterval(500)
+
+        def poll():
+            if "version" in result:
+                timer.stop()
+                self.show_update(result["version"])
+
+        timer.timeout.connect(poll)
+        timer.start()
+
+    def show_update(self, version: str):
+        shown = bool(version) and self.act_updates.isChecked()
+        if shown:
+            text = _("Version {version} is available").format(version=version)
+            self.lbl_update.setText(f'<a style="color:{theme.COLORS["accent"]}" '
+                                    f'href="{update_service.RELEASES_PAGE}">{text}</a>')
+        self.lbl_update.setVisible(shown)
+
+    def set_update_check(self, enabled: bool):
+        update_service.set_enabled(enabled)
+        if enabled:
+            self.start_update_check()
+        else:
+            self.lbl_update.hide()
 
     def start_hardware_probe(self):
         """
@@ -404,6 +494,8 @@ class MainWindowV2(MainWindow):
     def _load_video(self, video_path, restore_project=True):
         with self.fresh_undo():
             super()._load_video(video_path, restore_project)
+        recent_files.add(video_path)
+        self.fill_recent_menu()
         self.refresh_edit_menu(self.tabs.currentIndex())  # 12212026 A video is open: the commands can be used
 
     def reset_workspace(self):
