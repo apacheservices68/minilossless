@@ -21,7 +21,7 @@ from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2,
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel
 
-LEFT_WIDTH = 236
+LEFT_WIDTH = 248
 RIGHT_WIDTH = 348
 
 

@@ -6,8 +6,9 @@ attributes, signals and helper methods (set_video_path, set_track_count, ...) th
 import os
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
+    QAbstractItemView, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
     QSizePolicy, QTableWidget, QVBoxLayout,
 )
 
@@ -54,6 +55,60 @@ class SourcePanelV2(VideoSourceWidget):
             self.lbl_video_path.setToolTip("")
 
 
+class ElidedLabel(QLabel):
+    """12222026 A label that ends with "..." when its text is too long, instead of widening the window."""
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    def shown_text(self) -> str:
+        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideMiddle, self.contentsRect().width())
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        painter.drawText(self.contentsRect(), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                         self.shown_text())
+
+
+class SourceBarV2(SourcePanelV2):
+    """
+    12222026 The same as SourcePanelV2 in one row, for the pages that show it above the video: name, folder, buttons.
+    """
+
+    def init_ui(self):
+        frame = QFrame()
+        frame.setObjectName("panel")
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(frame)
+        row = QHBoxLayout(frame)
+        row.setContentsMargins(12, 6, 8, 6)
+        row.setSpacing(8)
+        self.lbl_video_path = ElidedLabel(_("No video selected. Click 'Open Video' to select one."))
+        self.lbl_folder = ElidedLabel()
+        self.lbl_folder.setObjectName("muted")
+        self.btn_open = QPushButton(_("Open Video"))
+        self.btn_open.setObjectName("btn_open")
+        self.btn_open.clicked.connect(self.open_video_dialog)
+        self.btn_close = QPushButton(_("Close video"))
+        self.btn_close.setToolTip(_("Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current video."))
+        self.btn_close.clicked.connect(self.close_requested.emit)
+        row.addWidget(self.lbl_video_path, 1)
+        row.addWidget(self.lbl_folder, 1)
+        row.addWidget(self.btn_open)
+        row.addWidget(self.btn_close)
+
+    def set_video_path(self, path: str):
+        super().set_video_path(path)
+        if path:
+            self.lbl_video_path.setText(os.path.basename(path))
+        self.lbl_folder.setText(os.path.dirname(path or ""))
+        self.lbl_folder.setToolTip(path or "")
+
+
 class TracksPanelV2(TrackControlWidget):
     """Track count (opens the Tracks dialog) and the Keep / Discard audio switch."""
 
@@ -88,16 +143,14 @@ class CapturePanelV2(SnapshotWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
-        row = QHBoxLayout()
         self.cb_snapshot_format = QComboBox()
         self.cb_snapshot_format.addItem("JPG", "jpg")
         self.cb_snapshot_format.addItem("PNG", "png")
         self.cb_snapshot_format.setToolTip(_("Snapshot format"))
         self.txt_snapshot_pattern = QLineEdit("[filename]_Frame_[timestamp].[ext]")
         self.txt_snapshot_pattern.setToolTip(_("Snapshot file name pattern"))
-        row.addWidget(self.cb_snapshot_format)
-        row.addWidget(self.txt_snapshot_pattern, 1)
-        layout.addLayout(row)
+        layout.addWidget(self.cb_snapshot_format)
+        layout.addWidget(self.txt_snapshot_pattern)  # 12222026 a row of its own: next to the format it was cut off
         self.btn_snapshot = QPushButton(_("Capture frame"))
         layout.addWidget(self.btn_snapshot)
 

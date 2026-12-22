@@ -23,7 +23,7 @@ from app.ui.components.subtitle.right_layout_widget import RightLayoutWidget
 from app.ui.components.subtitle.right_source_block_widget import RightSourceBlockWidget
 from app.ui.components.subtitle.right_style_block_widget import RightStyleBlockWidget
 from app.ui.components.subtitle.subtitle_tab import SAVE_DELAY_MS, SubtitleTab
-from app.ui_v2.cut_panels import SourcePanelV2
+from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles
@@ -109,10 +109,10 @@ class SubtitlePageV2(SubtitleTab):
 
         centre = QVBoxLayout()
         centre.setSpacing(6)
-        source = SourcePanelV2(self, compact=True)
+        source = SourceBarV2(self, compact=True)
         source.file_selected.connect(self.main_window.set_active_video)
         source.close_requested.connect(self.main_window.close_video)
-        centre.addWidget(Panel(_("Source"), source))
+        centre.addWidget(source)
         view = RotatePlayerView(self.main_window.engine)
         self.player_view = view  # the window calls claim() when this page opens
         centre.addWidget(view, 1)

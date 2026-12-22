@@ -144,3 +144,10 @@ def test_expanded_tools_do_not_need_a_sideways_scroll_bar(window):
     assert tab.tools_scroll.horizontalScrollBar().maximum() == 0
     # the content is no wider than the visible part of the scroll area
     assert tab.tools_scroll.widget().width() <= tab.tools_scroll.viewport().width()
+
+
+def test_the_file_name_pattern_is_readable(app, window):
+    """12222026 It was cut off next to the format box."""
+    app.processEvents()
+    field = window.basic_tab.snapshot_widget.txt_snapshot_pattern
+    assert field.fontMetrics().horizontalAdvance(field.text()) + 18 <= field.width()

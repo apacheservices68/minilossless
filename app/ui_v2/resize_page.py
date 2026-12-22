@@ -17,7 +17,6 @@ import app.ui.components.utils.right_resize_block_widget as resize_module
 import app.ui.components.utils.right_rotate_block_widget as rotate_module
 import app.ui.components.utils.right_speed_block_widget as speed_module
 import app.ui.components.utils.right_stabilize_block_widget as stabilize_module
-from PyQt6.QtWidgets import QLabel
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
@@ -29,10 +28,10 @@ from app.ui.components.utils.right_rotate_block_widget import RightRotateBlockWi
 from app.ui.components.utils.right_speed_block_widget import RightSpeedBlockWidget
 from app.ui.components.utils.right_stabilize_block_widget import RightStabilizeBlockWidget
 from app.ui.components.utils.timeline_segment_overlay import TimelineSegmentOverlay
-from app.ui_v2.cut_panels import SourcePanelV2
+from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView
 from app.ui_v2.label_button import label_buttons, wordify_labels
-from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles
+from app.ui_v2.widgets import ActionBar, ToolSections, strip_group_titles
 
 RIGHT_WIDTH = 360
 BLOCK_MODULES = (rotate_module, resize_module, speed_module, cut_module, stabilize_module, controls_module)
@@ -125,10 +124,10 @@ class ResizePageV2(ResizeRotateTab):
 
         centre = QVBoxLayout()
         centre.setSpacing(6)
-        source = SourcePanelV2(self, compact=True)
+        source = SourceBarV2(self, compact=True)
         source.file_selected.connect(self.main_window.set_active_video)
         source.close_requested.connect(self.main_window.close_video)
-        centre.addWidget(Panel(_("Source"), source))
+        centre.addWidget(source)
         view = RotatePlayerView(self.main_window.engine)
         self.player_view = view  # the window calls claim() when this page opens
         centre.addWidget(view, 1)
