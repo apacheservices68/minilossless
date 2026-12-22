@@ -6,7 +6,7 @@ It builds the same tabs, workers and project handling as the v1 window (MainWind
 frame around them: a menu bar, a page bar at the bottom instead of the tab bar, and a status bar. The tab widget stays
 as the page stack, so LazyPlayers, the log console and the job list keep working without any change in v1.
 """
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QActionGroup
 from PyQt6.QtWidgets import (
     QApplication, QButtonGroup, QHBoxLayout, QLabel, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
@@ -232,8 +232,45 @@ class MainWindowV2(MainWindow):
     # ----- status bar -----
     def build_status_bar(self):
         self.lbl_state = QLabel(_("Idle"))
+        self.lbl_hardware = QLabel("")  # FFmpeg and NVENC, filled by start_hardware_probe
+        self.lbl_hardware.setObjectName("dim")
+        self.statusBar().addPermanentWidget(self.lbl_hardware)
         self.statusBar().addPermanentWidget(self.lbl_state)
         self.statusBar().showMessage(_("Ready"))
+
+    def start_hardware_probe(self):
+        """
+        12222026 Show whether FFmpeg is found and whether NVENC really works. The NVENC test runs FFmpeg for up to
+        15 s, so it runs in a background thread; a timer picks the answer up. Started by the launcher, not by the
+        constructor, so a window made in a test does not run FFmpeg.
+        """
+        import threading
+        from app.core.ffmpeg_resolver import get_ffmpeg_path
+        from app.core.helpers import check_cuda_support
+        result = {}
+
+        def probe():
+            result["ffmpeg"] = bool(get_ffmpeg_path())
+            result["nvenc"] = check_cuda_support()
+
+        self.lbl_hardware.setText(_("FFmpeg ... | NVENC ..."))
+        threading.Thread(target=probe, daemon=True).start()
+        timer = QTimer(self)
+        timer.setInterval(500)
+
+        def poll():
+            if "nvenc" not in result:
+                return
+            timer.stop()
+            self.show_hardware(result["ffmpeg"], result["nvenc"])
+
+        timer.timeout.connect(poll)
+        timer.start()
+        self._hardware_timer = timer
+
+    def show_hardware(self, ffmpeg: bool, nvenc: bool):
+        self.lbl_hardware.setText(_("FFmpeg {ffmpeg} | NVENC {nvenc}").format(
+            ffmpeg="OK" if ffmpeg else _("not found"), nvenc="OK" if nvenc else _("not available")))
 
     def log(self, message: str):
         super().log(message)

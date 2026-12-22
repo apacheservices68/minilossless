@@ -3256,8 +3256,25 @@ msgstr ""
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:236
+#: app/ui_v2/main_window_v2.py:239
 msgid "Ready"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:256
+msgid "FFmpeg ... | NVENC ..."
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:272
+#, python-brace-format
+msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:273
+msgid "not found"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:273
+msgid "not available"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:31 app/ui_v2/page_commands.py:41

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 10:05+0700\n"
+"POT-Creation-Date: 2026-12-22 10:11+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -3335,9 +3335,26 @@ msgstr "Đặt điểm kết thúc (Cắt, Âm thanh)"
 msgid "Close the current video"
 msgstr "Đóng video hiện tại"
 
-#: app/ui_v2/main_window_v2.py:236
+#: app/ui_v2/main_window_v2.py:239
 msgid "Ready"
 msgstr "Sẵn sàng"
+
+#: app/ui_v2/main_window_v2.py:256
+msgid "FFmpeg ... | NVENC ..."
+msgstr "FFmpeg ... | NVENC ..."
+
+#: app/ui_v2/main_window_v2.py:272
+#, python-brace-format
+msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
+msgstr "FFmpeg {ffmpeg} | NVENC {nvenc}"
+
+#: app/ui_v2/main_window_v2.py:273
+msgid "not found"
+msgstr "không thấy"
+
+#: app/ui_v2/main_window_v2.py:273
+msgid "not available"
+msgstr "không có"
 
 #: app/ui_v2/page_commands.py:31 app/ui_v2/page_commands.py:41
 msgid "Add segment"

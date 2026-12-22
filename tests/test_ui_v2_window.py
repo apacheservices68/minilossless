@@ -87,3 +87,19 @@ def test_set_start_command_calls_the_v1_method(window):
 def test_ampersand_is_not_swallowed_as_a_mnemonic(window):
     assert window.page_buttons[1].text() == "Watermark && AI"
     assert window.page_actions[1].text() == "Watermark && AI"
+
+
+def test_status_bar_shows_ffmpeg_and_nvenc(window):
+    window.show_hardware(True, False)
+    assert window.lbl_hardware.text() == "FFmpeg OK | NVENC not available"
+    window.show_hardware(False, True)
+    assert window.lbl_hardware.text() == "FFmpeg not found | NVENC OK"
+
+
+def test_the_probe_fills_the_status_bar_in_the_background(window, mocker):
+    mocker.patch("app.core.helpers.check_cuda_support", return_value=True)
+    window.start_hardware_probe()
+    assert "..." in window.lbl_hardware.text()
+    from tests.helpers import wait_until
+    wait_until(lambda: "NVENC OK" in window.lbl_hardware.text(), timeout=5)
+    assert window.lbl_hardware.text().endswith("NVENC OK")

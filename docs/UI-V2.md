@@ -99,31 +99,31 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
-**Cập nhật 2026-12-21 (cuối phiên 1).** Nhánh `feature/ui-v2`, chưa merge vào master. Toàn bộ suite pass (667) ở commit `f8f6b18`.
+**Cập nhật 2026-12-22.** Nhánh `feature/ui-v2`, chưa merge vào master. Cả 7 trang đã làm xong; suite pass (675).
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
-- `main_window_v2.py`: menu bar (Edit đổi theo trang), thanh trang, thanh trạng thái, `engine` (player dùng chung), `V2_PAGES`, `claim_player`,
-  nút Copy / Clear dưới log, `enable_click_seek`.
+- `main_window_v2.py`: menu bar (Edit đổi theo trang), thanh trang, thanh trạng thái (FFmpeg / NVENC thăm dò nền, `start_hardware_probe`, do launcher gọi),
+  `engine` (player dùng chung), `V2_PAGES`, `claim_player`, nút Copy / Clear dưới log, `enable_click_seek`.
 - `page_commands.py`, `launcher.py` + `main.py` (hộp thoại hỏi dùng thử, `--ui v1|v2`), `shared_player.py` (`PlayerEngine`, `PlayerViewV2`, `use_widget`).
-- 6 trang đã làm lại: **Cut** (`cut_page.py`), **Audio** (`audio_page.py`), **Crop** (`crop_page.py`, `ruler_v2.py`), **Resize & Rotate**
-  (`resize_page.py`; Speed/Cut/Stabilize thu gọn), **Subtitle** (`subtitle_page.py`; Style thu gọn), **Watermark & AI** (`watermark_page.py`; AI Filters thu gọn).
-  `graphics_player.py`: `RotatePlayerView`, `LeftHolder` dùng chung cho Resize và Subtitle.
-- `seek_slider.py`: click lên thanh thời gian / âm lượng thì nhảy tới điểm click (chỉ v2; v1 giữ nguyên lỗi cũ).
+- 7 trang: Cut (`cut_page.py`), Watermark & AI (`watermark_page.py`), Audio (`audio_page.py`), Crop (`crop_page.py`, `ruler_v2.py`),
+  Resize & Rotate (`resize_page.py`), Subtitle (`subtitle_page.py`), Keyframes (`keyframes_page.py`). `graphics_player.py`: `RotatePlayerView`, `LeftHolder`.
+- `seek_slider.py`: click lên thanh thời gian / âm lượng thì nhảy tới điểm click (chỉ v2).
 - Logic AI (ngoài UI v2): hình blur mặt nghiêng theo góc đầu (`app/ai/detectors.py` `roll_degrees`, `app/ai/pipeline.py` `tilted_shape_mask`,
   `TILT_GAIN = 1.30`; user thấy 1.1 và 1.2 chưa sát, 1.3 chưa xác nhận). Nếu vẫn chưa sát thì kiểm tra tâm xoay và kích thước hình, xin user một khung hình mẫu.
+- Smoke test `ui v2` kiểm cả 7 trang là trang v2. Build local (`./scripts/build.sh`) chạy được và `ui v2` OK trong binary;
+  các mục khác FAIL vì build local không gom assets/model như CI (`--collect-all ...` trong `release.yml`), không liên quan v2.
 
 Mẫu làm một trang: lớp kế thừa tab v1, ghi đè constructor/`init_ui`, `player_view` có `claim()`, `load_player` dùng `engine.load`, thêm vào `V2_PAGES`.
 Trang có overlay hoặc xem thử xoay phải vẽ video vào `QGraphicsVideoItem` (`engine.player.setVideoOutput(item)` khi `claim`): `QVideoWidget` là cửa sổ native
 nên trên máy thật nó đè lên overlay. Khối công cụ phụ thu gọn bằng `CollapsibleSection`.
 
 Việc kế tiếp:
-1. Trang **Keyframes** (`app/ui/components/keyframe/keyframe_tab.py`), theo mẫu `watermark_page.py` (overlay trên video) rồi thêm vào `V2_PAGES`,
-   test `tests/test_ui_v2_keyframes_page.py`, i18n (`./scripts/i18n.sh`, dịch msgstr rỗng), cập nhật mục này, commit từng phần.
-2. Build binary (`./scripts/build.sh`, `./scripts/run.sh`), smoke test bản đóng gói (`--smoke-test`, `app/smoke_test.py` có `_check_ui_v2`), CI Windows xanh trước khi bàn giao.
-3. Còn thiếu so với bản vẽ: waveform trên timeline, nút Fit / 1:1, NVENC/FFmpeg ở thanh dưới, icon thanh trang, Log dạng drawer.
-4. Kiểm tra bằng mắt các hộp thoại v1 dưới theme tối (xoá file gốc, Track, Merge, tải model).
-5. User cần kiểm trên máy thật: overlay khung crop hiện trên video (Crop), xem thử xoay, overlay Subtitle/Watermark.
+1. CI Windows xanh trước khi bàn giao (cần user cho đẩy nhánh / tag; không tự đẩy).
+2. Còn thiếu so với bản vẽ (chưa làm, cần user quyết định có làm không): waveform trên timeline, nút Fit / 1:1, icon thanh trang, Log dạng drawer
+   (hiện View > Log chỉ bật/tắt).
+3. Hộp thoại v1 (xoá file gốc, Merge, ngôn ngữ, tải model) đã chụp thử dưới theme tối: đọc được, nhận theme của cửa sổ cha. Chưa chụp Track và Preview AV1.
+4. User cần kiểm trên máy thật: overlay khung crop hiện trên video (Crop), xem thử xoay, overlay Subtitle/Watermark.
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.
