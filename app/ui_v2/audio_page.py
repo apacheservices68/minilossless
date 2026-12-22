@@ -21,6 +21,7 @@ from app.ui.components.audio.segment_manager_widget import SegmentManagerWidget
 from app.ui.components.audio.volume_widget import VolumeWidget
 from app.ui_v2.cut_panels import SourcePanelV2
 from app.ui_v2.label_button import label_buttons
+from app.ui_v2.mute_panel import arrange_mute_controls, clear_background
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, Panel, ToolSections, strip_group_titles, tighten
@@ -58,6 +59,8 @@ class AudioPageV2(AudioProcessingTab):
             self.audio_fix = AudioFixWidget()
         for widget in (self.segment_manager, self.mute_controls, self.volume, self.audio_fix):
             strip_group_titles(widget)
+        arrange_mute_controls(self.mute_controls)
+        clear_background(*(row for row in self.audio_fix.findChildren(QWidget) if type(row) is QWidget))
         # 12212026 The loudness list would otherwise set the minimum width of the whole column to its longest entry
         self.volume.cb_target.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.volume.cb_target.setMinimumContentsLength(10)

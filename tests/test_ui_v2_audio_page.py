@@ -127,3 +127,26 @@ def test_each_tool_brings_its_own_main_button(window):
             tab.tools.sections[index].header.click()
         assert [b.isVisible() for b in buttons] == [b is button for b in buttons]
     assert tab.volume.cb_target.isVisible() and tab.volume.slider.isVisible()  # they all stay open
+
+
+def test_smart_mute_has_names_and_straight_columns(app, window):
+    """12222026 Every setting has a name in words, and the sliders and the numbers line up."""
+    window.tabs.setCurrentIndex(2)
+    window.show()
+    mute = window.audio_tab.mute_controls
+    mute.smart_mute_checkbox.click()
+    for _round in range(5):
+        app.processEvents()
+    sliders = (mute.threshold_slider, mute.duration_slider, mute.padding_slider)
+    numbers = (mute.threshold_spinbox, mute.duration_spinbox, mute.padding_spinbox)
+    for column in (sliders, numbers):
+        assert len({(w.x(), w.width()) for w in column}) == 1 and all(w.isVisible() for w in column)
+    boxes = (mute.speech_only_checkbox, mute.whisper_checkbox, mute.beep_checkbox)
+    assert [box.text() for box in boxes] == ["Speech only", "Include whispers", "Beep"]
+    assert len({box.x() for box in boxes}) == 1 and not mute.file_picker_widget.isVisible()
+    mute.beep_checkbox.click()
+    assert mute.file_picker_widget.isVisible() and mute.get_settings()["replace_beep"]
+    mute.threshold_slider.setValue(400)
+    assert mute.get_settings()["threshold"] == 0.4
+    mute.reset_ui()
+    assert not mute.ai_controls_widget.isVisible() and mute.mute_all_checkbox.isVisible()
