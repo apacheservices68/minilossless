@@ -541,7 +541,7 @@ def test_pixelate_area_editing(tab):
             return QPointF(400, 250)
 
     item.mouseMoveEvent(Event())
-    assert item.rect_values() == {"x": 100, "y": 100, "w": 300, "h": 150}
+    assert item.rect_values() == {"x": 100, "y": 100, "w": 300, "h": 150, "angle": 0.0}
     item.set_rect(0, 0, 1, 1)  # never smaller than a handle
     assert item.rect_values()["w"] >= 8
     tab.reset_ui()
@@ -557,6 +557,65 @@ def test_pixelate_area_editing(tab):
     back = tab.layers[0]
     assert back.kind == "pixelate" and back.static["block_x"] == 30 and back.interp == "discrete"
     assert tab.items[back.id].rect_values()["w"] == pytest.approx(500)  # the playhead is still at 2 s
+
+
+def test_turning_a_pixelate_area(tab):
+    # 12222026 dragging just outside a corner turns it and makes a keyframe
+    from PyQt6.QtCore import QPointF, Qt
+    layer = tab.add_pixelate(16, 16, "linear")
+    item = tab.items[layer.id]
+    item.set_rect(100, 100, 200, 100)
+    tab.on_item_changed(item)
+    assert not tab.right_layout.keyframes_block.spins["angle"].isHidden()
+    at(tab, 2)
+
+    class Event:
+        def __init__(self, x, y, shift=False):
+            self.point, self.shift = QPointF(x, y), shift
+
+        def pos(self):
+            return item.mapFromScene(self.point)
+
+        def scenePos(self):
+            return self.point
+
+        def button(self):
+            return Qt.MouseButton.LeftButton
+
+        def modifiers(self):
+            return Qt.KeyboardModifier.ShiftModifier if self.shift else Qt.KeyboardModifier.NoModifier
+
+        def accept(self):
+            pass
+
+    assert item.isSelected()
+    item.mousePressEvent(Event(320, 210))  # outside the bottom right corner; the centre is (200, 150)
+    item.mouseMoveEvent(Event(140, 270))  # a quarter turn clockwise
+    assert item.rotation() == pytest.approx(90)
+    item.mouseMoveEvent(Event(80, 90))
+    item.mouseMoveEvent(Event(260, 30))
+    assert item.rotation() == pytest.approx(270)  # keeps counting past 180
+    item.mouseMoveEvent(Event(255, 30, shift=True))
+    assert item.rotation() % 15 == 0
+    item.mouseReleaseEvent(Event(255, 30))
+    assert layer.keyframes[-1].time == pytest.approx(2) and layer.keyframes[-1].values["angle"] == item.rotation()
+    assert layer.keyframes[0].values["angle"] == 0
+
+    # a turned area is resized along its own sides and the opposite corner stays
+    item.set_rect(100, 100, 200, 100, 30)
+    fixed = item.mapToScene(QPointF(0, 0))
+    target = item.mapToScene(QPointF(260, 140))
+    grab = item.mapToScene(QPointF(200, 100))
+    item.mousePressEvent(Event(grab.x(), grab.y()))
+    item.mouseMoveEvent(Event(target.x(), target.y()))
+    values = item.rect_values()
+    assert (values["w"], values["h"], values["angle"]) == pytest.approx((260, 140, 30))
+    now = item.mapToScene(QPointF(0, 0))
+    assert (now.x(), now.y()) == pytest.approx((fixed.x(), fixed.y()))
+    item.mouseReleaseEvent(Event(target.x(), target.y()))
+
+    tab.on_value_edited("angle", -12.5)  # typed
+    assert item.rotation() == pytest.approx(-12.5)
 
 
 def test_pixelate_dialog_and_button(tab, monkeypatch, app):
@@ -607,3 +666,188 @@ def test_pixelate_dialog_and_button(tab, monkeypatch, app):
     assert props.txt_text.isHidden() and props.lbl_picture.isHidden()
     assert block.spins["w"].isVisible() is not None and not block.spins["w"].isHidden()
     assert block.spins["opacity"].isHidden() and block.spins["font_size"].isHidden()
+
+
+# ---- 12222026 follow a face ----
+class FakeFollowWorker:
+    """Stands in for the thread: the test decides when it ends."""
+
+    def __init__(self, path, layer_id, start, end, center, size):
+        from unittest.mock import MagicMock
+        self.layer_id, self.start_time, self.end_time, self.center = layer_id, start, end, center
+        self.progress, self.finished_signal = MagicMock(), MagicMock()
+        self.done, self.error, self.keyframes, self.cancelled = False, "", [], False
+
+    def start(self):
+        pass
+
+    def wait(self):
+        pass
+
+    def deleteLater(self):
+        pass
+
+    def isRunning(self):
+        return not self.done
+
+    def cancel(self):
+        self.cancelled = True
+
+
+@pytest.fixture
+def follow_tab(tab, monkeypatch):
+    from app.ui.components.keyframe import keyframe_tab as module
+    monkeypatch.setattr(module, "FaceFollowWorker", FakeFollowWorker)
+    monkeypatch.setattr(tab, "duration_ms", lambda: 10000)
+    tab.messages = []
+    tab.log_message.connect(tab.messages.append)
+    yield tab
+    tab.follow_worker = None
+
+
+def test_follow_button_puts_keyframes_on_the_area(follow_tab, monkeypatch):
+    from app.services import face_follow_service as follow
+    tab = follow_tab
+    layer = tab.add_pixelate(16, 16, "discrete")
+    button = tab.right_layout.props_block.btn_follow
+    assert not button.isHidden()
+    at(tab, 3)
+    button.click()
+    worker = tab.follow_worker
+    assert (worker.layer_id, worker.start_time, worker.end_time) == (layer.id, 3, 10)
+    assert not tab.right_layout.apply_button.isEnabled() and button.text() == "⏹️"
+    assert worker in tab.main_window.running_jobs()
+    tab.on_apply()  # no export of half a job
+    assert tab.worker is None
+    tab.on_follow_finished()  # a late signal of an older worker
+    assert tab.follow_worker is worker
+    worker.keyframes = [kf.Keyframe(3, follow._area(200, 200, 100, 100, 20)),
+                        kf.Keyframe(6, follow._area(400, 200, 100, 100, 0))]
+    worker.path, worker.done = follow.Path([], 2.5, 7.0), True
+    tab.on_follow_finished()
+    assert [key.time for key in layer.keyframes] == [0, 3, 6] and layer.interp == "linear"
+    assert tab.items[layer.id].rotation() == pytest.approx(20)
+    assert tab.follow_worker is None and button.text() == "🙂" and tab.right_layout.apply_button.isEnabled()
+    assert any("2.5" in message and "7.0" in message for message in tab.messages)
+
+    # keyframes after the playhead are replaced only when the user agrees
+    monkeypatch.setattr(tab.main_window, "ask_yes_no", lambda *_args: False)
+    tab.follow_face()
+    assert tab.follow_worker is None
+    monkeypatch.setattr(tab.main_window, "ask_yes_no", lambda *_args: True)
+    tab.follow_face()
+    button.click()  # the same button stops it
+    assert tab.follow_worker.cancelled
+    tab.follow_worker.done, tab.follow_worker.error = True, "stopped"
+    tab.on_follow_finished()
+    assert [key.time for key in layer.keyframes] == [0, 3, 6] and "stopped" in tab.messages[-1]
+
+
+def test_follow_needs_a_pixelate_area_and_time_left(follow_tab):
+    tab = follow_tab
+    tab.follow_face()
+    tab.add_text_layer()
+    assert tab.right_layout.props_block.btn_follow.isHidden()
+    tab.follow_face()
+    assert tab.follow_worker is None
+    layer = tab.add_pixelate(16, 16, "linear")
+    layer.end = 4
+    at(tab, 5)
+    tab.follow_face()
+    assert tab.follow_worker is None
+    at(tab, 0)
+    tab.follow_face()
+    worker = tab.follow_worker
+    assert worker.end_time == 4
+    tab.reset_ui()  # the video is closed
+    assert worker.cancelled and tab.follow_worker is None
+
+
+# ---- 12222026 undo ----
+def test_undo_takes_back_each_kind_of_change(tab):
+    messages = []
+    tab.log_message.connect(messages.append)
+    tab.undo()
+    assert messages[-1] == "Nothing to undo."
+    layer = tab.add_pixelate(16, 16, "linear")
+    before = dict(layer.keyframes[0].values)
+    at(tab, 3)
+    tab.on_value_edited("angle", 30)
+    tab.on_value_edited("x", 5)
+    tab.add_text_layer()
+    tab.right_layout.layers_block.select_row(0)
+    tab.remove_layer()
+    assert [item.kind for item in tab.layers] == ["text"]
+
+    tab.undo()  # the removed area is back, below the text and with its item in the preview
+    assert [item.kind for item in tab.layers] == ["pixelate", "text"]
+    assert tab.layers[0].id == layer.id and tab.items[layer.id].scene() is tab.scene
+    tab.undo()  # no text
+    tab.undo()  # x
+    assert tab.items[layer.id].rotation() == pytest.approx(30)
+    assert tab.items[layer.id].pos().x() == pytest.approx(before["x"])
+    tab.undo()  # angle: the keyframe at 3 s goes with it
+    assert len(tab.layers[0].keyframes) == 1 and tab.items[layer.id].rotation() == 0
+    assert tab.selected_layer() is tab.layers[0]
+    tab.undo()
+    assert tab.layers == [] and tab.items == {}
+    tab.undo()
+    assert messages[-1] == "Nothing to undo."
+    drawn = tab.add_pixelate(16, 16, "linear")  # goes on working after an undo
+    drag(tab, drawn, pos=(1, 2))
+    tab.undo()
+    assert tab.layers[0].keyframes[0].values["x"] != 1
+
+
+def test_undo_restores_the_keyframes_replaced_by_following(follow_tab, monkeypatch):
+    tab = follow_tab
+    monkeypatch.setattr(tab.main_window, "ask_yes_no", lambda *_args: True)
+    layer = tab.add_pixelate(16, 16, "smooth")
+    kf.set_keyframe(layer, 5, {"x": 77})
+    tab.request_save()
+    old = kf.to_data(tab.layers)
+    tab.follow_face()
+    worker = tab.follow_worker
+    from app.services import face_follow_service as follow
+    worker.keyframes = [kf.Keyframe(0, follow._area(200, 200, 100, 100, 20))]
+    worker.path, worker.done = follow.Path(), True
+    tab.on_follow_finished()
+    assert kf.to_data(tab.layers) != old
+    tab.undo()
+    assert kf.to_data(tab.layers) == old and tab.layers[0].interp == "smooth"
+
+
+def test_undo_does_not_cross_projects(tab):
+    tab.add_text_layer()
+    state = tab.get_state()
+    tab.set_state(state)
+    tab.undo()
+    assert len(tab.layers) == 1
+    tab.reset_ui()
+    tab.undo()
+    assert tab.layers == []
+
+
+def test_ctrl_z_works_from_the_fields_too(tab, window, app):
+    window.tabs.setCurrentWidget(tab)
+    window.show()
+    window.activateWindow()
+    app.processEvents()
+    tab.add_pixelate(16, 16, "linear")
+    spin = tab.right_layout.keyframes_block.spins["x"]
+    for target in (spin, tab):
+        tab.on_value_edited("x", 5)
+        target.setFocus()
+        QTest.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+        app.processEvents()
+        assert tab.layers[0].keyframes[0].values["x"] != 5, target
+        QTest.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+        app.processEvents()
+        assert tab.layers[0].keyframes[0].values["x"] == 5, target
+        tab.undo()
+    window.tabs.setCurrentIndex(0)  # another tab: its layers stay as they are
+    tab.on_value_edited("x", 5)
+    QTest.keyClick(window, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    app.processEvents()
+    assert tab.layers[0].keyframes[0].values["x"] == 5
+    window.hide()

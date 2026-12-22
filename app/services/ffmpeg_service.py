@@ -27,6 +27,7 @@ from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
 from app.core.i18n import _
 from app.core import output_check
+from app.services import export_options
 
 
 def _make_temp_png() -> str:
@@ -355,6 +356,8 @@ def process_video_ai(
             output_video_path=output_video_path,
             bitrate=bitrate_origin
         )
+        export = getattr(kwargs.get("worker"), "export", export_options.DEFAULT)  # 12222026 set by the v2 interface
+        ffmpeg_cmd = export_options.adapt(ffmpeg_cmd, export, input_video_path, (width, height))
         
         # 2. stdout=None keeps the video stream untouched, stderr goes to the temporary file
         process = subprocess.Popen(

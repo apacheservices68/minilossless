@@ -2,7 +2,7 @@
 import os
 import urllib.request
 from app.core.audio_constants import VAD_MODEL_PATH, VAD_MODEL_URL, YAMNET_MODEL_PATH, YAMNET_MODEL_URL
-from app.core.constants import BASE_DIR, YUNET_MODEL_PATH, YUNET_MODEL_URL
+from app.core.constants import BASE_DIR, FACE_LANDMARKER_PATH, FACE_LANDMARKER_URL, YUNET_MODEL_PATH, YUNET_MODEL_URL
 
 MODELS_DIR = os.path.join(BASE_DIR, "assets", "models")
 
@@ -10,6 +10,7 @@ ASSETS = {
     "face_detector.tflite": "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",
     "selfie_segmenter.tflite": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",
     os.path.basename(YUNET_MODEL_PATH): YUNET_MODEL_URL,
+    os.path.basename(FACE_LANDMARKER_PATH): FACE_LANDMARKER_URL,
     os.path.basename(VAD_MODEL_PATH): VAD_MODEL_URL,
     os.path.basename(YAMNET_MODEL_PATH): YAMNET_MODEL_URL,
 }

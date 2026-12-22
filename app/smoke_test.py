@@ -7,6 +7,7 @@ import sys
 import tempfile
 import traceback
 
+import cv2
 import numpy as np
 from PyQt6.QtCore import qVersion
 from PyQt6.QtGui import QFontDatabase
@@ -14,11 +15,13 @@ from PyQt6.QtWidgets import QApplication
 
 from app.ai.detectors import get_face_detector, get_selfie_segmenter, prepare_ai_input_frame, detect_faces
 from app.ai.vad_detector import VADDetector
+from app.core import i18n
 from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
 from app.core.platform_setup import HW_DECODE_VARIABLE
-from app.services import ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services import denoise_service, ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services.color_service import ColorOptions, ColorWorker
 from app.services.loudness_service import LoudnessWorker
 from app.services.silence_worker import speech_segments
 from app.services.stabilize_worker import StabilizeWorker
@@ -56,12 +59,17 @@ def _check_media_tools():
              "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", source],
             capture_output=True, check=True,
         )
-        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5)):
+        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5),
+                       ColorWorker(source, ColorOptions(warmth=20, contrast=10, fade_in=0.5, fade_out=0.5))):
             results = []
             worker.finished_signal.connect(lambda ok, result, results=results: results.append((ok, result)))
             worker.run()
             assert results and results[0][0], f"{type(worker).__name__}: {results}"
             assert os.path.getsize(results[0][1]) > 0
+        # 12222026 A steady tone has no noise to remove; the filter itself must be in the bundled FFmpeg
+        cleaned = os.path.join(folder, "lọc ồn.mp4")
+        subprocess.run(denoise_service.build_command(source, cleaned, "medium", -40, 128000),
+                       capture_output=True, check=True)
     assert speech_segments([{"start": 1.0, "end": 2.0}]) == [{"start": 1.0, "end": 2.0}]
 
 
@@ -70,13 +78,42 @@ def _check_models():
         assert os.path.isfile(os.path.join(MODELS_DIR, name)), f"thiếu model {name}"
 
 
+def _check_face_follow():
+    """12222026 The Keyframes tab reads a video and looks for faces in it; a gray clip has none."""
+    from app.services.face_follow_worker import FaceFollowWorker
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "gray.avi")
+        writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"MJPG"), 25, (320, 240))
+        for _index in range(10):
+            writer.write(np.full((240, 320, 3), 128, dtype=np.uint8))
+        writer.release()
+        worker = FaceFollowWorker(path, "", 0.0, 1.0, (0, 0), (320, 240))
+        worker.run()
+        assert worker.done and worker.error == i18n._("No face was found from the playhead on."), worker.error
+        # The crop box that follows a face: the same search, then FFmpeg reads its moves from a file
+        from app.services import crop_follow_service, face_follow_service
+        from app.services.crop_follow_worker import CropFaceSearchWorker, CropFollowWorker
+        search = CropFaceSearchWorker(path, 0.0, (0, 0), (320, 240))
+        search.run()
+        assert search.error == i18n._("No face was found in the video."), search.error
+        run = [face_follow_service.Sample(i / 25, 60 + 20 * i, 120, 40, 40, 0) for i in range(10)]
+        camera = crop_follow_service.Camera([run], (100, 200), (320, 240))
+        export = CropFollowWorker(path, crop_follow_service.output_path(path), camera, (320, 240))
+        results = []
+        export.finished_signal.connect(lambda ok, result: results.append((ok, result)))
+        export.run()
+        assert results and results[0][0], f"crop follow: {results}"
+
+
 def _check_mediapipe():
     image, _, _ = prepare_ai_input_frame(np.zeros((240, 320, 3), dtype=np.uint8))
     detector = get_face_detector()
     # 14122026 Both face models must load inside the packaged app, not silently fall back to BlazeFace only
     assert detector.yunet is not None, "không nạp được model YuNet"
+    assert detector.face_meter is not None, "không nạp được model face landmarker"
     assert detect_faces(detector, np.zeros((240, 320, 3), dtype=np.uint8)) == []
     detector.close()
+    _check_face_follow()
     segmenter = get_selfie_segmenter()
     segmenter.segment(image)
     segmenter.close()
@@ -94,6 +131,22 @@ def _check_ui():
     window = MainWindow()
     window.show()
     QApplication.processEvents()
+    window.close()
+
+
+def _check_ui_v2():
+    """12212026 The v2 window (menu bar, page bar, shared player) must build and switch pages in the packaged app."""
+    from app.ui_v2.main_window_v2 import MainWindowV2
+    window = MainWindowV2()
+    window.show()
+    QApplication.processEvents()
+    for index in range(window.tabs.count()):
+        window.page_buttons[index].click()
+        QApplication.processEvents()
+    assert window.engine.player is not None
+    # 12222026 All seven pages are v2 pages: a missing module in the package would leave a v1 page behind
+    for index in range(window.tabs.count()):
+        assert type(window.tabs.widget(index)).__module__.startswith("app.ui_v2"), index
     window.close()
 
 
@@ -171,6 +224,7 @@ CHECKS = [
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
     ("ui", _check_ui),
+    ("ui v2", _check_ui_v2),
     ("av1 preview", _check_av1_preview),
     ("auto caption", _check_auto_caption),
 ]

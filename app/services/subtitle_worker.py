@@ -9,7 +9,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 from app.core.helpers import check_cuda_support, parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import subtitle_service
+from app.services import export_options, subtitle_service
 
 
 class SubtitleWorker(QThread):
@@ -23,6 +23,7 @@ class SubtitleWorker(QThread):
         self.options = options
         self.output_path = subtitle_service.output_path(input_path)
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def cancel(self):
         self.job.cancel()
@@ -68,6 +69,7 @@ class SubtitleWorker(QThread):
         """Run FFmpeg once; return an error text, or "" when it succeeded."""
         cmd = subtitle_service.build_command(self.input_path, self.output_path, ass_path,
                                              subtitle_service.bundled_fonts_dir(), use_gpu, size.fps)
+        cmd = export_options.adapt(cmd, self.export, self.input_path)
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")
         tail = []

@@ -57,6 +57,20 @@ def no_model_download(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_update_check(monkeypatch):
+    """12222026 Tests must never ask the real releases page."""
+    monkeypatch.setattr("app.services.update_service.LATEST_URL", "http://127.0.0.1:9")
+
+
+@pytest.fixture(autouse=True)
+def default_export_options():
+    """12222026 The options of the v2 window are one choice for the process: a test must not leave them changed."""
+    yield
+    from app.services import export_options
+    export_options.use(export_options.DEFAULT)
+
+
+@pytest.fixture(autouse=True)
 def english_ui():
     """12052026 A test that switches language must not leak into the next one."""
     yield

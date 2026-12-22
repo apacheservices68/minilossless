@@ -168,11 +168,14 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 3. Thanh hiện một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó) của layer đang chọn. ⏮️ / ⏭️ nhảy tới keyframe trước / sau. Nút ◆ thêm keyframe; khi đang đứng trên keyframe nó đổi thành ◇ và xoá keyframe đó. Layer luôn còn lại.
 4. Ô chọn cạnh các nút keyframe đặt kiểu nội suy của layer, áp dụng ngay: **Linear** (đều), **Discrete** (nhảy tại mỗi keyframe), **Smooth** (đường cong mượt).
 
+**Hoàn tác**: `Ctrl+Z` bỏ thay đổi vừa làm trên các layer (thêm, xoá, di chuyển, keyframe, số đã gõ, bám theo mặt), tối đa 100 bước; `Ctrl+Shift+Z` làm lại. Mở video khác thì các bước này bị xoá.
+
 **Vùng pixelate (▦)**
 
-- Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ; kích thước hiện trong khung. X, Y, Width, Height có keyframe như layer khác.
+- Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ, kéo ngay ngoài góc để xoay (`Shift`: từng nấc 15°); kích thước hiện trong khung. X, Y, Width, Height và Rotation có keyframe như layer khác.
 - Khi thêm, một cửa sổ nhỏ hỏi **Block Size X / Y** (độ thô của mosaic) và kiểu nội suy. Không đổi được sau đó: xoá vùng rồi thêm lại.
 - Block Size chỉ hiện khi đang chọn vùng pixelate.
+- **Bám theo mặt (🙂)**: đưa playhead tới chỗ mặt xuất hiện, kéo vùng lại gần mặt đó rồi bấm 🙂 trong *Layer Properties* (bấm lần nữa để dừng). Từ playhead đến hết vùng, app tự tạo keyframe vị trí, kích thước và góc xoay để vùng nằm trên khuôn mặt đó, kiểu nội suy chuyển thành Linear. Keyframe cũ sau playhead bị thay thế (app hỏi trước). Hãy phát video để kiểm tra; log báo khi không thấy mặt quá một giây.
 
 **Xuất**: bấm 🎬 (nút cuối của hàng keyframe). Các layer được vẽ từng khung hình vào `<tên>_kf.mp4`. Bước này mã hoá lại video, và chậm hơn khi có nhiều layer chuyển động.
 
@@ -186,7 +189,7 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 
 ## 10. File đầu ra
 
-Được ghi cạnh video gốc; file đã có không bao giờ bị ghi đè (app thêm số vào tên).
+Được ghi cạnh video gốc; đa số công cụ tự thêm số khi file đã có. Bản cắt ghép, Watermark, Smart Mute, Crop, Resize và Rotate dùng tên cố định nên ghi đè file của lần chạy trước: muốn giữ bản cũ thì đổi tên trước.
 
 | Công cụ | Đầu ra |
 | --- | --- |

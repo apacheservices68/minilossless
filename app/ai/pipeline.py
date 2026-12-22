@@ -1,3 +1,5 @@
+import math
+
 import cv2
 import numpy as np
 import os
@@ -38,6 +40,45 @@ def _track_boxes(prev_small, small, boxes):
         moved.append((int(x + shift[0]), int(y + shift[1]), w, h))
     return moved
 
+TILT_MIN = 3.0  # degrees; a smaller tilt keeps the plain upright shape
+
+
+def tilted_shape_mask(shape, rect, pivot, angle, frame_size):
+    """
+    21122026 Mask of a blur shape turned with the head. `rect` is (x, y, w, h) of the upright shape, `pivot` the centre of
+    the face, `angle` the tilt in degrees (clockwise on screen). Returns (mask, (x0, y0, x1, y1)): a uint8 mask the
+    size of the bounding box of the tilted shape, clipped to the frame, and that box. The edge is anti-aliased.
+    """
+    x, y, w, h = rect
+    height, width = frame_size
+    theta = math.radians(angle)
+    cos_t, sin_t = math.cos(theta), math.sin(theta)
+
+    def turn(px, py):
+        dx, dy = px - pivot[0], py - pivot[1]
+        return pivot[0] + dx * cos_t - dy * sin_t, pivot[1] + dx * sin_t + dy * cos_t
+
+    corners = [turn(x, y), turn(x + w, y), turn(x + w, y + h), turn(x, y + h)]
+    xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+    x0, y0 = max(0, int(math.floor(min(xs)))), max(0, int(math.floor(min(ys))))
+    x1, y1 = min(width, int(math.ceil(max(xs)))), min(height, int(math.ceil(max(ys))))
+    if x1 <= x0 or y1 <= y0:
+        return None, (0, 0, 0, 0)
+    mask = np.zeros((y1 - y0, x1 - x0), dtype=np.uint8)
+    scale = 8  # sub-pixel precision for the polygon edge
+    if shape == "Ellipse":
+        cx, cy = turn(x + w / 2, y + h / 2)
+        cv2.ellipse(mask, (int(round((cx - x0) * scale)), int(round((cy - y0) * scale))),
+                    (int(round(w / 2 * scale)), int(round(h / 2 * scale))), angle, 0, 360, 255, -1,
+                    cv2.LINE_AA, shift=3)
+        ksize = max(5, int(min(w, h) * 0.20) | 1)
+        mask = cv2.GaussianBlur(mask, (ksize, ksize), 0)
+    else:
+        points = np.array([[(cx - x0) * scale, (cy - y0) * scale] for cx, cy in corners], dtype=np.int32)
+        cv2.fillConvexPoly(mask, points, 255, cv2.LINE_AA, shift=3)
+    return mask, (x0, y0, x1, y1)
+
+
 class AIPipeline:
     """
     A wrapper class that connects detectors and processors to process individual frames.
@@ -47,6 +88,7 @@ class AIPipeline:
         self.segmenter = segmenter
         # 14122026 Last detected face boxes and how many frames they may still be reused
         self._last_faces = []
+        self._last_angles = []  # 21122026 Tilt of each of those faces
         self._hold_left = 0
         self._streak = 0
         self._prev_small = None  # previous frame, gray and downscaled, for motion tracking
@@ -80,14 +122,17 @@ class AIPipeline:
         # 2. Face Blur
         if face_blur_enabled and self.detector is not None:
             faces = detect_faces(self.detector, frame)
+            angles = list(getattr(self.detector, "last_angles", None) or [])
+            if len(angles) != len(faces):
+                angles = [0.0] * len(faces)
             small = _small_gray(frame)
             if faces:
                 # 14122026 Only a face seen in 2+ consecutive frames is worth holding; a lone hit is likely noise
                 self._streak += 1
                 if self._streak >= 2:
-                    self._last_faces, self._hold_left = faces, AI_FACE_TRACK_HOLD_FRAMES
+                    self._last_faces, self._last_angles, self._hold_left = faces, angles, AI_FACE_TRACK_HOLD_FRAMES
                 else:
-                    self._last_faces, self._hold_left = [], 0
+                    self._last_faces, self._last_angles, self._hold_left = [], [], 0
             elif self._hold_left > 0:
                 self._streak = 0
                 # 14122026 Face dropped out for a moment (turned away, covered): keep the previous boxes
@@ -98,12 +143,13 @@ class AIPipeline:
                 else:
                     self._last_faces = moved
                 faces = self._last_faces
+                angles = self._last_angles
                 self._hold_left -= 1
             else:
                 self._streak = 0
             self._prev_small = small
 
-            for (fx, fy, ow, oh) in faces:
+            for (fx, fy, ow, oh), tilt in zip(faces, angles):
                 # Alignment and scaling shift adjustments (verbatim from the legacy codebase)
                 shift_up = int(oh * AI_FACE_FLAGS.FACE_SHIFT_UP)
                 shift_left = int(ow * AI_FACE_FLAGS.FACE_SHIFT_LEFT)
@@ -125,7 +171,25 @@ class AIPipeline:
                         
                     blur_h = min(height - ymin, blur_h)
                     
-                    if blur_h > 0 and w > 0:
+                    if blur_h > 0 and w > 0 and abs(tilt) >= TILT_MIN and face_blur_type in ("Square", "Ellipse"):
+                        # 21122026 A tilted head: the shape turns with it, so no corner of the face shows
+                        # 12222026 It turns around the middle of the detected face, so the part added above the face
+                        # leans with the head. The shape is not cut at the frame edge first: that would move it.
+                        pivot = (fx + ow / 2.0, fy + oh / 2.0)
+                        full_h = h_adjusted if face_blur_pct <= 0.0 else min(
+                            h_adjusted, max(1, int(h_adjusted * (face_blur_pct / 100.0))))
+                        mask, (x0, y0, x1, y1) = tilted_shape_mask(
+                            face_blur_type, (fx - shift_left, fy - shift_up, w_adjusted, full_h), pivot, tilt,
+                            (height, width))
+                        if mask is not None:
+                            region = processed_frame[y0:y1, x0:x1]
+                            alpha = np.atleast_3d(mask / 255.0)
+                            style = face_blur_style.lower() if isinstance(face_blur_style, str) else "gaussian"
+                            strength = max(1, int(face_blur_strength))
+                            effect = {"pixel": apply_pixelate, "box": apply_box_blur}.get(style, apply_gaussian_blur)
+                            blurred = apply_solid_color(region) if style == "blackout" else effect(region, strength)
+                            processed_frame[y0:y1, x0:x1] = (blurred * alpha + region * (1.0 - alpha)).astype(np.uint8)
+                    elif blur_h > 0 and w > 0:
                         face_roi = processed_frame[ymin:ymin + blur_h, xmin:xmin + w]
                         style = face_blur_style.lower() if isinstance(face_blur_style, str) else "gaussian"
                         strength = max(1, int(face_blur_strength))

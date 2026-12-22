@@ -10,7 +10,7 @@ from app.core import output_check
 from app.core.helpers import check_cuda_support, parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
-from app.services import speed_service, stabilize_service
+from app.services import export_options, speed_service, stabilize_service
 
 
 class StabilizeWorker(QThread):
@@ -25,6 +25,7 @@ class StabilizeWorker(QThread):
         self.zoom = zoom
         self.output_path = stabilize_service.output_path(input_path)
         self.job = Job()
+        self.export = export_options.current()  # 12222026 as the source, unless v2 set something else
 
     def cancel(self):
         self.job.cancel()
@@ -68,6 +69,7 @@ class StabilizeWorker(QThread):
     def _transform(self, work_dir, info, use_gpu) -> str:
         cmd = stabilize_service.build_transform_command(
             self.input_path, self.output_path, self.level, self.zoom, use_gpu, info.fps)
+        cmd = export_options.adapt(cmd, self.export, self.input_path)
         return self._run(cmd, work_dir, 50, 100, info.duration)
 
     def _run(self, cmd, work_dir, scale_from, scale_to, duration) -> str:

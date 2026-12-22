@@ -168,11 +168,14 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 3. The bar shows a diamond per keyframe (red when the playhead is on it) for the selected layer. ⏮️ / ⏭️ jump to the previous / next keyframe. The ◆ button adds a keyframe; on a keyframe it shows ◇ and deletes it. The layer itself always stays.
 4. The select next to the keyframe buttons sets the interpolation of the layer, and applies at once: **Linear** (even), **Discrete** (jumps at each keyframe), **Smooth** (eased curve).
 
+**Undo**: `Ctrl+Z` takes back the last change of the layers (adding, deleting, moving, keyframes, typed values, following a face), up to 100 steps; `Ctrl+Shift+Z` makes it again. Opening another video clears the steps.
+
 **Pixelate area (▦)**
 
-- A red frame on the preview: drag to move, drag a corner to resize; its size is shown inside the frame. X, Y, Width and Height are keyframed like any layer.
+- A red frame on the preview: drag to move, drag a corner to resize, drag just outside a corner to turn it (`Shift`: steps of 15°); its size is shown inside the frame. X, Y, Width, Height and Rotation are keyframed like any layer.
 - When you add it, a small window asks for **Block Size X / Y** (how coarse the mosaic is) and the interpolation. These cannot be changed later: delete the area and add it again.
 - Block Size is only shown while a pixelate area is selected.
+- **Follow a face (🙂)**: put the playhead where the face appears, drag the area near it, and click 🙂 in *Layer Properties* (click again to stop). From the playhead to the end of the area, keyframes for position, size and rotation are made so the area stays on that face, and the interpolation becomes Linear. Existing keyframes after the playhead are replaced (you are asked first). Play the video to check the result; the log tells when the face was out of sight for more than a second.
 
 **Export**: click 🎬 (the last button on the keyframe row). The layers are drawn frame by frame into `<name>_kf.mp4`. This re-encodes the video, and is slower the more layers move.
 
@@ -186,7 +189,7 @@ Text, pictures and blur areas that move, resize, rotate, skew or fade over time,
 
 ## 10. Output files
 
-Written next to the source video; an existing file is never overwritten (a number is added).
+Written next to the source video; most tools add a number when the file already exists. The merged cuts, Watermark, Smart Mute, Crop, Resize and Rotate use a fixed name and overwrite the file of an earlier run: rename it first to keep it.
 
 | Tool | Output |
 | --- | --- |
