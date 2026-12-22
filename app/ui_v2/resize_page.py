@@ -18,6 +18,7 @@ import app.ui.components.utils.right_speed_block_widget as speed_module
 import app.ui.components.utils.right_stabilize_block_widget as stabilize_module
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
+from app.services.color_service import ColorOptions, ColorWorker
 from app.ui.components.utils.resize_rotate_tab import ResizeRotateTab
 from app.ui.components.utils.right_layout_widget import RightLayoutWidget
 from app.ui.components.utils.right_periodic_cut_block_widget import RightPeriodicCutBlockWidget
@@ -26,6 +27,7 @@ from app.ui.components.utils.right_rotate_block_widget import RightRotateBlockWi
 from app.ui.components.utils.right_speed_block_widget import RightSpeedBlockWidget
 from app.ui.components.utils.right_stabilize_block_widget import RightStabilizeBlockWidget
 from app.ui.components.utils.timeline_segment_overlay import TimelineSegmentOverlay
+from app.ui_v2.color_block import ColorBlock
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import label_buttons, wordify_labels
@@ -51,7 +53,11 @@ def stack_stabilize_block(block):
 
 
 class RightLayoutV2(RightLayoutWidget):
-    """The same blocks and attributes as v1's RightLayoutWidget, one tool open at a time, in a column that scrolls."""
+    """The same blocks and attributes as v1's RightLayoutWidget, and the colour tool, in a column that scrolls."""
+
+    def __init__(self, engine):
+        self.engine = engine
+        super().__init__()
 
     def init_ui(self):
         with label_buttons(*BLOCK_MODULES):
@@ -74,6 +80,9 @@ class RightLayoutV2(RightLayoutWidget):
             strip_group_titles(block)
             wordify_labels(block)
             self.tools.add_tool(title, block, block.apply_button)
+        self.color_block = ColorBlock(lambda: self.engine.player.position() / 1000)
+        self.tools.add_tool(_("Colour & fade"), self.color_block, self.color_block.apply_button)
+        self.share_lock()
         inner.addWidget(self.tools)
         inner.addStretch()
         content = QWidget()
@@ -97,6 +106,28 @@ class RightLayoutV2(RightLayoutWidget):
         layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
 
+    def share_lock(self):
+        """12222026 Every v1 job locks and frees the stabilize block, so the colour tool, unknown to v1, goes with it."""
+        lock_stabilize = self.stabilize_block.set_idle
+
+        def set_idle(idle):
+            lock_stabilize(idle)
+            self.color_block.set_idle(idle)
+
+        self.stabilize_block.set_idle = set_idle
+
+    def set_idle(self, idle: bool):
+        """All tools at once."""
+        self.rotate_block.apply_button.setEnabled(idle)
+        self.resize_block.apply_button.setEnabled(idle)
+        for block in (self.speed_block, self.cut_block, self.stabilize_block):
+            block.set_idle(idle)
+        self.lbl_progress_status.setText(_("Idle") if idle else _("Processing..."))
+
+    def reset_ui(self):
+        super().reset_ui()
+        self.color_block.reset_values()
+
 
 class ResizePageV2(ResizeRotateTab):
     def __init__(self, main_window, parent=None):
@@ -109,6 +140,7 @@ class ResizePageV2(ResizeRotateTab):
         self.speed_worker = None
         self.cut_worker = None
         self.stabilize_worker = None
+        self.color_worker = None
         self.init_ui()
         self.connect_signals()
         self.volume_controller = KeyboardVolumeController(
@@ -135,7 +167,7 @@ class ResizePageV2(ResizeRotateTab):
         root.addLayout(centre, 1)
         self.left_layout = LeftHolder(source, view, controls)
 
-        self.right_layout = RightLayoutV2()
+        self.right_layout = RightLayoutV2(self.main_window.engine)
         root.addWidget(self.right_layout)
         self.log_slot = self.right_layout.log_slot
         # 13122026 (v1) Preview of the periodic cut: the removed parts are dimmed on the timeline
@@ -146,11 +178,61 @@ class ResizePageV2(ResizeRotateTab):
         engine = self.main_window.engine
         return engine.player if engine.load(file_path) else None
 
+    def connect_signals(self):
+        super().connect_signals()
+        block = self.right_layout.color_block
+        block.apply_button.clicked.connect(self.on_apply_color)
+        # The timer of the block starts again with every change, so the picture is made when the video stands still
+        self.main_window.engine.player.positionChanged.connect(block.refresh_later)
+
+    def set_video_path(self, file_path):
+        super().set_video_path(file_path)
+        self.right_layout.color_block.set_video(file_path)
+
+    # ----- colour and fade -----
+    def on_apply_color(self):
+        if self.color_worker is not None:
+            return
+        if not self.current_video_path:
+            self.log_message.emit(_("Please select a video file first."))
+            return
+        options = self.right_layout.color_block.options()
+        if options == ColorOptions():
+            self.log_message.emit(_("Nothing to do: change a colour or set a fade first."))
+            return
+        self.left_layout.video_player_widget.player.pause()
+        self.right_layout.set_idle(False)
+        worker = self.color_worker = ColorWorker(self.current_video_path, options)
+        worker.log_signal.connect(self.log_message.emit)
+        worker.progress.connect(self.on_progress)
+        worker.finished_signal.connect(self.on_color_finished)
+        worker.start()
+
+    def on_color_finished(self, success, result):
+        worker, self.color_worker = self.color_worker, None
+        if worker is None:
+            return  # the page was reset meanwhile
+        self.right_layout.set_idle(True)
+        text = _("Process finished successfully! Output saved to: {result_msg}") if success else _(
+            "Process failed: {result_msg}")
+        self.log_message.emit(text.format(result_msg=result))
+        worker.wait()  # the signal is emitted from inside run()
+        source_path = worker.input_path
+        worker.deleteLater()
+        if success:
+            self.video_processed.emit(source_path, [result])
+
     def on_preview_rotate(self, option):
         self.previewed_rotation = option
         super().on_preview_rotate(option)
 
     def reset_ui(self):
         self.previewed_rotation = "None"
+        if self.color_worker is not None:
+            self.color_worker.cancel()
+            self.color_worker.wait()
+            self.color_worker = None
+        self.right_layout.color_block.stop()  # it may be reading the file
+        self.right_layout.color_block.set_video("")
         super().reset_ui()
         self.main_window.engine.forget()

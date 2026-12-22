@@ -10,6 +10,7 @@ from app.core.helpers import check_cuda_support, get_media_info
 from app.services import export_options as eo
 from app.services import face_follow_service, keyframe_service, speed_service, subtitle_service
 from app.services.ai_process_worker import AIProcessWorker
+from app.services.color_service import ColorOptions, ColorWorker
 from app.services.crop_follow_service import Camera
 from app.services.crop_follow_worker import CropFollowWorker
 from app.services.crop_worker import CropWorker
@@ -105,6 +106,7 @@ TOOLS = {
     "speed": (lambda v, o: SpeedWorker(v, speed_service.SpeedOptions(1.5)), (854, 480)),
     "periodic cut": (lambda v, o: PeriodicCutWorker(v, 0.3, 0.5), (854, 480)),
     "stabilize": (lambda v, o: StabilizeWorker(v, "light", 5), (854, 480)),
+    "colour": (lambda v, o: ColorWorker(v, ColorOptions(contrast=20, fade_in=0.2)), (854, 480)),
     "subtitle": (lambda v, o: SubtitleWorker(v, subtitle_service.SubtitleOptions(
         [subtitle_service.SubtitleLine(0, 1, "Xin chào")])), (854, 480)),
     "keyframes": (lambda v, o: KeyframeExportWorker(v, [keyframe_service.new_text_layer(
@@ -121,7 +123,7 @@ def test_every_tool_with_h265_and_480p(app, video, tmp_path, monkeypatch, name, 
     if gpu and not check_cuda_support():
         pytest.skip("no NVENC on this computer")
     if not gpu:
-        for module in ("crop_service", "crop_follow_worker", "util_service", "speed_worker", "periodic_cut_worker",
+        for module in ("color_service", "crop_service", "crop_follow_worker", "util_service", "speed_worker", "periodic_cut_worker",
                        "stabilize_worker", "subtitle_worker", "keyframe_export_worker"):
             monkeypatch.setattr(f"app.services.{module}.check_cuda_support", lambda: False)
         monkeypatch.setitem(globals(), "check_cuda_support", lambda: False)

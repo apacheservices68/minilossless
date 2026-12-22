@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 13:19+0700\n"
+"POT-Creation-Date: 2026-12-22 13:23+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -91,8 +91,9 @@ msgid "[Warning] {problem}"
 msgstr "[Cảnh báo] {problem}"
 
 #: app/core/process_control.py:34 app/services/audio_fix_service.py:82
-#: app/services/audio_fix_service.py:100 app/services/crop_follow_worker.py:45
-#: app/services/crop_follow_worker.py:77 app/services/face_follow_worker.py:38
+#: app/services/audio_fix_service.py:100 app/services/color_service.py:156
+#: app/services/crop_follow_worker.py:45 app/services/crop_follow_worker.py:77
+#: app/services/denoise_service.py:98 app/services/face_follow_worker.py:38
 #: app/services/keyframe_export_worker.py:35
 #: app/services/keyframe_export_worker.py:51
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
@@ -138,7 +139,8 @@ msgstr "Giữa trái"
 msgid "Middle Right"
 msgstr "Giữa phải"
 
-#: app/services/audio_fix_service.py:33 app/services/crop_follow_service.py:138
+#: app/services/audio_fix_service.py:33 app/services/color_service.py:84
+#: app/services/crop_follow_service.py:138 app/services/denoise_service.py:68
 #: app/services/keyframe_service.py:294 app/services/loudness_service.py:44
 #: app/services/loudness_service.py:85 app/services/periodic_cut_service.py:98
 #: app/services/speed_service.py:145 app/services/stabilize_service.py:49
@@ -156,7 +158,8 @@ msgid "Adding an audio track..."
 msgstr "Đang thêm track âm thanh..."
 
 #: app/services/audio_fix_service.py:102 app/services/audio_worker.py:195
-#: app/services/loudness_service.py:153 app/services/volume_service.py:87
+#: app/services/denoise_service.py:149 app/services/loudness_service.py:153
+#: app/services/volume_service.py:87
 #, python-brace-format
 msgid "FFmpeg process exited with code {code}"
 msgstr "FFmpeg kết thúc với mã {code}"
@@ -225,19 +228,23 @@ msgstr "[INFO] Đã dọn dẹp các file tạm."
 msgid "FFmpeg export failed: {error}"
 msgstr "FFmpeg xuất video thất bại: {error}"
 
-#: app/services/crop_follow_worker.py:89 app/services/crop_worker.py:35
-#, python-brace-format
-msgid "Starting Crop process using: {mode}"
-msgstr "Bắt đầu crop bằng: {mode}"
+#: app/services/color_service.py:86 app/ui_v2/resize_page.py:201
+msgid "Nothing to do: change a colour or set a fade first."
+msgstr "Chưa có gì để làm: hãy chỉnh màu hoặc đặt fade trước."
 
-#: app/services/crop_follow_worker.py:93
+#: app/services/color_service.py:164
+#, python-brace-format
+msgid "Changing colours and fades using: {mode}"
+msgstr "Đang chỉnh màu và fade bằng: {mode}"
+
+#: app/services/color_service.py:168 app/services/crop_follow_worker.py:93
 #: app/services/keyframe_export_worker.py:48
 #: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
 #: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
-#: app/services/crop_follow_worker.py:118
+#: app/services/color_service.py:192 app/services/crop_follow_worker.py:118
 #: app/services/keyframe_export_worker.py:102
 #: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
 #: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
@@ -246,10 +253,40 @@ msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr "FFmpeg thất bại với mã {returncode}"
 
+#: app/services/crop_follow_worker.py:89 app/services/crop_worker.py:35
+#, python-brace-format
+msgid "Starting Crop process using: {mode}"
+msgstr "Bắt đầu crop bằng: {mode}"
+
 #: app/services/crop_worker.py:70
 #, python-brace-format
 msgid "FFmpeg failed with exit code {code}"
 msgstr "FFmpeg thất bại với mã {code}"
+
+#: app/services/denoise_service.py:106
+msgid "This video has no audio."
+msgstr "Video này không có âm thanh."
+
+#: app/services/denoise_service.py:107
+msgid "Measuring the noise..."
+msgstr "Đang đo mức ồn..."
+
+#: app/services/denoise_service.py:111
+msgid "No noise to remove: the quiet moments are already silent."
+msgstr "Không có ồn để lọc: các đoạn lặng đã im hẳn."
+
+#: app/services/denoise_service.py:113
+msgid ""
+"No quiet moment was found (music from start to end?): listen to the "
+"result, it may sound dull."
+msgstr ""
+"Không thấy đoạn lặng nào (nhạc từ đầu tới cuối?): hãy nghe lại kết quả, "
+"tiếng có thể bị đục."
+
+#: app/services/denoise_service.py:115
+#, python-brace-format
+msgid "The noise is at {level} dB; removing it..."
+msgstr "Mức ồn {level} dB; đang lọc..."
 
 #: app/services/exact_cut_service.py:51
 msgid "ffmpeg executable not found."
@@ -1007,7 +1044,7 @@ msgstr "Chọn ảnh thay thế"
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr "File ảnh (*.png *.jpg *.jpeg);;Mọi file (*)"
 
-#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:108
+#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:110
 msgid "Audio Fix (prevent gif)"
 msgstr "Sửa âm thanh (chống gif)"
 
@@ -1039,6 +1076,7 @@ msgstr "Chọn file âm thanh"
 #: app/ui/components/audio/audio_processing_tab.py:193
 #: app/ui/components/audio/audio_processing_tab.py:223
 #: app/ui/components/audio/audio_processing_tab.py:238
+#: app/ui_v2/audio_page.py:155
 msgid "No video file loaded."
 msgstr "Chưa mở video nào."
 
@@ -1059,6 +1097,7 @@ msgstr "LỖI: Sửa âm thanh thất bại: {error}"
 #: app/ui/components/audio/audio_processing_tab.py:214
 #: app/ui/components/audio/audio_processing_tab.py:256
 #: app/ui/components/audio/audio_processing_tab.py:268
+#: app/ui_v2/audio_page.py:178
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr "THÀNH CÔNG: Đã lưu video tại: {path}"
@@ -1088,7 +1127,7 @@ msgid "ERROR: Smart mute process failed: {error}"
 msgstr "LỖI: Xử lý tắt tiếng thất bại: {error}"
 
 #: app/ui/components/audio/mute_control_widget.py:24
-#: app/ui_v2/audio_page.py:102
+#: app/ui_v2/audio_page.py:104
 msgid "Mute / Audio Controls"
 msgstr "Tắt tiếng / Âm thanh"
 
@@ -1205,7 +1244,7 @@ msgstr "Podcast / giọng nói: -16 LUFS"
 msgid "Broadcast: -23 LUFS"
 msgstr "Phát sóng: -23 LUFS"
 
-#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:104
+#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:106
 msgid "Target loudness for the normalisation"
 msgstr "Mức âm lượng chuẩn cần đạt"
 
@@ -1308,8 +1347,8 @@ msgstr "Xuất kết quả"
 msgid "Process Crop Video"
 msgstr "Crop video"
 
-#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/crop_page.py:129
-#: app/ui_v2/label_button.py:20
+#: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/color_block.py:49
+#: app/ui_v2/crop_page.py:129 app/ui_v2/label_button.py:20
 msgid "Reset"
 msgstr "Đặt lại"
 
@@ -1385,8 +1424,9 @@ msgstr "Tiến độ: %p%"
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:422
-#: app/ui_v2/resize_page.py:88 app/ui_v2/subtitle_page.py:65
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:428
+#: app/ui_v2/resize_page.py:97 app/ui_v2/resize_page.py:125
+#: app/ui_v2/subtitle_page.py:65
 msgid "Idle"
 msgstr "Đang chờ"
 
@@ -1489,6 +1529,7 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:164
 #: app/ui/components/utils/resize_rotate_tab.py:209
 #: app/ui/components/utils/resize_rotate_tab.py:265
+#: app/ui_v2/resize_page.py:125
 msgid "Processing..."
 msgstr "Đang xử lý..."
 
@@ -1505,6 +1546,7 @@ msgstr "Đang xử lý... {percent}%"
 #: app/ui/components/utils/resize_rotate_tab.py:227
 #: app/ui/components/utils/resize_rotate_tab.py:283
 #: app/ui/components/utils/resize_rotate_tab.py:313
+#: app/ui_v2/resize_page.py:216
 #, python-brace-format
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr "Xử lý thành công! File kết quả: {result_msg}"
@@ -1515,6 +1557,7 @@ msgstr "Xử lý thành công! File kết quả: {result_msg}"
 #: app/ui/components/utils/resize_rotate_tab.py:229
 #: app/ui/components/utils/resize_rotate_tab.py:285
 #: app/ui/components/utils/resize_rotate_tab.py:315
+#: app/ui_v2/resize_page.py:217
 #, python-brace-format
 msgid "Process failed: {result_msg}"
 msgstr "Xử lý thất bại: {result_msg}"
@@ -1528,7 +1571,7 @@ msgstr "Xử lý thất bại: {result_msg}"
 #: app/ui/components/utils/resize_rotate_tab.py:152
 #: app/ui/components/utils/resize_rotate_tab.py:199
 #: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_follow.py:70
-#: app/ui_v2/crop_page.py:323
+#: app/ui_v2/crop_page.py:323 app/ui_v2/resize_page.py:197
 msgid "Please select a video file first."
 msgstr "Hãy chọn file video trước."
 
@@ -1661,7 +1704,7 @@ msgid "Delete the layer from the playhead on"
 msgstr "Xóa layer từ vị trí đầu phát trở đi"
 
 #: app/ui/components/keyframe/right_layers_block_widget.py:33
-#: app/ui_v2/page_commands.py:68
+#: app/ui_v2/page_commands.py:69
 msgid "Remove the whole layer"
 msgstr "Xóa toàn bộ layer"
 
@@ -1858,7 +1901,7 @@ msgid "No preview was made, so the picture may stay black."
 msgstr "Chưa tạo bản xem trước nên hình có thể bị đen."
 
 #: app/ui/components/audio/segment_manager_widget.py:22
-#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:76
+#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:78
 #: app/ui_v2/cut_page.py:85
 msgid "Segments Manager"
 msgstr "Quản lý đoạn"
@@ -1947,7 +1990,7 @@ msgid "Capture Frames"
 msgstr "Chụp khung hình"
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:384
+#: app/ui_v2/main_window_v2.py:390
 msgid "Capture frame"
 msgstr "Chụp khung hình"
 
@@ -2094,7 +2137,7 @@ msgid "Double-click a cell to edit it, drag a row to move it"
 msgstr "Bấm đúp vào ô để sửa, kéo dòng để đổi vị trí"
 
 #: app/ui/components/subtitle/right_source_block_widget.py:100
-#: app/ui_v2/page_commands.py:58
+#: app/ui_v2/page_commands.py:59
 msgid "Add a line at the playhead"
 msgstr "Thêm dòng tại vị trí đang phát"
 
@@ -2199,6 +2242,7 @@ msgid "Highlight"
 msgstr "Tô chữ"
 
 #: app/ui/components/subtitle/right_style_block_widget.py:180
+#: app/ui_v2/color_block.py:73
 msgid "Off"
 msgstr "Tắt"
 
@@ -2549,15 +2593,17 @@ msgid "Stabilize video"
 msgstr "Ổn định hình"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:17
+#: app/ui_v2/audio_page.py:139
 msgid "Light"
 msgstr "Nhẹ"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:18
-#: app/ui_v2/export_settings.py:74
+#: app/ui_v2/audio_page.py:139 app/ui_v2/export_settings.py:74
 msgid "Medium"
 msgstr "Vừa"
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:19
+#: app/ui_v2/audio_page.py:139
 msgid "Strong"
 msgstr "Mạnh"
 
@@ -2967,7 +3013,7 @@ msgid ""
 "language to English"
 msgstr "Quên lựa chọn \"xóa file gốc\" đã nhớ và đặt lại ngôn ngữ về tiếng Anh"
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:389
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:395
 msgid "Language"
 msgstr "Ngôn ngữ"
 
@@ -3129,7 +3175,7 @@ msgid "Cancel"
 msgstr "Hủy"
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:398
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr "Trợ giúp"
@@ -3142,17 +3188,97 @@ msgid ""
 "video."
 msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
 
-#: app/ui_v2/audio_page.py:75 app/ui_v2/cut_page.py:45
+#: app/ui_v2/audio_page.py:77 app/ui_v2/cut_page.py:45
 msgid "Source"
 msgstr "Nguồn"
 
-#: app/ui_v2/audio_page.py:103
+#: app/ui_v2/audio_page.py:105
 msgid "Volume (dB)"
 msgstr "Âm lượng (dB)"
 
-#: app/ui_v2/audio_page.py:107
+#: app/ui_v2/audio_page.py:109
 msgid "Loudness"
 msgstr "Độ lớn (LUFS)"
+
+#: app/ui_v2/audio_page.py:142
+msgid ""
+"Takes out a steady noise such as a fan, an air conditioner or hiss. The "
+"noise is measured in the quiet moments, so it works best on speech. The "
+"picture is not changed."
+msgstr ""
+"Lọc tiếng ồn đều như quạt, máy lạnh, tiếng xì. Mức ồn được đo ở các đoạn "
+"lặng nên hợp nhất với giọng nói. Hình giữ nguyên."
+
+#: app/ui_v2/audio_page.py:146 app/ui_v2/audio_page.py:167
+msgid "Remove noise"
+msgstr "Lọc ồn"
+
+#: app/ui_v2/audio_page.py:147
+msgid "Save a new video with less noise"
+msgstr "Lưu video mới ít ồn hơn"
+
+#: app/ui_v2/audio_page.py:149
+msgid "Noise reduction"
+msgstr "Lọc ồn"
+
+#: app/ui_v2/audio_page.py:162 app/ui_v2/crop_page.py:327
+#: app/ui_v2/cut_page.py:187 app/ui_v2/label_button.py:20
+#: app/ui_v2/label_button.py:26
+msgid "Working..."
+msgstr "Đang xử lý..."
+
+#: app/ui_v2/audio_page.py:176
+#, python-brace-format
+msgid "ERROR: Noise reduction failed: {error}"
+msgstr "LỖI: Lọc ồn thất bại: {error}"
+
+#: app/ui_v2/color_block.py:27
+msgid "The picture at the playhead with these colours"
+msgstr "Hình tại vị trí đang xem, với màu đã chỉnh"
+
+#: app/ui_v2/color_block.py:34
+msgid "Brightness"
+msgstr "Độ sáng"
+
+#: app/ui_v2/color_block.py:34
+msgid "Contrast"
+msgstr "Tương phản"
+
+#: app/ui_v2/color_block.py:35
+msgid "Saturation"
+msgstr "Độ rực màu"
+
+#: app/ui_v2/color_block.py:35
+msgid "Warmth"
+msgstr "Tông ấm"
+
+#: app/ui_v2/color_block.py:46
+msgid "Fade in"
+msgstr "Fade đầu"
+
+#: app/ui_v2/color_block.py:46
+msgid "Fade out"
+msgstr "Fade cuối"
+
+#: app/ui_v2/color_block.py:50
+msgid "Put the colours and the fades back to zero"
+msgstr "Đưa màu và fade về 0"
+
+#: app/ui_v2/color_block.py:59
+msgid "Apply colours"
+msgstr "Áp dụng màu"
+
+#: app/ui_v2/color_block.py:60
+msgid "Save a new video with these colours and fades"
+msgstr "Lưu video mới với màu và fade này"
+
+#: app/ui_v2/color_block.py:72
+msgid " s"
+msgstr " giây"
+
+#: app/ui_v2/color_block.py:74
+msgid "From or to a black, silent picture"
+msgstr "Từ hoặc về hình đen, không tiếng"
 
 #: app/ui_v2/crop_follow.py:75
 msgid ""
@@ -3269,11 +3395,6 @@ msgstr ""
 msgid "Result"
 msgstr "Kết quả"
 
-#: app/ui_v2/crop_page.py:327 app/ui_v2/cut_page.py:187
-#: app/ui_v2/label_button.py:20 app/ui_v2/label_button.py:26
-msgid "Working..."
-msgstr "Đang xử lý..."
-
 #: app/ui_v2/crop_page.py:351
 msgid "No black bars found."
 msgstr "Không thấy viền đen."
@@ -3297,7 +3418,7 @@ msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:342
+#: app/ui_v2/main_window_v2.py:348
 msgid "Close video"
 msgstr "Đóng video"
 
@@ -3555,7 +3676,7 @@ msgstr "Watermark & AI"
 msgid "Audio"
 msgstr "Âm thanh"
 
-#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:64
+#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:70
 msgid "Cut"
 msgstr "Cắt"
 
@@ -3575,146 +3696,146 @@ msgstr "Sao chép nhật ký vào bộ nhớ tạm"
 msgid "Clear the log"
 msgstr "Xoá nhật ký"
 
-#: app/ui_v2/main_window_v2.py:193 app/ui_v2/main_window_v2.py:375
+#: app/ui_v2/main_window_v2.py:193 app/ui_v2/main_window_v2.py:381
 msgid "Log console"
 msgstr "Nhật ký"
 
-#: app/ui_v2/main_window_v2.py:255
+#: app/ui_v2/main_window_v2.py:261
 msgid "Clear this list"
 msgstr "Xoá danh sách này"
 
-#: app/ui_v2/main_window_v2.py:262
+#: app/ui_v2/main_window_v2.py:268
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr "File không còn ở đó: {path}"
 
-#: app/ui_v2/main_window_v2.py:337
+#: app/ui_v2/main_window_v2.py:343
 msgid "File"
 msgstr "Tệp"
 
-#: app/ui_v2/main_window_v2.py:338
+#: app/ui_v2/main_window_v2.py:344
 msgid "Open video..."
 msgstr "Mở video..."
 
-#: app/ui_v2/main_window_v2.py:339
+#: app/ui_v2/main_window_v2.py:345
 msgid "Open recent"
 msgstr "Mở gần đây"
 
-#: app/ui_v2/main_window_v2.py:344
+#: app/ui_v2/main_window_v2.py:350
 msgid "Export segments"
 msgstr "Xuất các đoạn"
 
-#: app/ui_v2/main_window_v2.py:346
+#: app/ui_v2/main_window_v2.py:352
 msgid "Exit"
 msgstr "Thoát"
 
-#: app/ui_v2/main_window_v2.py:349
+#: app/ui_v2/main_window_v2.py:355
 msgid "Edit"
 msgstr "Chỉnh sửa"
 
-#: app/ui_v2/main_window_v2.py:352
+#: app/ui_v2/main_window_v2.py:358
 msgid "View"
 msgstr "Xem"
 
-#: app/ui_v2/main_window_v2.py:365
+#: app/ui_v2/main_window_v2.py:371
 msgid "Fit to the window"
 msgstr "Vừa khung"
 
-#: app/ui_v2/main_window_v2.py:366
+#: app/ui_v2/main_window_v2.py:372
 msgid "Actual size (1:1)"
 msgstr "Kích thước thật (1:1)"
 
-#: app/ui_v2/main_window_v2.py:380
+#: app/ui_v2/main_window_v2.py:386
 msgid "Tools"
 msgstr "Công cụ"
 
-#: app/ui_v2/main_window_v2.py:381
+#: app/ui_v2/main_window_v2.py:387
 msgid "Watermark (re-encode)"
 msgstr "Watermark (mã hoá lại)"
 
-#: app/ui_v2/main_window_v2.py:382
+#: app/ui_v2/main_window_v2.py:388
 msgid "Merge videos..."
 msgstr "Ghép video..."
 
-#: app/ui_v2/main_window_v2.py:383
+#: app/ui_v2/main_window_v2.py:389
 msgid "Remove silence"
 msgstr "Xoá khoảng lặng"
 
-#: app/ui_v2/main_window_v2.py:386
+#: app/ui_v2/main_window_v2.py:392
 msgid "Clear cache"
 msgstr "Xoá bộ nhớ đệm"
 
-#: app/ui_v2/main_window_v2.py:393 app/ui_v2/main_window_v2.py:418
+#: app/ui_v2/main_window_v2.py:399 app/ui_v2/main_window_v2.py:424
 msgid "Keyboard shortcuts"
 msgstr "Phím tắt"
 
-#: app/ui_v2/main_window_v2.py:394
+#: app/ui_v2/main_window_v2.py:400
 msgid "Tell me about new versions"
 msgstr "Báo khi có bản mới"
 
-#: app/ui_v2/main_window_v2.py:395
+#: app/ui_v2/main_window_v2.py:401
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr "Mỗi ngày hỏi trang tải một lần. Không tự tải gì về."
 
-#: app/ui_v2/main_window_v2.py:401
+#: app/ui_v2/main_window_v2.py:407
 msgid "Switch to classic UI (v1)"
 msgstr "Chuyển sang giao diện cũ (v1)"
 
-#: app/ui_v2/main_window_v2.py:413
+#: app/ui_v2/main_window_v2.py:419
 msgid "Play / pause (every page)"
 msgstr "Phát / tạm dừng (mọi trang)"
 
-#: app/ui_v2/main_window_v2.py:413
+#: app/ui_v2/main_window_v2.py:419
 msgid "Faster by 0.1 (up to 10x)"
 msgstr "Nhanh hơn 0.1 (tối đa 10x)"
 
-#: app/ui_v2/main_window_v2.py:413
+#: app/ui_v2/main_window_v2.py:419
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr "Chậm hơn 0.1 (tối thiểu 0.2x)"
 
-#: app/ui_v2/main_window_v2.py:414
+#: app/ui_v2/main_window_v2.py:420
 msgid "Set start (Cut, Audio)"
 msgstr "Đặt điểm bắt đầu (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:414
+#: app/ui_v2/main_window_v2.py:420
 msgid "Set end (Cut, Audio)"
 msgstr "Đặt điểm kết thúc (Cắt, Âm thanh)"
 
-#: app/ui_v2/main_window_v2.py:414
+#: app/ui_v2/main_window_v2.py:420
 msgid "Undo the last change of the page"
 msgstr "Hoàn tác thay đổi gần nhất của trang"
 
-#: app/ui_v2/main_window_v2.py:415 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:421 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr "Làm lại"
 
-#: app/ui_v2/main_window_v2.py:416
+#: app/ui_v2/main_window_v2.py:422
 msgid "Close the current video"
 msgstr "Đóng video hiện tại"
 
-#: app/ui_v2/main_window_v2.py:431
+#: app/ui_v2/main_window_v2.py:437
 msgid "Ready"
 msgstr "Sẵn sàng"
 
-#: app/ui_v2/main_window_v2.py:452
+#: app/ui_v2/main_window_v2.py:458
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr "Đã có bản {version}"
 
-#: app/ui_v2/main_window_v2.py:479
+#: app/ui_v2/main_window_v2.py:485
 msgid "FFmpeg ... | NVENC ..."
 msgstr "FFmpeg ... | NVENC ..."
 
-#: app/ui_v2/main_window_v2.py:495
+#: app/ui_v2/main_window_v2.py:501
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr "FFmpeg {ffmpeg} | NVENC {nvenc}"
 
-#: app/ui_v2/main_window_v2.py:496
+#: app/ui_v2/main_window_v2.py:502
 msgid "not found"
 msgstr "không thấy"
 
-#: app/ui_v2/main_window_v2.py:496
+#: app/ui_v2/main_window_v2.py:502
 msgid "not available"
 msgstr "không có"
 
@@ -3778,37 +3899,45 @@ msgstr "Áp dụng đổi tốc độ"
 msgid "Stabilize the video"
 msgstr "Chống rung video"
 
-#: app/ui_v2/page_commands.py:60
+#: app/ui_v2/page_commands.py:57
+msgid "Apply colours and fades"
+msgstr "Áp dụng màu và fade"
+
+#: app/ui_v2/page_commands.py:61
 msgid "Add text layer"
 msgstr "Thêm lớp chữ"
 
-#: app/ui_v2/page_commands.py:61
+#: app/ui_v2/page_commands.py:62
 msgid "Add picture layer"
 msgstr "Thêm lớp ảnh"
 
-#: app/ui_v2/page_commands.py:62
+#: app/ui_v2/page_commands.py:63
 msgid "Add pixelate area"
 msgstr "Thêm vùng pixelate"
 
-#: app/ui_v2/page_commands.py:63
+#: app/ui_v2/page_commands.py:64
 msgid "Follow a face with the pixelate area"
 msgstr "Cho vùng pixelate bám theo mặt"
 
-#: app/ui_v2/page_commands.py:64
+#: app/ui_v2/page_commands.py:65
 msgid "Add / delete keyframe"
 msgstr "Thêm / xoá keyframe"
 
-#: app/ui_v2/page_commands.py:65
+#: app/ui_v2/page_commands.py:66
 msgid "Previous keyframe"
 msgstr "Keyframe trước"
 
-#: app/ui_v2/page_commands.py:66
+#: app/ui_v2/page_commands.py:67
 msgid "Next keyframe"
 msgstr "Keyframe sau"
 
-#: app/ui_v2/page_commands.py:67
+#: app/ui_v2/page_commands.py:68
 msgid "Delete layer from the playhead"
 msgstr "Xoá lớp từ vị trí hiện tại"
+
+#: app/ui_v2/resize_page.py:84
+msgid "Colour & fade"
+msgstr "Màu & fade"
 
 #: app/ui_v2/shared_player.py:123
 msgid "Prev segment"

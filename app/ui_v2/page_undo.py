@@ -195,7 +195,8 @@ def watermark_undo(page, log) -> PageUndo:
 
 
 def audio_undo(page, log) -> PageUndo:
-    fields = Fields(gain=page.volume.spin, target=page.volume.cb_target, replace=page.audio_fix.rb_replace)
+    fields = Fields(gain=page.volume.spin, target=page.volume.cb_target, replace=page.audio_fix.rb_replace,
+                    denoise=page.cb_denoise)
     fix = page.audio_fix
 
     def read():
@@ -246,7 +247,9 @@ def resize_undo(page, log) -> PageUndo:
     fields = Fields(rotate=right.rotate_block.rotate_options_dropdown, keep_ratio=resize.keep_aspect_ratio_checkbox,
                     speed_audio=speed.chk_audio, speed=speed.video_slider, audio_speed=speed.audio_slider,
                     fps=speed.spin_fps, keep=right.cut_block.spin_keep, period=right.cut_block.spin_period,
-                    level=right.stabilize_block.cb_level, zoom=right.stabilize_block.spin_zoom)
+                    level=right.stabilize_block.cb_level, zoom=right.stabilize_block.spin_zoom,
+                    fade_in=right.color_block.spin_fade_in, fade_out=right.color_block.spin_fade_out,
+                    **right.color_block.sliders)
 
     def read():
         return {"fields": fields.read(), "size": resize.get_values(), "preview": page.previewed_rotation,

@@ -225,9 +225,15 @@ class MainWindowV2(MainWindow):
         QApplication.clipboard().setText(self.log_output.toPlainText())
 
     def running_jobs(self):
-        """12222026 v1 does not know the search for a face on the Crop page."""
-        worker = self.crop_tab.follow.worker
-        return super().running_jobs() + ([worker] if worker is not None and worker.isRunning() else [])
+        """12222026 With the jobs v1 does not count: those of the tools only v2 has, and the volume change."""
+        workers = (self.crop_tab.follow.worker, self.resize_tab.color_worker, self.audio_tab.denoise_worker,
+                   self.audio_tab.volume_worker)
+        return super().running_jobs() + [worker for worker in workers if worker is not None and worker.isRunning()]
+
+    def closeEvent(self, event):
+        super().closeEvent(event)
+        if event.isAccepted():
+            self.resize_tab.right_layout.color_block.stop()
 
     # ----- files dropped on the window, files opened before -----
     def showEvent(self, event):

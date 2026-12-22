@@ -133,6 +133,8 @@ Trang có overlay hoặc xem thử xoay phải vẽ video vào `QGraphicsVideoIt
 nên trên máy thật nó đè lên overlay. Khối công cụ phụ thu gọn bằng `CollapsibleSection`.
 
 Việc kế tiếp:
+0. User đã yêu cầu, CHƯA làm: file hướng dẫn sử dụng v2 trong `docs/`, có ảnh chụp. Dùng video tự tạo, không dùng video của user.
+   Chụp có hình video: chạy app với `QT_QPA_PLATFORM=xcb` trên `Xvfb`, rồi `app.primaryScreen().grabWindow(0)`.
 1. CI Windows xanh trước khi bàn giao (cần user cho đẩy nhánh / tag; không tự đẩy).
 2. Còn thiếu so với bản vẽ (chưa làm, cần user quyết định có làm không): icon thanh trang.
 3. Hộp thoại v1 (xoá file gốc, Merge, ngôn ngữ, tải model) đã chụp thử dưới theme tối: đọc được, nhận theme của cửa sổ cha. Chưa chụp Track và Preview AV1.
@@ -164,6 +166,10 @@ Việc kế tiếp:
 - Tuỳ chọn xuất: nút "Cài đặt: ..." cạnh nút chính của 5 trang có nén lại hình (`export_settings.py`). `app/services/export_options.py` `adapt()` sửa phần mã hoá của lệnh
   mà công cụ đã dựng; mặc định "Như gốc" thì lệnh trả về nguyên vẹn, v1 không bao giờ đặt tuỳ chọn nên không đổi. Mỗi worker chụp tuỳ chọn lúc được tạo.
   Chất lượng là phần của bitrate gốc (Cao 150%, Vừa 70%, Nhẹ 40%; H.265 nhân 0,65). Công cụ mới có nén lại hình phải gọi `adapt()`.
+- Lọc ồn (Audio, `denoise_service.py`): `afftdn` không tự biết mức ồn (đo: mặc định và `tn=1` gần như không giảm gì), nên app đo các đoạn lặng rồi đặt `nf`.
+  Bộ lọc làm tiếng trễ 25 ms, đã bù. Đo được: giảm khoảng 8 / 15 / 24 dB theo 3 mức, giọng giữ nguyên độ lớn. Nhạc liên tục không có đoạn lặng thì log cảnh báo.
+- Màu và fade (Resize & Rotate, `color_service.py`, `color_block.py`): `eq`, `colortemperature`, `fade`/`afade`; ảnh xem trước là một khung do FFmpeg làm với cùng bộ lọc.
+  Khối này khoá / mở theo khối Stabilize (`share_lock`) vì v1 không biết nó.
 
 Để dành, chưa làm: xuất gộp nhiều tab một lần (user quyết định 2026-12-22: chưa cần, khá rắc rối và lo ảnh hưởng chất lượng đầu ra; không tự làm khi user chưa bảo)
 - Vấn đề: mỗi tab xuất một file riêng, nên crop + phụ đề + blur là 3 lần xuất, 3 lần nén.

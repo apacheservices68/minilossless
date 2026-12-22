@@ -20,7 +20,8 @@ from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
 from app.core.platform_setup import HW_DECODE_VARIABLE
-from app.services import ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services import denoise_service, ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services.color_service import ColorOptions, ColorWorker
 from app.services.loudness_service import LoudnessWorker
 from app.services.silence_worker import speech_segments
 from app.services.stabilize_worker import StabilizeWorker
@@ -58,12 +59,17 @@ def _check_media_tools():
              "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", source],
             capture_output=True, check=True,
         )
-        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5)):
+        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5),
+                       ColorWorker(source, ColorOptions(warmth=20, contrast=10, fade_in=0.5, fade_out=0.5))):
             results = []
             worker.finished_signal.connect(lambda ok, result, results=results: results.append((ok, result)))
             worker.run()
             assert results and results[0][0], f"{type(worker).__name__}: {results}"
             assert os.path.getsize(results[0][1]) > 0
+        # 12222026 A steady tone has no noise to remove; the filter itself must be in the bundled FFmpeg
+        cleaned = os.path.join(folder, "lọc ồn.mp4")
+        subprocess.run(denoise_service.build_command(source, cleaned, "medium", -40, 128000),
+                       capture_output=True, check=True)
     assert speech_segments([{"start": 1.0, "end": 2.0}]) == [{"start": 1.0, "end": 2.0}]
 
 

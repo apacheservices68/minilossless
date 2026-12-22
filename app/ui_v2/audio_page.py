@@ -7,13 +7,14 @@ segments) is the v1 method, unchanged. The v1 widgets (segments, mute controls, 
 they are, with text buttons instead of emoji buttons, and the player is this page's view of the shared player.
 """
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.audio.audio_fix_widget as audio_fix_module
 import app.ui.components.audio.mute_control_widget as mute_module
 import app.ui.components.audio.segment_manager_widget as segment_module
 import app.ui.components.audio.volume_widget as volume_module
 from app.core.i18n import _
+from app.services.denoise_service import DenoiseWorker
 from app.ui.components.audio.audio_fix_widget import AudioFixWidget
 from app.ui.components.audio.audio_processing_tab import AudioProcessingTab
 from app.ui.components.audio.mute_control_widget import MuteControlWidget
@@ -47,6 +48,7 @@ class AudioPageV2(AudioProcessingTab):
         self.volume_worker = None
         self.loudness_worker = None
         self.audio_fix_worker = None
+        self.denoise_worker = None
 
         root = QHBoxLayout(self)
         root.setContentsMargins(6, 6, 6, 6)
@@ -106,6 +108,7 @@ class AudioPageV2(AudioProcessingTab):
         loudness.setWordWrap(True)
         self.tools.add_tool(_("Loudness"), self.padded(loudness, self.volume.cb_target), self.volume.btn_normalize)
         self.tools.add_tool(_("Audio Fix (prevent gif)"), self.padded(self.audio_fix), self.audio_fix.btn_run)
+        self.make_denoise_tool()
         inner.addWidget(self.tools)
         inner.addStretch()
         content = QWidget()
@@ -129,6 +132,60 @@ class AudioPageV2(AudioProcessingTab):
         root.addWidget(right_box)
 
         self.connect_signals()
+
+    # ----- noise reduction (v2 only) -----
+    def make_denoise_tool(self):
+        self.cb_denoise = QComboBox()
+        for text, level in ((_("Light"), "light"), (_("Medium"), "medium"), (_("Strong"), "strong")):
+            self.cb_denoise.addItem(text, level)
+        self.cb_denoise.setCurrentIndex(1)
+        note = QLabel(_("Takes out a steady noise such as a fan, an air conditioner or hiss. The noise is measured in "
+                        "the quiet moments, so it works best on speech. The picture is not changed."))
+        note.setObjectName("muted")
+        note.setWordWrap(True)
+        self.btn_denoise = QPushButton(_("Remove noise"))
+        self.btn_denoise.setToolTip(_("Save a new video with less noise"))
+        self.btn_denoise.clicked.connect(self.start_denoise)
+        self.tools.add_tool(_("Noise reduction"), self.padded(note, self.cb_denoise), self.btn_denoise)
+
+    def start_denoise(self):
+        if self.denoise_worker is not None:
+            return
+        if not self.video_path:
+            self.log_message.emit(_("No video file loaded."))
+            return
+        worker = self.denoise_worker = DenoiseWorker(self.video_path, self.cb_denoise.currentData())
+        worker.log_signal.connect(self.log_message)
+        worker.progress.connect(lambda percent: self.btn_denoise.setText(f"{percent}%"))
+        worker.finished_signal.connect(self.on_denoise_finished)
+        self.btn_denoise.setEnabled(False)
+        self.btn_denoise.setText(_("Working..."))
+        worker.start()
+
+    def free_denoise_button(self):
+        self.btn_denoise.setEnabled(True)
+        self.btn_denoise.setText(_("Remove noise"))
+
+    def on_denoise_finished(self, success, result):
+        worker, self.denoise_worker = self.denoise_worker, None
+        if worker is None:
+            return  # the page was reset meanwhile
+        self.free_denoise_button()
+        worker.wait()  # the signal is emitted from inside run()
+        if not success:
+            self.log_message.emit(_("ERROR: Noise reduction failed: {error}").format(error=result))
+            return
+        self.log_message.emit(_("SUCCESS: Video saved to: {path}").format(path=result))
+        self.video_processed.emit(worker.video_path, [result])
+
+    def reset_ui(self):
+        if self.denoise_worker is not None:
+            self.denoise_worker.cancel()
+            self.denoise_worker.wait()
+            self.denoise_worker = None
+        self.free_denoise_button()
+        self.cb_denoise.setCurrentIndex(1)
+        super().reset_ui()
 
     @staticmethod
     def padded(*widgets) -> QWidget:
