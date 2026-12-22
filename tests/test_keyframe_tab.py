@@ -761,3 +761,89 @@ def test_follow_needs_a_pixelate_area_and_time_left(follow_tab):
     assert worker.end_time == 4
     tab.reset_ui()  # the video is closed
     assert worker.cancelled and tab.follow_worker is None
+
+
+# ---- 12222026 undo ----
+def test_undo_takes_back_each_kind_of_change(tab):
+    messages = []
+    tab.log_message.connect(messages.append)
+    tab.undo()
+    assert messages[-1] == "Nothing to undo."
+    layer = tab.add_pixelate(16, 16, "linear")
+    before = dict(layer.keyframes[0].values)
+    at(tab, 3)
+    tab.on_value_edited("angle", 30)
+    tab.on_value_edited("x", 5)
+    tab.add_text_layer()
+    tab.right_layout.layers_block.select_row(0)
+    tab.remove_layer()
+    assert [item.kind for item in tab.layers] == ["text"]
+
+    tab.undo()  # the removed area is back, below the text and with its item in the preview
+    assert [item.kind for item in tab.layers] == ["pixelate", "text"]
+    assert tab.layers[0].id == layer.id and tab.items[layer.id].scene() is tab.scene
+    tab.undo()  # no text
+    tab.undo()  # x
+    assert tab.items[layer.id].rotation() == pytest.approx(30)
+    assert tab.items[layer.id].pos().x() == pytest.approx(before["x"])
+    tab.undo()  # angle: the keyframe at 3 s goes with it
+    assert len(tab.layers[0].keyframes) == 1 and tab.items[layer.id].rotation() == 0
+    assert tab.selected_layer() is tab.layers[0]
+    tab.undo()
+    assert tab.layers == [] and tab.items == {}
+    tab.undo()
+    assert messages[-1] == "Nothing to undo."
+    drawn = tab.add_pixelate(16, 16, "linear")  # goes on working after an undo
+    drag(tab, drawn, pos=(1, 2))
+    tab.undo()
+    assert tab.layers[0].keyframes[0].values["x"] != 1
+
+
+def test_undo_restores_the_keyframes_replaced_by_following(follow_tab, monkeypatch):
+    tab = follow_tab
+    monkeypatch.setattr(tab.main_window, "ask_yes_no", lambda *_args: True)
+    layer = tab.add_pixelate(16, 16, "smooth")
+    kf.set_keyframe(layer, 5, {"x": 77})
+    tab.request_save()
+    old = kf.to_data(tab.layers)
+    tab.follow_face()
+    worker = tab.follow_worker
+    from app.services import face_follow_service as follow
+    worker.keyframes = [kf.Keyframe(0, follow._area(200, 200, 100, 100, 20))]
+    worker.path, worker.done = follow.Path(), True
+    tab.on_follow_finished()
+    assert kf.to_data(tab.layers) != old
+    tab.undo()
+    assert kf.to_data(tab.layers) == old and tab.layers[0].interp == "smooth"
+
+
+def test_undo_does_not_cross_projects(tab):
+    tab.add_text_layer()
+    state = tab.get_state()
+    tab.set_state(state)
+    tab.undo()
+    assert len(tab.layers) == 1
+    tab.reset_ui()
+    tab.undo()
+    assert tab.layers == []
+
+
+def test_ctrl_z_works_from_the_fields_too(tab, window, app):
+    window.tabs.setCurrentWidget(tab)
+    window.show()
+    window.activateWindow()
+    app.processEvents()
+    tab.add_pixelate(16, 16, "linear")
+    spin = tab.right_layout.keyframes_block.spins["x"]
+    for target in (spin, tab):
+        tab.on_value_edited("x", 5)
+        target.setFocus()
+        QTest.keyClick(target, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+        app.processEvents()
+        assert tab.layers[0].keyframes[0].values["x"] != 5, target
+    window.tabs.setCurrentIndex(0)  # another tab: its layers stay as they are
+    tab.on_value_edited("x", 5)
+    QTest.keyClick(window, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    app.processEvents()
+    assert tab.layers[0].keyframes[0].values["x"] == 5
+    window.hide()

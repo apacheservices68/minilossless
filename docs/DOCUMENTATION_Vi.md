@@ -168,6 +168,8 @@ Chữ, ảnh và vùng làm nhòe di chuyển, đổi cỡ, xoay, nghiêng hoặ
 3. Thanh hiện một hình thoi cho mỗi keyframe (màu đỏ khi playhead đang đứng trên nó) của layer đang chọn. ⏮️ / ⏭️ nhảy tới keyframe trước / sau. Nút ◆ thêm keyframe; khi đang đứng trên keyframe nó đổi thành ◇ và xoá keyframe đó. Layer luôn còn lại.
 4. Ô chọn cạnh các nút keyframe đặt kiểu nội suy của layer, áp dụng ngay: **Linear** (đều), **Discrete** (nhảy tại mỗi keyframe), **Smooth** (đường cong mượt).
 
+**Hoàn tác**: `Ctrl+Z` bỏ thay đổi vừa làm trên các layer (thêm, xoá, di chuyển, keyframe, số đã gõ, bám theo mặt), tối đa 100 bước. Mở video khác thì các bước này bị xoá.
+
 **Vùng pixelate (▦)**
 
 - Khung đỏ trên khung xem trước: kéo để di chuyển, kéo góc để đổi cỡ, kéo ngay ngoài góc để xoay (`Shift`: từng nấc 15°); kích thước hiện trong khung. X, Y, Width, Height và Rotation có keyframe như layer khác.

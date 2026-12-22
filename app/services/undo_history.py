@@ -1,0 +1,37 @@
+# Author: Banh Vinh (@apacheservices68)
+"""12222026 The earlier states of something that can be saved as plain data, for Undo. No Qt here."""
+import time
+
+MAX_STEPS = 100
+MERGE_SECONDS = 1.0  # changes of the same thing this close together are one step (typing, a held arrow)
+
+
+class UndoHistory:
+    def __init__(self, state, clock=time.monotonic):
+        self._clock = clock
+        self.reset(state)
+
+    def reset(self, state) -> None:
+        """Start again from `state`: nothing to undo (another project was opened)."""
+        self._current = state
+        self._earlier = []
+        self._last_key, self._last_time = None, 0.0
+
+    def record(self, state, merge_key=None) -> None:
+        """The state after a change. Changes that follow each other quickly with the same `merge_key` are one step."""
+        if state == self._current:
+            return
+        now = self._clock()
+        merged = merge_key is not None and merge_key == self._last_key and now - self._last_time <= MERGE_SECONDS
+        if not merged:
+            self._earlier = (self._earlier + [self._current])[-MAX_STEPS:]
+        self._current = state
+        self._last_key, self._last_time = merge_key, now
+
+    def undo(self):
+        """The state before the last step, which is now the current one; None when there is none."""
+        if not self._earlier:
+            return None
+        self._current = self._earlier.pop()
+        self._last_key = None
+        return self._current

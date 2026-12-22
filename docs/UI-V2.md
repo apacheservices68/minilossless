@@ -36,6 +36,7 @@
 
 ## Phím tắt thật của v1 (không thêm phím mới khi chưa hỏi)
 `[` Set start, `]` Set end, `Space` Play/Pause (chỉ Cut và Audio), `Ctrl+W` / `Cmd+W` đóng video.
+`Ctrl+Z` / `Cmd+Z` hoàn tác thay đổi layer ở tab Keyframes (user yêu cầu 2026-12-22; `app/services/undo_history.py`, ghi bước trong `KeyframeTab.request_save`). Chưa có redo.
 Phím mũi tên / âm lượng do `KeyboardSeekController`, `KeyboardVolumeController` xử lý (`app/core/control.py`).
 
 ## Đối chiếu tính năng v1 (v2 phải có đủ)

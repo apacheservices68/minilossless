@@ -1,9 +1,9 @@
 # Author: Banh Vinh (@apacheservices68)
 import os
 
-from PyQt6.QtCore import QTimer, pyqtSignal
-from PyQt6.QtGui import QFontDatabase
-from PyQt6.QtWidgets import QFileDialog, QHBoxLayout, QMessageBox, QWidget
+from PyQt6.QtCore import QEvent, QTimer, pyqtSignal
+from PyQt6.QtGui import QFontDatabase, QKeySequence, QShortcut
+from PyQt6.QtWidgets import QAbstractSpinBox, QFileDialog, QHBoxLayout, QLineEdit, QMessageBox, QWidget
 
 from app.core.control import KeyboardVolumeController
 from app.core.i18n import _
@@ -13,6 +13,7 @@ from app.services import face_follow_service
 from app.services.face_follow_worker import FaceFollowWorker
 from app.services.image_validation import FILE_DIALOG_FILTER, validate_overlay_image
 from app.services.keyframe_export_worker import KeyframeExportWorker
+from app.services.undo_history import UndoHistory
 from app.ui.components.utils.left_layout_widget import LeftLayoutWidget
 from app.ui.overlay.image_overlay_item import ImageOverlayItem
 from app.ui.overlay.overlay_item import OverlayItem
@@ -118,6 +119,55 @@ class KeyframeTab(QWidget):
         keys.apply_requested.connect(self.on_apply)
         right.props_block.changed.connect(self.on_props_changed)
         right.props_block.follow_requested.connect(self.on_follow_clicked)
+
+        # 12222026 Ctrl+Z (Cmd+Z on macOS) while this tab is open: a shortcut of a hidden tab does not fire
+        self.history = UndoHistory([])
+        self.undo_shortcut = QShortcut(QKeySequence(QKeySequence.StandardKey.Undo), self)
+        self.undo_shortcut.activated.connect(self.undo)
+        for kind in (QLineEdit, QAbstractSpinBox):
+            for field in right.findChildren(kind):
+                field.installEventFilter(self)
+
+    # ---- undo ----
+    def eventFilter(self, watched, event):
+        """12222026 The number and text fields would keep Ctrl+Z for themselves; here it undoes the last change."""
+        if event.type() == QEvent.Type.ShortcutOverride and event.matches(QKeySequence.StandardKey.Undo):
+            event.ignore()
+            return True
+        return super().eventFilter(watched, event)
+
+    def undo(self):
+        """12222026 Take back the last change of the layers: adding, moving, keyframes, following a face..."""
+        if not self.current_video_path:
+            return
+        data = self.history.undo()
+        if data is None:
+            self.log_message.emit(_("Nothing to undo."))
+            return
+        selected = self.selected_layer()
+        old_row = self.layers.index(selected) if selected is not None else 0
+        old_items = dict(self.items)
+        self._loading = True  # not an edit of its own
+        try:
+            self._clear_layers()
+            for layer in kf.from_data(data):
+                # A picture whose file is gone by now is still held by its old item
+                item = keyframe_renderer.make_item(layer) or old_items.get(layer.id)
+                if item is None:
+                    self.log_message.emit(_("Skipped a layer whose picture cannot be read: {path}").format(
+                        path=layer.static.get("path", "")))
+                    continue
+                self.layers.append(layer)
+                self._attach(layer, item)
+            row = next((i for i, layer in enumerate(self.layers) if selected is not None and layer.id == selected.id),
+                       min(old_row, len(self.layers) - 1))
+            self._refresh_list(row)
+        finally:
+            self._loading = False
+        self.sync_items()
+        self.on_list_selection_changed(row)
+        self._save_timer.start()
+        self.log_message.emit(_("Undid the last change."))
 
     # ---- playhead ----
     def playhead_seconds(self) -> float:
@@ -368,7 +418,7 @@ class KeyframeTab(QWidget):
         kf.set_keyframe(layer, self.playhead_seconds(), {name: value})
         self.sync_items()
         self.refresh_panel()
-        self.request_save()
+        self.request_save(merge_key=("value", layer.id, name))
 
     def on_interpolation_changed(self, interp: str):
         """12072026 Picked in the combo: it takes effect on the preview and the export at once."""
@@ -399,7 +449,7 @@ class KeyframeTab(QWidget):
         item.update_style(**{key: value for key, value in values.items()
                              if key in ("text", "color", "border_color", "border")})
         self.right_layout.layers_block.set_label(self.layers.index(layer), self.layer_label(layer))
-        self.request_save()
+        self.request_save(merge_key=("props", layer.id, *values))
 
     # ---- follow a face ----
     def on_follow_clicked(self):
@@ -529,9 +579,13 @@ class KeyframeTab(QWidget):
                 self.video_processed.emit(source_path, [result_msg])
 
     # ---- project file ----
-    def request_save(self, *_args):
-        """12062026 Ask for the project JSON to be written soon; nothing while a state is being loaded."""
+    def request_save(self, *_args, merge_key=None):
+        """
+        12062026 Ask for the project JSON to be written soon; nothing while a state is being loaded.
+        12222026 Every change of the layers ends here, so this is also where a step for Undo is recorded.
+        """
         if not self._loading:
+            self.history.record(kf.to_data(self.layers), merge_key)
             self._save_timer.start()
 
     def get_state(self) -> dict:
@@ -556,6 +610,7 @@ class KeyframeTab(QWidget):
             self._refresh_list(0 if self.layers else -1)
         finally:
             self._loading = False
+            self.history.reset(kf.to_data(self.layers))
         if self.layers:
             self.on_list_selection_changed(0)
         self.on_playhead_moved()
@@ -617,6 +672,7 @@ class KeyframeTab(QWidget):
         try:
             self._save_timer.stop()
             self._clear_layers()
+            self.history.reset([])
             self.left_layout.reset_ui()
             self.right_layout.reset_ui()
         finally:

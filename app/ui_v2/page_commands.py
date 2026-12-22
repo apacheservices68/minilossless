@@ -55,7 +55,8 @@ def page_commands(window) -> list:
         # Subtitle
         [Command(_("Add a line at the playhead"), window.subtitle_tab.on_add_line)],
         # Keyframes
-        [Command(_("Add text layer"), keyframes.add_text_layer),
+        [Command(_("Undo"), keyframes.undo, "Ctrl+Z"),
+         Command(_("Add text layer"), keyframes.add_text_layer, "", True),
          Command(_("Add picture layer"), keyframes.add_image_layer),
          Command(_("Add pixelate area"), keyframes.add_pixelate_layer),
          Command(_("Follow a face with the pixelate area"), keyframes.follow_face),
