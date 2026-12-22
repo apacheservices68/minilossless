@@ -1,5 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 """12222026 Files dropped on the v2 window, its recent files and the line about a new version."""
+from pathlib import Path
+
 import pytest
 from PyQt6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PyQt6.QtGui import QDragEnterEvent, QDropEvent
@@ -46,7 +48,7 @@ def test_a_video_can_be_dropped_on_every_page(app, window, tmp_path, page):
     window.tabs.setCurrentIndex(page)
     app.processEvents()
     assert drop(window, tmp_path / "missing.mp4", video)
-    assert window.opened == [str(video)]
+    assert [Path(p) for p in window.opened] == [video]  # Qt writes C:/... on Windows too
 
 
 def test_other_files_are_left_alone(window, tmp_path):

@@ -147,7 +147,8 @@ def test_expanded_tools_do_not_need_a_sideways_scroll_bar(window):
 
 
 def test_the_file_name_pattern_is_readable(app, window):
-    """12222026 It was cut off next to the format box."""
+    """12222026 It was cut off next to the format box: it has a row of its own (text widths differ between systems)."""
     app.processEvents()
-    field = window.basic_tab.snapshot_widget.txt_snapshot_pattern
-    assert field.fontMetrics().horizontalAdvance(field.text()) + 18 <= field.width()
+    panel = window.basic_tab.snapshot_widget
+    field = panel.txt_snapshot_pattern
+    assert field.width() == panel.width() and field.y() >= panel.cb_snapshot_format.geometry().bottom()

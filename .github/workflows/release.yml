@@ -82,6 +82,8 @@ jobs:
         run: |
           set -o pipefail
           if ! python -m pytest -v tests/ 2>&1 | tee pytest.log; then
+            # 12222026 An annotation is cut at 4096 characters: the names of all failed tests come first
+            echo "::error::$(grep -E '^(FAILED|ERROR) ' pytest.log | cut -c1-160 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             echo "::error::$(tail -n 40 pytest.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
             exit 1
           fi
