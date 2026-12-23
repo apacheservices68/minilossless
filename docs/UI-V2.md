@@ -105,6 +105,8 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 ## Handoff
 (Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
 
+**Cập nhật 2026-12-23 (chiều).** Sửa nối video và lệch tiếng, thêm viền đen khi nối video đứng với ngang, đang phát hành v1.0.47: [handoff-122326-143717.md](handoff-122326-143717.md).
+
 **Cập nhật 2026-12-23.** Tìm mặt bằng ONNX trong app; autocli thêm cờ; thử model xoá phông mới nhưng chưa đạt, đã gỡ: [handoff-122326-134017.md](handoff-122326-134017.md).
 
 **Cập nhật 2026-12-22.** Tóm tắt phiên, lỗi chưa sửa và việc còn lại: [handoff-122226-235221.md](handoff-122226-235221.md). Đã merge vào master và phát hành v1.0.46; làm tiếp trên `feature/ui-v2`. Cuối phiên làm autocli (chỉ có trên máy), app không đổi. Cả 7 trang đã làm xong; suite pass (879).
