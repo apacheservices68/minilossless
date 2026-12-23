@@ -6,6 +6,11 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.48] - 2026-12-23
+
+### Added
+- v2, Cut: type a number and click **Split** to divide the whole video into that many equal parts; they fill the segment list, ready to export. The cuts go to the nearest keyframe, so the parts do not repeat pictures; with Smart Cut the parts are exactly equal
+
 ## [1.0.47] - 2026-12-23
 
 ### Added

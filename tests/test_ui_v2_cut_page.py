@@ -180,3 +180,41 @@ def test_merging_with_black_bars_from_the_cut_page(app, window, video, tmp_path,
     assert not page.btn_merge.isEnabled()
     wait_until(lambda: merged and page.btn_merge.isEnabled(), 20)
     assert merged == [([video, video], out)] and isinstance(page.merge_worker, cut_page.FramedMergeWorker)
+
+
+@needs_ffmpeg
+def test_split_into_equal_parts(window, video, monkeypatch):
+    """12232026 One number and one click fill the table; a list made by hand is replaced only after a question."""
+    from PyQt6.QtWidgets import QMessageBox
+    asked = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: asked.append(args) or QMessageBox.StandardButton.No)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *args: asked.append(args))
+    page, panel = window.basic_tab, window.basic_tab.segments_widget
+    panel.btn_split.click()
+    assert len(asked) == 1 and page.segments == []  # no video yet
+
+    window.set_active_video(video)
+    wait_until(lambda: window.engine.player.duration() > 0 and page.keyframes)
+    panel.spin_split.setValue(5)
+    panel.btn_split.click()  # one keyframe only in this clip: exactly equal
+    assert panel.table_segments.rowCount() == 5 and len(asked) == 1
+    assert page.segments[0]["start"] == 0 and page.segments[1]["start"] == pytest.approx(0.6, abs=0.02)
+    assert page.segments[-1]["end"] == pytest.approx(window.engine.player.duration() / 1000)
+    panel.spin_split.setValue(3)
+    panel.btn_split.click()
+    assert len(page.segments) == 3 and len(asked) == 1
+
+    panel.spin_split.setValue(7)  # being typed while the keyframes arrive
+    page.on_keyframes_loaded([0.0, 1.2, 1.9])  # read after the split
+    assert panel.spin_split.value() == 7
+    panel.spin_split.setValue(3)
+    assert [s["start"] for s in page.segments] == [0.0, 1.2, 1.9]
+    panel.smart_cut_checkbox.setChecked(True)
+    panel.btn_split.click()
+    assert page.segments[1]["start"] == pytest.approx(1.0, abs=0.02)
+
+    page.segments = [{"start": 0.5, "end": 1.0}]
+    page.update_segments_table()
+    page.on_keyframes_loaded([0.0, 1.2])
+    panel.btn_split.click()
+    assert len(asked) == 2 and page.segments == [{"start": 0.5, "end": 1.0}]
