@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 14:12+0700\n"
+"POT-Creation-Date: 2026-12-23 14:55+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -609,30 +609,30 @@ msgid "Successfully exported {count} separate files."
 msgstr "Đã xuất thành công {count} file riêng."
 
 #: app/services/smartcut_service.py:64 app/ui/main_window.py:542
-#: app/ui_v2/cut_page.py:227
+#: app/ui_v2/cut_page.py:230
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr "Đang cắt đoạn {number}/{count} để ghép..."
 
 #: app/services/smartcut_service.py:79 app/ui/main_window.py:556
-#: app/ui_v2/cut_page.py:232
+#: app/ui_v2/cut_page.py:235
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr "Đang ghép {count} đoạn vào {output_path}..."
 
 #: app/services/smartcut_service.py:83 app/ui/main_window.py:560
-#: app/ui_v2/cut_page.py:235
+#: app/ui_v2/cut_page.py:238
 msgid "Cleaning up temporary files..."
 msgstr "Đang dọn file tạm..."
 
 #: app/services/smartcut_service.py:89 app/ui/main_window.py:565
-#: app/ui_v2/cut_page.py:240
+#: app/ui_v2/cut_page.py:243
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr "Không xóa được file tạm {f}: {error}"
 
 #: app/services/smartcut_service.py:91 app/ui/main_window.py:568
-#: app/ui_v2/cut_page.py:241
+#: app/ui_v2/cut_page.py:244
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr "Đã ghép các đoạn thành {output_filename}."
@@ -920,6 +920,7 @@ msgstr "Hãy chọn một chữ hoặc một ảnh để xóa trước."
 #: app/ui/main_window.py:469 app/ui/main_window.py:623
 #: app/ui/main_window.py:649 app/ui/main_window.py:652
 #: app/ui/main_window.py:703 app/ui/main_window.py:801
+#: app/ui_v2/cut_page.py:257 app/ui_v2/cut_page.py:271
 msgid "Warning"
 msgstr "Cảnh báo"
 
@@ -1934,7 +1935,7 @@ msgstr "Chưa tạo bản xem trước nên hình có thể bị đen."
 
 #: app/ui/components/audio/segment_manager_widget.py:22
 #: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:80
-#: app/ui_v2/cut_page.py:93
+#: app/ui_v2/cut_page.py:96
 msgid "Segments Manager"
 msgstr "Quản lý đoạn"
 
@@ -1997,27 +1998,27 @@ msgstr "Cập nhật đoạn đang chọn"
 msgid "Delete Selected"
 msgstr "Xóa đoạn đang chọn"
 
-#: app/ui/components/segments_widget.py:55 app/ui_v2/cut_panels.py:219
+#: app/ui/components/segments_widget.py:55 app/ui_v2/cut_panels.py:231
 msgid "Export Segments (Lossless)"
 msgstr "Xuất các đoạn (Lossless)"
 
-#: app/ui/components/segments_widget.py:57 app/ui_v2/cut_panels.py:209
+#: app/ui/components/segments_widget.py:57 app/ui_v2/cut_panels.py:221
 msgid "Separate files"
 msgstr "Tách thành nhiều file"
 
-#: app/ui/components/segments_widget.py:58 app/ui_v2/cut_panels.py:210
+#: app/ui/components/segments_widget.py:58 app/ui_v2/cut_panels.py:222
 msgid "Merge & Separate"
 msgstr "Cắt và ghép"
 
-#: app/ui/components/segments_widget.py:65 app/ui_v2/cut_panels.py:214
+#: app/ui/components/segments_widget.py:65 app/ui_v2/cut_panels.py:226
 msgid "Delete separate files after merging"
 msgstr "Xóa các file lẻ sau khi ghép"
 
-#: app/ui/components/segments_widget.py:71 app/ui_v2/cut_panels.py:212
+#: app/ui/components/segments_widget.py:71 app/ui_v2/cut_panels.py:224
 msgid "Enable Smart Cut (Exact Cut)"
 msgstr "Bật Smart Cut (cắt chính xác)"
 
-#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:55
+#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:56
 msgid "Capture Frames"
 msgstr "Chụp khung hình"
 
@@ -2463,7 +2464,7 @@ msgstr "Di chuyển chữ; cỡ chữ, góc xoay và độ mờ chỉnh bằng c
 msgid "Editing watermarks"
 msgstr "Chỉnh sửa watermark"
 
-#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:54
+#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:55
 msgid "Tracks"
 msgstr "Track"
 
@@ -2754,48 +2755,48 @@ msgstr "File video (*.mp4 *.mkv *.avi *.mov *.flv *.MOV);;Mọi file (*)"
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr "Đã chọn: {name}{separator}Đường dẫn: {path}"
 
-#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:94
+#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:97
 msgid "Advanced Tools"
 msgstr "Công cụ nâng cao"
 
-#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:84
+#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:87
 msgid "Watermark (Re-encode)"
 msgstr "Watermark (mã hóa lại)"
 
-#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:152
+#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:155
 msgid "Watermark Video"
 msgstr "Chèn watermark vào video"
 
-#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:154
+#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:157
 msgid "Text:"
 msgstr "Chữ:"
 
-#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:155
+#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:158
 msgid "Pos:"
 msgstr "Vị trí:"
 
-#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:85
+#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:88
 #: app/ui_v2/label_button.py:20
 msgid "Merge"
 msgstr "Ghép"
 
-#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:163
+#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:166
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr "Ghép video... (không mã hóa lại, cùng định dạng)"
 
-#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:86
+#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:89
 msgid "Remove Silence"
 msgstr "Cắt khoảng lặng"
 
-#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:183
+#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:186
 msgid "Cut silences longer than"
 msgstr "Cắt khoảng lặng dài hơn"
 
-#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:184
+#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:187
 msgid "Keep this much before and after speech"
 msgstr "Chừa lại trước và sau đoạn có tiếng"
 
-#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:181
+#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:184
 msgid "Find speech and make segments (replaces the segment list)"
 msgstr "Tìm đoạn có tiếng và tạo segment (thay danh sách segment hiện có)"
 
@@ -2872,22 +2873,22 @@ msgid "Initializing background Smartcut worker..."
 msgstr "Đang khởi động Smartcut chạy nền..."
 
 #: app/ui/main_window.py:496 app/ui/main_window.py:574
-#: app/ui_v2/cut_page.py:246
+#: app/ui_v2/cut_page.py:249
 msgid "Export Error"
 msgstr "Lỗi xuất video"
 
-#: app/ui/main_window.py:506 app/ui_v2/cut_page.py:222
+#: app/ui/main_window.py:506 app/ui_v2/cut_page.py:225
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr "Bắt đầu xuất ở chế độ '{export_mode}'..."
 
 #: app/ui/main_window.py:526 app/ui/main_window.py:551
-#: app/ui_v2/cut_page.py:220
+#: app/ui_v2/cut_page.py:223
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr "[Cắt] {status} {progress}%"
 
-#: app/ui/main_window.py:572 app/ui_v2/cut_page.py:244
+#: app/ui/main_window.py:572 app/ui_v2/cut_page.py:247
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr "Xuất video gặp lỗi: {error}"
@@ -2905,7 +2906,7 @@ msgstr "Hãy nhập chữ watermark."
 msgid "Adding {wm_type} watermark at position '{position}'..."
 msgstr "Đang chèn watermark ({wm_type}) tại vị trí '{position}'..."
 
-#: app/ui/main_window.py:703
+#: app/ui/main_window.py:703 app/ui_v2/cut_page.py:257
 msgid "Please select a video first."
 msgstr "Hãy chọn video trước."
 
@@ -3222,7 +3223,7 @@ msgid ""
 "video."
 msgstr "Nhấn Ctrl + W (Windows/Linux) hoặc Cmd + W (macOS) để đóng video hiện tại."
 
-#: app/ui_v2/audio_page.py:79 app/ui_v2/cut_page.py:53
+#: app/ui_v2/audio_page.py:79 app/ui_v2/cut_page.py:54
 msgid "Source"
 msgstr "Nguồn"
 
@@ -3256,7 +3257,7 @@ msgid "Noise reduction"
 msgstr "Lọc ồn"
 
 #: app/ui_v2/audio_page.py:168 app/ui_v2/crop_page.py:337
-#: app/ui_v2/cut_page.py:195 app/ui_v2/label_button.py:20
+#: app/ui_v2/cut_page.py:198 app/ui_v2/label_button.py:20
 #: app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr "Đang xử lý..."
@@ -3443,13 +3444,40 @@ msgstr "Đã thấy viền đen: khung crop giờ là {width} x {height}."
 msgid "Could not look for black bars: {error}"
 msgstr "Không tìm được viền đen: {error}"
 
-#: app/ui_v2/cut_page.py:162
+#: app/ui_v2/cut_page.py:165
 msgid "Merge Videos..."
 msgstr "Ghép video..."
 
-#: app/ui_v2/cut_page.py:180 app/ui_v2/label_button.py:20
+#: app/ui_v2/cut_page.py:183 app/ui_v2/label_button.py:20
 msgid "Find speech"
 msgstr "Tìm đoạn có tiếng"
+
+#: app/ui_v2/cut_page.py:262
+#, python-brace-format
+msgid "The segment list will be replaced by {count} equal parts. Continue?"
+msgstr "Danh sách đoạn sẽ được thay bằng {count} đoạn chia đều. Tiếp tục?"
+
+#: app/ui_v2/cut_page.py:262 app/ui_v2/cut_panels.py:209
+msgid "Split"
+msgstr "Chia"
+
+#: app/ui_v2/cut_page.py:271
+#, python-brace-format
+msgid "The video is too short for {count} parts."
+msgstr "Video quá ngắn để chia thành {count} đoạn."
+
+#: app/ui_v2/cut_page.py:276
+#, python-brace-format
+msgid "Split into {count} parts of about {length} each."
+msgstr "Đã chia thành {count} đoạn, mỗi đoạn khoảng {length}."
+
+#: app/ui_v2/cut_page.py:279
+msgid ""
+"The video has too few keyframes for this many parts: the parts may repeat"
+" some pictures. Tick Smart Cut for exact parts."
+msgstr ""
+"Video có quá ít keyframe để chia thành ngần này đoạn: các đoạn có thể lặp"
+" lại vài hình. Muốn chính xác thì tick Smart Cut rồi chia lại."
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
 #: app/ui_v2/main_window_v2.py:348
@@ -3481,7 +3509,15 @@ msgstr "Cập nhật"
 msgid "Delete"
 msgstr "Xoá"
 
-#: app/ui_v2/cut_panels.py:204 app/ui_v2/label_button.py:19
+#: app/ui_v2/cut_panels.py:210
+msgid "Divide the whole video into this many parts (replaces the segment list)"
+msgstr "Chia cả video thành ngần này đoạn (thay danh sách đoạn hiện có)"
+
+#: app/ui_v2/cut_panels.py:211
+msgid "Number of equal parts:"
+msgstr "Số đoạn chia đều:"
+
+#: app/ui_v2/cut_panels.py:216 app/ui_v2/label_button.py:19
 msgid "Export"
 msgstr "Xuất"
 

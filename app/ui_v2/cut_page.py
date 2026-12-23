@@ -20,6 +20,7 @@ from app.services import ffmpeg_service
 from app.services.framed_merge_service import FramedMergeWorker
 from app.services.keyframe_worker import KeyframeLoader
 from app.services.merge_service import MergeWorker
+from app.services.split_service import split_evenly
 from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
@@ -67,6 +68,8 @@ class CutPageV2(BasicCutTab):
         self.video_player_widget.use_timeline(self.segment_timeline)
         self.keyframe_loader = KeyframeLoader(self)
         self.keyframe_loader.loaded.connect(self.segment_timeline.set_keyframes)
+        self.keyframes, self.split_result = [], []
+        self.keyframe_loader.loaded.connect(self.on_keyframes_loaded)
         self.waveform_loader = WaveformLoader(self)  # the Audio page shows its result too (see MainWindowV2)
         self.waveform_loader.loaded.connect(self.segment_timeline.set_waveform)
         self.player_panel = QFrame()
@@ -247,6 +250,43 @@ class CutPageV2(BasicCutTab):
             return
         self.video_processed.emit(source, [output_path])
 
+    # ----- 12232026 divide the video into equal parts -----
+    def split_action(self):
+        duration = self.video_player_widget.player.duration() / 1000.0
+        if not self.main_window.selected_video_path or duration <= 0:
+            QMessageBox.warning(self, _("Warning"), _("Please select a video first."))
+            return
+        count = self.segments_widget.spin_split.value()
+        if self.segments and self.segments != self.split_result:  # another number of parts needs no question
+            answer = QMessageBox.question(
+                self, _("Split"), _("The segment list will be replaced by {count} equal parts. Continue?").format(count=count))
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self.split_video(duration, count)
+
+    def split_video(self, duration, count):
+        exact = self.segments_widget.smart_cut_checkbox.isChecked()  # it can cut anywhere
+        parts = split_evenly(duration, count, () if exact else self.keyframes)
+        if not parts:
+            QMessageBox.warning(self, _("Warning"), _("The video is too short for {count} parts.").format(count=count))
+            return
+        self.segments = parts
+        self.split_result = [dict(part) for part in parts]
+        self.update_segments_table()
+        self.log(_("Split into {count} parts of about {length} each.").format(
+            count=count, length=ffmpeg_service.format_seconds_to_time(duration / count)))
+        if self.keyframes and not exact and parts == split_evenly(duration, count):
+            self.log(_("The video has too few keyframes for this many parts: the parts may repeat some pictures. "
+                       "Tick Smart Cut for exact parts."))
+
+    def on_keyframes_loaded(self, keyframes):
+        """They may come after the split; then its cuts are moved to them, unless the user has changed the list."""
+        self.keyframes = list(keyframes)
+        duration = self.video_player_widget.player.duration() / 1000.0
+        if self.split_result and self.segments == self.split_result and duration > 0 \
+                and not self.segments_widget.smart_cut_checkbox.isChecked():
+            self.split_video(duration, len(self.split_result))
+
     # ----- 12232026 merge: vertical and horizontal videos together need black bars -----
     def merge_videos_action(self):
         if self.merge_worker is not None and self.merge_worker.isRunning():
@@ -290,6 +330,7 @@ class CutPageV2(BasicCutTab):
 
     def clear_keyframes(self):
         super().clear_keyframes()
+        self.keyframes, self.split_result = [], []
         self.waveform_loader.stop()
         self.waveform_loader.loaded.emit([])  # both timelines
 

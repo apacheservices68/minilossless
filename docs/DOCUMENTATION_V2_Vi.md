@@ -45,6 +45,7 @@ Cắt không mã hoá lại nên rất nhanh và giữ nguyên chất lượng.
 3. Chọn **Tách thành nhiều file** hoặc kiểu ghép, rồi bấm **Xuất các đoạn (Lossless)**.
 
 - Cắt thường bắt đầu ở keyframe gần nhất phía trước nên có thể dư một chút. Cần đúng từng khung hình thì tick **Bật Smart Cut**.
+- **Số đoạn chia đều**: nhập 5 rồi bấm **Chia** để điền sẵn 5 đoạn của cả video vào bảng, sau đó chỉ việc xuất. Điểm cắt dời tới keyframe gần nhất nên độ dài chênh nhau một chút; cần đều tuyệt đối thì tick Smart Cut trước khi chia.
 - **Track** chọn track giữ lại; **Giữ âm thanh** bật hoặc bỏ tiếng.
 - **Chụp khung hình** lưu ảnh JPG hoặc PNG tại vị trí đang xem.
 - **Công cụ nâng cao**: watermark nhanh, ghép nhiều video cùng định dạng, và **Cắt khoảng lặng** (tìm đoạn có tiếng nói rồi điền sẵn vào bảng).

@@ -8,7 +8,7 @@ import os
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
+    QAbstractItemView, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton, QSpinBox,
     QSizePolicy, QTableWidget, QVBoxLayout,
 )
 
@@ -201,6 +201,18 @@ class SegmentsPanelV2(SegmentsWidget):
             row.addWidget(button, 1)
         layout.addLayout(row)
 
+        # 12232026 Fills the table with parts of the same length
+        split_row = QHBoxLayout()
+        self.spin_split = QSpinBox()
+        self.spin_split.setRange(2, 999)
+        self.spin_split.setValue(5)
+        self.btn_split = QPushButton(_("Split"))
+        self.btn_split.setToolTip(_("Divide the whole video into this many parts (replaces the segment list)"))
+        split_row.addWidget(QLabel(_("Number of equal parts:")), 1)
+        split_row.addWidget(self.spin_split)
+        split_row.addWidget(self.btn_split)
+        layout.addLayout(split_row)
+
         title = QLabel(_("Export").upper())
         title.setObjectName("panelTitle")
         title.setContentsMargins(0, 6, 0, 0)
@@ -221,3 +233,4 @@ class SegmentsPanelV2(SegmentsWidget):
         self.btn_add_seg.clicked.connect(self.main_window.add_segment_action)
         self.btn_update_seg.clicked.connect(self.main_window.update_segment_action)
         self.btn_delete_seg.clicked.connect(self.main_window.delete_segment_action)
+        self.btn_split.clicked.connect(self.main_window.split_action)

@@ -45,6 +45,7 @@ Cuts without encoding the video again, so it is very fast and keeps the quality.
 3. Choose **Separate files** or a merged file, then click **Export Segments (Lossless)**.
 
 - A normal cut starts at the nearest keyframe before your start, so it can be slightly longer. Tick **Enable Smart Cut** for the exact frame.
+- **Number of equal parts**: type 5 and click **Split** to fill the list with 5 parts of the whole video, then export. The cuts move to the nearest keyframe, so the lengths differ a little; tick Smart Cut before splitting for exactly equal parts.
 - **Tracks** chooses the tracks to keep; **Keep audio** switches the sound on or off.
 - **Capture frame** saves the current picture as JPG or PNG.
 - **Advanced tools**: a quick watermark, merging videos of the same format, and **Remove Silence**, which finds the speech and fills the segment list.
