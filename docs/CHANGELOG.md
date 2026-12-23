@@ -10,6 +10,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 - Face blur, Watermark AI and everything else that looks for faces: finding the faces takes about a third less time, with the same result. The three face models now run on `onnxruntime` and ship with the app (5.5 MB); when they cannot be loaded the app goes back to MediaPipe and OpenCV
 
 ### Fixed
+- Face blur, background blur and Watermark & AI: the picture stays with the sound when the video has an uneven frame rate (phones), a rate such as 59.96, or a picture that starts after the sound. The rate is still rounded (59.96 becomes 60), now by repeating a frame instead of playing faster
 - v2, Cut: joined segments go to `<name>_Merged_<time>` (`<name>_SmartCut_<time>` with Smart Cut), so a new export no longer replaces the earlier one
 
 ## [1.0.46] - 2026-12-22

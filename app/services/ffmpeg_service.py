@@ -10,7 +10,7 @@ import ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 from PyQt6.QtCore import Qt
 
-from app.core.helpers import get_origin_bitrate, my_round
+from app.core.helpers import get_origin_bitrate
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
 from app.core.ffmpeg_config import (
@@ -27,7 +27,7 @@ from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
 from app.core.i18n import _
 from app.core import output_check
-from app.services import export_options
+from app.services import export_options, steady_fps
 
 
 def _make_temp_png() -> str:
@@ -330,8 +330,9 @@ def process_video_ai(
         fps = 30.0
     if total_frames <= 0:
         total_frames = 1
-    fps_rounded = my_round(fps)
-        
+    # 12232026 The rate is rounded by repeating frames, so the picture stays with the sound
+    fps_rounded, lead = steady_fps.timing(get_video_info(input_video_path), fps)
+
     process = None
     # 1. Create a cross-platform temporary log file (Windows & Linux)
     temp_log_file = tempfile.NamedTemporaryFile(mode="w+", delete=False, encoding="utf-8", suffix=".log")
@@ -369,6 +370,7 @@ def process_video_ai(
 
         worker = kwargs.get("worker", None)
         frame_idx = 0
+        steady = steady_fps.SteadyFrames(lambda picture: process.stdin.write(picture), fps_rounded, lead)
 
         while True:
             if worker and getattr(worker, '_is_cancelled', False):
@@ -379,7 +381,8 @@ def process_video_ai(
             ret, frame = cap.read()
             if not ret:
                 break
-                
+            seconds = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000
+
             if frame.shape[1] != width or frame.shape[0] != height:
                 frame = cv2.resize(frame, (width, height))
 
@@ -396,7 +399,7 @@ def process_video_ai(
             )
             
             try:
-                process.stdin.write(processed_frame.tobytes())
+                steady.put(processed_frame.tobytes(), seconds)
             except Exception as pipe_err:
                 pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
                 break
@@ -404,6 +407,12 @@ def process_video_ai(
             frame_idx += 1
             pct = int((frame_idx / total_frames) * 100)
             emit_progress(pct, _("Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)").format(frame_idx=frame_idx, total_frames=total_frames, pct=pct))
+
+        if not is_cancelled and not pipe_error_msg:
+            try:
+                steady.finish()
+            except OSError as pipe_err:
+                pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
 
         # 3. Close stdin so FFmpeg starts finalizing the MP4 file
         if process and process.stdin:
