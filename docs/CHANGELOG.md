@@ -6,6 +6,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Added
+- v2, Merge videos: vertical and horizontal videos together are no longer joined into a broken file. The app says which file is which, and offers **Add black bars and join**, which fits every video into the frame of the first one
+
 ### Changed
 - Face blur, Watermark AI and everything else that looks for faces: finding the faces takes about a third less time, with the same result. The three face models now run on `onnxruntime` and ship with the app (5.5 MB); when they cannot be loaded the app goes back to MediaPipe and OpenCV
 

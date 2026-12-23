@@ -152,3 +152,31 @@ def test_the_file_name_pattern_is_readable(app, window):
     panel = window.basic_tab.snapshot_widget
     field = panel.txt_snapshot_pattern
     assert field.width() == panel.width() and field.y() >= panel.cb_snapshot_format.geometry().bottom()
+
+
+@needs_ffmpeg
+def test_merging_with_black_bars_from_the_cut_page(app, window, video, tmp_path, monkeypatch):
+    """12232026 The choice in the merge list starts the worker that adds the bars."""
+    import app.ui_v2.cut_page as cut_page
+    from PyQt6.QtWidgets import QDialog
+    out = str(tmp_path / "joined.mp4")
+
+    class Chosen:
+        black_bars, output_path = True, out
+
+        def __init__(self, parent):
+            pass
+
+        def exec(self):
+            return QDialog.DialogCode.Accepted
+
+        def paths(self):
+            return [video, video]
+    monkeypatch.setattr(cut_page, "MergeListDialogV2", Chosen)
+    page, merged = window.basic_tab, []
+    page.videos_merged.disconnect()
+    page.videos_merged.connect(lambda sources, path: merged.append((sources, path)))
+    page.merge_videos_action()
+    assert not page.btn_merge.isEnabled()
+    wait_until(lambda: merged and page.btn_merge.isEnabled(), 20)
+    assert merged == [([video, video], out)] and isinstance(page.merge_worker, cut_page.FramedMergeWorker)

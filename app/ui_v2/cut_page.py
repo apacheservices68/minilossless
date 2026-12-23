@@ -9,7 +9,7 @@ import os
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
+    QComboBox, QDialog, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
     QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -17,11 +17,14 @@ import app.ui.main_window as tab_module
 from app.core.i18n import _
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.services import ffmpeg_service
+from app.services.framed_merge_service import FramedMergeWorker
 from app.services.keyframe_worker import KeyframeLoader
+from app.services.merge_service import MergeWorker
 from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
+from app.ui_v2.merge_list import MergeListDialogV2
 from app.ui_v2.output_names import dated_output, dated_path
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
@@ -243,6 +246,29 @@ class CutPageV2(BasicCutTab):
             QMessageBox.critical(self, _("Export Error"), message)
             return
         self.video_processed.emit(source, [output_path])
+
+    # ----- 12232026 merge: vertical and horizontal videos together need black bars -----
+    def merge_videos_action(self):
+        if self.merge_worker is not None and self.merge_worker.isRunning():
+            return
+        dialog = MergeListDialogV2(self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        make_worker = FramedMergeWorker if dialog.black_bars else MergeWorker
+        self.merge_worker = make_worker(dialog.paths(), dialog.output_path,
+                                        discard_audio=self.track_control_widget.is_audio_discarded)
+        self.merge_worker.log_signal.connect(self.log)
+        self.merge_worker.finished_signal.connect(self.on_merge_finished)
+        self.merge_worker.error_signal.connect(self.on_merge_error)
+        self.merge_worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.btn_merge, True, "")
+        if dialog.black_bars:
+            self.merge_worker.progress.connect(self.on_merge_progress)
+        self.merge_worker.start()
+
+    def on_merge_progress(self, percent):
+        if not self.btn_merge.isEnabled():
+            self.btn_merge.setText(f"{percent}%")
 
     def watermark_video_action(self):
         with dated_output(tab_module, "UniversalWatermarkWorker", "Watermark", self.main_window.selected_video_path):

@@ -119,11 +119,11 @@ msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/color_service.py:84
 #: app/services/crop_follow_service.py:138 app/services/denoise_service.py:68
-#: app/services/keyframe_service.py:294 app/services/loudness_service.py:44
-#: app/services/loudness_service.py:85 app/services/periodic_cut_service.py:98
-#: app/services/speed_service.py:145 app/services/stabilize_service.py:49
-#: app/services/stabilize_service.py:56 app/services/subtitle_service.py:553
-#: app/services/volume_service.py:35
+#: app/services/framed_merge_service.py:65 app/services/keyframe_service.py:294
+#: app/services/loudness_service.py:44 app/services/loudness_service.py:85
+#: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
+#: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
+#: app/services/subtitle_service.py:553 app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -214,6 +214,7 @@ msgid "Changing colours and fades using: {mode}"
 msgstr ""
 
 #: app/services/color_service.py:168 app/services/crop_follow_worker.py:93
+#: app/services/framed_merge_service.py:141
 #: app/services/keyframe_export_worker.py:48
 #: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
 #: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
@@ -221,6 +222,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
 #: app/services/color_service.py:192 app/services/crop_follow_worker.py:118
+#: app/services/framed_merge_service.py:162
 #: app/services/keyframe_export_worker.py:102
 #: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
 #: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
@@ -368,6 +370,16 @@ msgid ""
 "{error}"
 msgstr ""
 
+#: app/services/framed_merge_service.py:119 app/services/merge_service.py:102
+#, python-brace-format
+msgid "Merging {count} videos..."
+msgstr ""
+
+#: app/services/framed_merge_service.py:136
+#, python-brace-format
+msgid "Cannot read this file: {path}"
+msgstr ""
+
 #: app/services/image_validation.py:20
 msgid "The file does not exist."
 msgstr ""
@@ -487,11 +499,6 @@ msgstr ""
 msgid "{key}: {value} (first file: {expected})"
 msgstr ""
 
-#: app/services/merge_service.py:102
-#, python-brace-format
-msgid "Merging {count} videos..."
-msgstr ""
-
 #: app/services/model_download_service.py:91
 #, python-brace-format
 msgid "Not enough free disk space: {size} MB are needed in {path}"
@@ -562,30 +569,30 @@ msgid "Successfully exported {count} separate files."
 msgstr ""
 
 #: app/services/smartcut_service.py:64 app/ui/main_window.py:542
-#: app/ui_v2/cut_page.py:224
+#: app/ui_v2/cut_page.py:227
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr ""
 
 #: app/services/smartcut_service.py:79 app/ui/main_window.py:556
-#: app/ui_v2/cut_page.py:229
+#: app/ui_v2/cut_page.py:232
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr ""
 
 #: app/services/smartcut_service.py:83 app/ui/main_window.py:560
-#: app/ui_v2/cut_page.py:232
+#: app/ui_v2/cut_page.py:235
 msgid "Cleaning up temporary files..."
 msgstr ""
 
 #: app/services/smartcut_service.py:89 app/ui/main_window.py:565
-#: app/ui_v2/cut_page.py:237
+#: app/ui_v2/cut_page.py:240
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr ""
 
 #: app/services/smartcut_service.py:91 app/ui/main_window.py:568
-#: app/ui_v2/cut_page.py:238
+#: app/ui_v2/cut_page.py:241
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr ""
@@ -1748,7 +1755,7 @@ msgstr ""
 msgid "Loading the video into this tab took too long."
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:21
+#: app/ui/components/merge_dialog.py:21 app/ui_v2/merge_list.py:39
 msgid "Merge Videos"
 msgstr ""
 
@@ -1864,7 +1871,7 @@ msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:22
 #: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:80
-#: app/ui_v2/cut_page.py:90
+#: app/ui_v2/cut_page.py:93
 msgid "Segments Manager"
 msgstr ""
 
@@ -1947,7 +1954,7 @@ msgstr ""
 msgid "Enable Smart Cut (Exact Cut)"
 msgstr ""
 
-#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:52
+#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:55
 msgid "Capture Frames"
 msgstr ""
 
@@ -2383,7 +2390,7 @@ msgstr ""
 msgid "Editing watermarks"
 msgstr ""
 
-#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:51
+#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:54
 msgid "Tracks"
 msgstr ""
 
@@ -2674,48 +2681,48 @@ msgstr ""
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:91
+#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:94
 msgid "Advanced Tools"
 msgstr ""
 
-#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:81
+#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:84
 msgid "Watermark (Re-encode)"
 msgstr ""
 
-#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:149
+#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:152
 msgid "Watermark Video"
 msgstr ""
 
-#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:151
+#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:154
 msgid "Text:"
 msgstr ""
 
-#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:152
+#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:155
 msgid "Pos:"
 msgstr ""
 
-#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:82
+#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:85
 #: app/ui_v2/label_button.py:20
 msgid "Merge"
 msgstr ""
 
-#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:160
+#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:163
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr ""
 
-#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:83
+#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:86
 msgid "Remove Silence"
 msgstr ""
 
-#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:180
+#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:183
 msgid "Cut silences longer than"
 msgstr ""
 
-#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:181
+#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:184
 msgid "Keep this much before and after speech"
 msgstr ""
 
-#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:178
+#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:181
 msgid "Find speech and make segments (replaces the segment list)"
 msgstr ""
 
@@ -2792,22 +2799,22 @@ msgid "Initializing background Smartcut worker..."
 msgstr ""
 
 #: app/ui/main_window.py:496 app/ui/main_window.py:574
-#: app/ui_v2/cut_page.py:243
+#: app/ui_v2/cut_page.py:246
 msgid "Export Error"
 msgstr ""
 
-#: app/ui/main_window.py:506 app/ui_v2/cut_page.py:219
+#: app/ui/main_window.py:506 app/ui_v2/cut_page.py:222
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr ""
 
 #: app/ui/main_window.py:526 app/ui/main_window.py:551
-#: app/ui_v2/cut_page.py:217
+#: app/ui_v2/cut_page.py:220
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr ""
 
-#: app/ui/main_window.py:572 app/ui_v2/cut_page.py:241
+#: app/ui/main_window.py:572 app/ui_v2/cut_page.py:244
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr ""
@@ -3134,7 +3141,7 @@ msgid ""
 "video."
 msgstr ""
 
-#: app/ui_v2/audio_page.py:79 app/ui_v2/cut_page.py:50
+#: app/ui_v2/audio_page.py:79 app/ui_v2/cut_page.py:53
 msgid "Source"
 msgstr ""
 
@@ -3166,7 +3173,7 @@ msgid "Noise reduction"
 msgstr ""
 
 #: app/ui_v2/audio_page.py:168 app/ui_v2/crop_page.py:337
-#: app/ui_v2/cut_page.py:192 app/ui_v2/label_button.py:20
+#: app/ui_v2/cut_page.py:195 app/ui_v2/label_button.py:20
 #: app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr ""
@@ -3349,11 +3356,11 @@ msgstr ""
 msgid "Could not look for black bars: {error}"
 msgstr ""
 
-#: app/ui_v2/cut_page.py:159
+#: app/ui_v2/cut_page.py:162
 msgid "Merge Videos..."
 msgstr ""
 
-#: app/ui_v2/cut_page.py:177 app/ui_v2/label_button.py:20
+#: app/ui_v2/cut_page.py:180 app/ui_v2/label_button.py:20
 msgid "Find speech"
 msgstr ""
 
@@ -3770,6 +3777,39 @@ msgstr ""
 
 #: app/ui_v2/main_window_v2.py:502
 msgid "not available"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:41
+msgid "Cannot join: vertical and horizontal videos are mixed"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:43
+#, python-brace-format
+msgid "Horizontal: {names}"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:44
+#, python-brace-format
+msgid "Vertical: {names}"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:45
+msgid "Joined as they are, the picture would lie on its side or be distorted."
+msgstr ""
+
+#: app/ui_v2/merge_list.py:46
+msgid ""
+"If you still want to join them, choose \"Add black bars and join\": every"
+" video is fitted into the frame of the first one. The videos are encoded "
+"again, so it takes longer."
+msgstr ""
+
+#: app/ui_v2/merge_list.py:48
+msgid "Add black bars and join"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:49
+msgid "Back to the list"
 msgstr ""
 
 #: app/ui_v2/page_commands.py:29
