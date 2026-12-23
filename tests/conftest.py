@@ -1,4 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
+import ctypes
 import faulthandler
 import os
 import sys
@@ -39,7 +40,10 @@ def pytest_runtest_protocol(item, nextitem):
 
 @pytest.fixture(scope="session")
 def app():
-    return QApplication.instance() or QApplication([])
+    application = QApplication.instance() or QApplication([])
+    # 12232026 Never destroyed: PyQt sometimes crashes in that step, after the last test, on an object already gone
+    ctypes.pythonapi.Py_IncRef(ctypes.py_object(application))
+    return application
 
 
 @pytest.fixture(autouse=True)
