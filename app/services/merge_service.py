@@ -9,6 +9,23 @@ from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
 
 
+def picture_turn(stream: dict) -> int:
+    """12232026 Degrees a player turns the stored picture before showing it: 0, 90, 180 or 270."""
+    turns = [side.get("rotation") for side in stream.get("side_data_list", []) if side.get("rotation") is not None]
+    try:
+        return round(float(turns[0] if turns else stream.get("tags", {}).get("rotate", 0)) / 90) * 90 % 360
+    except (TypeError, ValueError):
+        return 0
+
+
+def direction(stream: dict) -> str:
+    """How the picture looks to the viewer. Phones store a vertical video as a horizontal one that has to be turned."""
+    width, height = stream.get("width") or 0, stream.get("height") or 0
+    if picture_turn(stream) in (90, 270):
+        width, height = height, width
+    return _("vertical") if height > width else _("horizontal") if width > height else _("square")
+
+
 def stream_signature(path: str) -> dict:
     """12062026 The parameters that must match for a lossless concat; {} if the file cannot be read."""
     info = ffmpeg_service.get_video_info(path)
@@ -19,6 +36,8 @@ def stream_signature(path: str) -> dict:
             signature["video"] = {
                 _("video codec"): stream.get("codec_name"),
                 _("resolution"): "{}x{}".format(stream.get("width"), stream.get("height")),
+                _("direction"): direction(stream),
+                _("rotation"): "{}°".format(picture_turn(stream)),
                 _("pixel format"): stream.get("pix_fmt"),
                 _("frame rate"): stream.get("r_frame_rate"),
             }

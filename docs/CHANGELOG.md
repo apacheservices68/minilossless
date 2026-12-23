@@ -12,6 +12,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ### Fixed
 - Face blur, background blur and Watermark & AI: the picture stays with the sound when the video has an uneven frame rate (phones), a rate such as 59.96, or a picture that starts after the sound. The rate is still rounded (59.96 becomes 60), now by repeating a frame instead of playing faster
 - v2, Cut: joined segments go to `<name>_Merged_<time>` (`<name>_SmartCut_<time>` with Smart Cut), so a new export no longer replaces the earlier one
+- Merge videos: videos that count time in different units (another phone or app, 29.96 and 29.95 fps) no longer play too slow or too fast after the join. Nothing is re-encoded
+- Merge videos: the compatibility check now sees a vertical phone video next to a horizontal one, and videos turned in different ways; both used to pass as compatible
 
 ## [1.0.46] - 2026-12-22
 

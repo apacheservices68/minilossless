@@ -23,7 +23,7 @@ msgstr ""
 msgid "Loading project state from {name}"
 msgstr ""
 
-#: app/core/constants.py:84
+#: app/core/constants.py:86
 msgid "Wheel: zoom | Shift+Wheel: scroll | Drag block edges to adjust"
 msgstr ""
 
@@ -204,7 +204,7 @@ msgstr ""
 msgid "FFmpeg export failed: {error}"
 msgstr ""
 
-#: app/services/color_service.py:86 app/ui_v2/resize_page.py:201
+#: app/services/color_service.py:86 app/ui_v2/resize_page.py:212
 msgid "Nothing to do: change a colour or set a fade first."
 msgstr ""
 
@@ -276,7 +276,7 @@ msgid ""
 "{stderr}"
 msgstr ""
 
-#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:124
+#: app/services/exact_cut_service.py:125 app/services/ffmpeg_service.py:125
 #, python-brace-format
 msgid "ffmpeg command not found: {error}. Ensure ffmpeg is in your system's PATH."
 msgstr ""
@@ -286,7 +286,7 @@ msgstr ""
 msgid "An unexpected error occurred during exact_cut: {error}"
 msgstr ""
 
-#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:316
+#: app/services/face_follow_service.py:110 app/services/ffmpeg_service.py:354
 #, python-brace-format
 msgid "Cannot open input video: {input_video_path}"
 msgstr ""
@@ -295,11 +295,11 @@ msgstr ""
 msgid "The face detection model is missing."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:44
+#: app/services/ffmpeg_service.py:45
 msgid "ffprobe executable not found."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:120
+#: app/services/ffmpeg_service.py:121
 #, python-brace-format
 msgid ""
 "FFmpeg lossless_cut failed with return code {returncode}.\n"
@@ -309,59 +309,59 @@ msgid ""
 "{stderr}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:128
+#: app/services/ffmpeg_service.py:129
 #, python-brace-format
 msgid "An unexpected error occurred during lossless_cut: {error}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:135 app/services/ffmpeg_service.py:160
+#: app/services/ffmpeg_service.py:169 app/services/ffmpeg_service.py:198
 msgid "No video files provided for merging."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:266
+#: app/services/ffmpeg_service.py:304
 #, python-brace-format
 msgid "Cannot write text overlay: {output_path}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:375
+#: app/services/ffmpeg_service.py:415
 msgid "Processing cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:401
+#: app/services/ffmpeg_service.py:442 app/services/ffmpeg_service.py:453
 #, python-brace-format
 msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:406
+#: app/services/ffmpeg_service.py:447
 #, python-brace-format
 msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:426
+#: app/services/ffmpeg_service.py:473
 msgid "Process was cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:438
+#: app/services/ffmpeg_service.py:485
 #, python-brace-format
 msgid "FFmpeg exited with code {return_code}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:441
+#: app/services/ffmpeg_service.py:488
 #, python-brace-format
 msgid ""
 "FFmpeg Render Error (Exit Code {return_code}):\n"
 "{short_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:444
+#: app/services/ffmpeg_service.py:491
 msgid "Done!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:446
+#: app/services/ffmpeg_service.py:493
 msgid "Processing completed successfully!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:453
+#: app/services/ffmpeg_service.py:500
 #, python-brace-format
 msgid ""
 "Processing Failed:\n"
@@ -425,49 +425,69 @@ msgstr ""
 msgid "Measured {level} LUFS; moving it to {target} LUFS (pass 2 of 2)..."
 msgstr ""
 
-#: app/services/merge_service.py:20
+#: app/services/merge_service.py:26
+msgid "vertical"
+msgstr ""
+
+#: app/services/merge_service.py:26
+msgid "horizontal"
+msgstr ""
+
+#: app/services/merge_service.py:26
+msgid "square"
+msgstr ""
+
+#: app/services/merge_service.py:37
 msgid "video codec"
 msgstr ""
 
-#: app/services/merge_service.py:21
+#: app/services/merge_service.py:38
 msgid "resolution"
 msgstr ""
 
-#: app/services/merge_service.py:22
+#: app/services/merge_service.py:39
+msgid "direction"
+msgstr ""
+
+#: app/services/merge_service.py:40
+msgid "rotation"
+msgstr ""
+
+#: app/services/merge_service.py:41
 msgid "pixel format"
 msgstr ""
 
-#: app/services/merge_service.py:23
+#: app/services/merge_service.py:42
 msgid "frame rate"
 msgstr ""
 
-#: app/services/merge_service.py:27
+#: app/services/merge_service.py:46
 msgid "audio codec"
 msgstr ""
 
-#: app/services/merge_service.py:28
+#: app/services/merge_service.py:47
 msgid "sample rate"
 msgstr ""
 
-#: app/services/merge_service.py:29
+#: app/services/merge_service.py:48
 msgid "channels"
 msgstr ""
 
-#: app/services/merge_service.py:45
+#: app/services/merge_service.py:64
 msgid "cannot read this file"
 msgstr ""
 
-#: app/services/merge_service.py:52
+#: app/services/merge_service.py:71
 #, python-brace-format
 msgid "{kind} stream differs from the first file"
 msgstr ""
 
-#: app/services/merge_service.py:56
+#: app/services/merge_service.py:75
 #, python-brace-format
 msgid "{key}: {value} (first file: {expected})"
 msgstr ""
 
-#: app/services/merge_service.py:83
+#: app/services/merge_service.py:102
 #, python-brace-format
 msgid "Merging {count} videos..."
 msgstr ""
@@ -542,25 +562,30 @@ msgid "Successfully exported {count} separate files."
 msgstr ""
 
 #: app/services/smartcut_service.py:64 app/ui/main_window.py:542
+#: app/ui_v2/cut_page.py:224
 #, python-brace-format
 msgid "Cutting segment {number}/{count} for merge..."
 msgstr ""
 
 #: app/services/smartcut_service.py:79 app/ui/main_window.py:556
+#: app/ui_v2/cut_page.py:229
 #, python-brace-format
 msgid "Merging {count} segments into {output_path}..."
 msgstr ""
 
 #: app/services/smartcut_service.py:83 app/ui/main_window.py:560
+#: app/ui_v2/cut_page.py:232
 msgid "Cleaning up temporary files..."
 msgstr ""
 
 #: app/services/smartcut_service.py:89 app/ui/main_window.py:565
+#: app/ui_v2/cut_page.py:237
 #, python-brace-format
 msgid "Could not remove temp file {f}: {error}"
 msgstr ""
 
 #: app/services/smartcut_service.py:91 app/ui/main_window.py:568
+#: app/ui_v2/cut_page.py:238
 #, python-brace-format
 msgid "Successfully merged segments into {output_filename}."
 msgstr ""
@@ -570,63 +595,63 @@ msgstr ""
 msgid "An error occurred during Smartcut: {error}"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:48
+#: app/services/smartcut_service_v2.py:49
 msgid "[SmartCut] Cancelled."
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:51
+#: app/services/smartcut_service_v2.py:52
 #, python-brace-format
 msgid "SmartCut Failed: {error}"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:62
+#: app/services/smartcut_service_v2.py:63
 msgid "[SmartCut] Analyzing keyframes..."
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:64
+#: app/services/smartcut_service_v2.py:65
 #, python-brace-format
 msgid "[SmartCut] Found {count} keyframes."
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:73
+#: app/services/smartcut_service_v2.py:74
 msgid "Smart Cut needs at least one enabled video or audio track."
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:75
+#: app/services/smartcut_service_v2.py:76
 #, python-brace-format
 msgid "[SmartCut] Output tracks: {kept}"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:84
+#: app/services/smartcut_service_v2.py:85
 #, python-brace-format
 msgid ""
 "\n"
 "[Segment {number}] Range: {start_sec:.3f}s -> {end_sec:.3f}s"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:101
+#: app/services/smartcut_service_v2.py:102
 #, python-brace-format
 msgid "  -> Part {number}: LOSSLESS COPY ({p_start:.3f}s -> {p_end:.3f}s)"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:104
+#: app/services/smartcut_service_v2.py:105
 #, python-brace-format
 msgid "  -> Part {number}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:130
+#: app/services/smartcut_service_v2.py:131
 #, python-brace-format
 msgid "Exported {count} SmartCut segments!"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:134
+#: app/services/smartcut_service_v2.py:135
 #, python-brace-format
 msgid ""
 "\n"
 "[Merge] Final Output: {final_output}"
 msgstr ""
 
-#: app/services/smartcut_service_v2.py:146
+#: app/services/smartcut_service_v2.py:147
 #, python-brace-format
 msgid "Merged video: {name}"
 msgstr ""
@@ -780,11 +805,11 @@ msgstr ""
 msgid "Failed to apply {watermark_type} watermark: {error}"
 msgstr ""
 
-#: app/services/face_follow_service.py:172 app/smoke_test.py:86
+#: app/services/face_follow_service.py:172 app/smoke_test.py:93
 msgid "No face was found from the playhead on."
 msgstr ""
 
-#: app/services/crop_follow_worker.py:43 app/smoke_test.py:92
+#: app/services/crop_follow_worker.py:43 app/smoke_test.py:99
 msgid "No face was found in the video."
 msgstr ""
 
@@ -1000,7 +1025,7 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg);;All Files (*)"
 msgstr ""
 
-#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:110
+#: app/ui/components/audio/audio_fix_widget.py:24 app/ui_v2/audio_page.py:112
 msgid "Audio Fix (prevent gif)"
 msgstr ""
 
@@ -1032,7 +1057,7 @@ msgstr ""
 #: app/ui/components/audio/audio_processing_tab.py:193
 #: app/ui/components/audio/audio_processing_tab.py:223
 #: app/ui/components/audio/audio_processing_tab.py:238
-#: app/ui_v2/audio_page.py:155
+#: app/ui_v2/audio_page.py:161
 msgid "No video file loaded."
 msgstr ""
 
@@ -1053,7 +1078,7 @@ msgstr ""
 #: app/ui/components/audio/audio_processing_tab.py:214
 #: app/ui/components/audio/audio_processing_tab.py:256
 #: app/ui/components/audio/audio_processing_tab.py:268
-#: app/ui_v2/audio_page.py:178
+#: app/ui_v2/audio_page.py:184
 #, python-brace-format
 msgid "SUCCESS: Video saved to: {path}"
 msgstr ""
@@ -1083,7 +1108,7 @@ msgid "ERROR: Smart mute process failed: {error}"
 msgstr ""
 
 #: app/ui/components/audio/mute_control_widget.py:24
-#: app/ui_v2/audio_page.py:104
+#: app/ui_v2/audio_page.py:106
 msgid "Mute / Audio Controls"
 msgstr ""
 
@@ -1198,7 +1223,7 @@ msgstr ""
 msgid "Broadcast: -23 LUFS"
 msgstr ""
 
-#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:106
+#: app/ui/components/audio/volume_widget.py:44 app/ui_v2/audio_page.py:108
 msgid "Target loudness for the normalisation"
 msgstr ""
 
@@ -1264,11 +1289,11 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:119
+#: app/ui/components/crop/right_layout_widget.py:30 app/ui_v2/crop_page.py:123
 msgid "Pos X"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:119
+#: app/ui/components/crop/right_layout_widget.py:33 app/ui_v2/crop_page.py:123
 msgid "Pos Y"
 msgstr ""
 
@@ -1282,14 +1307,14 @@ msgstr ""
 #: app/ui/components/crop/right_layout_widget.py:42
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:30
-#: app/ui_v2/crop_page.py:120 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:124 app/ui_v2/label_button.py:31
 msgid "Width"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:45
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:32
 #: app/ui/components/utils/right_resize_block_widget.py:35
-#: app/ui_v2/crop_page.py:120 app/ui_v2/label_button.py:31
+#: app/ui_v2/crop_page.py:124 app/ui_v2/label_button.py:31
 msgid "Height"
 msgstr ""
 
@@ -1297,12 +1322,12 @@ msgstr ""
 msgid "Process Output"
 msgstr ""
 
-#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:167
+#: app/ui/components/crop/right_layout_widget.py:56 app/ui_v2/crop_page.py:171
 msgid "Process Crop Video"
 msgstr ""
 
 #: app/ui/components/crop/right_layout_widget.py:57 app/ui_v2/color_block.py:49
-#: app/ui_v2/crop_page.py:129 app/ui_v2/label_button.py:20
+#: app/ui_v2/crop_page.py:133 app/ui_v2/label_button.py:20
 msgid "Reset"
 msgstr ""
 
@@ -1372,7 +1397,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
 #: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:428
-#: app/ui_v2/resize_page.py:97 app/ui_v2/resize_page.py:125
+#: app/ui_v2/resize_page.py:99 app/ui_v2/resize_page.py:127
 #: app/ui_v2/subtitle_page.py:65
 msgid "Idle"
 msgstr ""
@@ -1474,7 +1499,7 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:164
 #: app/ui/components/utils/resize_rotate_tab.py:209
 #: app/ui/components/utils/resize_rotate_tab.py:265
-#: app/ui_v2/resize_page.py:125
+#: app/ui_v2/resize_page.py:127
 msgid "Processing..."
 msgstr ""
 
@@ -1491,7 +1516,7 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:227
 #: app/ui/components/utils/resize_rotate_tab.py:283
 #: app/ui/components/utils/resize_rotate_tab.py:313
-#: app/ui_v2/resize_page.py:216
+#: app/ui_v2/resize_page.py:227
 #, python-brace-format
 msgid "Process finished successfully! Output saved to: {result_msg}"
 msgstr ""
@@ -1502,7 +1527,7 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:229
 #: app/ui/components/utils/resize_rotate_tab.py:285
 #: app/ui/components/utils/resize_rotate_tab.py:315
-#: app/ui_v2/resize_page.py:217
+#: app/ui_v2/resize_page.py:228
 #, python-brace-format
 msgid "Process failed: {result_msg}"
 msgstr ""
@@ -1516,7 +1541,7 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:152
 #: app/ui/components/utils/resize_rotate_tab.py:199
 #: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_follow.py:70
-#: app/ui_v2/crop_page.py:323 app/ui_v2/resize_page.py:197
+#: app/ui_v2/crop_page.py:333 app/ui_v2/resize_page.py:208
 msgid "Please select a video file first."
 msgstr ""
 
@@ -1838,8 +1863,8 @@ msgid "No preview was made, so the picture may stay black."
 msgstr ""
 
 #: app/ui/components/audio/segment_manager_widget.py:22
-#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:78
-#: app/ui_v2/cut_page.py:85
+#: app/ui/components/segments_widget.py:19 app/ui_v2/audio_page.py:80
+#: app/ui_v2/cut_page.py:90
 msgid "Segments Manager"
 msgstr ""
 
@@ -1922,7 +1947,7 @@ msgstr ""
 msgid "Enable Smart Cut (Exact Cut)"
 msgstr ""
 
-#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:47
+#: app/ui/components/snapshot_widget.py:17 app/ui_v2/cut_page.py:52
 msgid "Capture Frames"
 msgstr ""
 
@@ -2274,7 +2299,7 @@ msgid "Opacity (%)"
 msgstr ""
 
 #: app/ui/components/text_overlay_editor_widget.py:87
-#: app/ui_v2/watermark_page.py:137
+#: app/ui_v2/watermark_page.py:138
 msgid "Add New Text Overlay"
 msgstr ""
 
@@ -2358,7 +2383,7 @@ msgstr ""
 msgid "Editing watermarks"
 msgstr ""
 
-#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:46
+#: app/ui/components/track_control_widget.py:19 app/ui_v2/cut_page.py:51
 msgid "Tracks"
 msgstr ""
 
@@ -2520,17 +2545,17 @@ msgid "Stabilize video"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:17
-#: app/ui_v2/audio_page.py:139
+#: app/ui_v2/audio_page.py:141
 msgid "Light"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:18
-#: app/ui_v2/audio_page.py:139 app/ui_v2/export_settings.py:74
+#: app/ui_v2/audio_page.py:141 app/ui_v2/export_settings.py:74
 msgid "Medium"
 msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:19
-#: app/ui_v2/audio_page.py:139
+#: app/ui_v2/audio_page.py:141
 msgid "Strong"
 msgstr ""
 
@@ -2576,12 +2601,12 @@ msgid "Video Player"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:54 app/ui_v2/graphics_player.py:70
-#: app/ui_v2/shared_player.py:125 app/ui_v2/watermark_page.py:68
+#: app/ui_v2/shared_player.py:125 app/ui_v2/watermark_page.py:69
 msgid "Play (Space)"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:55 app/ui_v2/graphics_player.py:70
-#: app/ui_v2/watermark_page.py:69
+#: app/ui_v2/watermark_page.py:70
 msgid "Pause (Space)"
 msgstr ""
 
@@ -2649,48 +2674,48 @@ msgstr ""
 msgid "Selected: {name}{separator}Full Path: {path}"
 msgstr ""
 
-#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:86
+#: app/ui/main_window.py:122 app/ui_v2/cut_page.py:91
 msgid "Advanced Tools"
 msgstr ""
 
-#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:76
+#: app/ui/main_window.py:125 app/ui_v2/cut_page.py:81
 msgid "Watermark (Re-encode)"
 msgstr ""
 
-#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:144
+#: app/ui/main_window.py:135 app/ui_v2/cut_page.py:149
 msgid "Watermark Video"
 msgstr ""
 
-#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:146
+#: app/ui/main_window.py:137 app/ui_v2/cut_page.py:151
 msgid "Text:"
 msgstr ""
 
-#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:147
+#: app/ui/main_window.py:138 app/ui_v2/cut_page.py:152
 msgid "Pos:"
 msgstr ""
 
-#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:77
+#: app/ui/main_window.py:149 app/ui_v2/cut_page.py:82
 #: app/ui_v2/label_button.py:20
 msgid "Merge"
 msgstr ""
 
-#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:155
+#: app/ui/main_window.py:151 app/ui_v2/cut_page.py:160
 msgid "Merge Videos... (No Re-encode, same format)"
 msgstr ""
 
-#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:78
+#: app/ui/main_window.py:157 app/ui/main_window.py:707 app/ui_v2/cut_page.py:83
 msgid "Remove Silence"
 msgstr ""
 
-#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:175
+#: app/ui/main_window.py:170 app/ui_v2/cut_page.py:180
 msgid "Cut silences longer than"
 msgstr ""
 
-#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:176
+#: app/ui/main_window.py:172 app/ui_v2/cut_page.py:181
 msgid "Keep this much before and after speech"
 msgstr ""
 
-#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:173
+#: app/ui/main_window.py:174 app/ui_v2/cut_page.py:178
 msgid "Find speech and make segments (replaces the segment list)"
 msgstr ""
 
@@ -2767,20 +2792,22 @@ msgid "Initializing background Smartcut worker..."
 msgstr ""
 
 #: app/ui/main_window.py:496 app/ui/main_window.py:574
+#: app/ui_v2/cut_page.py:243
 msgid "Export Error"
 msgstr ""
 
-#: app/ui/main_window.py:506
+#: app/ui/main_window.py:506 app/ui_v2/cut_page.py:219
 #, python-brace-format
 msgid "Starting export in '{export_mode}' mode..."
 msgstr ""
 
 #: app/ui/main_window.py:526 app/ui/main_window.py:551
+#: app/ui_v2/cut_page.py:217
 #, python-brace-format
 msgid "[Cut] {status} at {progress}%"
 msgstr ""
 
-#: app/ui/main_window.py:572
+#: app/ui/main_window.py:572 app/ui_v2/cut_page.py:241
 #, python-brace-format
 msgid "An error occurred during export: {error}"
 msgstr ""
@@ -3101,50 +3128,50 @@ msgstr ""
 
 #: app/ui/components/video_player_preview_widget.py:98 app/ui/utils.py:43
 #: app/ui_v2/cut_panels.py:41 app/ui_v2/cut_panels.py:97
-#: app/ui_v2/watermark_page.py:79
+#: app/ui_v2/watermark_page.py:80
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."
 msgstr ""
 
-#: app/ui_v2/audio_page.py:77 app/ui_v2/cut_page.py:45
+#: app/ui_v2/audio_page.py:79 app/ui_v2/cut_page.py:50
 msgid "Source"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:105
+#: app/ui_v2/audio_page.py:107
 msgid "Volume (dB)"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:109
+#: app/ui_v2/audio_page.py:111
 msgid "Loudness"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:142
+#: app/ui_v2/audio_page.py:144
 msgid ""
 "Takes out a steady noise such as a fan, an air conditioner or hiss. The "
 "noise is measured in the quiet moments, so it works best on speech. The "
 "picture is not changed."
 msgstr ""
 
-#: app/ui_v2/audio_page.py:146 app/ui_v2/audio_page.py:167
+#: app/ui_v2/audio_page.py:148 app/ui_v2/audio_page.py:173
 msgid "Remove noise"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:147
+#: app/ui_v2/audio_page.py:149
 msgid "Save a new video with less noise"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:149
+#: app/ui_v2/audio_page.py:151
 msgid "Noise reduction"
 msgstr ""
 
-#: app/ui_v2/audio_page.py:162 app/ui_v2/crop_page.py:327
-#: app/ui_v2/cut_page.py:187 app/ui_v2/label_button.py:20
+#: app/ui_v2/audio_page.py:168 app/ui_v2/crop_page.py:337
+#: app/ui_v2/cut_page.py:192 app/ui_v2/label_button.py:20
 #: app/ui_v2/label_button.py:26
 msgid "Working..."
 msgstr ""
 
-#: app/ui_v2/audio_page.py:176
+#: app/ui_v2/audio_page.py:182
 #, python-brace-format
 msgid "ERROR: Noise reduction failed: {error}"
 msgstr ""
@@ -3219,114 +3246,114 @@ msgid ""
 "to change where the face is."
 msgstr ""
 
-#: app/ui_v2/crop_follow.py:130 app/ui_v2/crop_page.py:156
+#: app/ui_v2/crop_follow.py:130 app/ui_v2/crop_page.py:160
 #: app/ui_v2/label_button.py:24
 msgid "Follow face"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:130
+#: app/ui_v2/crop_page.py:134
 msgid "Crop area"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:132
+#: app/ui_v2/crop_page.py:136
 msgid "Keep the crop box at this ratio, also while it is dragged"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:134
+#: app/ui_v2/crop_page.py:138
 msgid "Free"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:134
+#: app/ui_v2/crop_page.py:138
 msgid "Any shape"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:142
+#: app/ui_v2/crop_page.py:146
 msgid "Left"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:142
+#: app/ui_v2/crop_page.py:146
 msgid "Move the box to the left edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:143
+#: app/ui_v2/crop_page.py:147
 msgid "Center"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:143
+#: app/ui_v2/crop_page.py:147
 msgid "Move the box to the middle of the picture"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:144
+#: app/ui_v2/crop_page.py:148
 msgid "Right"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:144
+#: app/ui_v2/crop_page.py:148
 msgid "Move the box to the right edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:146
+#: app/ui_v2/crop_page.py:150
 msgid "Top"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:146
+#: app/ui_v2/crop_page.py:150
 msgid "Move the box to the top edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:147
+#: app/ui_v2/crop_page.py:151
 msgid "Largest"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:147
+#: app/ui_v2/crop_page.py:151
 msgid "Make the box as large as the picture allows"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:148
+#: app/ui_v2/crop_page.py:152
 msgid "Bottom"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:148
+#: app/ui_v2/crop_page.py:152
 msgid "Move the box to the bottom edge"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:152 app/ui_v2/crop_page.py:340
+#: app/ui_v2/crop_page.py:156 app/ui_v2/crop_page.py:350
 msgid "Find black bars"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:153
+#: app/ui_v2/crop_page.py:157
 msgid ""
 "Look for black bars around the video and fit the box to the picture "
 "inside them"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:159
+#: app/ui_v2/crop_page.py:163
 msgid ""
 "Move the crop box with the face, through the whole video. It follows the "
 "face nearest to the box."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:165
+#: app/ui_v2/crop_page.py:169
 msgid "Result"
 msgstr ""
 
-#: app/ui_v2/crop_page.py:351
+#: app/ui_v2/crop_page.py:361
 msgid "No black bars found."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:356
+#: app/ui_v2/crop_page.py:366
 #, python-brace-format
 msgid "Black bars found: the crop box is now {width} x {height}."
 msgstr ""
 
-#: app/ui_v2/crop_page.py:362
+#: app/ui_v2/crop_page.py:372
 #, python-brace-format
 msgid "Could not look for black bars: {error}"
 msgstr ""
 
-#: app/ui_v2/cut_page.py:154
+#: app/ui_v2/cut_page.py:159
 msgid "Merge Videos..."
 msgstr ""
 
-#: app/ui_v2/cut_page.py:172 app/ui_v2/label_button.py:20
+#: app/ui_v2/cut_page.py:177 app/ui_v2/label_button.py:20
 msgid "Find speech"
 msgstr ""
 
@@ -3582,7 +3609,7 @@ msgstr ""
 msgid "Audio"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:70
+#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:72
 msgid "Cut"
 msgstr ""
 
@@ -3841,7 +3868,7 @@ msgstr ""
 msgid "Delete layer from the playhead"
 msgstr ""
 
-#: app/ui_v2/resize_page.py:84
+#: app/ui_v2/resize_page.py:86
 msgid "Colour & fade"
 msgstr ""
 
@@ -3886,19 +3913,19 @@ msgid ""
 "video is not changed."
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:135
+#: app/ui_v2/watermark_page.py:136
 msgid "Style"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:138
+#: app/ui_v2/watermark_page.py:139
 msgid "Add text"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:143
+#: app/ui_v2/watermark_page.py:144
 msgid "Text & Image Overlays"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:144
+#: app/ui_v2/watermark_page.py:145
 msgid "AI Filters"
 msgstr ""
 
