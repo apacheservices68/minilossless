@@ -6,6 +6,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.47] - 2026-12-23
+
 ### Added
 - v2, Merge videos: vertical and horizontal videos together are no longer joined into a broken file. The app says which file is which, and offers **Add black bars and join**, which fits every video into the frame of the first one
 
