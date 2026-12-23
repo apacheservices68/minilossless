@@ -25,13 +25,14 @@ def dated_path(source: str, tool: str, ext: str = None) -> str:
 
 
 @contextmanager
-def dated_output(module, worker_name: str, tool: str, source: str):
-    """Inside the block, the workers that `module` makes write to a dated file."""
+def dated_output(module, worker_name: str, tool: str, source: str, attribute: str = "output_path"):
+    """Inside the block, the workers that `module` makes write to a dated file. `attribute` holds the path."""
     original = getattr(module, worker_name)
 
     def make(*args, **kwargs):
         worker = original(*args, **kwargs)
-        worker.output_path = dated_path(source, tool, os.path.splitext(worker.output_path)[1])
+        planned = getattr(worker, attribute)
+        setattr(worker, attribute, dated_path(source, tool, os.path.splitext(planned)[1] if planned else None))
         return worker
 
     setattr(module, worker_name, make)
