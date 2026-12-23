@@ -4,6 +4,11 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [Unreleased]
+
+### Changed
+- Face blur, Watermark AI and everything else that looks for faces: finding the faces takes about a third less time, with the same result. The three face models now run on `onnxruntime` and ship with the app (5.5 MB); when they cannot be loaded the app goes back to MediaPipe and OpenCV
+
 ## [1.0.46] - 2026-12-22
 
 ### Added

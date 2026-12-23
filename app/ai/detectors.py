@@ -6,6 +6,7 @@ import numpy as np
 import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
+from app.ai import onnx_faces
 from app.core.constants import (
     FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
     AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
@@ -24,6 +25,7 @@ def _cpu_base_options(model_path: str):
         delegate=python.BaseOptions.Delegate.CPU
     )
 
+FACE_METER_CONFIDENCE = 0.3
 MIN_EYE_MOUTH = 0.2  # of the face width: a shorter eyes-to-mouth distance says nothing about the tilt
 ANGLE_SMOOTHING = 0.5  # weight of the previous tilt of a followed face
 MAX_REACH = 1.3     # 12222026 widths of the box; the area never reaches further from its middle than this
@@ -306,10 +308,31 @@ def _iou(a, b):
     inter = iw * ih
     return inter / float(a[2] * a[3] + b[2] * b[3] - inter)
 
+def _onnx_face_detector():
+    """12232026 The detector on onnxruntime, about a third faster with the same result, or None when it cannot be used."""
+    try:
+        models = onnx_faces.load(AI_FACE_MIN_CONFIDENCE, AI_YUNET_MIN_CONFIDENCE, FACE_METER_CONFIDENCE)
+        if models is None:
+            return None
+        blaze, yunet, landmarker = models
+        detector = CombinedFaceDetector(blaze, yunet, FaceMeter(landmarker))
+        # One empty picture through the models: a runtime that does not work shows here, not in the middle of a video
+        picture = np.zeros((FaceMeter.SIDE, FaceMeter.SIDE, 3), np.uint8)
+        detector.detect_boxes(picture)
+        landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=picture))
+        return detector
+    except Exception as e:
+        print(f"ONNX face models unavailable, using MediaPipe and OpenCV: {e}")
+        return None
+
 def get_face_detector():
     """
-    Initialize and return the face detector: MediaPipe BlazeFace (CPU) plus YuNet when its model exists.
+    Initialize and return the face detector: the ONNX models, else MediaPipe BlazeFace (CPU) plus YuNet when its
+    model exists. None when there is no model at all.
     """
+    detector = _onnx_face_detector()
+    if detector is not None:
+        return detector
     if os.path.exists(FACE_MODEL_PATH):
         base_options = _cpu_base_options(FACE_MODEL_PATH)
         options = vision.FaceDetectorOptions(
@@ -332,7 +355,8 @@ def get_face_detector():
             try:
                 face_meter = FaceMeter(vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
                     base_options=_cpu_base_options(FACE_LANDMARKER_PATH), num_faces=1,
-                    min_face_detection_confidence=0.3, min_face_presence_confidence=0.3)))
+                    min_face_detection_confidence=FACE_METER_CONFIDENCE,
+                    min_face_presence_confidence=FACE_METER_CONFIDENCE)))
             except Exception as e:
                 print(f"Face landmarker unavailable, the tilt of a face is less exact: {e}")
         return CombinedFaceDetector(blaze, yunet, face_meter)

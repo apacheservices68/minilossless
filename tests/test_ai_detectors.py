@@ -21,6 +21,7 @@ def test_get_face_detector_exists_cpu_delegate(mocker):
     """
     Test get_face_detector when the model file exists, verifying it uses CPU delegate.
     """
+    mocker.patch("app.ai.detectors._onnx_face_detector", return_value=None)  # 12232026 the way without ONNX
     mocker.patch("os.path.exists", return_value=True)
     opened = mocker.patch("app.ai.detectors.open", mock_open(read_data=b"model"), create=True)
     

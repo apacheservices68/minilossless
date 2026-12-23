@@ -24,6 +24,8 @@ FACE_LANDMARKER_PATH = os.path.join(BASE_DIR, "assets", "models", "face_landmark
 FACE_LANDMARKER_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task"
 YUNET_MODEL_PATH = os.path.join(BASE_DIR, "assets", "models", "face_detection_yunet.onnx")
 YUNET_MODEL_URL = "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+# 12232026 The face models converted for onnxruntime, shipped with the app (assets/face_onnx/README.md)
+ONNX_FACE_DIR = os.path.join(BASE_DIR, "assets", "face_onnx")
 AI_YUNET_SCALE = 0.5
 AI_YUNET_MIN_CONFIDENCE = 0.4
 # 14122026 Face box levels: a strong box is always kept; a fair one only when the frame has no strong box;
