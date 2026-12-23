@@ -13,6 +13,7 @@ from PyQt6.QtCore import qVersion
 from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import QApplication
 
+from app.ai.onnx_faces import OnnxFaceDetector
 from app.ai.detectors import get_face_detector, get_selfie_segmenter, prepare_ai_input_frame, detect_faces
 from app.ai.vad_detector import VADDetector
 from app.core import i18n
@@ -108,6 +109,8 @@ def _check_face_follow():
 def _check_mediapipe():
     image, _, _ = prepare_ai_input_frame(np.zeros((240, 320, 3), dtype=np.uint8))
     detector = get_face_detector()
+    # 12232026 The faster ONNX models must work in the packaged app too, not silently fall back
+    assert isinstance(detector.blaze, OnnxFaceDetector), "không nạp được model khuôn mặt ONNX"
     # 14122026 Both face models must load inside the packaged app, not silently fall back to BlazeFace only
     assert detector.yunet is not None, "không nạp được model YuNet"
     assert detector.face_meter is not None, "không nạp được model face landmarker"

@@ -3,6 +3,7 @@ import math
 import os
 import json
 import tempfile
+import shutil
 import subprocess
 import cv2
 import numpy as np
@@ -10,7 +11,7 @@ import ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 from PyQt6.QtCore import Qt
 
-from app.core.helpers import get_origin_bitrate, my_round
+from app.core.helpers import get_origin_bitrate
 from app.core.watermark_constants import WATERMARK_POSITIONS
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
 from app.core.ffmpeg_config import (
@@ -27,7 +28,7 @@ from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
 from app.core.i18n import _
 from app.core import output_check
-from app.services import export_options
+from app.services import export_options, steady_fps
 
 
 def _make_temp_png() -> str:
@@ -129,13 +130,48 @@ def cut_video(input_path: str, output_path: str, start_time: str, end_time: str,
         print(error_message)
         raise Exception(error_message)
 
+def _same_time_scale(video_paths: list[str], folder: str) -> list[str]:
+    """
+    12232026 The concat demuxer reads the times of every file in the units of the first one, so a file with other units
+    plays far too slow or too fast. Such files are copied to `folder` with the finest units; nothing is re-encoded.
+    """
+    scales = []
+    for path in video_paths:
+        video = next((s for s in get_video_info(path).get("streams", []) if s.get("codec_type") == "video"
+                      and s.get("disposition", {}).get("attached_pic") != 1), {})
+        top, _sep, bottom = str(video.get("time_base", "")).partition("/")
+        scales.append(int(bottom) if top == "1" and bottom.isdigit() else 0)
+    if 0 in scales or len(set(scales)) == 1:
+        return video_paths
+    ext = os.path.splitext(video_paths[0])[1]
+    scale = max(scales) if ext.lower() in (".mp4", ".mov", ".m4v") else 0  # other containers have units of their own
+    paths = []
+    for number, (path, own) in enumerate(zip(video_paths, scales)):
+        if own == (scale or scales[0]):
+            paths.append(path)
+            continue
+        copy = os.path.join(folder, f"{number}{ext}")
+        for left_out in ([], ["-map", "-0:s?"]):  # not every container takes every kind of subtitles
+            cmd = [get_ffmpeg_path(), "-v", "error", "-y", "-i", path, "-map", "0", "-map", "-0:d?", "-map", "-0:t?", *left_out,
+                   "-c", "copy", *(["-video_track_timescale", str(scale)] if scale else []), copy]
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True,
+                                    encoding="utf-8", errors="replace")
+            if result.returncode == 0:
+                break
+        result.check_returncode()
+        paths.append(copy)
+    return paths
+
+
 def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, discard_audio: bool = False) -> bool:
     """Merge multiple videos of the same format without re-encoding using concat demuxer."""
     if not video_paths:
         raise ValueError(_("No video files provided for merging."))
     
-    temp_list = None
+    temp_list = work_dir = None
     try:
+        work_dir = tempfile.mkdtemp(prefix=".merge_tmp_", dir=os.path.dirname(output_path) or ".")
+        video_paths = _same_time_scale(video_paths, work_dir)
         with tempfile.NamedTemporaryFile(mode='w', delete=False, suffix='.txt', encoding='utf-8') as f:
             temp_list = f.name
             for path in video_paths:
@@ -151,6 +187,8 @@ def merge_videos(video_paths: list[str], output_path: str, tracks: list = None, 
         print(f"Error in merge_videos: {e.stderr}")
         raise Exception(e.stderr)
     finally:
+        if work_dir:
+            shutil.rmtree(work_dir, ignore_errors=True)
         if temp_list and os.path.exists(temp_list):
             os.remove(temp_list)
 
@@ -330,8 +368,9 @@ def process_video_ai(
         fps = 30.0
     if total_frames <= 0:
         total_frames = 1
-    fps_rounded = my_round(fps)
-        
+    # 12232026 The rate is rounded by repeating frames, so the picture stays with the sound
+    fps_rounded, lead = steady_fps.timing(get_video_info(input_video_path), fps)
+
     process = None
     # 1. Create a cross-platform temporary log file (Windows & Linux)
     temp_log_file = tempfile.NamedTemporaryFile(mode="w+", delete=False, encoding="utf-8", suffix=".log")
@@ -369,6 +408,7 @@ def process_video_ai(
 
         worker = kwargs.get("worker", None)
         frame_idx = 0
+        steady = steady_fps.SteadyFrames(lambda picture: process.stdin.write(picture), fps_rounded, lead)
 
         while True:
             if worker and getattr(worker, '_is_cancelled', False):
@@ -379,7 +419,8 @@ def process_video_ai(
             ret, frame = cap.read()
             if not ret:
                 break
-                
+            seconds = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000
+
             if frame.shape[1] != width or frame.shape[0] != height:
                 frame = cv2.resize(frame, (width, height))
 
@@ -396,7 +437,7 @@ def process_video_ai(
             )
             
             try:
-                process.stdin.write(processed_frame.tobytes())
+                steady.put(processed_frame.tobytes(), seconds)
             except Exception as pipe_err:
                 pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
                 break
@@ -404,6 +445,12 @@ def process_video_ai(
             frame_idx += 1
             pct = int((frame_idx / total_frames) * 100)
             emit_progress(pct, _("Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)").format(frame_idx=frame_idx, total_frames=total_frames, pct=pct))
+
+        if not is_cancelled and not pipe_error_msg:
+            try:
+                steady.finish()
+            except OSError as pipe_err:
+                pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
 
         # 3. Close stdin so FFmpeg starts finalizing the MP4 file
         if process and process.stdin:

@@ -48,6 +48,7 @@ Cắt không mã hoá lại nên rất nhanh và giữ nguyên chất lượng.
 - **Track** chọn track giữ lại; **Giữ âm thanh** bật hoặc bỏ tiếng.
 - **Chụp khung hình** lưu ảnh JPG hoặc PNG tại vị trí đang xem.
 - **Công cụ nâng cao**: watermark nhanh, ghép nhiều video cùng định dạng, và **Cắt khoảng lặng** (tìm đoạn có tiếng nói rồi điền sẵn vào bảng).
+- Video đứng và video ngang không nối thẳng với nhau được. App sẽ báo, và nút **Thêm viền đen rồi nối** đặt mọi video vào khung của video đầu tiên; cách này phải mã hoá lại và ghi ra `<tên>_Merged_<giờ>.mp4`.
 
 ## 3. Watermark & AI
 
@@ -172,7 +173,7 @@ Trên macOS dùng `Cmd` thay `Ctrl`. Khi đang gõ trong ô chữ, các phím n�
 
 `<giờ>` là tháng_ngày_năm_giờ_phút_giây, ví dụ `phim_Crop_12_22_26_14_05_09.mp4`, nên lần xuất sau không ghi đè lần trước. Các công cụ khác trong bảng tự thêm số vào tên.
 
-**Lưu ý**: các đoạn cắt ghép lại ở trang Cut ghi ra `<tên>_merged` (`<tên>_smartcut_merged` khi bật Smart Cut) và ghi đè file của lần chạy trước. Muốn giữ bản cũ thì đổi tên trước.
+Các đoạn cắt ghép lại ở trang Cut ghi ra `<tên>_Merged_<giờ>` (`<tên>_SmartCut_<giờ>` khi bật Smart Cut).
 
 Công việc đang làm được lưu vào `<tên video>.json` cạnh video và tự khôi phục khi mở lại. Cài đặt crop, xoay, màu và lọc ồn thì không được lưu.
 

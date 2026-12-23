@@ -4,8 +4,8 @@ import subprocess
 
 import pytest
 
-from app.core.ffmpeg_resolver import get_ffmpeg_path
-from app.services import merge_service
+from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
+from app.services import ffmpeg_service, merge_service
 from tests.helpers import needs_ffmpeg, wait_until
 
 pytestmark = needs_ffmpeg
@@ -30,6 +30,62 @@ def test_mismatch_is_reported(tmp_path):
     a, b = make_clip(tmp_path / "a.mp4"), make_clip(tmp_path / "b.mp4", size="640x360")
     results = merge_service.check_compatibility([a, b])
     assert results[0] == [] and any("640x360" in p for p in results[1])
+
+
+def turned(source, path, degrees="90"):
+    """The way phones store a vertical video: a horizontal picture and a note to turn it."""
+    subprocess.run([get_ffmpeg_path(), "-y", "-display_rotation", degrees, "-i", source, "-c", "copy", str(path)],
+                   capture_output=True, check=True)
+    return str(path)
+
+
+def test_vertical_and_horizontal_do_not_match(tmp_path):
+    a = make_clip(tmp_path / "a.mp4")
+    b = turned(a, tmp_path / "b.mp4")
+    assert "direction: vertical (first file: horizontal)" in merge_service.check_compatibility([a, b])[1]
+    assert merge_service.check_compatibility([b, turned(a, tmp_path / "c.mp4")]) == [[], []]
+    # Both vertical, but the second one would come out upside down
+    upside_down = turned(a, tmp_path / "d.mp4", "270")
+    assert merge_service.check_compatibility([b, upside_down])[1] == ["rotation: 270° (first file: 90°)"]
+
+
+def test_subtitles_the_container_does_not_take_do_not_stop_the_merge(tmp_path):
+    a = make_clip(tmp_path / "a.mp4")
+    (tmp_path / "s.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nhi\n")
+    b = str(tmp_path / "b.mkv")
+    subprocess.run([get_ffmpeg_path(), "-y", "-i", a, "-i", str(tmp_path / "s.srt"), "-map", "0", "-map", "1", "-c", "copy", b],
+                   capture_output=True, check=True)
+    out = str(tmp_path / "out.mp4")
+    ffmpeg_service.merge_videos([a, b], out)
+    assert times(out, "v:0")[1] == pytest.approx(2 * times(a, "v:0")[1], abs=0.2)
+
+
+def times(path, stream):
+    """(first, last) time of the packets in seconds."""
+    out = subprocess.run([get_ffprobe_path(), "-v", "error", "-select_streams", stream, "-show_entries", "packet=pts_time",
+                          "-of", "csv=p=0", path], capture_output=True, text=True, check=True).stdout
+    found = sorted(float(line.strip(",")) for line in out.split())
+    return found[0], found[-1], len(found)
+
+
+@pytest.mark.parametrize("ext", ["mp4", "mov"])
+@pytest.mark.parametrize("scales,rates", [((15360, 90000), (30, 30)), ((90000, 600), (30, 30)), ((None, None), ("29.96", "29.95"))])
+def test_files_that_count_time_differently_are_joined_in_time(tmp_path, ext, scales, rates):
+    clips = []
+    for number, (scale, rate) in enumerate(zip(scales, rates)):
+        clip = str(tmp_path / f"{number}.{ext}")
+        subprocess.run([get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", f"testsrc=size=320x180:rate={rate}:duration=4",
+                        "-f", "lavfi", "-i", "sine=duration=4", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac",
+                        *(["-video_track_timescale", str(scale)] if scale else []), clip], capture_output=True, check=True)
+        clips.append(clip)
+    before = [open(clip, "rb").read() for clip in clips]
+    out = str(tmp_path / f"out.{ext}")
+    ffmpeg_service.merge_videos(clips, out)
+    first, last, count = times(out, "v:0")
+    assert first < 0.1 and 7.8 < last < 8.1 and count == 240
+    assert abs(times(out, "a:0")[1] - last) < 0.2
+    assert [open(clip, "rb").read() for clip in clips] == before
+    assert sorted(f.name for f in tmp_path.iterdir()) == sorted([f"0.{ext}", f"1.{ext}", f"out.{ext}"])
 
 
 def test_unreadable_file(tmp_path):

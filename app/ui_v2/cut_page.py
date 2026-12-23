@@ -5,21 +5,27 @@
 It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
 v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
 """
+import os
+
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QComboBox, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
-    QVBoxLayout, QWidget,
+    QComboBox, QDialog, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
+    QScrollArea, QVBoxLayout, QWidget,
 )
 
 import app.ui.main_window as tab_module
 from app.core.i18n import _
 from app.core.watermark_constants import WATERMARK_POSITIONS
+from app.services import ffmpeg_service
+from app.services.framed_merge_service import FramedMergeWorker
 from app.services.keyframe_worker import KeyframeLoader
+from app.services.merge_service import MergeWorker
 from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
-from app.ui_v2.output_names import dated_output
+from app.ui_v2.merge_list import MergeListDialogV2
+from app.ui_v2.output_names import dated_output, dated_path
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel
@@ -194,6 +200,75 @@ class CutPageV2(BasicCutTab):
     def on_smartcut_segment(self, number, total):
         if not self.segments_widget.btn_export.isEnabled():
             self.segments_widget.btn_export.setText(f"{number}/{total}")
+
+    # ----- 12232026 joined cuts get a dated name, v1 writes over <name>_merged -----
+    def export_segments_action(self):
+        source, tracks = self.main_window.selected_video_path, self.track_control_widget.tracks
+        usable = any(t.get("enabled", True) for t in tracks) if tracks else not self.track_control_widget.is_audio_discarded
+        joined = self.segments_widget.cb_export_mode.currentData() == "merge"
+        if joined and source and self.segments and usable and not self.segments_widget.smart_cut_checkbox.isChecked():
+            self.join_segments(source, tracks)
+            return
+        with dated_output(tab_module, "SmartCutWorkerV2", "SmartCut", source or "", "merged_path"):
+            super().export_segments_action()
+
+    def join_segments(self, source, tracks):
+        """The lossless cut and join of v1 (same steps and messages), into a dated file."""
+        folder, (base, ext) = os.path.dirname(source), os.path.splitext(os.path.basename(source))
+        output_path = dated_path(source, "Merged")
+        report = lambda status, progress: self.log(
+            _("[Cut] {status} at {progress}%").format(status=status, progress=progress))
+        try:
+            self.log(_("Starting export in '{export_mode}' mode...").format(export_mode="merge"))
+            parts = []
+            for i, segment in enumerate(self.segments):
+                part = os.path.join(folder, f"temp_{base}_{i}{ext}")
+                parts.append(part)
+                self.log(_("Cutting segment {number}/{count} for merge...").format(number=i + 1, count=len(self.segments)))
+                ffmpeg_service.cut_video(
+                    source, part, ffmpeg_service.format_seconds_to_time(segment["start"]),
+                    ffmpeg_service.format_seconds_to_time(segment["end"]), segment["end"] - segment["start"],
+                    is_smart_cut=False, tracks=tracks, progress_callback=report)
+            self.log(_("Merging {count} segments into {output_path}...").format(count=len(parts), output_path=output_path))
+            ffmpeg_service.merge_videos(parts, output_path, tracks=tracks)
+            if self.segments_widget.chk_cleanup.isChecked():
+                self.log(_("Cleaning up temporary files..."))
+                for part in parts:
+                    try:
+                        os.remove(part)
+                    except OSError as e:
+                        self.log(_("Could not remove temp file {f}: {error}").format(f=part, error=e))
+            self.log(_("Successfully merged segments into {output_filename}.").format(
+                output_filename=os.path.basename(output_path)))
+        except Exception as e:
+            message = _("An error occurred during export: {error}").format(error=str(e))
+            self.log(message)
+            QMessageBox.critical(self, _("Export Error"), message)
+            return
+        self.video_processed.emit(source, [output_path])
+
+    # ----- 12232026 merge: vertical and horizontal videos together need black bars -----
+    def merge_videos_action(self):
+        if self.merge_worker is not None and self.merge_worker.isRunning():
+            return
+        dialog = MergeListDialogV2(self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        make_worker = FramedMergeWorker if dialog.black_bars else MergeWorker
+        self.merge_worker = make_worker(dialog.paths(), dialog.output_path,
+                                        discard_audio=self.track_control_widget.is_audio_discarded)
+        self.merge_worker.log_signal.connect(self.log)
+        self.merge_worker.finished_signal.connect(self.on_merge_finished)
+        self.merge_worker.error_signal.connect(self.on_merge_error)
+        self.merge_worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.btn_merge, True, "")
+        if dialog.black_bars:
+            self.merge_worker.progress.connect(self.on_merge_progress)
+        self.merge_worker.start()
+
+    def on_merge_progress(self, percent):
+        if not self.btn_merge.isEnabled():
+            self.btn_merge.setText(f"{percent}%")
 
     def watermark_video_action(self):
         with dated_output(tab_module, "UniversalWatermarkWorker", "Watermark", self.main_window.selected_video_path):

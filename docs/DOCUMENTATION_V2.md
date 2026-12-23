@@ -48,6 +48,7 @@ Cuts without encoding the video again, so it is very fast and keeps the quality.
 - **Tracks** chooses the tracks to keep; **Keep audio** switches the sound on or off.
 - **Capture frame** saves the current picture as JPG or PNG.
 - **Advanced tools**: a quick watermark, merging videos of the same format, and **Remove Silence**, which finds the speech and fills the segment list.
+- Vertical and horizontal videos cannot be merged as they are. The app tells you, and **Add black bars and join** fits every video into the frame of the first one; this encodes the videos again and writes `<name>_Merged_<time>.mp4`.
 
 ## 3. Watermark & AI
 
@@ -172,7 +173,7 @@ Use `Cmd` instead of `Ctrl` on macOS. In a text field these keys type normally. 
 
 `<time>` is month_day_year_hour_minute_second, for example `film_Crop_12_22_26_14_05_09.mp4`, so a new export never replaces an earlier one. The other tools in the table add a number to the name.
 
-**Note**: segments joined on the Cut page go to `<name>_merged` (`<name>_smartcut_merged` with Smart Cut) and overwrite the file of an earlier run. Rename it first to keep it.
+Segments joined on the Cut page go to `<name>_Merged_<time>` (`<name>_SmartCut_<time>` with Smart Cut).
 
 Your work is saved in `<video name>.json` next to the video and comes back when you open it again. The settings of crop, rotate, colour and noise reduction are not saved.
 

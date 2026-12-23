@@ -70,7 +70,22 @@ def quick_watermark(window):
     window.basic_tab.btn_watermark.click()
 
 
+def join_cuts(smart):
+    def start(window):
+        tab = window.basic_tab
+        tab.segments = [{"start": 0.2, "end": 0.8}, {"start": 1.2, "end": 1.8}]
+        tab.update_segments_table_without_save()
+        combo = tab.segments_widget.cb_export_mode
+        combo.setCurrentIndex(combo.findData("merge"))
+        tab.segments_widget.chk_cleanup.setChecked(True)
+        tab.segments_widget.smart_cut_checkbox.setChecked(smart)
+        tab.export_segments_action()
+    return start
+
+
 JOBS = {
+    "Merged": ("basic_tab", join_cuts(False), ".mkv"),
+    "SmartCut": ("basic_tab", join_cuts(True), ".mkv"),
     "Crop": ("crop_tab", lambda w: w.crop_tab.right_layout.process_button.click(), ".mkv"),
     "Rotate": ("resize_tab", rotate, ".mkv"),
     "Resize": ("resize_tab", lambda w: w.resize_tab.right_layout.resize_block.apply_button.click(), ".mp4"),
@@ -95,4 +110,23 @@ def test_two_exports_make_two_files(window, tmp_path, tool):
     for path in done:
         assert re.fullmatch(rf"clip_{tool.split()[0]}(_\d\d){{6}}(_2)?{re.escape(ext)}", os.path.basename(path))
         assert os.path.getsize(path) > 0
-    assert not [f for f in os.listdir(tmp_path) if re.search("cropped|rotated|resized|smart_mute|watermark_output", f)]
+    assert not [f for f in os.listdir(tmp_path) if re.search("cropped|rotated|resized|smart_mute|watermark_output|_merged|temp_", f)]
+
+
+def test_v1_keeps_its_name_for_joined_smart_cuts(app, tmp_path):
+    from app.services.smartcut_service_v2 import SmartCutWorkerV2
+
+    assert SmartCutWorkerV2("a.mp4", str(tmp_path), [], {}).merged_path is None
+
+
+@needs_ffmpeg
+def test_a_failed_join_says_so_and_keeps_the_video(window, tmp_path, monkeypatch):
+    from app.ui_v2 import cut_page
+
+    shown, done = [], []
+    monkeypatch.setattr(cut_page.QMessageBox, "critical", lambda *args: shown.append(args[-1]))
+    monkeypatch.setattr(cut_page.ffmpeg_service, "merge_videos", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("full disk")))
+    window.basic_tab.video_processed.connect(lambda *args: done.append(args))
+    join_cuts(False)(window)
+    assert "full disk" in shown[0] and not done
+    assert not [f for f in os.listdir(tmp_path) if "_Merged_" in f]

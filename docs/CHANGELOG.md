@@ -4,6 +4,22 @@
 All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
+## [Unreleased]
+
+## [1.0.47] - 2026-12-23
+
+### Added
+- v2, Merge videos: vertical and horizontal videos together are no longer joined into a broken file. The app says which file is which, and offers **Add black bars and join**, which fits every video into the frame of the first one
+
+### Changed
+- Face blur, Watermark AI and everything else that looks for faces: finding the faces takes about a third less time, with the same result. The three face models now run on `onnxruntime` and ship with the app (5.5 MB); when they cannot be loaded the app goes back to MediaPipe and OpenCV
+
+### Fixed
+- Face blur, background blur and Watermark & AI: the picture stays with the sound when the video has an uneven frame rate (phones), a rate such as 59.96, or a picture that starts after the sound. The rate is still rounded (59.96 becomes 60), now by repeating a frame instead of playing faster
+- v2, Cut: joined segments go to `<name>_Merged_<time>` (`<name>_SmartCut_<time>` with Smart Cut), so a new export no longer replaces the earlier one
+- Merge videos: videos that count time in different units (another phone or app, 29.96 and 29.95 fps) no longer play too slow or too fast after the join. Nothing is re-encoded
+- Merge videos: the compatibility check now sees a vertical phone video next to a horizontal one, and videos turned in different ways; both used to pass as compatible
+
 ## [1.0.46] - 2026-12-22
 
 ### Added

@@ -31,6 +31,7 @@ class SmartCutWorkerV2(QThread):
         self.options = options
         self.parent = parent
         self.output_files = []  # 12052026 Merged result, filled in by run()
+        self.merged_path = None  # 12232026 Where the joined video goes; None = <name>_smartcut_merged
         self.job = Job()
 
     def cancel(self):
@@ -130,7 +131,7 @@ class SmartCutWorkerV2(QThread):
             self.finished_signal.emit(_("Exported {count} SmartCut segments!").format(count=len(self.segments)))
 
         elif export_mode == "merge":
-            final_output = os.path.join(self.dest_dir, f"{base_name}_smartcut_merged{ext}")
+            final_output = self.merged_path or os.path.join(self.dest_dir, f"{base_name}_smartcut_merged{ext}")
             self.log_signal.emit(_("\n[Merge] Final Output: {final_output}").format(final_output=final_output))
             # 12052026 Merge privately first so a cancelled run never leaves a half-written result
             merged_file = os.path.join(work_dir, f"merged{ext}")
