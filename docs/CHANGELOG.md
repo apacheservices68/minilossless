@@ -6,6 +6,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Added
+- v2, Merge videos: a **Frame** choice in the file list. **Square frame, blurred sides** puts vertical and horizontal videos into one square and fills the space with a blurred copy of the picture; black bars can now be chosen there too, also for videos of one direction with different shapes
+
 ## [1.0.48] - 2026-12-23
 
 ### Added

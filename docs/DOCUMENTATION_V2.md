@@ -49,7 +49,7 @@ Cuts without encoding the video again, so it is very fast and keeps the quality.
 - **Tracks** chooses the tracks to keep; **Keep audio** switches the sound on or off.
 - **Capture frame** saves the current picture as JPG or PNG.
 - **Advanced tools**: a quick watermark, merging videos of the same format, and **Remove Silence**, which finds the speech and fills the segment list.
-- Vertical and horizontal videos cannot be merged as they are. The app tells you, and **Add black bars and join** fits every video into the frame of the first one; this encodes the videos again and writes `<name>_Merged_<time>.mp4`.
+- Vertical and horizontal videos cannot be merged as they are. Choose a **Frame** in the file list, or in the notice the app shows: **Square frame, blurred sides** puts every video into a square (at most 1920x1920) and fills the space with a blurred copy of the picture, **black bars** fits every video into the frame of the first one. Both encode the videos again and write `<name>_Merged_<time>.mp4`.
 
 ## 3. Watermark & AI
 

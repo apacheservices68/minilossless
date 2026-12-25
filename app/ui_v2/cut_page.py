@@ -25,7 +25,7 @@ from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
-from app.ui_v2.merge_list import MergeListDialogV2
+from app.ui_v2.merge_list import BLURRED, MergeListDialogV2
 from app.ui_v2.output_names import dated_output, dated_path
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
@@ -294,15 +294,18 @@ class CutPageV2(BasicCutTab):
         dialog = MergeListDialogV2(self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        make_worker = FramedMergeWorker if dialog.black_bars else MergeWorker
-        self.merge_worker = make_worker(dialog.paths(), dialog.output_path,
-                                        discard_audio=self.track_control_widget.is_audio_discarded)
+        discard_audio = self.track_control_widget.is_audio_discarded
+        if dialog.framing:
+            self.merge_worker = FramedMergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio,
+                                                  blurred=dialog.framing == BLURRED)
+        else:
+            self.merge_worker = MergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio)
         self.merge_worker.log_signal.connect(self.log)
         self.merge_worker.finished_signal.connect(self.on_merge_finished)
         self.merge_worker.error_signal.connect(self.on_merge_error)
         self.merge_worker.finished.connect(self.restore_job_buttons)
         self.set_busy(self.btn_merge, True, "")
-        if dialog.black_bars:
+        if dialog.framing:
             self.merge_worker.progress.connect(self.on_merge_progress)
         self.merge_worker.start()
 

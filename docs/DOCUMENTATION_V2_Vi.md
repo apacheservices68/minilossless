@@ -49,7 +49,7 @@ Cắt không mã hoá lại nên rất nhanh và giữ nguyên chất lượng.
 - **Track** chọn track giữ lại; **Giữ âm thanh** bật hoặc bỏ tiếng.
 - **Chụp khung hình** lưu ảnh JPG hoặc PNG tại vị trí đang xem.
 - **Công cụ nâng cao**: watermark nhanh, ghép nhiều video cùng định dạng, và **Cắt khoảng lặng** (tìm đoạn có tiếng nói rồi điền sẵn vào bảng).
-- Video đứng và video ngang không nối thẳng với nhau được. App sẽ báo, và nút **Thêm viền đen rồi nối** đặt mọi video vào khung của video đầu tiên; cách này phải mã hoá lại và ghi ra `<tên>_Merged_<giờ>.mp4`.
+- Video đứng và video ngang không nối thẳng với nhau được. Hãy chọn **Khung hình** ngay trong danh sách file, hoặc trong thông báo app hiện ra: **Khung vuông, viền mờ** đặt mọi video vào khung vuông (tối đa 1920x1920) và lấp phần trống bằng chính hình đó làm mờ, **viền đen** đặt mọi video vào khung của video đầu tiên. Cả hai cách phải mã hoá lại và ghi ra `<tên>_Merged_<giờ>.mp4`.
 
 ## 3. Watermark & AI
 
