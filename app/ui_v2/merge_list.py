@@ -7,12 +7,11 @@ from PyQt6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMessageBox
 
 from app.core.i18n import _
 from app.services import framed_merge_service
+from app.services.framed_merge_service import BLACK, SQUARE, WIDEST
 from app.ui.components.merge_dialog import MergeListDialog
 from app.ui_v2.output_names import dated_path
 
 NAMES_SHOWN = 3
-# 12252026 How videos of different shapes are put together; "" joins them as they are
-BLURRED, BLACK = "blurred", "black"
 
 
 def short_list(paths: list[str]) -> str:
@@ -23,10 +22,11 @@ def short_list(paths: list[str]) -> str:
 class MergeListDialogV2(MergeListDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.framing = ""
+        self.framing = ""  # 12252026 joined as they are
         self.cb_framing = QComboBox()
         self.cb_framing.addItem(_("Join as they are (no re-encode)"), "")
-        self.cb_framing.addItem(_("Square frame, blurred sides"), BLURRED)
+        self.cb_framing.addItem(_("Frame of the widest video, blurred sides"), WIDEST)
+        self.cb_framing.addItem(_("Square frame, blurred sides"), SQUARE)
         self.cb_framing.addItem(_("Frame of the first video, black bars"), BLACK)
         self.cb_framing.setToolTip(_("For videos of different shapes, such as vertical and horizontal. "
                                      "A frame means the videos are encoded again, so it takes longer."))
@@ -48,7 +48,7 @@ class MergeListDialogV2(MergeListDialog):
             self.accept()
 
     def ask_framing(self, horizontal, vertical) -> str:
-        """BLURRED, BLACK, or "" to go back to the list."""
+        """SQUARE, BLACK, or "" to go back to the list."""
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Warning)
         box.setWindowTitle(_("Merge Videos"))
@@ -66,4 +66,4 @@ class MergeListDialogV2(MergeListDialog):
         box.setDefaultButton(back)
         box.setEscapeButton(back)
         box.exec()
-        return {blurred: BLURRED, black: BLACK}.get(box.clickedButton(), "")
+        return {blurred: SQUARE, black: BLACK}.get(box.clickedButton(), "")

@@ -1,7 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 """
 12232026 Join vertical and horizontal videos: every picture is fitted into the frame of the first video, with black bars.
-12252026 Or into a square, the space around it filled with a blurred copy of the same picture.
+12252026 Or into the frame of the widest video or a square, the space around it filled with a blurred copy of the same picture.
 
 A join without encoding cannot do this (one file has one picture size), so everything is encoded again.
 """
@@ -20,6 +20,8 @@ from app.services import ffmpeg_service
 from app.services.steady_fps import even_fps
 
 SAMPLE_RATE = 48000
+# 12252026 The frame: of the first video with black bars, or of the widest video / a square with blurred sides
+BLACK, WIDEST, SQUARE = "black", "widest", "square"
 # 12252026 Longest side of the square: 4K sources would give 3840x3840, too heavy for most players
 MAX_SQUARE = 1920
 BLUR_SHRINK = 8  # the background is blurred this many times smaller, it looks the same and costs little
@@ -64,10 +66,11 @@ def target_bitrate(clips: list[Clip], width: int, height: int) -> int:
     return max(int(get_source_streams(c.path)[0] * min(1.0, width * height / (c.width * c.height))) for c in clips)
 
 
-def frame_size(clips: list[Clip], blurred: bool) -> tuple[int, int]:
-    """The frame of the first video; with blurred sides a square as long as the longest side of all videos."""
-    if not blurred:
-        return clips[0].width // 2 * 2, clips[0].height // 2 * 2
+def frame_size(clips: list[Clip], framing: str) -> tuple[int, int]:
+    """The size of the first or the widest video, or a square as long as the longest side of all videos."""
+    if framing != SQUARE:
+        clip = max(clips, key=lambda c: (c.width, c.height)) if framing == WIDEST else clips[0]
+        return clip.width // 2 * 2, clip.height // 2 * 2
     side = min(MAX_SQUARE, max(max(clip.width, clip.height) for clip in clips)) // 2 * 2
     return side, side
 
@@ -86,10 +89,10 @@ def fit_filter(i: int, width: int, height: int, blurred: bool) -> str:
 
 
 def build_command(clips: list[Clip], out_path: str, use_gpu: bool, discard_audio: bool = False,
-                  blurred: bool = False) -> list[str]:
+                  framing: str = BLACK) -> list[str]:
     if not FFMPEG_PATH:
         raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
-    width, height = frame_size(clips, blurred)
+    width, height = frame_size(clips, framing)
     fps = max(clip.fps for clip in clips)
     sound = not discard_audio and any(clip.has_audio for clip in clips)
     cmd, chains, pads = [FFMPEG_PATH, "-y"], [], ""
@@ -97,7 +100,7 @@ def build_command(clips: list[Clip], out_path: str, use_gpu: bool, discard_audio
         cmd += ["-i", clip.path]
         chains.append(
             f"[{i}:V:0]fps={fps}:start_time=0,scale=trunc(iw*sar/2)*2:ih,"
-            f"{fit_filter(i, width, height, blurred)},setsar=1,format={FFMPEG_CONFIGS['PIX_FMT']}[v{i}]")
+            f"{fit_filter(i, width, height, framing != BLACK)},setsar=1,format={FFMPEG_CONFIGS['PIX_FMT']}[v{i}]")
         pads += f"[v{i}]"
         if sound:
             shape = f"aformat=sample_fmts=fltp:sample_rates={SAMPLE_RATE}:channel_layouts=stereo[a{i}]"
@@ -130,12 +133,12 @@ class FramedMergeWorker(QThread):
     finished_signal = pyqtSignal(str)   # output path
     error_signal = pyqtSignal(str)
 
-    def __init__(self, input_paths: list[str], output_path: str, discard_audio: bool = False, blurred: bool = False):
+    def __init__(self, input_paths: list[str], output_path: str, discard_audio: bool = False, framing: str = BLACK):
         super().__init__()
         self.input_paths = list(input_paths)
         self.output_path = output_path
         self.discard_audio = discard_audio
-        self.blurred = blurred
+        self.framing = framing
         self.job = Job()
 
     def cancel(self):
@@ -172,7 +175,7 @@ class FramedMergeWorker(QThread):
     def _encode(self, clips, use_gpu) -> str:
         """Run FFmpeg once; return an error text, or "" when it succeeded."""
         duration = sum(clip.duration for clip in clips)
-        process = subprocess.Popen(build_command(clips, self.output_path, use_gpu, self.discard_audio, self.blurred),
+        process = subprocess.Popen(build_command(clips, self.output_path, use_gpu, self.discard_audio, self.framing),
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")
         tail = []

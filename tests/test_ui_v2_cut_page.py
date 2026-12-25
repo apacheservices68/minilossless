@@ -155,7 +155,7 @@ def test_the_file_name_pattern_is_readable(app, window):
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize("choice", ["black", "blurred"])
+@pytest.mark.parametrize("choice", ["black", "widest", "square"])
 def test_merging_with_a_frame_from_the_cut_page(app, window, video, tmp_path, monkeypatch, choice):
     """12232026 The choice in the merge list starts the worker that adds the frame."""
     import app.ui_v2.cut_page as cut_page
@@ -181,7 +181,7 @@ def test_merging_with_a_frame_from_the_cut_page(app, window, video, tmp_path, mo
     assert not page.btn_merge.isEnabled()
     wait_until(lambda: merged and page.btn_merge.isEnabled(), 20)
     assert merged == [([video, video], out)] and isinstance(page.merge_worker, cut_page.FramedMergeWorker)
-    assert page.merge_worker.blurred == (choice == "blurred")
+    assert page.merge_worker.framing == choice
 
 
 @needs_ffmpeg

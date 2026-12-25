@@ -25,7 +25,7 @@ from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
 from app.ui.main_window import BasicCutTab
 from app.ui_v2.cut_panels import CapturePanelV2, SegmentsPanelV2, SourcePanelV2, TracksPanelV2
-from app.ui_v2.merge_list import BLURRED, MergeListDialogV2
+from app.ui_v2.merge_list import MergeListDialogV2
 from app.ui_v2.output_names import dated_output, dated_path
 from app.ui_v2.shared_player import PlayerViewV2
 from app.ui_v2.waveform_timeline import WaveformTimeline
@@ -297,7 +297,7 @@ class CutPageV2(BasicCutTab):
         discard_audio = self.track_control_widget.is_audio_discarded
         if dialog.framing:
             self.merge_worker = FramedMergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio,
-                                                  blurred=dialog.framing == BLURRED)
+                                                  framing=dialog.framing)
         else:
             self.merge_worker = MergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio)
         self.merge_worker.log_signal.connect(self.log)

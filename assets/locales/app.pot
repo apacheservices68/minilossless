@@ -119,7 +119,7 @@ msgstr ""
 
 #: app/services/audio_fix_service.py:33 app/services/color_service.py:84
 #: app/services/crop_follow_service.py:138 app/services/denoise_service.py:68
-#: app/services/framed_merge_service.py:91 app/services/keyframe_service.py:294
+#: app/services/framed_merge_service.py:94 app/services/keyframe_service.py:294
 #: app/services/loudness_service.py:44 app/services/loudness_service.py:85
 #: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
 #: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
@@ -214,7 +214,7 @@ msgid "Changing colours and fades using: {mode}"
 msgstr ""
 
 #: app/services/color_service.py:168 app/services/crop_follow_worker.py:93
-#: app/services/framed_merge_service.py:167
+#: app/services/framed_merge_service.py:170
 #: app/services/keyframe_export_worker.py:48
 #: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
 #: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
@@ -222,7 +222,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
 #: app/services/color_service.py:192 app/services/crop_follow_worker.py:118
-#: app/services/framed_merge_service.py:188
+#: app/services/framed_merge_service.py:191
 #: app/services/keyframe_export_worker.py:102
 #: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
 #: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
@@ -370,12 +370,12 @@ msgid ""
 "{error}"
 msgstr ""
 
-#: app/services/framed_merge_service.py:145 app/services/merge_service.py:102
+#: app/services/framed_merge_service.py:148 app/services/merge_service.py:102
 #, python-brace-format
 msgid "Merging {count} videos..."
 msgstr ""
 
-#: app/services/framed_merge_service.py:162
+#: app/services/framed_merge_service.py:165
 #, python-brace-format
 msgid "Cannot read this file: {path}"
 msgstr ""
@@ -3813,8 +3813,12 @@ msgstr ""
 msgid "not available"
 msgstr ""
 
-#: app/ui_v2/merge_list.py:28
+#: app/ui_v2/merge_list.py:27
 msgid "Join as they are (no re-encode)"
+msgstr ""
+
+#: app/ui_v2/merge_list.py:28
+msgid "Frame of the widest video, blurred sides"
 msgstr ""
 
 #: app/ui_v2/merge_list.py:29
