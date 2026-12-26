@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 14:55+0700\n"
+"POT-Creation-Date: 2026-12-25 23:47+0700\n"
 "PO-Revision-Date: 2026-12-05 23:33+0700\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: vi\n"
@@ -141,7 +141,7 @@ msgstr "Giữa phải"
 
 #: app/services/audio_fix_service.py:33 app/services/color_service.py:84
 #: app/services/crop_follow_service.py:138 app/services/denoise_service.py:68
-#: app/services/framed_merge_service.py:65 app/services/keyframe_service.py:294
+#: app/services/framed_merge_service.py:94 app/services/keyframe_service.py:294
 #: app/services/loudness_service.py:44 app/services/loudness_service.py:85
 #: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
 #: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
@@ -238,7 +238,7 @@ msgid "Changing colours and fades using: {mode}"
 msgstr "Đang chỉnh màu và fade bằng: {mode}"
 
 #: app/services/color_service.py:168 app/services/crop_follow_worker.py:93
-#: app/services/framed_merge_service.py:141
+#: app/services/framed_merge_service.py:170
 #: app/services/keyframe_export_worker.py:48
 #: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
 #: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
@@ -246,7 +246,7 @@ msgid "GPU encoding failed, trying the CPU instead..."
 msgstr "Mã hóa bằng GPU thất bại, chuyển sang dùng CPU..."
 
 #: app/services/color_service.py:192 app/services/crop_follow_worker.py:118
-#: app/services/framed_merge_service.py:162
+#: app/services/framed_merge_service.py:191
 #: app/services/keyframe_export_worker.py:102
 #: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
 #: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
@@ -410,12 +410,12 @@ msgstr ""
 "Xử lý thất bại:\n"
 "{error}"
 
-#: app/services/framed_merge_service.py:119 app/services/merge_service.py:102
+#: app/services/framed_merge_service.py:148 app/services/merge_service.py:102
 #, python-brace-format
 msgid "Merging {count} videos..."
 msgstr "Đang ghép {count} video..."
 
-#: app/services/framed_merge_service.py:136
+#: app/services/framed_merge_service.py:165
 #, python-brace-format
 msgid "Cannot read this file: {path}"
 msgstr "Không đọc được file này: {path}"
@@ -1813,7 +1813,7 @@ msgstr "Không thể tải video vào tab này."
 msgid "Loading the video into this tab took too long."
 msgstr "Tải video vào tab này mất quá lâu."
 
-#: app/ui/components/merge_dialog.py:21 app/ui_v2/merge_list.py:39
+#: app/ui/components/merge_dialog.py:21 app/ui_v2/merge_list.py:54
 msgid "Merge Videos"
 msgstr "Ghép video"
 
@@ -3909,38 +3909,70 @@ msgstr "không thấy"
 msgid "not available"
 msgstr "không có"
 
-#: app/ui_v2/merge_list.py:41
+#: app/ui_v2/merge_list.py:27
+msgid "Join as they are (no re-encode)"
+msgstr "Nối thẳng (không mã hoá lại)"
+
+#: app/ui_v2/merge_list.py:28
+msgid "Frame of the widest video, blurred sides"
+msgstr "Khung của video rộng nhất, viền mờ"
+
+#: app/ui_v2/merge_list.py:29
+msgid "Square frame, blurred sides"
+msgstr "Khung vuông, viền mờ"
+
+#: app/ui_v2/merge_list.py:30
+msgid "Frame of the first video, black bars"
+msgstr "Khung của video đầu tiên, viền đen"
+
+#: app/ui_v2/merge_list.py:31
+msgid ""
+"For videos of different shapes, such as vertical and horizontal. A frame "
+"means the videos are encoded again, so it takes longer."
+msgstr ""
+"Dùng khi các video khác khung, ví dụ video đứng và video ngang. Chọn "
+"khung thì phải mã hoá lại nên lâu hơn."
+
+#: app/ui_v2/merge_list.py:34
+msgid "Frame:"
+msgstr "Khung hình:"
+
+#: app/ui_v2/merge_list.py:56
 msgid "Cannot join: vertical and horizontal videos are mixed"
 msgstr "Không nối được: video đứng lẫn với video ngang"
 
-#: app/ui_v2/merge_list.py:43
+#: app/ui_v2/merge_list.py:58
 #, python-brace-format
 msgid "Horizontal: {names}"
 msgstr "Quay ngang: {names}"
 
-#: app/ui_v2/merge_list.py:44
+#: app/ui_v2/merge_list.py:59
 #, python-brace-format
 msgid "Vertical: {names}"
 msgstr "Quay đứng: {names}"
 
-#: app/ui_v2/merge_list.py:45
+#: app/ui_v2/merge_list.py:60
 msgid "Joined as they are, the picture would lie on its side or be distorted."
 msgstr "Nối thẳng thì hình sẽ bị nằm ngang hoặc méo."
 
-#: app/ui_v2/merge_list.py:46
+#: app/ui_v2/merge_list.py:61
 msgid ""
-"If you still want to join them, choose \"Add black bars and join\": every"
-" video is fitted into the frame of the first one. The videos are encoded "
-"again, so it takes longer."
+"To join them anyway, choose a frame: a square with blurred sides, or the "
+"frame of the first video with black bars. The videos are encoded again, "
+"so it takes longer."
 msgstr ""
-"Nếu vẫn muốn nối, chọn \"Thêm viền đen rồi nối\": mọi video được đặt vừa "
-"vào khung của video đầu tiên. Cách này phải mã hoá lại nên lâu hơn."
+"Nếu vẫn muốn nối, hãy chọn khung: khung vuông với viền mờ, hoặc khung của"
+" video đầu tiên với viền đen. Cách này phải mã hoá lại nên lâu hơn."
 
-#: app/ui_v2/merge_list.py:48
+#: app/ui_v2/merge_list.py:63
+msgid "Blur the sides and join"
+msgstr "Thêm viền mờ rồi nối"
+
+#: app/ui_v2/merge_list.py:64
 msgid "Add black bars and join"
 msgstr "Thêm viền đen rồi nối"
 
-#: app/ui_v2/merge_list.py:49
+#: app/ui_v2/merge_list.py:65
 msgid "Back to the list"
 msgstr "Quay lại danh sách"
 

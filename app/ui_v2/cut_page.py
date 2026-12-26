@@ -294,15 +294,18 @@ class CutPageV2(BasicCutTab):
         dialog = MergeListDialogV2(self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
-        make_worker = FramedMergeWorker if dialog.black_bars else MergeWorker
-        self.merge_worker = make_worker(dialog.paths(), dialog.output_path,
-                                        discard_audio=self.track_control_widget.is_audio_discarded)
+        discard_audio = self.track_control_widget.is_audio_discarded
+        if dialog.framing:
+            self.merge_worker = FramedMergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio,
+                                                  framing=dialog.framing)
+        else:
+            self.merge_worker = MergeWorker(dialog.paths(), dialog.output_path, discard_audio=discard_audio)
         self.merge_worker.log_signal.connect(self.log)
         self.merge_worker.finished_signal.connect(self.on_merge_finished)
         self.merge_worker.error_signal.connect(self.on_merge_error)
         self.merge_worker.finished.connect(self.restore_job_buttons)
         self.set_busy(self.btn_merge, True, "")
-        if dialog.black_bars:
+        if dialog.framing:
             self.merge_worker.progress.connect(self.on_merge_progress)
         self.merge_worker.start()
 
