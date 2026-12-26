@@ -12,7 +12,7 @@ on:
 jobs:
   build:
     # 12262026 mediapipe has no package for Intel Macs any more, so there is only an arm64 build
-    runs-on: macos-14
+    runs-on: macos-15  # 12262026 GitHub removed macos-14 on 11022026
     timeout-minutes: 60
     env:
       FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1

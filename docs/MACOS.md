@@ -16,7 +16,7 @@ Không cần máy Mac, GitHub build giúp. File: `.github/workflows/macos.yml`, 
 | Mục | Chọn | Lý do |
 | --- | --- | --- |
 | Dòng máy | Chỉ Apple Silicon (M1 trở lên) | Các bản mediapipe gần đây không còn gói cho Mac Intel |
-| macOS | Dự kiến từ 14 | Build trên macOS 14; gói onnxruntime và OpenCV cần từ 13. Chưa thử bản thấp hơn |
+| macOS | Từ 15 | Build trên macOS 15 (GitHub đã bỏ macOS 14), và pip chọn gói OpenCV dành cho macOS 15 |
 | FFmpeg | 9.1 của martin-riedl.de | Giấy phép GPL, có libass, x264, x265, opus, SVT-AV1 |
 | Không dùng FFmpeg của mifi | | Thiếu libass và opus, build `--enable-nonfree` nên không được phân phối lại |
 | Icon | `assets/icons/app.icns` | Theo khung của Apple: thân 824 px trong ô 1024 px |
