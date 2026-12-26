@@ -43,6 +43,20 @@ def visible_part(video_item, crop) -> QRectF:
     return video_item.mapToScene(whole).boundingRect()
 
 
+def whole_or_box(window):
+    """The box of the Crop page as it is now (x, y, width, height), in pixels; None: the whole picture."""
+    page = window.crop_tab
+    size, box = page.picture_size(), page.overlay_widget.crop_rect
+    if not window.selected_video_path or not size:
+        return None
+    # `active` first: comparing the whole path of a face at every move of the box would be slow
+    if not page.follow.active and not window.project.is_edited("crop"):
+        return None
+    if box.isEmpty() or (box.width(), box.height()) == size:
+        return None
+    return box.x(), box.y(), box.width(), box.height()
+
+
 class EditedFrame(QObject):
     def __init__(self, window, pages):
         super().__init__(window)
@@ -54,16 +68,11 @@ class EditedFrame(QObject):
 
     def crop(self):
         """The box as parts of the picture; None while the user has not touched the Crop page."""
-        page = self.window.crop_tab
-        size, box = page.picture_size(), page.overlay_widget.crop_rect
-        if not self.window.selected_video_path or not size:
+        box = whole_or_box(self.window)
+        if box is None:
             return None
-        # `active` first: comparing the whole path of a face at every move of the box would be slow
-        if not page.follow.active and not self.window.project.is_edited("crop"):
-            return None
-        if box.isEmpty() or (box.width(), box.height()) == size:
-            return None
-        return box.x() / size[0], box.y() / size[1], box.width() / size[0], box.height() / size[1]
+        width, height = self.window.crop_tab.picture_size()
+        return box[0] / width, box[1] / height, box[2] / width, box[3] / height
 
     def set_enabled(self, enabled: bool):
         self.enabled = enabled

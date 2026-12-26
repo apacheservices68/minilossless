@@ -129,6 +129,33 @@ def _check_qt_runtime():
         assert os.environ.get(HW_DECODE_VARIABLE), "chưa tắt giải mã GPU của trình phát"
 
 
+def _check_render():
+    """12262026 Project > Render: blur, texts, subtitles, cut and speed in one FFmpeg run, in a folder with accents."""
+    from PyQt6.QtGui import QImage
+    from app.services import keyframe_service as kf, render_service, render_worker, speed_service, subtitle_service
+    with tempfile.TemporaryDirectory(prefix="kiểm thử ") as folder:
+        source, output = os.path.join(folder, "nguồn.mp4"), os.path.join(folder, "kết quả.mp4")
+        subprocess.run([get_ffmpeg_path(), "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=10:duration=3",
+                        "-f", "lavfi", "-i", "sine=duration=3", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", source],
+                       capture_output=True, check=True)
+        geometry = render_service.Geometry((320, 180), (40, 20, 200, 120), (640, 360), "Rotate 90°")
+        mark = QImage(*geometry.output, QImage.Format.Format_ARGB32_Premultiplied)
+        mark.fill(0x40FF0000)
+        text = kf.new_text_layer(0, 60, 60, dict(kf.TEXT_STATIC_DEFAULTS))
+        plan = render_service.RenderPlan(
+            source, output, geometry, watermark=mark, layers=[text, kf.new_pixelate_layer(0, (50, 30, 40, 40))],
+            filters=dict(face_blur_enabled=True, face_blur_pct=0.0, face_blur_type="Blur", face_blur_image_path=None,
+                         face_blur_style="Gaussian", face_blur_strength=15, bg_blur_enabled=True, bg_blur_strength=15),
+            subtitles=subtitle_service.SubtitleOptions([subtitle_service.SubtitleLine(0, 3, "Xin chào")]),
+            segments=[(0, 1), (2, 3)], speed=speed_service.SpeedOptions(2.0))
+        worker, results = render_worker.RenderWorker(plan), []
+        worker.finished_signal.connect(lambda ok, result: results.append((ok, result)))
+        worker.run()
+        assert results and results[0][0], f"render: {results}"
+        size = subtitle_service.probe(output)
+        assert (size.width, size.height) == (240, 400) and abs(size.duration - 1) < 0.2, size
+
+
 def _check_ui():
     assert QFontDatabase.addApplicationFont(DEFAULT_FONT_PATH) != -1, "không nạp được font"
     window = MainWindow()
@@ -226,6 +253,7 @@ CHECKS = [
     ("models", _check_models),
     ("mediapipe", _check_mediapipe),
     ("vad", VADDetector),
+    ("render gộp nhiều tab", _check_render),
     ("ui", _check_ui),
     ("ui v2", _check_ui_v2),
     ("av1 preview", _check_av1_preview),

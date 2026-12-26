@@ -31,7 +31,7 @@ def test_page_button_switches_tab_and_menu_follows(window):
 
 def test_menu_titles(window):
     titles = [a.text() for a in window.menuBar().actions()]
-    assert titles == ["File", "Edit", "View", "Tools", "Language", "Help"]
+    assert titles == ["File", "Edit", "View", "Project", "Tools", "Language", "Help"]
 
 
 def test_log_reaches_console_and_status_bar(window):
@@ -70,7 +70,7 @@ def test_the_log_stays_open_on_the_next_page(app, window):
 def test_classic_signal(window):
     seen = []
     window.switch_to_classic.connect(lambda: seen.append(1))
-    window.menuBar().actions()[5].menu().actions()[-1].trigger()
+    window.menuBar().actions()[-1].menu().actions()[-1].trigger()
     assert seen == [1]
 
 

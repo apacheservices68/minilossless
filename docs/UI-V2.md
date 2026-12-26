@@ -207,10 +207,12 @@ Các bước, mỗi bước một commit:
    - **Xong:** crop (cả crop bám mặt) ở Watermark & AI và Keyframes.
    - Còn lại: xoay và resize; trang Phụ đề (vị trí tính theo tỉ lệ khung hình, phải đổi sang khung đã crop); trang Crop hiện hình đã xoay; cảnh báo vật thể nằm ngoài vùng crop.
 4. Vùng blur mặt giả khi xem trước.
-5. Service xuất gộp và worker: tiến độ từng bước, huỷ, lỗi thì dọn file dở và giữ nguyên video gốc.
-6. Menu Project → Render (Export All) và bảng tuỳ chọn kiểu Kdenlive, chọn bỏ bớt tab; bản dịch, tài liệu, smoke test.
+5. **Xong:** lõi xuất gộp: `app/services/render_service.py` (kế hoạch, phép tính khung hình, lệnh FFmpeg), `render_painter.py` (chữ, ảnh, lớp phủ blur), `render_worker.py`.
+   Nén đúng một lần. Có test so blur với nút export của tab (`tests/test_render_service.py`).
+6. **Xong:** menu Project → Render: `app/ui_v2/render_window.py`, `render_edits.py` (đọc trạng thái mọi trang), `render_queue.py` (hàng đợi). Có smoke test.
 
-Chưa chốt: cách nén khi xuất (gộp một lần hay chạy lần lượt từng bước), và Keyframes có vào đợt đầu không.
+Render không gồm: chống rung, cắt theo chu kỳ, chuẩn hoá độ lớn, giảm ồn, Audio Fix, watermark nhanh ở trang Cut, chọn track. Video nhiều track tiếng: khi tiếng bị chỉnh thì chỉ giữ track đầu.
+Tốc độ blur mặt (1080p, 5 giây, GTX 1650 SUPER): nút của tab 6,9 giây, Render 9,7 giây.
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.

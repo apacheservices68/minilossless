@@ -55,17 +55,17 @@ class EditorState(QObject):
         for index, _parts in PAGES.values():
             window.page_undo[index].changed.connect(self._timer.start)
 
-    def _page(self, name: str) -> dict:
+    def page(self, name: str) -> dict:
         index, parts = PAGES[name]
         state = self.window.page_undo[index].read()
         return to_plain({key: value for key, value in state.items() if parts is None or key in parts})
 
     def start(self):
         """A video was just opened: this is what an untouched page looks like."""
-        self.untouched = {name: self._page(name) for name in PAGES}
+        self.untouched = {name: self.page(name) for name in PAGES}
 
     def is_edited(self, name: str) -> bool:
-        return self._page(name) != self.untouched.get(name)
+        return self.page(name) != self.untouched.get(name)
 
     def flush(self):
         """Save now what still waits for the timer."""
@@ -76,7 +76,7 @@ class EditorState(QObject):
             self.window.save_project_state()
 
     def read(self) -> dict:
-        pages = {name: self._page(name) for name in PAGES}
+        pages = {name: self.page(name) for name in PAGES}
         pages = {name: state for name, state in pages.items() if state != self.untouched.get(name)}
         if not pages:
             return {}

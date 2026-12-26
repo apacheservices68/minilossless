@@ -141,6 +141,18 @@ QTableWidget::item:selected, QListWidget::item:selected {{ background: {c['selec
 QHeaderView::section {{ background: #16181b; color: {c['dim']}; border: none; border-bottom: 1px solid {c['border']};
     padding: 4px 8px; font-weight: 500; }}
 
+QDialog QTabWidget::pane {{ border: none; border-top: 1px solid {c['border']}; }}
+QDialog QTabBar::tab {{ background: transparent; color: {c['muted']}; padding: 7px 14px; border-bottom: 2px solid transparent; }}
+QDialog QTabBar::tab:hover {{ color: {c['text']}; }}
+QDialog QTabBar::tab:selected {{ color: {c['text']}; border-bottom-color: {c['accent']}; }}
+QListWidget#render::item, QTreeWidget#render::item {{ padding: 4px 6px; }}
+QListWidget#render::item:disabled {{ color: {c['dim']}; }}
+QTreeWidget::item:selected {{ background: {c['selection']}; color: {c['text']}; }}
+QListWidget#render::indicator {{ width: 14px; height: 14px; border: 1px solid {c['button_border']}; border-radius: 3px;
+    background: {c['field']}; }}
+QListWidget#render::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; image: {icon_url("tick")}; }}
+QListWidget#render::indicator:disabled {{ background: {c['panel']}; border-color: {c['border']}; image: none; }}
+
 QProgressBar {{ background: {c['field']}; border: 1px solid {c['border_field']}; border-radius: 4px; text-align: center; }}
 QProgressBar::chunk {{ background: {c['accent']}; border-radius: 3px; }}
 

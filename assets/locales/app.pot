@@ -76,7 +76,8 @@ msgstr ""
 #: app/services/keyframe_export_worker.py:51
 #: app/services/loudness_service.py:135 app/services/loudness_service.py:151
 #: app/services/periodic_cut_worker.py:35
-#: app/services/periodic_cut_worker.py:50 app/services/speed_worker.py:34
+#: app/services/periodic_cut_worker.py:50 app/services/render_worker.py:48
+#: app/services/render_worker.py:50 app/services/speed_worker.py:34
 #: app/services/speed_worker.py:50 app/services/stabilize_worker.py:40
 #: app/services/stabilize_worker.py:61 app/services/stabilize_worker.py:87
 #: app/services/subtitle_worker.py:36 app/services/subtitle_worker.py:61
@@ -121,9 +122,10 @@ msgstr ""
 #: app/services/crop_follow_service.py:138 app/services/denoise_service.py:68
 #: app/services/framed_merge_service.py:94 app/services/keyframe_service.py:294
 #: app/services/loudness_service.py:44 app/services/loudness_service.py:85
-#: app/services/periodic_cut_service.py:98 app/services/speed_service.py:145
-#: app/services/stabilize_service.py:49 app/services/stabilize_service.py:56
-#: app/services/subtitle_service.py:553 app/services/volume_service.py:35
+#: app/services/periodic_cut_service.py:98 app/services/render_service.py:362
+#: app/services/speed_service.py:145 app/services/stabilize_service.py:49
+#: app/services/stabilize_service.py:56 app/services/subtitle_service.py:553
+#: app/services/volume_service.py:35
 msgid "FFmpeg executable not found. Please install it and add to your PATH."
 msgstr ""
 
@@ -156,11 +158,11 @@ msgstr ""
 msgid "[INFO] Found {count} manual segments to mute."
 msgstr ""
 
-#: app/services/audio_worker.py:72
+#: app/services/audio_worker.py:72 app/services/render_worker.py:124
 msgid "[INFO] Analyzing the audio track with AI..."
 msgstr ""
 
-#: app/services/audio_worker.py:75
+#: app/services/audio_worker.py:75 app/services/render_worker.py:129
 msgid "Audio extraction failed or was cancelled."
 msgstr ""
 
@@ -216,17 +218,18 @@ msgstr ""
 #: app/services/color_service.py:168 app/services/crop_follow_worker.py:93
 #: app/services/framed_merge_service.py:170
 #: app/services/keyframe_export_worker.py:48
-#: app/services/periodic_cut_worker.py:47 app/services/speed_worker.py:47
-#: app/services/stabilize_worker.py:58 app/services/subtitle_worker.py:53
+#: app/services/periodic_cut_worker.py:47 app/services/render_worker.py:113
+#: app/services/speed_worker.py:47 app/services/stabilize_worker.py:58
+#: app/services/subtitle_worker.py:53
 msgid "GPU encoding failed, trying the CPU instead..."
 msgstr ""
 
 #: app/services/color_service.py:192 app/services/crop_follow_worker.py:118
 #: app/services/framed_merge_service.py:191
 #: app/services/keyframe_export_worker.py:102
-#: app/services/periodic_cut_worker.py:74 app/services/speed_worker.py:72
-#: app/services/stabilize_worker.py:90 app/services/subtitle_worker.py:84
-#: app/services/util_worker.py:93
+#: app/services/periodic_cut_worker.py:74 app/services/render_worker.py:176
+#: app/services/speed_worker.py:72 app/services/stabilize_worker.py:90
+#: app/services/subtitle_worker.py:84 app/services/util_worker.py:93
 #, python-brace-format
 msgid "FFmpeg failed with exit code {returncode}"
 msgstr ""
@@ -325,45 +328,45 @@ msgstr ""
 msgid "Cannot write text overlay: {output_path}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:415
+#: app/services/ffmpeg_service.py:418
 msgid "Processing cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:442 app/services/ffmpeg_service.py:453
+#: app/services/ffmpeg_service.py:445 app/services/ffmpeg_service.py:456
 #, python-brace-format
 msgid "Failed to write to the FFmpeg pipe: {pipe_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:447
+#: app/services/ffmpeg_service.py:450
 #, python-brace-format
 msgid "Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:473
+#: app/services/ffmpeg_service.py:476
 msgid "Process was cancelled by user."
 msgstr ""
 
-#: app/services/ffmpeg_service.py:485
+#: app/services/ffmpeg_service.py:488
 #, python-brace-format
 msgid "FFmpeg exited with code {return_code}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:488
+#: app/services/ffmpeg_service.py:491
 #, python-brace-format
 msgid ""
 "FFmpeg Render Error (Exit Code {return_code}):\n"
 "{short_err}"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:491
+#: app/services/ffmpeg_service.py:494
 msgid "Done!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:493
+#: app/services/ffmpeg_service.py:496
 msgid "Processing completed successfully!"
 msgstr ""
 
-#: app/services/ffmpeg_service.py:500
+#: app/services/ffmpeg_service.py:503
 #, python-brace-format
 msgid ""
 "Processing Failed:\n"
@@ -408,7 +411,7 @@ msgstr ""
 msgid "Starting keyframe export using: {mode}"
 msgstr ""
 
-#: app/services/keyframe_export_worker.py:62
+#: app/services/keyframe_export_worker.py:62 app/services/render_worker.py:207
 #: app/ui/components/keyframe/keyframe_tab.py:178
 #: app/ui/components/keyframe/keyframe_tab.py:624
 #, python-brace-format
@@ -538,6 +541,23 @@ msgstr ""
 #: app/services/periodic_cut_worker.py:43
 #, python-brace-format
 msgid "Starting periodic cut using: {mode}"
+msgstr ""
+
+#: app/services/render_service.py:190
+msgid "The segments of the Cut page are outside the video."
+msgstr ""
+
+#: app/services/render_worker.py:68
+msgid "Not enough free space on the disk of the output file."
+msgstr ""
+
+#: app/services/render_worker.py:83 app/ui_v2/render_window.py:342
+msgid "Only segments to cut: the picture is not encoded again."
+msgstr ""
+
+#: app/services/render_worker.py:108
+#, python-brace-format
+msgid "Rendering using: {mode}"
 msgstr ""
 
 #: app/services/silence_worker.py:48
@@ -986,6 +1006,7 @@ msgstr ""
 #: app/ui/components/audio/mute_control_widget.py:78
 #: app/ui/components/img_watermark_widget.py:47
 #: app/ui/components/merge_dialog.py:134 app/ui_v2/label_button.py:19
+#: app/ui_v2/render_window.py:72
 msgid "Browse..."
 msgstr ""
 
@@ -1404,7 +1425,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:439
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:457
 #: app/ui_v2/resize_page.py:99 app/ui_v2/resize_page.py:127
 #: app/ui_v2/subtitle_page.py:65
 msgid "Idle"
@@ -1549,7 +1570,8 @@ msgstr ""
 #: app/ui/components/utils/resize_rotate_tab.py:152
 #: app/ui/components/utils/resize_rotate_tab.py:199
 #: app/ui/components/utils/resize_rotate_tab.py:251 app/ui_v2/crop_follow.py:70
-#: app/ui_v2/crop_page.py:333 app/ui_v2/resize_page.py:208
+#: app/ui_v2/crop_page.py:333 app/ui_v2/render_window.py:332
+#: app/ui_v2/resize_page.py:208
 msgid "Please select a video file first."
 msgstr ""
 
@@ -1620,7 +1642,7 @@ msgid "Rotation"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:47
+#: app/ui_v2/main_window_v2.py:49 app/ui_v2/render_edits.py:93
 msgid "Keyframes"
 msgstr ""
 
@@ -1784,7 +1806,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:174
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:181
 msgid "Clear"
 msgstr ""
 
@@ -1960,7 +1982,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:401
+#: app/ui_v2/main_window_v2.py:418
 msgid "Capture frame"
 msgstr ""
 
@@ -2132,6 +2154,7 @@ msgid "Loaded {count} subtitle lines from: {path}"
 msgstr ""
 
 #: app/ui/components/subtitle/right_source_block_widget.py:268
+#: app/ui_v2/render_edits.py:94
 #, python-brace-format
 msgid "{count} lines"
 msgstr ""
@@ -2559,6 +2582,7 @@ msgstr ""
 
 #: app/ui/components/utils/right_stabilize_block_widget.py:18
 #: app/ui_v2/audio_page.py:141 app/ui_v2/export_settings.py:74
+#: app/ui_v2/render_window.py:89
 msgid "Medium"
 msgstr ""
 
@@ -2595,6 +2619,7 @@ msgstr ""
 
 #: app/ui/components/crop/player_control_widget.py:18
 #: app/ui/components/video_player_preview_widget.py:81
+#: app/ui_v2/render_window.py:206
 msgid "Play"
 msgstr ""
 
@@ -2947,11 +2972,12 @@ msgstr ""
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:47
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:49
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:47
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:49
+#: app/ui_v2/render_edits.py:94
 msgid "Subtitle"
 msgstr ""
 
@@ -2969,7 +2995,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:406
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:423
 msgid "Language"
 msgstr ""
 
@@ -3097,6 +3123,7 @@ msgid "Metadata"
 msgstr ""
 
 #: app/ui/tracks_dialog.py:39 app/ui_v2/export_settings.py:87
+#: app/ui_v2/render_window.py:98
 msgid "Codec"
 msgstr ""
 
@@ -3129,7 +3156,7 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:409
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:426
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr ""
@@ -3391,7 +3418,7 @@ msgid ""
 msgstr ""
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:355
+#: app/ui_v2/main_window_v2.py:369
 msgid "Close video"
 msgstr ""
 
@@ -3432,7 +3459,7 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: app/ui_v2/edited_frame.py:80
+#: app/ui_v2/edited_frame.py:89
 msgid "This button exports only this page: the crop is not in the file."
 msgstr ""
 
@@ -3445,7 +3472,8 @@ msgid "YouTube"
 msgstr ""
 
 #: app/ui_v2/export_settings.py:16 app/ui_v2/export_settings.py:74
-#: app/ui_v2/export_settings.py:80
+#: app/ui_v2/export_settings.py:80 app/ui_v2/render_window.py:89
+#: app/ui_v2/render_window.py:94
 msgid "Original"
 msgstr ""
 
@@ -3470,19 +3498,19 @@ msgstr ""
 msgid "Export settings"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:74
+#: app/ui_v2/export_settings.py:74 app/ui_v2/render_window.py:89
 msgid "High"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:75
+#: app/ui_v2/export_settings.py:75 app/ui_v2/render_window.py:89
 msgid "Small file"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:77
+#: app/ui_v2/export_settings.py:77 app/ui_v2/render_window.py:91
 msgid "H.264 (plays everywhere)"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:78
+#: app/ui_v2/export_settings.py:78 app/ui_v2/render_window.py:92
 msgid "H.265 (smaller file)"
 msgstr ""
 
@@ -3490,11 +3518,11 @@ msgstr ""
 msgid "Preset"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:86
+#: app/ui_v2/export_settings.py:86 app/ui_v2/render_window.py:97
 msgid "Quality"
 msgstr ""
 
-#: app/ui_v2/export_settings.py:87
+#: app/ui_v2/export_settings.py:87 app/ui_v2/render_window.py:99
 msgid "Resolution"
 msgstr ""
 
@@ -3539,19 +3567,20 @@ msgid "Run audio fix"
 msgstr ""
 
 #: app/ui_v2/label_button.py:20
-msgid "Resize"
-msgstr ""
-
-#: app/ui_v2/label_button.py:20
-msgid "Rotate"
-msgstr ""
-
-#: app/ui_v2/label_button.py:20
 msgid "Preview"
 msgstr ""
 
-#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:47
+#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:49
+#: app/ui_v2/render_edits.py:90
 msgid "Crop"
+msgstr ""
+
+#: app/ui_v2/label_button.py:20 app/ui_v2/render_edits.py:88
+msgid "Rotate"
+msgstr ""
+
+#: app/ui_v2/label_button.py:20 app/ui_v2/render_edits.py:89
+msgid "Resize"
 msgstr ""
 
 #: app/ui_v2/label_button.py:21
@@ -3646,178 +3675,190 @@ msgstr ""
 msgid "Try v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:47
+#: app/ui_v2/main_window_v2.py:49
 msgid "Watermark & AI"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:47
+#: app/ui_v2/main_window_v2.py:49 app/ui_v2/render_edits.py:95
 msgid "Audio"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:47 app/ui_v2/resize_page.py:72
+#: app/ui_v2/main_window_v2.py:49 app/ui_v2/resize_page.py:72
 msgid "Cut"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:74
+#: app/ui_v2/main_window_v2.py:76
 msgid "Mini LosslessCut v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:173
+#: app/ui_v2/main_window_v2.py:180
 msgid "Copy"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:175
+#: app/ui_v2/main_window_v2.py:182
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:176
+#: app/ui_v2/main_window_v2.py:183
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:197 app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/main_window_v2.py:204 app/ui_v2/main_window_v2.py:406
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:266
+#: app/ui_v2/main_window_v2.py:280
 msgid "Clear this list"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:273
+#: app/ui_v2/main_window_v2.py:287
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:350
+#: app/ui_v2/main_window_v2.py:364 app/ui_v2/render_window.py:194
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:351
+#: app/ui_v2/main_window_v2.py:365
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:352
+#: app/ui_v2/main_window_v2.py:366
 msgid "Open recent"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:357
+#: app/ui_v2/main_window_v2.py:371
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:359
+#: app/ui_v2/main_window_v2.py:373
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:362
+#: app/ui_v2/main_window_v2.py:376
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:365
+#: app/ui_v2/main_window_v2.py:379
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:378
+#: app/ui_v2/main_window_v2.py:392
 msgid "Fit to the window"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:379
+#: app/ui_v2/main_window_v2.py:393
 msgid "Actual size (1:1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:387
+#: app/ui_v2/main_window_v2.py:401
 msgid "Show the cropped picture on the other pages"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:397
-msgid "Tools"
-msgstr ""
-
-#: app/ui_v2/main_window_v2.py:398
-msgid "Watermark (re-encode)"
-msgstr ""
-
-#: app/ui_v2/main_window_v2.py:399
-msgid "Merge videos..."
-msgstr ""
-
-#: app/ui_v2/main_window_v2.py:400
-msgid "Remove silence"
-msgstr ""
-
-#: app/ui_v2/main_window_v2.py:403
-msgid "Clear cache"
-msgstr ""
-
-#: app/ui_v2/main_window_v2.py:410 app/ui_v2/main_window_v2.py:435
-msgid "Keyboard shortcuts"
-msgstr ""
-
 #: app/ui_v2/main_window_v2.py:411
-msgid "Tell me about new versions"
+msgid "Project"
 msgstr ""
 
 #: app/ui_v2/main_window_v2.py:412
+msgid "Render..."
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:414
+msgid "Tools"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:415
+msgid "Watermark (re-encode)"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:416
+msgid "Merge videos..."
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:417
+msgid "Remove silence"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:420
+msgid "Clear cache"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:427 app/ui_v2/main_window_v2.py:453
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:428
+msgid "Tell me about new versions"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:429
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:418
+#: app/ui_v2/main_window_v2.py:435
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:430
+#: app/ui_v2/main_window_v2.py:447
 msgid "Play / pause (every page)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:430
+#: app/ui_v2/main_window_v2.py:447
 msgid "Faster by 0.1 (up to 10x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:430
+#: app/ui_v2/main_window_v2.py:447
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:431
+#: app/ui_v2/main_window_v2.py:448
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:431
+#: app/ui_v2/main_window_v2.py:448
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:431
+#: app/ui_v2/main_window_v2.py:448
 msgid "Undo the last change of the page"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:432 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:449 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:433
+#: app/ui_v2/main_window_v2.py:450
+msgid "Render the edits of all pages into one file"
+msgstr ""
+
+#: app/ui_v2/main_window_v2.py:451
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:448
+#: app/ui_v2/main_window_v2.py:466
 msgid "Ready"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:469
+#: app/ui_v2/main_window_v2.py:487
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:496
+#: app/ui_v2/main_window_v2.py:514
 msgid "FFmpeg ... | NVENC ..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:512
+#: app/ui_v2/main_window_v2.py:531
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:513
+#: app/ui_v2/main_window_v2.py:532
 msgid "not found"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:513
+#: app/ui_v2/main_window_v2.py:532
 msgid "not available"
 msgstr ""
 
@@ -3991,8 +4032,263 @@ msgstr ""
 msgid "Part of the project file could not be read ({name}): {error}"
 msgstr ""
 
-#: app/ui_v2/resize_page.py:86
+#: app/ui_v2/render_edits.py:68
+msgid "faces"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:68
+msgid "background"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:76
+msgid "no sound"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:78
+#, python-brace-format
+msgid "{count} muted segments"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:80
+msgid "Smart Mute"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:86
+msgid "follows a face"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:91
+msgid "AI blur"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:92
+msgid "Watermark"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:92
+#, python-brace-format
+msgid "{count} texts and pictures"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:93
+#, python-brace-format
+msgid "{count} layers"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:96
+msgid "Speed"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:97
+msgid "changed"
+msgstr ""
+
+#: app/ui_v2/render_edits.py:97 app/ui_v2/resize_page.py:86
 msgid "Colour & fade"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:12
+msgid "Waiting"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:12
+msgid "Rendering"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:12
+msgid "Finished"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:13
+msgid "Failed"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:13
+msgid "Cancelled"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:70
+#, python-brace-format
+msgid "Render started: {path}"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:88
+#, python-brace-format
+msgid "Render finished: {path}"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:91
+#, python-brace-format
+msgid "Render cancelled: {path}"
+msgstr ""
+
+#: app/ui_v2/render_queue.py:94
+#, python-brace-format
+msgid "Render failed: {error}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:40 app/ui_v2/render_window.py:48
+#: app/ui_v2/render_window.py:397 app/ui_v2/render_window.py:452
+msgid "Render"
+msgstr ""
+
+#: app/ui_v2/render_window.py:49 app/ui_v2/render_window.py:429
+msgid "Job queue"
+msgstr ""
+
+#: app/ui_v2/render_window.py:75 app/ui_v2/render_window.py:361
+msgid "Output file"
+msgstr ""
+
+#: app/ui_v2/render_window.py:102
+msgid "Format"
+msgstr ""
+
+#: app/ui_v2/render_window.py:110
+msgid "Edits to put in the file, in this order"
+msgstr ""
+
+#: app/ui_v2/render_window.py:118
+msgid "Full video"
+msgstr ""
+
+#: app/ui_v2/render_window.py:120
+msgid "More options"
+msgstr ""
+
+#: app/ui_v2/render_window.py:129
+msgid "Render the sound"
+msgstr ""
+
+#: app/ui_v2/render_window.py:129
+msgid "Keep the metadata"
+msgstr ""
+
+#: app/ui_v2/render_window.py:130
+msgid "Play after render"
+msgstr ""
+
+#: app/ui_v2/render_window.py:130
+msgid "Open the folder after render"
+msgstr ""
+
+#: app/ui_v2/render_window.py:136
+msgid "The FFmpeg parameters, for information"
+msgstr ""
+
+#: app/ui_v2/render_window.py:157
+msgid "Render to file"
+msgstr ""
+
+#: app/ui_v2/render_window.py:157
+msgid "Close"
+msgstr ""
+
+#: app/ui_v2/render_window.py:194
+msgid "State"
+msgstr ""
+
+#: app/ui_v2/render_window.py:194
+msgid "Progress"
+msgstr ""
+
+#: app/ui_v2/render_window.py:194
+msgid "Time"
+msgstr ""
+
+#: app/ui_v2/render_window.py:206
+msgid "Abort job"
+msgstr ""
+
+#: app/ui_v2/render_window.py:207
+msgid "Open folder"
+msgstr ""
+
+#: app/ui_v2/render_window.py:207
+msgid "Clean up"
+msgstr ""
+
+#: app/ui_v2/render_window.py:208
+msgid "Take the finished jobs off the list. The files stay."
+msgstr ""
+
+#: app/ui_v2/render_window.py:246
+#, python-brace-format
+msgid "Only the segments of the Cut page ({count})"
+msgstr ""
+
+#: app/ui_v2/render_window.py:339
+#, python-brace-format
+msgid "Result: {width} x {height}, {length}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:346
+#, python-brace-format
+msgid ""
+"{count} texts or pictures of the Watermark page lie outside the crop box "
+"and will not be seen."
+msgstr ""
+
+#: app/ui_v2/render_window.py:361
+msgid "Video files"
+msgstr ""
+
+#: app/ui_v2/render_window.py:370
+msgid "Please choose the output file."
+msgstr ""
+
+#: app/ui_v2/render_window.py:372
+#, python-brace-format
+msgid "The folder does not exist: {path}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:374
+#, python-brace-format
+msgid "The folder cannot be written to: {path}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:376
+#, python-brace-format
+msgid "This is a folder: {path}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:378
+msgid "The output file cannot be the video itself."
+msgstr ""
+
+#: app/ui_v2/render_window.py:380
+msgid "Another job in the queue writes this file."
+msgstr ""
+
+#: app/ui_v2/render_window.py:382
+msgid "There are no segments on the Cut page."
+msgstr ""
+
+#: app/ui_v2/render_window.py:384
+msgid ""
+"Nothing to render: no edit is ticked, and the format is the one of the "
+"video."
+msgstr ""
+
+#: app/ui_v2/render_window.py:397
+#, python-brace-format
+msgid ""
+"The file exists already. Replace it?\n"
+"{path}"
+msgstr ""
+
+#: app/ui_v2/render_window.py:426
+#, python-brace-format
+msgid "{time} left"
+msgstr ""
+
+#: app/ui_v2/render_window.py:429
+#, python-brace-format
+msgid "Job queue ({count})"
+msgstr ""
+
+#: app/ui_v2/render_window.py:452
+msgid "Stop this render? The unfinished file is removed."
 msgstr ""
 
 #: app/ui_v2/shared_player.py:123
