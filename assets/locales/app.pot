@@ -1,24 +1,24 @@
-#: app/core/config_manager.py:140
+#: app/core/config_manager.py:160
 #, python-brace-format
 msgid "Project state saved to {name}"
 msgstr ""
 
-#: app/core/config_manager.py:142
+#: app/core/config_manager.py:162
 #, python-brace-format
 msgid "Failed to save project state: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:154
+#: app/core/config_manager.py:174
 #, python-brace-format
 msgid "No JSON project file found at {path}. Starting with a clean state."
 msgstr ""
 
-#: app/core/config_manager.py:161
+#: app/core/config_manager.py:181
 #, python-brace-format
 msgid "Failed to read project JSON: {error}"
 msgstr ""
 
-#: app/core/config_manager.py:164
+#: app/core/config_manager.py:184
 #, python-brace-format
 msgid "Loading project state from {name}"
 msgstr ""
@@ -1404,7 +1404,7 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:428
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:431
 #: app/ui_v2/resize_page.py:99 app/ui_v2/resize_page.py:127
 #: app/ui_v2/subtitle_page.py:65
 msgid "Idle"
@@ -1422,19 +1422,19 @@ msgstr ""
 msgid "Image Files (*.png *.jpg *.jpeg *.bmp)"
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:150 app/ui_v2/page_undo.py:123
+#: app/ui/components/keyframe/keyframe_tab.py:150 app/ui_v2/page_undo.py:128
 msgid "Nothing to undo."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:153 app/ui_v2/page_undo.py:123
+#: app/ui/components/keyframe/keyframe_tab.py:153 app/ui_v2/page_undo.py:128
 msgid "Undid the last change."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:161 app/ui_v2/page_undo.py:126
+#: app/ui/components/keyframe/keyframe_tab.py:161 app/ui_v2/page_undo.py:131
 msgid "Nothing to redo."
 msgstr ""
 
-#: app/ui/components/keyframe/keyframe_tab.py:164 app/ui_v2/page_undo.py:126
+#: app/ui/components/keyframe/keyframe_tab.py:164 app/ui_v2/page_undo.py:131
 msgid "Made the change again."
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgid "Rotation"
 msgstr ""
 
 #: app/ui/components/keyframe/right_keyframes_block_widget.py:37
-#: app/ui_v2/main_window_v2.py:45
+#: app/ui_v2/main_window_v2.py:46
 msgid "Keyframes"
 msgstr ""
 
@@ -1784,7 +1784,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:170
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:172
 msgid "Clear"
 msgstr ""
 
@@ -1960,7 +1960,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:390
+#: app/ui_v2/main_window_v2.py:393
 msgid "Capture frame"
 msgstr ""
 
@@ -2947,11 +2947,11 @@ msgstr ""
 msgid "Crop Video"
 msgstr ""
 
-#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:45
+#: app/ui/main_window.py:912 app/ui_v2/main_window_v2.py:46
 msgid "Resize & Rotate"
 msgstr ""
 
-#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:45
+#: app/ui/main_window.py:913 app/ui_v2/main_window_v2.py:46
 msgid "Subtitle"
 msgstr ""
 
@@ -2969,7 +2969,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:395
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:398
 msgid "Language"
 msgstr ""
 
@@ -3129,7 +3129,7 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:398
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:401
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr ""
@@ -3391,7 +3391,7 @@ msgid ""
 msgstr ""
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:348
+#: app/ui_v2/main_window_v2.py:351
 msgid "Close video"
 msgstr ""
 
@@ -3546,7 +3546,7 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:45
+#: app/ui_v2/label_button.py:20 app/ui_v2/main_window_v2.py:46
 msgid "Crop"
 msgstr ""
 
@@ -3642,174 +3642,174 @@ msgstr ""
 msgid "Try v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:45
+#: app/ui_v2/main_window_v2.py:46
 msgid "Watermark & AI"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:45
+#: app/ui_v2/main_window_v2.py:46
 msgid "Audio"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:45 app/ui_v2/resize_page.py:72
+#: app/ui_v2/main_window_v2.py:46 app/ui_v2/resize_page.py:72
 msgid "Cut"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:72
+#: app/ui_v2/main_window_v2.py:73
 msgid "Mini LosslessCut v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:169
+#: app/ui_v2/main_window_v2.py:171
 msgid "Copy"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:171
+#: app/ui_v2/main_window_v2.py:173
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:172
+#: app/ui_v2/main_window_v2.py:174
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:193 app/ui_v2/main_window_v2.py:381
+#: app/ui_v2/main_window_v2.py:195 app/ui_v2/main_window_v2.py:384
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:261
+#: app/ui_v2/main_window_v2.py:264
 msgid "Clear this list"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:268
+#: app/ui_v2/main_window_v2.py:271
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:343
+#: app/ui_v2/main_window_v2.py:346
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:344
+#: app/ui_v2/main_window_v2.py:347
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:345
+#: app/ui_v2/main_window_v2.py:348
 msgid "Open recent"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:350
+#: app/ui_v2/main_window_v2.py:353
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:352
+#: app/ui_v2/main_window_v2.py:355
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:355
+#: app/ui_v2/main_window_v2.py:358
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:358
+#: app/ui_v2/main_window_v2.py:361
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:371
+#: app/ui_v2/main_window_v2.py:374
 msgid "Fit to the window"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:372
+#: app/ui_v2/main_window_v2.py:375
 msgid "Actual size (1:1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:386
+#: app/ui_v2/main_window_v2.py:389
 msgid "Tools"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:387
+#: app/ui_v2/main_window_v2.py:390
 msgid "Watermark (re-encode)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:388
+#: app/ui_v2/main_window_v2.py:391
 msgid "Merge videos..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:389
+#: app/ui_v2/main_window_v2.py:392
 msgid "Remove silence"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/main_window_v2.py:395
 msgid "Clear cache"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:399 app/ui_v2/main_window_v2.py:424
+#: app/ui_v2/main_window_v2.py:402 app/ui_v2/main_window_v2.py:427
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:400
+#: app/ui_v2/main_window_v2.py:403
 msgid "Tell me about new versions"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:401
+#: app/ui_v2/main_window_v2.py:404
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:407
+#: app/ui_v2/main_window_v2.py:410
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:419
+#: app/ui_v2/main_window_v2.py:422
 msgid "Play / pause (every page)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:419
+#: app/ui_v2/main_window_v2.py:422
 msgid "Faster by 0.1 (up to 10x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:419
+#: app/ui_v2/main_window_v2.py:422
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:420
+#: app/ui_v2/main_window_v2.py:423
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:420
+#: app/ui_v2/main_window_v2.py:423
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:420
+#: app/ui_v2/main_window_v2.py:423
 msgid "Undo the last change of the page"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:421 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:424 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:422
+#: app/ui_v2/main_window_v2.py:425
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:437
+#: app/ui_v2/main_window_v2.py:440
 msgid "Ready"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:458
+#: app/ui_v2/main_window_v2.py:461
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:485
+#: app/ui_v2/main_window_v2.py:488
 msgid "FFmpeg ... | NVENC ..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:501
+#: app/ui_v2/main_window_v2.py:504
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:502
+#: app/ui_v2/main_window_v2.py:505
 msgid "not found"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:502
+#: app/ui_v2/main_window_v2.py:505
 msgid "not available"
 msgstr ""
 
@@ -3970,6 +3970,17 @@ msgstr ""
 
 #: app/ui_v2/page_commands.py:68
 msgid "Delete layer from the playhead"
+msgstr ""
+
+#: app/ui_v2/project_state.py:87
+msgid ""
+"The project file comes from another version of the app: crop, resize and "
+"speed were not restored."
+msgstr ""
+
+#: app/ui_v2/project_state.py:102
+#, python-brace-format
+msgid "Part of the project file could not be read ({name}): {error}"
 msgstr ""
 
 #: app/ui_v2/resize_page.py:86

@@ -179,15 +179,29 @@ Việc kế tiếp:
 - Màu và fade (Resize & Rotate, `color_service.py`, `color_block.py`): `eq`, `colortemperature`, `fade`/`afade`; ảnh xem trước là một khung do FFmpeg làm với cùng bộ lọc.
   Khối này khoá / mở theo khối Stabilize (`share_lock`) vì v1 không biết nó.
 
-Để dành, chưa làm: xuất gộp nhiều tab một lần (user quyết định 2026-12-22: chưa cần, khá rắc rối và lo ảnh hưởng chất lượng đầu ra; không tự làm khi user chưa bảo)
-- Vấn đề: mỗi tab xuất một file riêng, nên crop + phụ đề + blur là 3 lần xuất, 3 lần nén.
-- Đã đo (20 giây 720p, H.264 NVENC, bitrate gốc, so với bản đầu vào): nén 1 lần PSNR 43,8 dB; 2 lần 42,8; 3 lần 42,1. Kém khoảng 1,6 dB, mắt thường khó thấy.
-  Lợi ích chính là đỡ thời gian và thao tác, không phải chất lượng.
-- Cách A, chạy nối tiếp: chạy lần lượt lệnh cũ của các tab đã chỉnh rồi xoá file tạm. Ít rủi ro, nhưng vẫn nén nhiều lần như hiện nay.
-- Cách B, nén đúng một lần: gộp vào một filter graph. Crop, xoay, đổi cỡ, phụ đề (`ass`) gộp được bằng filter; blur AI (`process_video_ai`) và Keyframes
-  (`keyframe_export_worker.py`) đưa từng khung từ Python qua pipe nên khó hơn. Nếu làm: đợt 1 các phần chỉ dùng filter và âm thanh, đợt 2 blur AI và Keyframes.
-- Thứ tự phải cố định: cắt, blur / watermark, crop / xoay, đổi cỡ, phụ đề, âm thanh. Watermark và phụ đề đang đặt theo khung hình gốc: crop xong phải tính lại vị trí.
-- Phải viết lệnh mới trong `app/services/`, không sửa lệnh cũ đang chạy ổn; thử nhiều tổ hợp tab, cả GPU và CPU.
+### Xuất gộp nhiều tab (user chốt 2026-12-26, đang làm)
+
+Mục tiêu: chỉnh ở nhiều tab rồi bấm xuất một lần, như các phần mềm dựng video lớn. Mở tab nào trước cũng được, app tự xếp thứ tự.
+
+- **Thứ tự user chốt:** xoay → resize → crop → watermark / blur → phụ đề → audio → cắt → tốc độ → chỉnh sửa khác. Sau đó có thể quay lại sửa tab bất kỳ.
+  Khi xuất, code được phép quy đổi để crop trước rồi mới resize cho nhẹ, miễn là hình ra giống như người dùng thấy.
+- **Xem trước không dùng file tạm** (nặng máy): code tính từ thông số. Crop xong, sang tab khác thì player chỉ hiện đúng vùng đã crop.
+  - Blur mặt: chỉ vẽ vùng blur giả theo cỡ và kiểu đã chọn, như vùng pixelate của Keyframes. Không chạy blur thật khi xem trước.
+  - Xoá phông: không làm hiệu ứng giả. Cách làm theo phần mềm lớn, chưa thiết kế.
+- **Cấu hình:** giữ file `.json` cạnh video, gom mọi tab vào một file. Đo project lớn (2.000 dòng phụ đề, 200 đoạn, 5.000 điểm): 901 KB, đọc 5 ms, ghi 28 ms.
+- Số đo cũ (20 giây 720p, NVENC, bitrate gốc): nén 1 lần PSNR 43,8 dB; 2 lần 42,8; 3 lần 42,1. Lợi ích chính là đỡ thời gian và thao tác.
+- Lệnh mới đặt trong `app/services/`, không sửa lệnh cũ đang chạy ổn; thử nhiều tổ hợp tab, cả GPU và CPU.
+
+Các bước, mỗi bước một commit:
+
+1. **Xong:** lưu đủ các tab v2 vào `.json`, khoá `editor` (`app/ui_v2/project_state.py`). Chưa lưu: chọn track ở trang Cut.
+2. Phép tính khung hình chung (xoay, resize, crop): đổi toạ độ giữa khung gốc và khung đã chỉnh, không có Qt, có test.
+3. Player của trang Watermark & AI, Phụ đề, Keyframes hiện khung hình đã chỉnh; sửa lại crop thì vị trí watermark và vùng blur được tính lại, rơi ra ngoài thì cảnh báo.
+4. Vùng blur mặt giả khi xem trước.
+5. Service xuất gộp và worker: tiến độ từng bước, huỷ, lỗi thì dọn file dở và giữ nguyên video gốc.
+6. Nút và hộp thoại "Xuất tất cả", chọn bỏ bớt tab; bản dịch, tài liệu, smoke test.
+
+Chưa chốt: cách nén khi xuất (gộp một lần hay chạy lần lượt từng bước), và Keyframes có vào đợt đầu không.
 
 Lưu ý khi làm tiếp:
 - Chuỗi mới bọc `_()`, chạy `./scripts/i18n.sh`, dịch cả msgid nhiều dòng, chạy lại; `tests/test_i18n.py` kiểm tra.

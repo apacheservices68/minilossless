@@ -32,6 +32,7 @@ from app.ui_v2.export_settings import ExportSettings
 from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.page_undo import make_undo
+from app.ui_v2.project_state import EditorState
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 from app.ui_v2.widgets import ActionBar, Reveal, escape_mnemonic
@@ -92,6 +93,7 @@ class MainWindowV2(MainWindow):
         self.enable_click_seek()
         self.enable_player_keys()
         self.page_undo = make_undo(self)
+        self.project = EditorState(self)
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -231,6 +233,7 @@ class MainWindowV2(MainWindow):
         return super().running_jobs() + [worker for worker in workers if worker is not None and worker.isRunning()]
 
     def closeEvent(self, event):
+        self.project.flush()
         super().closeEvent(event)
         if event.isAccepted():
             self.resize_tab.right_layout.color_block.stop()
@@ -509,11 +512,27 @@ class MainWindowV2(MainWindow):
     def _load_video(self, video_path, restore_project=True):
         with self.fresh_undo():
             super()._load_video(video_path, restore_project)
+            if not restore_project:
+                self.project.start()
         recent_files.add(video_path)
         self.fill_recent_menu()
         self.refresh_edit_menu(self.tabs.currentIndex())  # 12212026 A video is open: the commands can be used
 
+    # ----- 12262026 the project file also keeps the pages that v1 does not save -----
+    def editor_state(self) -> dict:
+        return self.project.read()
+
+    def load_project_state(self, video_path):
+        self.project.start()
+        super().load_project_state(video_path)
+        self._is_loading_project = True
+        try:
+            self.project.restore(video_path)
+        finally:
+            self._is_loading_project = False
+
     def reset_workspace(self):
+        self.project.flush()
         with self.fresh_undo():
             super().reset_workspace()
         self.engine.forget()

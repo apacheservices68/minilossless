@@ -6,6 +6,12 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Added
+- v2: the project file next to the video also keeps the crop box (with the followed face), rotate, resize, speed, colour and fades, and the options of the Cut and Audio pages. They come back when the video is opened again; the classic interface leaves them in the file
+
+### Fixed
+- Downloading the AI models tries again after a network error, and a download cut in the middle is no longer taken for a complete model
+
 ## [1.0.49] - 2026-12-26
 
 ### Added
