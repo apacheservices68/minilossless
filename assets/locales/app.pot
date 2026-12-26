@@ -1425,9 +1425,9 @@ msgstr ""
 #: app/ui/components/utils/right_layout_widget.py:39
 #: app/ui/components/utils/right_layout_widget.py:40
 #: app/ui/components/utils/right_layout_widget.py:60
-#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:457
+#: app/ui_v2/keyframes_page.py:115 app/ui_v2/main_window_v2.py:458
 #: app/ui_v2/resize_page.py:99 app/ui_v2/resize_page.py:127
-#: app/ui_v2/subtitle_page.py:65
+#: app/ui_v2/subtitle_page.py:67
 msgid "Idle"
 msgstr ""
 
@@ -1806,7 +1806,7 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:181
+#: app/ui/components/merge_dialog.py:38 app/ui_v2/main_window_v2.py:182
 msgid "Clear"
 msgstr ""
 
@@ -1982,7 +1982,7 @@ msgid "Capture Frames"
 msgstr ""
 
 #: app/ui/components/snapshot_widget.py:22 app/ui_v2/cut_panels.py:154
-#: app/ui_v2/main_window_v2.py:418
+#: app/ui_v2/main_window_v2.py:419
 msgid "Capture frame"
 msgstr ""
 
@@ -2089,7 +2089,7 @@ msgid ""
 msgstr ""
 
 #: app/ui/components/subtitle/right_layout_widget.py:29
-#: app/ui_v2/subtitle_page.py:41
+#: app/ui_v2/subtitle_page.py:43
 msgid "Apply (burn the subtitles into a new video)"
 msgstr ""
 
@@ -2330,7 +2330,7 @@ msgid "Opacity (%)"
 msgstr ""
 
 #: app/ui/components/text_overlay_editor_widget.py:87
-#: app/ui_v2/watermark_page.py:148
+#: app/ui_v2/watermark_page.py:149
 msgid "Add New Text Overlay"
 msgstr ""
 
@@ -2634,12 +2634,12 @@ msgid "Video Player"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:54 app/ui_v2/graphics_player.py:80
-#: app/ui_v2/shared_player.py:125 app/ui_v2/watermark_page.py:71
+#: app/ui_v2/shared_player.py:125 app/ui_v2/watermark_page.py:72
 msgid "Play (Space)"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:55 app/ui_v2/graphics_player.py:80
-#: app/ui_v2/watermark_page.py:72
+#: app/ui_v2/watermark_page.py:73
 msgid "Pause (Space)"
 msgstr ""
 
@@ -2995,7 +2995,7 @@ msgid ""
 "language to English"
 msgstr ""
 
-#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:423
+#: app/ui/main_window.py:922 app/ui_v2/main_window_v2.py:424
 msgid "Language"
 msgstr ""
 
@@ -3156,14 +3156,14 @@ msgid "Cancel"
 msgstr ""
 
 #: app/ui/components/video_player_widget.py:94 app/ui/utils.py:42
-#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:426
+#: app/ui_v2/label_button.py:26 app/ui_v2/main_window_v2.py:427
 #: app/ui_v2/shared_player.py:142
 msgid "Help"
 msgstr ""
 
 #: app/ui/components/video_player_preview_widget.py:98 app/ui/utils.py:43
 #: app/ui_v2/cut_panels.py:41 app/ui_v2/cut_panels.py:97
-#: app/ui_v2/watermark_page.py:82
+#: app/ui_v2/watermark_page.py:83
 msgid ""
 "Press Ctrl + W (Windows/Linux) or Cmd + W (macOS) to close the current "
 "video."
@@ -3209,6 +3209,12 @@ msgstr ""
 #: app/ui_v2/audio_page.py:182
 #, python-brace-format
 msgid "ERROR: Noise reduction failed: {error}"
+msgstr ""
+
+#: app/ui_v2/blur_sample.py:28
+msgid ""
+"Sample of the face blur. Drag it over a face to see how it looks. The "
+"export finds the faces by itself."
 msgstr ""
 
 #: app/ui_v2/color_block.py:27
@@ -3418,7 +3424,7 @@ msgid ""
 msgstr ""
 
 #: app/ui_v2/cut_panels.py:40 app/ui_v2/cut_panels.py:96
-#: app/ui_v2/main_window_v2.py:369
+#: app/ui_v2/main_window_v2.py:370
 msgid "Close video"
 msgstr ""
 
@@ -3459,7 +3465,7 @@ msgstr ""
 msgid "Export"
 msgstr ""
 
-#: app/ui_v2/edited_frame.py:89
+#: app/ui_v2/edited_frame.py:93
 msgid "This button exports only this page: the crop is not in the file."
 msgstr ""
 
@@ -3691,174 +3697,174 @@ msgstr ""
 msgid "Mini LosslessCut v2"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:180
+#: app/ui_v2/main_window_v2.py:181
 msgid "Copy"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:182
+#: app/ui_v2/main_window_v2.py:183
 msgid "Copy the log to the clipboard"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:183
+#: app/ui_v2/main_window_v2.py:184
 msgid "Clear the log"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:204 app/ui_v2/main_window_v2.py:406
+#: app/ui_v2/main_window_v2.py:205 app/ui_v2/main_window_v2.py:407
 msgid "Log console"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:280
+#: app/ui_v2/main_window_v2.py:281
 msgid "Clear this list"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:287
+#: app/ui_v2/main_window_v2.py:288
 #, python-brace-format
 msgid "The file is no longer there: {path}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:364 app/ui_v2/render_window.py:194
+#: app/ui_v2/main_window_v2.py:365 app/ui_v2/render_window.py:194
 msgid "File"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:365
+#: app/ui_v2/main_window_v2.py:366
 msgid "Open video..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:366
+#: app/ui_v2/main_window_v2.py:367
 msgid "Open recent"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:371
+#: app/ui_v2/main_window_v2.py:372
 msgid "Export segments"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:373
+#: app/ui_v2/main_window_v2.py:374
 msgid "Exit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:376
+#: app/ui_v2/main_window_v2.py:377
 msgid "Edit"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:379
+#: app/ui_v2/main_window_v2.py:380
 msgid "View"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:392
+#: app/ui_v2/main_window_v2.py:393
 msgid "Fit to the window"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:393
+#: app/ui_v2/main_window_v2.py:394
 msgid "Actual size (1:1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:401
+#: app/ui_v2/main_window_v2.py:402
 msgid "Show the cropped picture on the other pages"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:411
+#: app/ui_v2/main_window_v2.py:412
 msgid "Project"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:412
+#: app/ui_v2/main_window_v2.py:413
 msgid "Render..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:414
+#: app/ui_v2/main_window_v2.py:415
 msgid "Tools"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:415
+#: app/ui_v2/main_window_v2.py:416
 msgid "Watermark (re-encode)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:416
+#: app/ui_v2/main_window_v2.py:417
 msgid "Merge videos..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:417
+#: app/ui_v2/main_window_v2.py:418
 msgid "Remove silence"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:420
+#: app/ui_v2/main_window_v2.py:421
 msgid "Clear cache"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:427 app/ui_v2/main_window_v2.py:453
+#: app/ui_v2/main_window_v2.py:428 app/ui_v2/main_window_v2.py:454
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:428
+#: app/ui_v2/main_window_v2.py:429
 msgid "Tell me about new versions"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:429
+#: app/ui_v2/main_window_v2.py:430
 msgid "Asks the download page once a day. Nothing is downloaded."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:435
+#: app/ui_v2/main_window_v2.py:436
 msgid "Switch to classic UI (v1)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:447
+#: app/ui_v2/main_window_v2.py:448
 msgid "Play / pause (every page)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:447
+#: app/ui_v2/main_window_v2.py:448
 msgid "Faster by 0.1 (up to 10x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:447
+#: app/ui_v2/main_window_v2.py:448
 msgid "Slower by 0.1 (down to 0.2x)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:448
+#: app/ui_v2/main_window_v2.py:449
 msgid "Set start (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:448
+#: app/ui_v2/main_window_v2.py:449
 msgid "Set end (Cut, Audio)"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:448
+#: app/ui_v2/main_window_v2.py:449
 msgid "Undo the last change of the page"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:449 app/ui_v2/page_commands.py:29
+#: app/ui_v2/main_window_v2.py:450 app/ui_v2/page_commands.py:29
 msgid "Redo"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:450
+#: app/ui_v2/main_window_v2.py:451
 msgid "Render the edits of all pages into one file"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:451
+#: app/ui_v2/main_window_v2.py:452
 msgid "Close the current video"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:466
+#: app/ui_v2/main_window_v2.py:467
 msgid "Ready"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:487
+#: app/ui_v2/main_window_v2.py:488
 #, python-brace-format
 msgid "Version {version} is available"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:514
+#: app/ui_v2/main_window_v2.py:515
 msgid "FFmpeg ... | NVENC ..."
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:531
+#: app/ui_v2/main_window_v2.py:532
 #, python-brace-format
 msgid "FFmpeg {ffmpeg} | NVENC {nvenc}"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:532
+#: app/ui_v2/main_window_v2.py:533
 msgid "not found"
 msgstr ""
 
-#: app/ui_v2/main_window_v2.py:532
+#: app/ui_v2/main_window_v2.py:533
 msgid "not available"
 msgstr ""
 
@@ -4332,19 +4338,19 @@ msgid ""
 "video is not changed."
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:146
+#: app/ui_v2/watermark_page.py:147
 msgid "Style"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:149
+#: app/ui_v2/watermark_page.py:150
 msgid "Add text"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:154
+#: app/ui_v2/watermark_page.py:155
 msgid "Text & Image Overlays"
 msgstr ""
 
-#: app/ui_v2/watermark_page.py:155
+#: app/ui_v2/watermark_page.py:156
 msgid "AI Filters"
 msgstr ""
 

@@ -207,7 +207,7 @@ Các bước, mỗi bước một commit:
    - **Xong:** crop (cả crop bám mặt) ở Watermark & AI, Keyframes và Phụ đề (phụ đề đặt theo khung đã crop, khớp với Render).
      Cảnh báo watermark nằm ngoài vùng crop: có trong bảng Render.
    - Còn lại: xoay và resize ở các trang khác; trang Crop hiện hình đã xoay.
-4. Vùng blur mặt giả khi xem trước.
+4. **Xong:** vùng blur mặt mẫu khi xem trước (`app/ui_v2/blur_sample.py`): kéo lên mặt để xem kiểu, hình dạng, độ mạnh; không xuất ra file.
 5. **Xong:** lõi xuất gộp: `app/services/render_service.py` (kế hoạch, phép tính khung hình, lệnh FFmpeg), `render_painter.py` (chữ, ảnh, lớp phủ blur), `render_worker.py`.
    Nén đúng một lần. Có test so blur với nút export của tab (`tests/test_render_service.py`).
 6. **Xong:** menu Project → Render: `app/ui_v2/render_window.py`, `render_edits.py` (đọc trạng thái mọi trang), `render_queue.py` (hàng đợi). Có smoke test.

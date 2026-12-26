@@ -23,6 +23,7 @@ from app.ui.components.ai_filters_widget import AIFiltersWidget
 from app.ui.components.export_pipeline_widget import ExportPipelineWidget
 from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
 from app.ui.components.video_player_preview_widget import VideoPlayerPreviewWidget
+from app.ui_v2.blur_sample import BlurSample
 from app.ui_v2.cut_panels import SourceBarV2
 from app.ui_v2.edited_frame import ResizableFrameView, visible_part
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
@@ -180,6 +181,11 @@ class WatermarkPageV2(AdvanceWatermarkTab):
         right_box.setFixedWidth(RIGHT_WIDTH)
         right_box.setLayout(right)
         root.addWidget(right_box)
+        self.blur_sample = BlurSample(self)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.blur_sample.refresh()
 
     def add_new_text_overlay(self):
         """v1 puts a new text near the corner of the whole video, which may be outside the cropped picture."""
