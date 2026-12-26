@@ -1,8 +1,11 @@
+<!-- Author: Banh Vinh (@apacheservices68) -->
 # Mini LosslessCut
 
 **English** | [Tiếng Việt](README_Vi.md)
 
 A desktop video toolkit for lossless cutting and merging, with watermarking, cropping, audio muting and AI-powered privacy blur. Built with **PyQt6** and **FFmpeg**.
+
+![The new interface (v2)](docs/images/v2/cut_en.png)
 
 [![Latest release](https://img.shields.io/github/v/release/apacheservices68/minilossless)](https://github.com/apacheservices68/minilossless/releases/latest)
 [![Build](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml/badge.svg)](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml)
@@ -11,18 +14,15 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 ## Table of Contents
 
 - [Download](#download)
+- [Two Interfaces](#two-interfaces)
+- [User Guides](#user-guides)
 - [Features](#features)
-- [How to Use](#how-to-use)
-- [Usage](#usage)
-- [Changelog](docs/CHANGELOG.md)
-- [User Documentation](docs/DOCUMENTATION.md)
-- [User Documentation of the new interface (v2)](docs/DOCUMENTATION_V2.md)
-- [FFmpeg commands used by the app](docs/FFMPEG-COMMANDS.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Tests](docs/TESTING.md)
 - [Keyboard and Mouse Controls](#keyboard-and-mouse-controls)
 - [Your Files and Data](#your-files-and-data)
 - [Build from Source](#build-from-source)
 - [Built With](#built-with)
 - [Contributing](#contributing)
+- [Changelog](docs/CHANGELOG.md) · [FFmpeg commands used by the app](docs/FFMPEG-COMMANDS.md) · [Known issues](docs/KNOWN-ISSUES.md) · [Tests](docs/TESTING.md)
 
 ## Download
 
@@ -35,7 +35,56 @@ Get the latest build from the **[Releases page](https://github.com/apacheservice
 
 FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional and enables hardware acceleration (CUDA / NVENC).
 
+## Two Interfaces
+
+The app asks at each start which one to open. Both work on the same videos and project files.
+
+| | v2 (new) | v1 (classic) |
+| --- | --- | --- |
+| Look | Dark, editor-style, buttons with text | Light, tabs, icon buttons |
+| Cut, merge, watermark, AI blur, audio, crop, resize, subtitles, keyframes | ✅ | ✅ |
+| **Project > Render**: the edits of all pages in one file, encoded once | ✅ | |
+| Waveform, undo on every page, export settings (quality, H.265, resolution) | ✅ | |
+| Noise reduction, colours and fades, follow a face with the crop box, find black bars, equal parts | ✅ | |
+| Merge vertical and horizontal videos in one frame | ✅ | |
+
+| v2 | v1 |
+| --- | --- |
+| ![v2](docs/images/v2/ai-blur_en.png) | ![v1](docs/images/v1/cut_en.png) |
+
+## User Guides
+
+Step-by-step guides with numbered screenshots:
+
+- **[Guide of the new interface (v2)](docs/DOCUMENTATION_V2.md)**
+- **[Guide of the classic interface (v1)](docs/DOCUMENTATION.md)**
+
+| I want to | v2 | v1 |
+| --- | --- | --- |
+| Cut or merge without re-encoding | [Cut](docs/DOCUMENTATION_V2.md#2-cut) | [Basic Cut](docs/DOCUMENTATION.md#2-basic-cut--main) |
+| Add text, pictures or AI blur | [Watermark & AI](docs/DOCUMENTATION_V2.md#3-watermark--ai) | [Advance Watermark & AI](docs/DOCUMENTATION.md#3-advance-watermark--ai) |
+| Mute, boost or clean the sound | [Audio](docs/DOCUMENTATION_V2.md#4-audio) | [Audio Processing](docs/DOCUMENTATION.md#4-audio-processing) |
+| Crop | [Crop](docs/DOCUMENTATION_V2.md#5-crop) | [Crop Video](docs/DOCUMENTATION.md#5-crop-video) |
+| Resize, rotate, change the speed | [Resize & Rotate](docs/DOCUMENTATION_V2.md#6-resize-rotate-speed-colour) | [Resize & Rotate](docs/DOCUMENTATION.md#6-resize--rotate) |
+| Add subtitles | [Subtitle](docs/DOCUMENTATION_V2.md#7-subtitle) | [Subtitle](docs/DOCUMENTATION.md#7-subtitle) |
+| Get subtitles from the speech (Vietnamese) | [same steps](docs/DOCUMENTATION.md#auto-caption-subtitles-from-speech) | [Auto caption](docs/DOCUMENTATION.md#auto-caption-subtitles-from-speech) |
+| Animate text, pictures or pixelate | [Keyframes](docs/DOCUMENTATION_V2.md#8-keyframes) | [Manual Keyframes](docs/DOCUMENTATION.md#8-manual-keyframes-watermark) |
+| Do several of these in one export | [Render](docs/DOCUMENTATION_V2.md#9-put-all-edits-into-one-file-render) | |
+| Fix a problem | [Troubleshooting](docs/DOCUMENTATION_V2.md#13-troubleshooting) | [Troubleshooting](docs/DOCUMENTATION.md#14-troubleshooting) |
+
+![Project > Render puts the edits of all pages into one file](docs/images/v2/render_en.png)
+
 ## Features
+
+Features marked **(v2)** are only in the new interface.
+
+### Render **(v2)**
+
+- **Project > Render** puts the edits of all pages into one file: rotate, resize, crop, AI blur, watermark, keyframes, subtitles, audio, cut, speed and colour, in this order
+- The picture is encoded once, with no file in between; when there are only segments to cut, nothing is encoded
+- Every edit can be left out; presets for TikTok / Reels, YouTube and Zalo / Telegram; the whole video or only the segments
+- A job queue: go on editing while it renders
+- The export button of every page still works on its own
 
 ### Cutting and Merging
 
@@ -43,7 +92,10 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Smart Cut (exact cut) mode for precise cut points
 - Export segments as separate files, or also merge them into one
 - Merge multiple videos of the same format without re-encoding
-- Segment timeline with keyframe markers, zoom and draggable segment edges
+- Segment timeline with keyframe markers, zoom and draggable segment edges, over the waveform in v2
+- Remove silence: finds the parts with speech and fills the segment list
+- Divide the whole video into equal parts **(v2)**
+- Merge vertical and horizontal videos: one frame with blurred sides or black bars **(v2)**
 
 ### Tracks and Snapshots
 
@@ -63,22 +115,29 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Square or elliptical blur area, or replace faces with an image
 - Background blur
 - Optional CUDA acceleration
+- A sample region on the video shows the chosen blur before exporting **(v2)**
 
 ### Audio Processing
 
 - Mute the whole video or only selected segments
-- Smart Mute: automatic voice detection with adjustable threshold, minimum duration and padding
+- Smart Mute: automatic voice detection with adjustable threshold, minimum duration and padding; only speech, or whispers too
 - Optional beep sound in place of muted audio
 - Volume boost from 0.001 to 30 dB, set with a slider or typed in dB (the video stream is copied, only the audio is re-encoded)
+- Loudness: brings the sound to the level for online video, podcasts or broadcast
+- Noise reduction for a steady noise such as a fan or hiss **(v2)**
 - Audio Fix: add a silent track or replace the audio, so Telegram does not turn a silent video into a GIF
 
 ### Crop, Resize and Rotate
 
 - Interactive crop area, adjustable on the preview or by exact position and size
+- Ratio buttons (9:16, 1:1, 4:5, 16:9), a crop box that follows a face, and finding black bars **(v2)**
+- The cropped picture shows on the watermark, subtitle and keyframe pages at once **(v2)**
 - Resize with optional aspect ratio lock
 - Rotate with preview before applying
 - Speed up or slow down a video, with an optional separate audio speed and fps (GPU when available)
 - Cut multiple segments: keep the first N seconds of every M seconds, with a preview on the timeline
+- Stabilize a shaky video
+- Brightness, contrast, saturation, warmth, and a fade at the start and the end **(v2)**
 
 ### Subtitles
 
@@ -96,6 +155,7 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Dragging a layer on the preview, or typing a value, at a new time creates a keyframe there; deleting a keyframe never deletes the layer
 - The free-transform handles of the Watermark tab are reused; that tab is not changed
 - ▦ adds a pixelate area: a red frame on the preview that you drag and resize (its size is shown inside) and that moves and resizes between keyframes. Block Size X / Y and the interpolation are asked once when it is added and cannot be changed later (delete it and add it again)
+- Follow face: the keyframes of a pixelate area are made for you, so it stays on a face
 - Exported frame by frame into a new video (re-encodes, GPU when available); the layers are saved in the project file
 
 ### Continuous Workflow
@@ -119,71 +179,32 @@ FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional
 - Work is saved automatically to `<video_name>.json` next to the video and restored when the video is reopened
 - Subtitle lines and their styles (including the positions) are saved there too, in a `subtitles` key
 - The layers and keyframes of the keyframe tab are saved in a `keyframe_watermarks` key
+- v2 also keeps the crop box, rotate, resize, speed, colours and audio options, in an `editor` key; v1 leaves them untouched
 
 <!--
 Adding a feature:
 - Extends an existing area: add one bullet under its "###" heading.
 - New area: add a new "###" section above this comment. The Table of Contents does not need to change.
 - New shortcut: add one row to "Keyboard and Mouse Controls".
+- Keep README.md and README_Vi.md in sync. New screenshots: scripts/doc_screenshots.py.
 -->
-
-## How to Use
-
-Open a video with 📂, pick the tab for your task, then run the export. Hover a button to see its name. Step-by-step instructions with screenshots are in **[DOCUMENTATION.md](docs/DOCUMENTATION.md)**.
-
-| I want to | In short |
-| --- | --- |
-| [Cut or merge without re-encoding](docs/DOCUMENTATION.md#2-basic-cut--main) | `[` and `]` mark a part, ➕ adds it, ⚡ exports |
-| [Add text, pictures or AI blur](docs/DOCUMENTATION.md#3-advance-watermark--ai) | add the layers or filters, click 🚀 |
-| [Mute or boost audio](docs/DOCUMENTATION.md#4-audio-processing) | mute parts, Smart Mute, volume, Audio Fix |
-| [Crop](docs/DOCUMENTATION.md#5-crop-video) | drag the box, click ✂️ |
-| [Resize, rotate, change speed, cut multiple segments](docs/DOCUMENTATION.md#6-resize--rotate) | set the value, apply |
-| [Add subtitles](docs/DOCUMENTATION.md#7-subtitle) | type, load a file or use Auto caption, then 🎬 |
-| [Animate text, pictures or pixelate](docs/DOCUMENTATION.md#8-manual-keyframes-watermark) | add a layer, move it at different times, 🎬 |
-| [Fix a problem](docs/DOCUMENTATION.md#14-troubleshooting) | log console and `diagnostics.log` |
-
-**Auto caption** writes Vietnamese subtitles from the speech and can color each word as it is spoken ([guide](docs/DOCUMENTATION.md#auto-caption-subtitles-from-speech)).
-
-![Result: the spoken word is highlighted](docs/images/auto-caption-result.png)
-
-## Usage
-
-1. Open a video.
-2. Pick the tab for your task:
-
-| Tab                     | Purpose                                         |
-| ----------------------- | ----------------------------------------------- |
-| Basic Cut / Main        | Cut, merge, tracks, snapshots, quick watermark  |
-| Advance Watermark & AI  | Text overlays, face blur, background blur       |
-| Audio Processing        | Mute segments, Smart Mute, beep, volume boost    |
-| Crop Video              | Crop the picture area                           |
-| Resize & Rotate         | Change resolution, orientation or speed; cut multiple segments |
-| Subtitle                | Type or load subtitles and burn them in         |
-| Manual Keyframes Watermark | Text and pictures that move or fade over time |
-
-3. Run the export. Progress and messages appear in the log console.
-4. Continue with the processed video, which is loaded automatically.
-
-The current video is **not** replaced in these cases:
-
-- Basic Cut export to **separate files** (only *cut and merge* switches to the result)
-- Snapshots
-- Another job is still running, or you opened a different video in the meantime
-
-Merging files picked with **Merge Videos...** loads the result without asking to delete anything.
 
 ## Keyboard and Mouse Controls
 
-| Control             | Action                  | Where                       |
-| ------------------- | ----------------------- | --------------------------- |
-| `Space`             | Play / pause            | Basic Cut, Audio Processing |
-| `[` / `]`           | Set segment start / end | Basic Cut, Audio Processing |
-| `←` / `→`           | Seek 5 seconds          | Video players               |
-| `↑` / `↓`           | Volume up / down        | Video players               |
-| `Ctrl+W` / `Cmd+W`  | Close video, stop jobs  | Whole app                   |
-| Mouse wheel         | Zoom the timeline       | Segment timeline            |
-| `Shift` + wheel     | Scroll the timeline     | Segment timeline            |
-| Drag a segment edge | Adjust start / end      | Segment timeline            |
+| Control | v2 | v1 |
+| --- | --- | --- |
+| `Space` | Play / pause, every page | Play / pause (Basic Cut, Audio) |
+| `I` / `O` | Set segment start / end (Cut, Audio) | |
+| `[` / `]` | Play slower / faster | Set segment start / end (Basic Cut, Audio) |
+| `←` / `→` | Seek 5 seconds, every page | Seek 5 seconds |
+| `↑` / `↓` | Volume up / down, every page | Volume up / down |
+| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo, every page | Undo / redo (Keyframes) |
+| `Ctrl+Enter` | Open Render | |
+| `Ctrl+W` / `Cmd+W` | Close video, stop jobs | Close video, stop jobs |
+| Mouse wheel / `Shift` + wheel | Zoom / scroll the timeline | Zoom / scroll the timeline |
+| Drag a segment edge | Adjust start / end | Adjust start / end |
+
+On macOS use `Cmd` instead of `Ctrl`.
 
 ## Your Files and Data
 

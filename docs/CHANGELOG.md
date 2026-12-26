@@ -6,6 +6,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Changed
+- Documentation: the READMEs and the guides of both interfaces, in English and Vietnamese, are rewritten step by step with numbered screenshots; the v2 guide now covers Project > Render, and its pictures, which were missing on GitHub, are there. `scripts/doc_screenshots.py` makes all pictures again from a drawn sample video
+
 ## [1.0.50] - 2026-12-26
 
 ### Added

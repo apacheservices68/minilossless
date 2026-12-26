@@ -26,5 +26,7 @@ build/
 CLAUDE.md
 .claude/
 !docs/images/*.png
+!docs/images/v1/*.png
+!docs/images/v2/*.png
 # 12222026 Arrow and tick icons of the v2 theme
 !assets/icons/*.png
