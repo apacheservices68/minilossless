@@ -49,7 +49,15 @@ jobs:
       # 12262026 A failure here does not stop the trial: the log says what still has to be fixed for macOS
       - name: Run Tests
         continue-on-error: true
-        run: python -m pytest tests/
+        # 12262026 Annotations can be read without signing in, the full log cannot
+        run: |
+          set -o pipefail
+          if ! python -m pytest -v tests/ 2>&1 | tee pytest.log; then
+            echo "::error::$(grep -E '^(FAILED|ERROR) ' pytest.log | cut -c1-160 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error::$(tail -n 40 pytest.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
+          echo "::notice::$(tail -n 1 pytest.log)"
         env:
           PYTHONPATH: '.'
           QT_QPA_PLATFORM: offscreen
@@ -87,6 +95,10 @@ jobs:
           status=0
           dist/minilossless.app/Contents/MacOS/minilossless --smoke-test "$RUNNER_TEMP/smoke.txt" || status=$?
           cat "$RUNNER_TEMP/smoke.txt" || true
+          echo "::notice::exit code $status%0A$(grep -E '^(OK|FAIL) ' "$RUNNER_TEMP/smoke.txt" | awk '{printf "%s%%0A", $0}')"
+          if [ $status -ne 0 ]; then
+            echo "::error::$(grep -v '^OK ' "$RUNNER_TEMP/smoke.txt" | tail -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          fi
           exit $status
         env:
           QT_QPA_PLATFORM: offscreen
