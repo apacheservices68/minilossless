@@ -21,7 +21,6 @@ class BlurSampleItem(QGraphicsItem):
         super().__init__()
         self.rect, self.part, self.shape_name, self.image = QRectF(0, 0, 100, 100), 1.0, "Square", None
         self.on_moved = None
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges)
         self.setCursor(Qt.CursorShape.SizeAllCursor)
         self.setZValue(1)  # over the video, under the texts and pictures
@@ -30,6 +29,13 @@ class BlurSampleItem(QGraphicsItem):
 
     def boundingRect(self) -> QRectF:
         return self.rect.adjusted(-2, -2, 2, 2)
+
+    # 12262026 Not ItemIsMovable: with it, Qt moves the selected text or picture along with the sample
+    def mousePressEvent(self, event):
+        event.setAccepted(event.button() == Qt.MouseButton.LeftButton)
+
+    def mouseMoveEvent(self, event):
+        self.setPos(self.pos() + event.scenePos() - event.lastScenePos())
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged and self.on_moved is not None:

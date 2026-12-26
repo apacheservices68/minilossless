@@ -2,7 +2,9 @@
 """12262026 The sample of the face blur on the Watermark & AI page."""
 import numpy as np
 import pytest
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter
+from PyQt6.QtTest import QTest
 
 from app.ui_v2.blur_sample import to_pixels
 from app.ui_v2.main_window_v2 import MainWindowV2
@@ -70,3 +72,25 @@ def test_the_sample_is_no_edit(window, tmp_path):
     window.set_active_video(make_keyframe_video(tmp_path / "other.mp4"))
     page.ai_filters_widget.chk_face_blur.setChecked(True)
     assert page.blur_sample.item.isVisible() and page.blur_sample.item.scene() is page.player_view.scene
+
+
+def test_dragging_the_sample_leaves_the_selected_text_alone(window):
+    page = window.advance_tab
+    page.text_editor_widget.txt_overlay_text.setText("Text")
+    page.add_new_text_overlay()
+    text = page.overlay_items[0]
+    page.ai_filters_widget.chk_face_blur.setChecked(True)
+    sample, view = page.blur_sample.item, page.player_view.view
+    text.setPos(0, 0)
+    text.setScale(0.2)  # the test video is tiny; keep the text off the sample
+    text.setSelected(True)
+    place, before = text.pos(), sample.pos()
+    port, start = view.viewport(), view.mapFromScene(sample.sceneBoundingRect().center())
+    assert view.itemAt(start) is sample
+    QTest.mousePress(port, Qt.MouseButton.LeftButton, pos=start)
+    for step in range(1, 6):
+        QTest.mouseMove(port, start + QPoint(step * 10, step * 6))
+    QTest.mouseRelease(port, Qt.MouseButton.LeftButton, pos=start + QPoint(50, 30))
+    moved = view.mapFromScene(sample.sceneBoundingRect().center()) - start
+    assert abs(moved.x() - 50) <= 2 and abs(moved.y() - 30) <= 2 and sample.pos() != before
+    assert text.pos() == place and text.isSelected()
