@@ -15,7 +15,8 @@ jobs:
     runs-on: macos-15  # 12262026 GitHub removed macos-14 on 11022026
     timeout-minutes: 60
     env:
-      FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1
+      FFMPEG_URL: https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v6.0.1-8/jellyfin-ffmpeg_6.0.1-8_portable_macarm64-gpl.tar.xz
+      FFMPEG_SHA256: efce8779d5f35127ec7dcd500669e00a2e13f2b099c7bf11ab5acee467dc5d57
       PYTHONUTF8: '1'
 
     steps:
@@ -30,17 +31,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install --no-cache-dir -r requirements.txt -r requirements-test.txt pyinstaller
 
+      # 12262026 FFmpeg 6.0 like the Windows and Linux builds; 9.1 dropped -filter_complex_script and blurred worse in the tests
       # 12262026 A GPL build with libass, x264, x265 and opus. It has no vidstab: Stabilize video cannot work with it
       - name: Download FFmpeg
         run: |
           mkdir -p assets/bin
           cd assets/bin
-          for tool in ffmpeg ffprobe; do
-            curl -fL --retry 5 -o "$tool.zip" "$FFMPEG_URL/$tool.zip"
-            unzip -oq "$tool.zip"
-            rm "$tool.zip"
-            chmod +x "$tool"
-          done
+          curl -fL --retry 5 -o ffmpeg.tar.xz "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  ffmpeg.tar.xz" | shasum -a 256 -c -
+          tar -xJf ffmpeg.tar.xz ffmpeg ffprobe
+          rm ffmpeg.tar.xz
+          chmod +x ffmpeg ffprobe
           ./ffmpeg -version
 
       - name: Download AI Models
