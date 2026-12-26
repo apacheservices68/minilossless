@@ -61,6 +61,14 @@ def preset_of(options: ExportOptions) -> str:
     return next((name for name, preset in PRESETS.items() if preset == options), "")
 
 
+def scaled(size: tuple, height: int) -> tuple:
+    """12262026 The size after _with_scale: the shorter side is `height` at most, both sides even. 0: as it is."""
+    short = min(size)
+    if not height or height >= short:
+        return tuple(size)
+    return tuple(height if side == short else int(side * height / short / 2 + 0.5) * 2 for side in size)
+
+
 def adapt(cmd: list, options: ExportOptions, source_path: str, size: tuple = None, resize: bool = True) -> list:
     """
     The command with its encoder part changed. `size`: of the picture the command makes, when it is not the size of

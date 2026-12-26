@@ -22,8 +22,10 @@ from app.ui.advance_watermark_tab import AdvanceWatermarkTab
 from app.ui.components.ai_filters_widget import AIFiltersWidget
 from app.ui.components.export_pipeline_widget import ExportPipelineWidget
 from app.ui.components.text_overlay_editor_widget import TextOverlayEditorWidget
-from app.ui.components.video_player_preview_widget import ResizableGraphicsView, VideoPlayerPreviewWidget
+from app.ui.components.video_player_preview_widget import VideoPlayerPreviewWidget
+from app.ui_v2.blur_sample import BlurSample
 from app.ui_v2.cut_panels import SourceBarV2
+from app.ui_v2.edited_frame import ResizableFrameView, visible_part
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
 from app.ui_v2.output_names import dated_output
 from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
@@ -50,7 +52,8 @@ class PreviewV2(VideoPlayerPreviewWidget):
 
         self.scene = QGraphicsScene(self)
         self.scene.setSceneRect(0, 0, self.video_w, self.video_h)
-        self.view = ResizableGraphicsView(self.scene, self)
+        self.view = ResizableFrameView(self.scene, self)
+        self.crop = None  # 12262026 see EditedFrame
         self.view.setMinimumHeight(240)
         self.view.resized.connect(self.fit_video_in_view)
         self.video_item = QGraphicsVideoItem()
@@ -89,7 +92,15 @@ class PreviewV2(VideoPlayerPreviewWidget):
         bar.addWidget(self.btn_help_close)
         layout.addLayout(bar)
 
+    def show_crop(self, crop):
+        if crop != self.crop:
+            self.crop = crop
+            self.scene.setSceneRect(visible_part(self.video_item, crop))
+            self.fit_video_in_view()
+
     def fit_video_in_view(self):
+        if self.crop is not None:  # v1 has just set the whole picture (a video was loaded)
+            self.scene.setSceneRect(visible_part(self.video_item, self.crop))
         if self.engine.actual_size:
             show_actual_size(self.view)
         else:
@@ -170,8 +181,24 @@ class WatermarkPageV2(AdvanceWatermarkTab):
         right_box.setFixedWidth(RIGHT_WIDTH)
         right_box.setLayout(right)
         root.addWidget(right_box)
+        self.blur_sample = BlurSample(self)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.blur_sample.refresh()
+
+    def add_new_text_overlay(self):
+        """v1 puts a new text near the corner of the whole video, which may be outside the cropped picture."""
+        super().add_new_text_overlay()
+        view = self.video_player_widget
+        if view.crop is not None:
+            seen, step = view.scene.sceneRect(), len(self.overlay_items) % 8
+            self.overlay_items[-1].setPos(seen.x() + seen.width() * (0.05 + step * 0.02),
+                                          seen.y() + seen.height() * (0.05 + step * 0.05))
+            self.trigger_auto_save()
 
     def start_ai_processing(self):
+        self.main_window.edited_frame.tell_page_only()
         with dated_output(tab_module, "AIProcessWorker", "Watermark", self.selected_video_path):
             super().start_ai_processing()
 

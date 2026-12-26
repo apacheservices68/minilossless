@@ -182,6 +182,26 @@ def get_ffmpeg_watermark_cmd(input_path: str, output_path: str, temp_watermark: 
         output_path
     ]
 
+# Name of the colour matrix in the file -> in the scale filter. Others (HDR) keep the behaviour of FFmpeg.
+COLOR_MATRICES = {"bt709": "bt709", "smpte170m": "smpte170m", "bt470bg": "smpte170m"}
+
+
+def get_color_args(stream: dict) -> tuple[str, list[str]]:
+    """
+    12262026 For a picture that comes as RGB: the matrix to go back to YUV with, and the colour tags of the source.
+    FFmpeg takes BT.601 by itself, which shifts the colours of a BT.709 video (most HD videos).
+    ("", []) when the source names no matrix: it was then read as BT.601 too, so nothing shifts.
+    """
+    matrix = COLOR_MATRICES.get((stream or {}).get("color_space", ""), "")
+    if not matrix:
+        return "", []
+    tags = ["-colorspace", stream["color_space"], "-color_range", "tv"]
+    for flag, key in (("-color_primaries", "color_primaries"), ("-color_trc", "color_transfer")):
+        if stream.get(key) not in (None, "", "unknown", "reserved"):
+            tags += [flag, stream[key]]
+    return matrix, tags
+
+
 def get_ffmpeg_pipe_cmd(
     width: int,
     height: int,
@@ -190,8 +210,14 @@ def get_ffmpeg_pipe_cmd(
     input_video_path: str,
     use_cuda: bool,
     output_video_path: str,
-    bitrate: str = None
+    bitrate: str = None,
+    color_stream: dict = None
 ) -> list[str]:
+    color_matrix, color_tags = get_color_args(color_stream)
+    overlay = "[0:v][1:v]overlay=0:0[outv]"
+    if color_matrix:
+        to_yuv = f"scale=out_color_matrix={color_matrix}:out_range=tv,format="
+        overlay = f"[0:v]{to_yuv}yuv420p[base];[1:v]{to_yuv}yuva420p[top];[base][top]overlay=0:0[outv]"
 
     # 1. Declare the CQ/CRF flags to remove when a bitrate is given
     remove_flags = set()
@@ -217,7 +243,7 @@ def get_ffmpeg_pipe_cmd(
         FFMPEG_COMMANDS.INPUT, "-", 
         FFMPEG_COMMANDS.INPUT, temp_watermark_path,
         FFMPEG_COMMANDS.INPUT, input_video_path,
-        "-filter_complex", "[0:v][1:v]overlay=0:0[outv]",
+        "-filter_complex", overlay,
         FFMPEG_COMMANDS.MAP, "[outv]",
         FFMPEG_COMMANDS.MAP, "2:a?",
         FFMPEG_COMMANDS.AUDIO_CODEC, FFMPEG_FLAGS.COPY,
@@ -264,7 +290,8 @@ def get_ffmpeg_pipe_cmd(
 
     if bitrate is not None:
         final.extend([FFMPEG_COMMANDS.VIDEO_BITRATE, str(bitrate)])
-        
+
+    final.extend(color_tags)
     final.append(output_video_path)
     return final
 

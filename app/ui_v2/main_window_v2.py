@@ -28,10 +28,14 @@ from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
+from app.ui_v2.edited_frame import EditedFrame
 from app.ui_v2.export_settings import ExportSettings
 from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
 from app.ui_v2.page_undo import make_undo
+from app.ui_v2.project_state import EditorState
+from app.ui_v2.render_queue import RenderQueue
+from app.ui_v2.render_window import RenderWindow, after_render
 from app.ui_v2.seek_slider import click_to_seek
 from app.ui_v2.shared_player import PlayerEngine
 from app.ui_v2.widgets import ActionBar, Reveal, escape_mnemonic
@@ -92,6 +96,14 @@ class MainWindowV2(MainWindow):
         self.enable_click_seek()
         self.enable_player_keys()
         self.page_undo = make_undo(self)
+        self.project = EditorState(self)
+        self.edited_frame = EditedFrame(self, (self.advance_tab, self.keyframe_tab, self.subtitle_tab))
+        self.edited_frame.changed.connect(self.subtitle_tab.refresh_preview)
+        self.render_queue = RenderQueue(self)
+        self.render_queue.log.connect(self.log)
+        self.render_queue.finished.connect(after_render)
+        self.render_window = None  # made when it is opened first
+        self.nvenc_works = False
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -227,13 +239,21 @@ class MainWindowV2(MainWindow):
     def running_jobs(self):
         """12222026 With the jobs v1 does not count: those of the tools only v2 has, and the volume change."""
         workers = (self.crop_tab.follow.worker, self.resize_tab.color_worker, self.audio_tab.denoise_worker,
-                   self.audio_tab.volume_worker)
+                   self.audio_tab.volume_worker, self.render_queue.worker)
         return super().running_jobs() + [worker for worker in workers if worker is not None and worker.isRunning()]
 
     def closeEvent(self, event):
+        self.project.flush()
         super().closeEvent(event)
         if event.isAccepted():
+            self.render_queue.close()
             self.resize_tab.right_layout.color_block.stop()
+
+    def open_render(self):
+        """12262026 Project > Render: the edits of all pages in one file."""
+        if self.render_window is None:
+            self.render_window = RenderWindow(self, self.render_queue)
+        self.render_window.open()
 
     # ----- files dropped on the window, files opened before -----
     def showEvent(self, event):
@@ -282,6 +302,7 @@ class MainWindowV2(MainWindow):
             yield
         for undo in self.page_undo:
             undo.reset()
+        self.edited_frame.refresh()
 
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
@@ -318,6 +339,7 @@ class MainWindowV2(MainWindow):
             view.claim()
 
     def on_page_changed(self, index: int):
+        self.edited_frame.refresh()
         self.claim_player(index)
         self.file_drop.watch()
         self.page_buttons[index].setChecked(True)
@@ -377,11 +399,18 @@ class MainWindowV2(MainWindow):
             action.triggered.connect(lambda _checked, value=actual: self.engine.set_actual_size(value))
         self.engine.zoom_changed.connect(
             lambda actual: (self.act_actual_size if actual else self.act_fit).setChecked(True))
+        self.act_show_crop = view_menu.addAction(_("Show the cropped picture on the other pages"))
+        self.act_show_crop.setCheckable(True)
+        self.act_show_crop.setChecked(self.edited_frame.enabled)
+        self.act_show_crop.toggled.connect(self.edited_frame.set_enabled)
         view_menu.addSeparator()
         self.act_log = view_menu.addAction(_("Log console"))
         self.act_log.setCheckable(True)
         self.act_log.setChecked(self.log_header.isChecked())
         self.act_log.toggled.connect(self.open_log)
+
+        project_menu = menu_bar.addMenu(_("Project"))
+        self.act_render = self.add_action(project_menu, _("Render..."), self.open_render, "Ctrl+Return")
 
         tools_menu = menu_bar.addMenu(_("Tools"))
         self.add_action(tools_menu, _("Watermark (re-encode)"), self.basic_tab.watermark_video_action)
@@ -419,6 +448,7 @@ class MainWindowV2(MainWindow):
         rows = [("Space", _("Play / pause (every page)")), ("]", _("Faster by 0.1 (up to 10x)")), ("[", _("Slower by 0.1 (down to 0.2x)")),
                 ("I", _("Set start (Cut, Audio)")), ("O", _("Set end (Cut, Audio)")), ("Ctrl + Z / Cmd + Z", _("Undo the last change of the page")),
                 ("Ctrl + Shift + Z / Cmd + Shift + Z", _("Redo")),
+                ("Ctrl + Enter / Cmd + Return", _("Render the edits of all pages into one file")),
                 ("Ctrl + W / Cmd + W", _("Close the current video"))]
         text = "\n".join(f"{keys}    {what}" for keys, what in rows)
         QMessageBox.information(self, _("Keyboard shortcuts"), text)
@@ -498,6 +528,7 @@ class MainWindowV2(MainWindow):
         self._hardware_timer = timer
 
     def show_hardware(self, ffmpeg: bool, nvenc: bool):
+        self.nvenc_works = nvenc
         self.lbl_hardware.setText(_("FFmpeg {ffmpeg} | NVENC {nvenc}").format(
             ffmpeg="OK" if ffmpeg else _("not found"), nvenc="OK" if nvenc else _("not available")))
 
@@ -509,11 +540,27 @@ class MainWindowV2(MainWindow):
     def _load_video(self, video_path, restore_project=True):
         with self.fresh_undo():
             super()._load_video(video_path, restore_project)
+            if not restore_project:
+                self.project.start()
         recent_files.add(video_path)
         self.fill_recent_menu()
         self.refresh_edit_menu(self.tabs.currentIndex())  # 12212026 A video is open: the commands can be used
 
+    # ----- 12262026 the project file also keeps the pages that v1 does not save -----
+    def editor_state(self) -> dict:
+        return self.project.read()
+
+    def load_project_state(self, video_path):
+        self.project.start()
+        super().load_project_state(video_path)
+        self._is_loading_project = True
+        try:
+            self.project.restore(video_path)
+        finally:
+            self._is_loading_project = False
+
     def reset_workspace(self):
+        self.project.flush()
         with self.fresh_undo():
             super().reset_workspace()
         self.engine.forget()

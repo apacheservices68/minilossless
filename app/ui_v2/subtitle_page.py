@@ -7,7 +7,7 @@ methods, unchanged. The preview is drawn on the shared player (graphics item), a
 its scene.
 """
 from PyQt6.QtCore import QTimer, Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QGraphicsItem, QGraphicsRectItem, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 import app.ui.components.subtitle.right_edit_block_widget as edit_module
 import app.ui.components.subtitle.right_layout_widget as layout_module
@@ -20,8 +20,10 @@ from app.ui.components.subtitle.right_edit_block_widget import RightEditBlockWid
 from app.ui.components.subtitle.right_layout_widget import RightLayoutWidget
 from app.ui.components.subtitle.right_source_block_widget import RightSourceBlockWidget
 from app.ui.components.subtitle.right_style_block_widget import RightStyleBlockWidget
+from app.ui.components.subtitle.subtitle_preview_item import SubtitlePreviewItem
 from app.ui.components.subtitle.subtitle_tab import SAVE_DELAY_MS, SubtitleTab
 from app.ui_v2.cut_panels import SourceBarV2
+from app.ui_v2.edited_frame import visible_part
 from app.ui_v2.graphics_player import LeftHolder, RotatePlayerView, player_controls
 from app.ui_v2.label_button import LabelButton, label_buttons, wordify_labels
 from app.ui_v2.widgets import ActionBar, CollapsibleSection, Panel, strip_group_titles, tighten
@@ -74,6 +76,27 @@ class RightLayoutV2(RightLayoutWidget):
         layout.addWidget(self.action_bar)
         layout.addLayout(self.log_slot)
         self.setFixedWidth(RIGHT_WIDTH)
+
+
+class FramedPreviewItem(SubtitlePreviewItem):
+    """
+    12262026 A subtitle belongs to the finished picture, so with a crop box it is placed and sized inside the box, as
+    Project > Render burns it. The parent item stands at the corner of the box; the positions of this one are in the box.
+    """
+
+    def __init__(self, on_moved, corner, view):
+        super().__init__(on_moved)
+        self.view = view
+        self.setParentItem(corner)
+
+    def set_content(self, text, style, scene_width, scene_height, ghost=False):
+        if self.view.crop is not None:
+            box = visible_part(self.view.video_item, self.view.crop)
+            self.parentItem().setPos(box.topLeft())
+            scene_width, scene_height = box.width(), box.height()
+        else:
+            self.parentItem().setPos(0, 0)
+        super().set_content(text, style, scene_width, scene_height, ghost)
 
 
 class SubtitlePageV2(SubtitleTab):
@@ -129,6 +152,22 @@ class SubtitlePageV2(SubtitleTab):
         self.previews = []
         self._preview_rows = []
         self.preview = self._new_preview()
+
+    def _new_preview(self):
+        if not self.previews:
+            self.preview_corner = QGraphicsRectItem()
+            self.preview_corner.setFlag(QGraphicsItem.GraphicsItemFlag.ItemHasNoContents)
+            self.preview_corner.setZValue(10)
+            self.player_view.scene.addItem(self.preview_corner)
+        index = len(self.previews)
+        item = FramedPreviewItem(lambda x, y: self.on_preview_moved(index, x, y), self.preview_corner, self.player_view)
+        item.setVisible(False)
+        self.previews.append(item)
+        return item
+
+    def on_apply(self):
+        self.main_window.edited_frame.tell_page_only()
+        super().on_apply()
 
     def load_player(self, file_path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""

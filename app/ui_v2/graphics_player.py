@@ -5,13 +5,14 @@ and item, on the shared player. A QVideoWidget cannot be drawn over on a real ma
 """
 from PyQt6.QtCore import Qt, QTimer, QUrl
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
-from PyQt6.QtWidgets import QFrame, QGraphicsScene, QGraphicsView, QWidget
+from PyQt6.QtWidgets import QFrame, QGraphicsScene, QWidget
 
 import app.ui.components.crop.player_control_widget as controls_module
 from app.core.control import KeyboardSeekController
 from app.core.i18n import _
 from app.ui.components.crop.player_control_widget import PlayerControlsWidget
 from app.ui.components.utils.video_player_widget import VideoPlayerWidget
+from app.ui_v2.edited_frame import FrameView, visible_part
 from app.ui_v2.label_button import label_buttons
 from app.ui_v2.viewer_tools import SpeedButton, ZoomButton
 from app.ui_v2.zoom import leave_actual_size, show_actual_size
@@ -26,7 +27,8 @@ class RotatePlayerView(VideoPlayerWidget):
         self.player = engine.player
         self.audio_output = engine.audio_output
         self.scene = QGraphicsScene(self)
-        self.view = QGraphicsView(self.scene)
+        self.view = FrameView(self.scene)
+        self.crop = None  # 12262026 see EditedFrame
         self.view.setFrameShape(QFrame.Shape.NoFrame)
         self.view.setStyleSheet("QGraphicsView { background: black; border: none; }")
         self.video_item = QGraphicsVideoItem()
@@ -49,7 +51,15 @@ class RotatePlayerView(VideoPlayerWidget):
     def terminate(self):
         """Nothing to release: the player belongs to the window."""
 
+    def show_crop(self, crop):
+        if crop != self.crop:
+            self.crop = crop
+            self.scene.setSceneRect(visible_part(self.video_item, crop))
+            self.fit_video_to_view()
+
     def fit_video_to_view(self):
+        if self.crop is not None:  # v1 has just set the whole picture (a video was loaded)
+            self.scene.setSceneRect(visible_part(self.video_item, self.crop))
         if self.engine.actual_size:
             show_actual_size(self.view)
         else:

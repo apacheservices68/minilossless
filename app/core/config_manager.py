@@ -70,6 +70,19 @@ def reset_workspace(main_window):
     QApplication.processEvents()
 
 
+EDITOR_KEY = "editor"  # 12262026 what only the v2 pages know: crop, rotate, resize, speed and so on
+
+
+def read_project(video_path: str) -> dict:
+    """12262026 The project file of a video; empty when there is none or it cannot be read."""
+    try:
+        with open(os.path.splitext(video_path)[0] + ".json", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def save_project_state(main_window):
     """
     Save the current project state of the MainWindow to a JSON file.
@@ -133,6 +146,13 @@ def save_project_state(main_window):
         keyframe_state = main_window.keyframe_tab.get_state()
         if keyframe_state["layers"]:
             data["keyframe_watermarks"] = keyframe_state
+    # 12262026 v2 tells its part; v1 does not know it and must not lose it
+    if hasattr(main_window, "editor_state"):
+        editor = main_window.editor_state()
+    else:
+        editor = read_project(video_path).get(EDITOR_KEY)
+    if editor:
+        data[EDITOR_KEY] = editor
     
     try:
         with open(json_path, "w", encoding="utf-8") as f:

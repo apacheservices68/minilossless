@@ -8,7 +8,7 @@ change made by code (an automatic caption, the search for speech) can be undone 
 from contextlib import contextmanager
 from copy import deepcopy
 
-from PyQt6.QtCore import QEvent, QObject, Qt, QTimer
+from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QAbstractSlider, QAbstractSpinBox, QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QLineEdit, QRadioButton, QSpinBox,
@@ -68,6 +68,8 @@ class Fields:
 
 
 class PageUndo(QObject):
+    changed = pyqtSignal()  # 12262026 the page is in another state: a step, an undo or a redo
+
     def __init__(self, page, read, write, signals, log, texts=lambda: ()):
         """`texts`: the line edits whose text is part of the state now; in the others Ctrl+Z undoes the typing."""
         super().__init__(page)
@@ -101,8 +103,11 @@ class PageUndo(QObject):
     def record(self):
         self._timer.stop()
         state = deepcopy(self.read())
+        if state == self.history.current:
+            return
         paths = changed_paths(self.history.current, state)
         self.history.record(state, None if None in paths else frozenset(paths))
+        self.changed.emit()
 
     @contextmanager
     def quiet(self):
@@ -133,6 +138,7 @@ class PageUndo(QObject):
             return
         with self.quiet():
             self.write(deepcopy(state))
+        self.changed.emit()
         self.log(done)
 
     def eventFilter(self, watched, event):

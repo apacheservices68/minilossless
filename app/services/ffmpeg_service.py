@@ -369,7 +369,9 @@ def process_video_ai(
     if total_frames <= 0:
         total_frames = 1
     # 12232026 The rate is rounded by repeating frames, so the picture stays with the sound
-    fps_rounded, lead = steady_fps.timing(get_video_info(input_video_path), fps)
+    info = get_video_info(input_video_path)
+    fps_rounded, lead = steady_fps.timing(info, fps)
+    video_stream = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), {})
 
     process = None
     # 1. Create a cross-platform temporary log file (Windows & Linux)
@@ -393,7 +395,8 @@ def process_video_ai(
             input_video_path=input_video_path,
             use_cuda=use_cuda,
             output_video_path=output_video_path,
-            bitrate=bitrate_origin
+            bitrate=bitrate_origin,
+            color_stream=video_stream
         )
         export = getattr(kwargs.get("worker"), "export", export_options.DEFAULT)  # 12222026 set by the v2 interface
         ffmpeg_cmd = export_options.adapt(ffmpeg_cmd, export, input_video_path, (width, height))
