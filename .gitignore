@@ -25,6 +25,7 @@ build/
 # Personal Claude Code files, never pushed
 CLAUDE.md
 .claude/
+handoff-*.md
 !docs/images/*.png
 !docs/images/v1/*.png
 !docs/images/v2/*.png

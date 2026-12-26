@@ -100,20 +100,8 @@ slider + ô số, rồi Speech only / Include whispers / Beep.
 
 ## Quy ước làm việc
 - Mỗi chức năng nhỏ một commit, test xong mới commit. Không commit `CLAUDE.md`, `.claude/`, video/frame mẫu của user.
-- Khi ngữ cảnh gần 400k token: ghi handoff ra `docs/handoff-mmddYY-HHmmss.md`, thêm link ở mục dưới, rồi báo user mở phiên mới.
 
-## Handoff
-(Phiên sau đọc mục này trước. Cập nhật sau mỗi lần làm.)
-
-**Cập nhật 2026-12-23 (chốt phiên).** Đã dọn model cũ; xoá phông và xuất gộp nhiều tab để sau: [handoff-122326-153636.md](handoff-122326-153636.md).
-
-**Cập nhật 2026-12-23 (cuối phiên).** Đã phát hành v1.0.47 và v1.0.48, thêm chia đều video thành N đoạn, không còn việc dở: [handoff-122326-153242.md](handoff-122326-153242.md).
-
-**Cập nhật 2026-12-23 (chiều).** Sửa nối video và lệch tiếng, thêm viền đen khi nối video đứng với ngang; v1.0.47 đã phát hành xong (sau khi ghi handoff). Sau đó thêm chia đều video thành N đoạn ở trang Cut, đã phát hành trong v1.0.48: [handoff-122326-143717.md](handoff-122326-143717.md).
-
-**Cập nhật 2026-12-23.** Tìm mặt bằng ONNX trong app; autocli thêm cờ; thử model xoá phông mới nhưng chưa đạt, đã gỡ: [handoff-122326-134017.md](handoff-122326-134017.md).
-
-**Cập nhật 2026-12-22.** Tóm tắt phiên, lỗi chưa sửa và việc còn lại: [handoff-122226-235221.md](handoff-122226-235221.md). Đã merge vào master và phát hành v1.0.46; làm tiếp trên `feature/ui-v2`. Cuối phiên làm autocli (chỉ có trên máy), app không đổi. Cả 7 trang đã làm xong; suite pass (879).
+## Đã làm
 
 Đã làm và commit (đều có test trong `tests/test_ui_v2_*.py`):
 - `theme.py`, `widgets.py` (`Panel`, `CollapsibleSection`, `strip_group_titles`), `label_button.py` (`LabelButton`, `label_buttons`, `wordify_labels`, `FIELD_WORDS`).
