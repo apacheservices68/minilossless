@@ -190,6 +190,7 @@ Mục tiêu: chỉnh ở nhiều tab rồi bấm xuất một lần, như các p
 - **Cách mở (user chốt, mẫu Kdenlive):** menu Project → Render mở một bảng tuỳ chọn: file đích, danh sách định dạng theo nhóm, chất lượng hình và tiếng,
   cả video hay chỉ đoạn đã chọn, ô "Tuỳ chọn khác" mở thêm cột (tốc độ mã hoá, đổi cỡ, có xuất tiếng hay không, phát sau khi xuất, giữ metadata), nút Render và Đóng.
   Thêm danh sách các tab đã chỉnh để bỏ tick phần không muốn. Dùng lại `export_settings.py` và `export_options.py`.
+  Thiết kế và những gì học được từ mã nguồn Kdenlive: [RENDER-DESIGN.md](RENDER-DESIGN.md). Có hàng đợi job.
 - **Xem trước không dùng file tạm** (nặng máy): code tính từ thông số. Crop xong, sang tab khác thì player chỉ hiện đúng vùng đã crop.
   - Blur mặt: chỉ vẽ vùng blur giả theo cỡ và kiểu đã chọn, như vùng pixelate của Keyframes. Không chạy blur thật khi xem trước.
   - Xoá phông: không làm hiệu ứng giả. Cách làm theo phần mềm lớn, chưa thiết kế.
