@@ -1,0 +1,104 @@
+# Author: Banh Vinh (@apacheservices68)
+# 12262026 Trial build for macOS on Apple Silicon. It never touches a release: start it by hand from the Actions page, or
+# 12262026 push a branch named macos-*. Read docs/MACOS.md first. Nobody has run the app on a real Mac yet.
+name: Trial build for macOS
+
+on:
+  push:
+    branches:
+      - 'macos-*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    # 12262026 mediapipe has no package for Intel Macs any more, so there is only an arm64 build
+    runs-on: macos-14
+    timeout-minutes: 60
+    env:
+      FFMPEG_URL: https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1
+      PYTHONUTF8: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements.txt -r requirements-test.txt pyinstaller
+
+      # 12262026 A GPL build with libass, x264, x265 and opus. It has no vidstab: Stabilize video cannot work with it
+      - name: Download FFmpeg
+        run: |
+          mkdir -p assets/bin
+          cd assets/bin
+          for tool in ffmpeg ffprobe; do
+            curl -fL --retry 5 -o "$tool.zip" "$FFMPEG_URL/$tool.zip"
+            unzip -oq "$tool.zip"
+            rm "$tool.zip"
+            chmod +x "$tool"
+          done
+          ./ffmpeg -version
+
+      - name: Download AI Models
+        run: python -c "from app.core.asset_manager import ensure_assets_exist; ensure_assets_exist()"
+
+      # 12262026 A failure here does not stop the trial: the log says what still has to be fixed for macOS
+      - name: Run Tests
+        continue-on-error: true
+        run: python -m pytest tests/
+        env:
+          PYTHONPATH: '.'
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Build the App Bundle
+        run: |
+          pyinstaller --noconfirm --onedir --windowed \
+            --name "minilossless" \
+            --icon assets/icons/app.icns \
+            --osx-bundle-identifier io.github.apacheservices68.minilossless \
+            --collect-all app \
+            --collect-all PyQt6 \
+            --collect-all PIL \
+            --collect-all cv2 \
+            --collect-all mediapipe \
+            --collect-all faster_whisper \
+            --collect-all ctranslate2 \
+            --exclude-module tkinter \
+            --exclude-module sympy \
+            --exclude-module fontTools \
+            --add-data "assets:assets" \
+            main.py
+          version=$(python -c "from app.core.version import APP_VERSION; print(APP_VERSION)")
+          plist="dist/minilossless.app/Contents/Info.plist"
+          plutil -replace CFBundleDisplayName -string "Mini LosslessCut" "$plist"
+          plutil -replace CFBundleShortVersionString -string "$version" "$plist"
+          plutil -replace NSHighResolutionCapable -bool true "$plist"
+          # 12262026 Apple Silicon refuses an app whose signature does not match; "-" signs without a paid certificate
+          codesign --force --deep --sign - "dist/minilossless.app"
+          codesign --verify --deep "dist/minilossless.app"
+
+      - name: Smoke Test
+        continue-on-error: true
+        run: |
+          status=0
+          dist/minilossless.app/Contents/MacOS/minilossless --smoke-test "$RUNNER_TEMP/smoke.txt" || status=$?
+          cat "$RUNNER_TEMP/smoke.txt" || true
+          exit $status
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Make the Disk Image
+        run: |
+          mkdir dmg
+          mv "dist/minilossless.app" "dmg/Mini LosslessCut.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Mini LosslessCut" -srcfolder dmg -format UDZO -ov minilossless-macos-arm64.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minilossless-macos-arm64
+          path: minilossless-macos-arm64.dmg

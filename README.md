@@ -1,4 +1,6 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
+<img src="assets/icons/app.png" width="96" alt="Mini LosslessCut icon">
+
 # Mini LosslessCut
 
 **English** | [Tiếng Việt](README_Vi.md)
@@ -32,6 +34,8 @@ Get the latest build from the **[Releases page](https://github.com/apacheservice
 | -------------- | ---------------------------- | ------------------------------------ |
 | Windows 64-bit | `minilossless-win64.zip`     | Extract, then run `minilossless.exe` |
 | Linux 64-bit   | `minilossless-linux64.tar.gz` | Extract, then run `./minilossless`   |
+
+On Linux, `./install-shortcut.sh` in the extracted folder adds the app and its icon to the applications menu; `./install-shortcut.sh --remove` takes it out.
 
 FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional and enables hardware acceleration (CUDA / NVENC).
 

@@ -1,5 +1,7 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
 
+<img src="assets/icons/app.png" width="96" alt="Icon Mini LosslessCut">
+
 # Mini LosslessCut
 
 [English](README.md) | **Tiếng Việt**
@@ -33,6 +35,8 @@ Lấy bản build mới nhất tại **[trang Releases](https://github.com/apach
 | -------------- | ----------------------------- | -------------------------------------- |
 | Windows 64-bit | `minilossless-win64.zip`      | Giải nén rồi chạy `minilossless.exe`   |
 | Linux 64-bit   | `minilossless-linux64.tar.gz` | Giải nén rồi chạy `./minilossless`     |
+
+Trên Linux, chạy `./install-shortcut.sh` trong thư mục đã giải nén để thêm app và icon vào menu ứng dụng; `./install-shortcut.sh --remove` để gỡ ra.
 
 Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùng để tăng tốc phần cứng (CUDA / NVENC).
 

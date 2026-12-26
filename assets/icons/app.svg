@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Author: Banh Vinh (@apacheservices68). Made by scripts/make_icon.py -->
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="260" y1="0" x2="764" y2="1024">
+      <stop offset="0" stop-color="#4a9dff"/><stop offset="0.45" stop-color="#2468ea"/><stop offset="1" stop-color="#122f9c"/>
+    </linearGradient>
+    <linearGradient id="white" gradientUnits="userSpaceOnUse" x1="300" y1="220" x2="560" y2="800">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3e4ff"/>
+    </linearGradient>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="640" y1="380" x2="740" y2="680">
+      <stop offset="0" stop-color="#ffc84f"/><stop offset="1" stop-color="#ff7d1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#back)"/>
+  <polygon points="294.0,268.3 556.0,413.7 420.0,737.8 294.0,807.7" fill="#04134a" stroke="#04134a" stroke-width="100" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="656.3,469.4 780.0,538.0 581.2,648.3" fill="#04134a" stroke="#04134a" stroke-width="100" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="294.0,262.3 556.0,407.7 420.0,731.8 294.0,801.7" fill="#04134a" stroke="#04134a" stroke-width="84" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="656.3,463.4 780.0,532.0 581.2,642.3" fill="#04134a" stroke="#04134a" stroke-width="84" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="294.0,256.3 556.0,401.7 420.0,725.8 294.0,795.7" fill="#04134a" stroke="#04134a" stroke-width="70" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="656.3,457.4 780.0,526.0 581.2,636.3" fill="#04134a" stroke="#04134a" stroke-width="70" stroke-linejoin="round" opacity="0.10"/>
+  <polygon points="294.0,242.3 556.0,387.7 420.0,711.8 294.0,781.7" fill="url(#white)" stroke="url(#white)" stroke-width="64" stroke-linejoin="round"/>
+  <polygon points="656.3,443.4 780.0,512.0 581.2,622.3" fill="url(#orange)" stroke="url(#orange)" stroke-width="64" stroke-linejoin="round"/>
+</svg>

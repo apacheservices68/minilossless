@@ -129,6 +129,15 @@ def _check_qt_runtime():
         assert os.environ.get(HW_DECODE_VARIABLE), "chưa tắt giải mã GPU của trình phát"
 
 
+def _check_app_icon():
+    """12262026 The icon files are in the build and Qt can read the one of this system."""
+    from app.core.app_icon import install_app_icon
+    app = QApplication.instance()
+    install_app_icon(app)
+    if sys.platform != "darwin":  # 12262026 macOS takes the icon from the bundle
+        assert not app.windowIcon().pixmap(32, 32).isNull(), "app icon not readable"
+
+
 def _check_render():
     """12262026 Project > Render: blur, texts, subtitles, cut and speed in one FFmpeg run, in a folder with accents."""
     from PyQt6.QtGui import QImage
@@ -248,6 +257,7 @@ def _check_av1_preview():
 CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
     ("qt runtime", _check_qt_runtime),
+    ("app icon", _check_app_icon),
     ("cut+probe", _check_cut_and_probe),
     ("loudness+stabilize", _check_media_tools),
     ("models", _check_models),

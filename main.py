@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication
 from app.core.asset_manager import ensure_assets_exist
 from app.core.restart import run_pending_restart
 from app.core import diagnostics
+from app.core.app_icon import install_app_icon
 from app.ui.components.language_dialog import init_language
 from app.ui_v2.launcher import start_window
 
@@ -26,6 +27,7 @@ def main():
     ensure_assets_exist()
     
     app = QApplication(sys.argv)
+    install_app_icon(app)
     # 12062026 Freezes and crashes leave their stacks in diagnostics.log (see app/core/diagnostics.py)
     heartbeat = diagnostics.install(app)
     # 12052026 Must come before the window: widgets read their text when created

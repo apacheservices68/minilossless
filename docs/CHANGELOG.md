@@ -6,6 +6,10 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Added
+- The app has its own icon: a play button cut in two. It shows on the windows, the taskbar and the Windows .exe. On Linux, `install-shortcut.sh` in the package adds the app and the icon to the applications menu
+- A trial build for macOS on Apple Silicon (`.github/workflows/macos.yml`), started by hand and not part of the releases; see docs/MACOS.md
+
 ### Changed
 - Documentation: the READMEs and the guides of both interfaces, in English and Vietnamese, are rewritten step by step with numbered screenshots; the v2 guide now covers Project > Render, and its pictures, which were missing on GitHub, are there. `scripts/doc_screenshots.py` makes all pictures again from a drawn sample video
 
