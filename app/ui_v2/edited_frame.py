@@ -15,6 +15,12 @@ from app.ui.components.video_player_preview_widget import ResizableGraphicsView
 class _HidesOutside:
     """A view shows what lies beside the scene rect when it has room for it: that is painted black."""
 
+    def __init__(self, *args):
+        super().__init__(*args)
+        # 12262026 The outline and the frame of a text reach a little outside its area, so painting only the area
+        # again left a trail on a paused video when the text was dragged. A playing video paints everything anyway
+        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.FullViewportUpdate)
+
     def drawForeground(self, painter, rect):
         inside = self.sceneRect()
         if inside.contains(rect):

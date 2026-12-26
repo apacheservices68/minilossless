@@ -13,6 +13,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 - v2: after the Crop page was used, Watermark & AI, Keyframes and Subtitle show the cropped picture at once, no file is made. A box that follows a face moves there too. The menu View can switch it off. A subtitle is placed inside the crop box, where Project > Render burns it. The export button of a page still exports only that page
 
 ### Fixed
+- v2: dragging a text over a paused video no longer leaves small dashes behind it
 - Watermark & AI (both interfaces): the exported video keeps the colours of the source. The colours of most HD videos (BT.709) used to shift a little, and the colour information of the file was lost. The blur itself is unchanged
 - Downloading the AI models tries again after a network error, and a download cut in the middle is no longer taken for a complete model
 
