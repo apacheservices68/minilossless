@@ -204,8 +204,9 @@ Các bước, mỗi bước một commit:
 2. Phép tính khung hình chung (xoay, resize, crop): đổi toạ độ giữa khung gốc và khung đã chỉnh, không có Qt, có test.
 3. Player của các trang khác hiện khung hình đã chỉnh (`app/ui_v2/edited_frame.py`): chỉ đổi vùng nhìn thấy, vật thể giữ toạ độ của video gốc,
    nên sửa lại crop không làm lệch watermark và nút xuất của tab không đổi kết quả. Menu View có mục tắt.
-   - **Xong:** crop (cả crop bám mặt) ở Watermark & AI và Keyframes.
-   - Còn lại: xoay và resize; trang Phụ đề (vị trí tính theo tỉ lệ khung hình, phải đổi sang khung đã crop); trang Crop hiện hình đã xoay; cảnh báo vật thể nằm ngoài vùng crop.
+   - **Xong:** crop (cả crop bám mặt) ở Watermark & AI, Keyframes và Phụ đề (phụ đề đặt theo khung đã crop, khớp với Render).
+     Cảnh báo watermark nằm ngoài vùng crop: có trong bảng Render.
+   - Còn lại: xoay và resize ở các trang khác; trang Crop hiện hình đã xoay.
 4. Vùng blur mặt giả khi xem trước.
 5. **Xong:** lõi xuất gộp: `app/services/render_service.py` (kế hoạch, phép tính khung hình, lệnh FFmpeg), `render_painter.py` (chữ, ảnh, lớp phủ blur), `render_worker.py`.
    Nén đúng một lần. Có test so blur với nút export của tab (`tests/test_render_service.py`).

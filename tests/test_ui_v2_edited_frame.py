@@ -117,3 +117,39 @@ def test_the_page_says_that_it_exports_without_the_crop(app, window, monkeypatch
     window.crop_tab.show_box(10, 6, 40, 30)
     window.advance_tab.start_ai_processing()
     assert "exports only this page" in window.log_output.toPlainText()
+
+
+def test_a_subtitle_stands_where_the_render_burns_it(app, window, tmp_path, monkeypatch):
+    """The preview is placed in the crop box; the rendered picture has the text at the same place."""
+    import cv2
+    from app.services import render_worker
+    from app.services.subtitle_service import SubtitleLine, SubtitleStyle
+    from app.ui_v2 import render_edits
+    from app.services.export_options import ExportOptions
+    monkeypatch.setattr(render_worker, "check_cuda_support", lambda: False)
+    page = window.subtitle_tab
+    window.tabs.setCurrentWidget(page)
+    style = SubtitleStyle(size_percent=30, color="#ffffff", outline_width=0, pos_x=0.5, pos_y=0.5)
+    page.right_layout.source_block.set_lines([SubtitleLine(0, 3, "III", style=style)])
+    whole = page.preview.sceneBoundingRect().center()
+    assert (round(whole.x()), round(whole.y())) == (64, 36)
+
+    window.tabs.setCurrentIndex(CROP)
+    window.crop_tab.show_box(60, 20, 60, 40)
+    window.tabs.setCurrentWidget(page)
+    assert seen(window, window.tabs.indexOf(page)) == (60, 20, 60, 40)
+    place = page.preview.sceneBoundingRect()
+    assert (round(place.center().x()), round(place.center().y())) == (90, 40)
+
+    pictures = []
+    for keys in ({"crop"}, {"crop", "subtitle"}):
+        plan = render_edits.make_plan(window, keys, str(tmp_path / "out.mp4"), ExportOptions("high"))
+        worker = render_worker.RenderWorker(plan)
+        worker.run()
+        pictures.append(cv2.VideoCapture(plan.output).read()[1].astype(int))
+    changed = abs(pictures[0] - pictures[1]).max(axis=2) > 60
+    ys, xs = changed.nonzero()
+    assert abs(xs.mean() - (place.center().x() - 60)) < 3 and abs(ys.mean() - (place.center().y() - 20)) < 4
+
+    window.act_show_crop.setChecked(False)
+    assert round(page.preview.sceneBoundingRect().center().x()) == 64

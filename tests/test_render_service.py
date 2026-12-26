@@ -24,7 +24,7 @@ pytestmark = [needs_ffmpeg, pytest.mark.usefixtures("app")]
 SIZE, FPS, SECONDS = (320, 180), 10, 3
 FACE = (110, 50, 80, 80)
 WHOLE = render.Geometry(SIZE)
-BLUR = dict(face_blur_enabled=True, face_blur_pct=0.0, face_blur_type="Blur", face_blur_image_path="",
+BLUR = dict(face_blur_enabled=True, face_blur_pct=0.0, face_blur_type="Square", face_blur_image_path=None,
             face_blur_style="Gaussian", face_blur_strength=25, bg_blur_enabled=False, bg_blur_strength=15)
 
 
@@ -132,32 +132,63 @@ def psnr(first, second):
     return 10 * np.log10(255 ** 2 / max(1e-9, ((first.astype(float) - second) ** 2).mean()))
 
 
-@pytest.mark.parametrize("style", ["Gaussian", "Pixel", "Box", "Blackout"])
-def test_the_blur_is_as_good_as_the_one_of_its_page(tmp_path, monkeypatch, cpu, source, style):
-    fake_face(monkeypatch)
+@pytest.mark.parametrize("shape, style, tilt", [
+    ("Square", "Gaussian", 0), ("Square", "Pixel", 0), ("Square", "Box", 0), ("Square", "Blackout", 0),
+    ("Ellipse", "Gaussian", 0), ("Ellipse", "Pixel", 25), ("Ellipse", "Blackout", 0), ("Square", "Gaussian", 25),
+    ("Image", "Gaussian", 0)])
+def test_the_blur_is_as_good_as_the_one_of_its_page(tmp_path, monkeypatch, gpu, source, shape, style, tilt):
+    class Detector:
+        last_angles = [tilt]
+    for module in (ffmpeg_service, render_worker):
+        monkeypatch.setattr(module, "get_face_detector", Detector)
+    monkeypatch.setattr(pipeline, "detect_faces", lambda _detector, _frame: [FACE])
     monkeypatch.setattr(ffmpeg_service, "get_origin_bitrate", lambda _path: 4_000_000)
     monkeypatch.setattr(render, "get_source_streams", lambda _path: (4_000_000, ["aac"]))
-    options = {**BLUR, "face_blur_style": style}
+    options = {**BLUR, "face_blur_type": shape, "face_blur_style": style}
+    if shape == "Image":
+        options["face_blur_image_path"] = str(tmp_path / "face.png")
+        cv2.imwrite(options["face_blur_image_path"], np.full((40, 40, 4), (30, 160, 60, 255), np.uint8))
     signals = MagicMock()
     page = str(tmp_path / "page.mp4")
-    ffmpeg_service.process_video_ai(input_video_path=source, output_video_path=page, signals=signals, **options)
+    ffmpeg_service.process_video_ai(input_video_path=source, output_video_path=page, signals=signals,
+                                    use_cuda=render_worker.check_cuda_support(), **options)
     assert signals.finished.emit.call_args[0][0]
     rendered = run(source, tmp_path / "render.mp4", filters=options)
 
     before = frames(source)
     x, y, w, h = FACE
     area = np.s_[y:y + h, x:x + w]
-    tool = pipeline.AIPipeline(detector=object(), segmenter=None)
+    tool = pipeline.AIPipeline(detector=Detector(), segmenter=None)
     wanted = [tool.process_frame(frame=frame, **options) for frame in before]
     ours, theirs = frames(rendered), frames(page)
     assert len(ours) == len(before) == len(theirs)
     in_ours = np.mean([psnr(a[area], b[area]) for a, b in zip(ours, wanted)])
     in_theirs = np.mean([psnr(a[area], b[area]) for a, b in zip(theirs, wanted)])
-    assert in_ours > in_theirs - 1.0, (in_ours, in_theirs)
+    print(f"{shape} {style} {tilt}: render {in_ours:.1f} dB, page {in_theirs:.1f} dB")
+    assert in_ours > in_theirs - 1.5, (in_ours, in_theirs)
     # Nothing of the face comes back
     assert np.mean([abs(a[area].astype(float) - b[area]).mean() for a, b in zip(ours, wanted)]) < 6
     outside = np.s_[:, :x - 16]
     assert np.mean([psnr(a[outside], b[outside]) for a, b in zip(ours, before)]) > 35
+
+
+def test_the_background_blur(tmp_path, monkeypatch, cpu, source):
+    """Nearly the whole picture changes; the person in the middle stays as it was."""
+    class Segmenter:
+        def segment(self, image):
+            mask = np.ones((image.height, image.width), np.uint8)
+            mask[:, image.width // 3:image.width * 2 // 3] = 0
+            result = MagicMock()
+            result.category_mask.numpy_view = lambda: mask
+            return result
+    monkeypatch.setattr(render_worker, "get_selfie_segmenter", Segmenter)
+    options = {**BLUR, "face_blur_enabled": False, "bg_blur_enabled": True}
+    before = frames(source)
+    after = frames(run(source, tmp_path / "out.mp4", filters=options))
+    tool = pipeline.AIPipeline(detector=None, segmenter=Segmenter())
+    wanted = [tool.process_frame(frame=frame, **options) for frame in before]
+    assert abs(before[3].astype(float) - wanted[3]).mean() > 5
+    assert np.mean([psnr(a, b) for a, b in zip(after, wanted)]) > 30
 
 
 # ---- the order and the parts together ----

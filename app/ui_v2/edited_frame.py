@@ -1,10 +1,10 @@
 # Author: Banh Vinh (@apacheservices68)
 """
 12262026 The other pages show the picture as the Crop page leaves it, without making a file. Only the part of the scene
-that is seen changes: the items stay in the pixels of the original video. So a watermark keeps its place on the picture
+that is seen changes: the items stay in the pixels of the original video (only a subtitle is placed in the box). So a watermark keeps its place on the picture
 when the crop box is changed later, and the export button of a page writes the same file as before.
 """
-from PyQt6.QtCore import QObject, QRectF, Qt
+from PyQt6.QtCore import QObject, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import QPainterPath
 from PyQt6.QtWidgets import QGraphicsView
 
@@ -58,6 +58,8 @@ def whole_or_box(window):
 
 
 class EditedFrame(QObject):
+    changed = pyqtSignal()  # another part of the picture is shown
+
     def __init__(self, window, pages):
         super().__init__(window)
         self.window = window
@@ -80,8 +82,10 @@ class EditedFrame(QObject):
 
     def refresh(self, *_args):
         crop = self.crop() if self.enabled else None
-        for view in self.views:
-            view.show_crop(crop)
+        if any(view.crop != crop for view in self.views):
+            for view in self.views:
+                view.show_crop(crop)
+            self.changed.emit()
 
     def tell_page_only(self):
         """The export button of a page writes the work of that page: say so when the picture on the screen is cropped."""

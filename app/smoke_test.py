@@ -144,7 +144,7 @@ def _check_render():
         text = kf.new_text_layer(0, 60, 60, dict(kf.TEXT_STATIC_DEFAULTS))
         plan = render_service.RenderPlan(
             source, output, geometry, watermark=mark, layers=[text, kf.new_pixelate_layer(0, (50, 30, 40, 40))],
-            filters=dict(face_blur_enabled=True, face_blur_pct=0.0, face_blur_type="Blur", face_blur_image_path=None,
+            filters=dict(face_blur_enabled=True, face_blur_pct=0.0, face_blur_type="Square", face_blur_image_path=None,
                          face_blur_style="Gaussian", face_blur_strength=15, bg_blur_enabled=True, bg_blur_strength=15),
             subtitles=subtitle_service.SubtitleOptions([subtitle_service.SubtitleLine(0, 3, "Xin chào")]),
             segments=[(0, 1), (2, 3)], speed=speed_service.SpeedOptions(2.0))

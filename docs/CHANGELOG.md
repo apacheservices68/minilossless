@@ -9,7 +9,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ### Added
 - v2: **Project > Render** (Ctrl+Enter) puts the edits of all pages into one file: rotate, resize, crop, AI blur, watermark, keyframes, subtitles, audio, cut, speed and colour. The picture is encoded once, with no file in between, and the parts nobody edited stay sharper than after several exports. A list shows what was edited and each edit can be left out; there are formats (TikTok / Reels, YouTube, Zalo / Telegram), quality, resolution, the full video or only the segments, and a job queue. When only segments are cut, nothing is encoded. The export buttons of the pages work as before
 - v2: the project file next to the video also keeps the crop box (with the followed face), rotate, resize, speed, colour and fades, and the options of the Cut and Audio pages. They come back when the video is opened again; the classic interface leaves them in the file
-- v2: after the Crop page was used, Watermark & AI and Keyframes show the cropped picture at once, no file is made. A box that follows a face moves there too. The menu View can switch it off. The export button of a page still exports only that page
+- v2: after the Crop page was used, Watermark & AI, Keyframes and Subtitle show the cropped picture at once, no file is made. A box that follows a face moves there too. The menu View can switch it off. A subtitle is placed inside the crop box, where Project > Render burns it. The export button of a page still exports only that page
 
 ### Fixed
 - Watermark & AI (both interfaces): the exported video keeps the colours of the source. The colours of most HD videos (BT.709) used to shift a little, and the colour information of the file was lost. The blur itself is unchanged
