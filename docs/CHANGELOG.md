@@ -6,6 +6,8 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.50] - 2026-12-26
+
 ### Added
 - v2: **Project > Render** (Ctrl+Enter) puts the edits of all pages into one file: rotate, resize, crop, AI blur, watermark, keyframes, subtitles, audio, cut, speed and colour. The picture is encoded once, with no file in between, and the parts nobody edited stay sharper than after several exports. A list shows what was edited and each edit can be left out; there are formats (TikTok / Reels, YouTube, Zalo / Telegram), quality, resolution, the full video or only the segments, and a job queue. When only segments are cut, nothing is encoded. The export buttons of the pages work as before
 - v2, Watermark & AI: with Face blur on, a sample region on the video shows the chosen shape, style and strength at once; drag it over a face. It is only a preview, the export finds the faces by itself

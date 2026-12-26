@@ -26,7 +26,8 @@ ROTATIONS = {"Rotate 90°": "transpose=1", "Rotate 180°": "hflip,vflip", "Rotat
 QUARTER_TURNS = ("Rotate 90°", "Rotate 270°")
 MP4_EXTENSIONS = (".mp4", ".mov", ".m4v")
 EXTENSIONS = (*MP4_EXTENSIONS, ".mkv")
-WATERMARK_FILE, SUBTITLE_FILE = "watermark.png", "subtitles.ass"  # in the work folder, where FFmpeg runs
+WATERMARK_FILE, SUBTITLE_FILE, GRAPH_FILE = "watermark.png", "subtitles.ass", "graph.txt"  # in the work folder, where FFmpeg runs
+LONGEST_GRAPH = 8000  # characters on the command line; Windows takes 32767 for the whole command
 LOWEST_SHARE = 0.1  # of the source bitrate, for a very small crop
 
 
@@ -408,6 +409,18 @@ def build_command(plan: RenderPlan, info: SourceInfo, layout: PipeLayout, out_pa
     if plan.changes_picture:
         cmd = export_options.adapt(cmd, plan.options, plan.source, plan.geometry.output)
     return cmd
+
+
+def move_long_graph(cmd: list, folder: str) -> list:
+    """With hundreds of segments the command is too long for Windows: FFmpeg reads the filters from a file instead."""
+    if "-filter_complex" not in cmd:
+        return cmd
+    place = cmd.index("-filter_complex")
+    if len(cmd[place + 1]) <= LONGEST_GRAPH:
+        return cmd
+    with open(os.path.join(folder, GRAPH_FILE), "w", encoding="utf-8") as file:
+        file.write(cmd[place + 1])
+    return cmd[:place] + ["-filter_complex_script", GRAPH_FILE] + cmd[place + 2:]
 
 
 def color_tags(stream: dict) -> list:

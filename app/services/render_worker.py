@@ -153,6 +153,7 @@ class RenderWorker(QThread):
         plan = self.plan
         layout = render_service.layout_of(plan)
         cmd = render_service.build_command(plan, info, layout, self.part_path, use_gpu)
+        cmd = render_service.move_long_graph(cmd, work_dir)
         # The messages go to a file: nothing has to read them while the frames are written
         log_path = os.path.join(work_dir, "ffmpeg.log")
         with open(log_path, "wb") as log:

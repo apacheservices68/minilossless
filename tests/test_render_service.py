@@ -260,6 +260,22 @@ def test_a_crop_that_follows_a_face_takes_the_texts_along(tmp_path, cpu, source)
     assert is_red(pictures[5][50, 60]) and is_red(pictures[15][30, 20])
 
 
+def test_hundreds_of_segments_fit_in_a_windows_command(tmp_path, monkeypatch, cpu):
+    clip = make_video(tmp_path / "in.mp4", "testsrc2=s=320x180:r=100:d=9")
+    lengths, real = [], render_worker.subprocess.Popen
+
+    class Popen(real):
+        def __init__(self, cmd, *args, **kwargs):
+            lengths.append(len(subprocess.list2cmdline(cmd)))
+            super().__init__(cmd, *args, **kwargs)
+    monkeypatch.setattr(render_worker.subprocess, "Popen", Popen)
+    segments = [(i * 0.03, i * 0.03 + 0.02) for i in range(300)]
+    mute = {"segments": [{"start": start, "end": start + 0.01} for start, _end in segments]}
+    output = run(clip, tmp_path / "Đầu ra.mp4", segments=segments, mute=mute, options=ExportOptions("high"))
+    assert max(lengths) < 32767
+    assert len(frames(output)) == 600
+
+
 # ---- sound, and what is left alone ----
 @pytest.mark.parametrize("segments", [[(0, 1)], [(0, 1), (2, 3)]])
 @pytest.mark.parametrize("audio", [True, False])
