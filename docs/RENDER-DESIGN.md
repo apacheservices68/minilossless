@@ -35,6 +35,9 @@ Nút export ở mỗi tab giữ nguyên, bảng này là lựa chọn thêm.
 ## Cách dựng file
 
 - Thứ tự user chốt: xoay → resize → crop → watermark / blur → phụ đề → audio → cắt → tốc độ → khác.
-- Phần FFmpeg làm được nằm chung một lệnh, nén một lần. Blur AI và Keyframes đưa từng khung hình qua Python nên là bước riêng.
+- **Luôn nén đúng một lần, không có file tạm** (user chốt 26/12/2026). Không làm giảm chất lượng blur so với nút export của tab: phải có phép đo so sánh trước khi bàn giao.
+- Python chỉ gửi lớp phủ có độ trong suốt (vùng blur mặt, các lớp Keyframes), FFmpeg dán lên video gốc. Vùng không chỉnh sửa không đi qua RGB:
+  đo trên video mẫu, đưa cả khung hình qua Python mất gần bằng một lần nén (40,4 dB so với 42,0 dB). Riêng xoá phông đổi gần hết khung hình nên gửi cả khung.
+- Lớp phủ phải đổi sang đúng hệ màu của video (`get_color_args` trong `app/core/ffmpeg_config.py`), nếu không màu sẽ lệch.
 - Chỉ cắt, không chỉnh gì khác thì giữ cắt lossless như nút của trang Cut, không nén lại.
 - Không dùng tiến trình riêng như Kdenlive: FFmpeg đã là tiến trình riêng, chạy trong worker là đủ. Đóng app thì job dừng.

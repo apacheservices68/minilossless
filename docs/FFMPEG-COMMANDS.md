@@ -121,6 +121,7 @@ ffmpeg -y -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r 30.0 -i - -i wm.png -i in.m
   -profile:v high -fps_mode cfr -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p -g 120 out.mp4
 ```
 - With a known source bitrate the `-cq`/`-crf` flags are removed and `-b:v <bitrate>` is appended before the output.
+- When the source names its colour matrix (BT.709, BT.601), both inputs of the overlay go through `scale=out_color_matrix=bt709:out_range=tv,format=yuv420p` (`yuva420p` for the PNG) and the colour tags of the source are written (`-colorspace`, `-color_range tv`, `-color_primaries`, `-color_trc`). Without it FFmpeg writes RGB as BT.601 and the colours of an HD video shift.
 - `-g` is twice the configured GOP size (2 seconds of frames).
 
 ## 4. Audio tab
