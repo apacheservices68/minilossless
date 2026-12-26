@@ -185,6 +185,11 @@ Mục tiêu: chỉnh ở nhiều tab rồi bấm xuất một lần, như các p
 
 - **Thứ tự user chốt:** xoay → resize → crop → watermark / blur → phụ đề → audio → cắt → tốc độ → chỉnh sửa khác. Sau đó có thể quay lại sửa tab bất kỳ.
   Khi xuất, code được phép quy đổi để crop trước rồi mới resize cho nhẹ, miễn là hình ra giống như người dùng thấy.
+- **Nút xuất (user chốt):** giữ nguyên nút xuất ở mọi tab, mỗi nút chỉ xuất phần của tab đó như hiện nay. Thêm lệnh **Export All** trên menu:
+  gom chỉnh sửa của mọi tab vào một file. Người dùng có nhiều cách xuất, tự chọn.
+- **Cách mở (user chốt, mẫu Kdenlive):** menu Project → Render mở một bảng tuỳ chọn: file đích, danh sách định dạng theo nhóm, chất lượng hình và tiếng,
+  cả video hay chỉ đoạn đã chọn, ô "Tuỳ chọn khác" mở thêm cột (tốc độ mã hoá, đổi cỡ, có xuất tiếng hay không, phát sau khi xuất, giữ metadata), nút Render và Đóng.
+  Thêm danh sách các tab đã chỉnh để bỏ tick phần không muốn. Dùng lại `export_settings.py` và `export_options.py`.
 - **Xem trước không dùng file tạm** (nặng máy): code tính từ thông số. Crop xong, sang tab khác thì player chỉ hiện đúng vùng đã crop.
   - Blur mặt: chỉ vẽ vùng blur giả theo cỡ và kiểu đã chọn, như vùng pixelate của Keyframes. Không chạy blur thật khi xem trước.
   - Xoá phông: không làm hiệu ứng giả. Cách làm theo phần mềm lớn, chưa thiết kế.
@@ -196,10 +201,13 @@ Các bước, mỗi bước một commit:
 
 1. **Xong:** lưu đủ các tab v2 vào `.json`, khoá `editor` (`app/ui_v2/project_state.py`). Chưa lưu: chọn track ở trang Cut.
 2. Phép tính khung hình chung (xoay, resize, crop): đổi toạ độ giữa khung gốc và khung đã chỉnh, không có Qt, có test.
-3. Player của trang Watermark & AI, Phụ đề, Keyframes hiện khung hình đã chỉnh; sửa lại crop thì vị trí watermark và vùng blur được tính lại, rơi ra ngoài thì cảnh báo.
+3. Player của các trang khác hiện khung hình đã chỉnh (`app/ui_v2/edited_frame.py`): chỉ đổi vùng nhìn thấy, vật thể giữ toạ độ của video gốc,
+   nên sửa lại crop không làm lệch watermark và nút xuất của tab không đổi kết quả. Menu View có mục tắt.
+   - **Xong:** crop (cả crop bám mặt) ở Watermark & AI và Keyframes.
+   - Còn lại: xoay và resize; trang Phụ đề (vị trí tính theo tỉ lệ khung hình, phải đổi sang khung đã crop); trang Crop hiện hình đã xoay; cảnh báo vật thể nằm ngoài vùng crop.
 4. Vùng blur mặt giả khi xem trước.
 5. Service xuất gộp và worker: tiến độ từng bước, huỷ, lỗi thì dọn file dở và giữ nguyên video gốc.
-6. Nút và hộp thoại "Xuất tất cả", chọn bỏ bớt tab; bản dịch, tài liệu, smoke test.
+6. Menu Project → Render (Export All) và bảng tuỳ chọn kiểu Kdenlive, chọn bỏ bớt tab; bản dịch, tài liệu, smoke test.
 
 Chưa chốt: cách nén khi xuất (gộp một lần hay chạy lần lượt từng bước), và Keyframes có vào đợt đầu không.
 

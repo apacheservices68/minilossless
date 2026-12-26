@@ -28,6 +28,7 @@ from app.ui_v2.cut_page import CutPageV2
 from app.ui_v2.resize_page import ResizePageV2
 from app.ui_v2.subtitle_page import SubtitlePageV2
 from app.ui_v2.watermark_page import WatermarkPageV2
+from app.ui_v2.edited_frame import EditedFrame
 from app.ui_v2.export_settings import ExportSettings
 from app.ui_v2.keyframes_page import KeyframesPageV2
 from app.ui_v2.page_commands import page_commands
@@ -94,6 +95,7 @@ class MainWindowV2(MainWindow):
         self.enable_player_keys()
         self.page_undo = make_undo(self)
         self.project = EditorState(self)
+        self.edited_frame = EditedFrame(self, (self.advance_tab, self.keyframe_tab))
         self.build_menu_bar()
         self.build_status_bar()
         self.tabs.currentChanged.connect(self.on_page_changed)
@@ -285,6 +287,7 @@ class MainWindowV2(MainWindow):
             yield
         for undo in self.page_undo:
             undo.reset()
+        self.edited_frame.refresh()
 
     # ----- page bar -----
     def build_page_bar(self) -> QWidget:
@@ -321,6 +324,7 @@ class MainWindowV2(MainWindow):
             view.claim()
 
     def on_page_changed(self, index: int):
+        self.edited_frame.refresh()
         self.claim_player(index)
         self.file_drop.watch()
         self.page_buttons[index].setChecked(True)
@@ -380,6 +384,10 @@ class MainWindowV2(MainWindow):
             action.triggered.connect(lambda _checked, value=actual: self.engine.set_actual_size(value))
         self.engine.zoom_changed.connect(
             lambda actual: (self.act_actual_size if actual else self.act_fit).setChecked(True))
+        self.act_show_crop = view_menu.addAction(_("Show the cropped picture on the other pages"))
+        self.act_show_crop.setCheckable(True)
+        self.act_show_crop.setChecked(self.edited_frame.enabled)
+        self.act_show_crop.toggled.connect(self.edited_frame.set_enabled)
         view_menu.addSeparator()
         self.act_log = view_menu.addAction(_("Log console"))
         self.act_log.setCheckable(True)

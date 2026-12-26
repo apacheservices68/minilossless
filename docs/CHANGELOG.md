@@ -8,6 +8,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ### Added
 - v2: the project file next to the video also keeps the crop box (with the followed face), rotate, resize, speed, colour and fades, and the options of the Cut and Audio pages. They come back when the video is opened again; the classic interface leaves them in the file
+- v2: after the Crop page was used, Watermark & AI and Keyframes show the cropped picture at once, no file is made. A box that follows a face moves there too. The menu View can switch it off. The export button of a page still exports only that page
 
 ### Fixed
 - Downloading the AI models tries again after a network error, and a download cut in the middle is no longer taken for a complete model

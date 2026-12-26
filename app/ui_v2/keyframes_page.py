@@ -182,15 +182,35 @@ class KeyframesPageV2(KeyframeTab):
         return PixelateItemV2(values["w"], values["h"])
 
     def _add_layer(self, layer, item=None):
+        self._place_new(layer)
         if layer.kind == kf.KIND_PIXELATE:
             item = self.preview_item(layer)
         super()._add_layer(layer, item)
+
+    def _place_new(self, layer):
+        """12262026 v1 places a new text or area in the whole video, which may be outside the cropped picture."""
+        view, values = self.player_view, layer.keyframes[0].values
+        if view.crop is None:
+            return
+        seen = view.scene.sceneRect()
+        if layer.kind == kf.KIND_PIXELATE:
+            values["w"], values["h"] = max(kf.MIN_BOX, seen.width() * 0.3), max(kf.MIN_BOX, seen.height() * 0.2)
+            values["x"] = seen.center().x() - values["w"] / 2
+            values["y"] = seen.center().y() - values["h"] / 2
+        elif layer.kind == kf.KIND_TEXT:
+            step = len(self.layers) % 8
+            values["x"] = seen.x() + seen.width() * (0.05 + step * 0.02)
+            values["y"] = seen.y() + seen.height() * (0.05 + step * 0.05)
 
     def _attach(self, layer, item):
         """Undo and opening a project make their items in v1 code and pass them here."""
         if layer.kind == kf.KIND_PIXELATE and not isinstance(item, PixelateItemV2):
             item = self.preview_item(layer)
         super()._attach(layer, item)
+
+    def on_apply(self):
+        self.main_window.edited_frame.tell_page_only()
+        super().on_apply()
 
     def load_player(self, file_path):
         """The shared player already holds the video when another page loaded it: nothing changes, no spinner."""

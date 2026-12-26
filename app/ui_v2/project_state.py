@@ -64,6 +64,9 @@ class EditorState(QObject):
         """A video was just opened: this is what an untouched page looks like."""
         self.untouched = {name: self._page(name) for name in PAGES}
 
+    def is_edited(self, name: str) -> bool:
+        return self._page(name) != self.untouched.get(name)
+
     def flush(self):
         """Save now what still waits for the timer."""
         for index, _parts in PAGES.values():
