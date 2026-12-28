@@ -6,6 +6,11 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+## [1.0.53] - 2026-12-28
+
+### Fixed
+- A closed video no longer leaves its last picture on the other pages that had shown it
+
 ## [1.0.52] - 2026-12-28
 
 ### Fixed
