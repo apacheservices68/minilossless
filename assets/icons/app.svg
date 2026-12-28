@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Author: Banh Vinh (@apacheservices68). Made by scripts/make_icon.py -->
+  <defs>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="512" y1="0" x2="512" y2="1024">
+      <stop offset="0" stop-color="#2a3f9c"/><stop offset="1" stop-color="#141d5e"/>
+    </linearGradient>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="512" y1="230" x2="512" y2="415">
+      <stop offset="0" stop-color="#ffc13d"/><stop offset="1" stop-color="#ff9a1a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#back)"/>
+  <g >
+    <polygon points="596.0,848.0 428.0,848.0 144.0,236.0 328.0,236.0 512.0,668.0 553.8,570.0 788.1,434.1" fill="#ffffff" stroke="#ffffff" stroke-width="20" stroke-linejoin="round"/>
+    <polygon points="595.6,471.7 696.0,236.0 880.0,236.0 835.1,332.8" fill="#ffffff" stroke="#ffffff" stroke-width="20" stroke-linejoin="round"/>
+    <polygon points="454.0,240.0 454.0,404.0 596.0,322.0" fill="url(#orange)" stroke="url(#orange)" stroke-width="32" stroke-linejoin="round"/>
+  </g>
+</svg>

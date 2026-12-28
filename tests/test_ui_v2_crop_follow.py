@@ -135,6 +135,7 @@ def test_a_search_can_be_stopped_and_dies_with_the_video(window, monkeypatch):
     assert tab.follow.worker is None and not button.isChecked() and button.text() == "Follow face"
     assert tab.right_layout.process_button.isEnabled()
     button.click()
+    monkeypatch.setattr(window, "confirm_close_video", lambda: True)
     window.close_video()
     assert tab.follow.worker is None and not window.has_running_jobs()
 

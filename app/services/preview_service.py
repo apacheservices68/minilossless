@@ -8,9 +8,9 @@ import hashlib
 import os
 import subprocess
 
-from app.core import user_cache
-from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
-from app.core.helpers import FALLBACK_QUALITY, MP4_AUDIO_CODECS, get_source_streams
+from app.core import media_info, user_cache
+from app.core.ffmpeg_resolver import get_ffmpeg_path
+from app.core.helpers import FALLBACK_QUALITY, MP4_AUDIO_CODECS, get_media_info, get_source_streams, get_video_codec
 
 PREVIEW_CODECS = ("av1",)
 KEPT_PREVIEWS = 5
@@ -22,18 +22,8 @@ class PreviewCancelled(Exception):
     pass
 
 
-def _probe(path: str, entries: str, *stream) -> str:
-    result = subprocess.run(
-        [get_ffprobe_path(), "-v", "error", *stream, "-show_entries", entries, "-of", "default=nw=1:nk=1", path],
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    return result.stdout.strip()
-
-
 def needs_preview(path: str) -> bool:
-    try:
-        return _probe(path, "stream=codec_name", "-select_streams", "v:0") in PREVIEW_CODECS
-    except OSError:
-        return False
+    return get_video_codec(path) in PREVIEW_CODECS
 
 
 def preview_dir() -> str:
@@ -74,10 +64,7 @@ def build_preview(path: str, on_progress=lambda percent: None, is_cancelled=lamb
     if os.path.isfile(output):
         return output
     os.makedirs(preview_dir(), exist_ok=True)
-    try:
-        duration = float(_probe(path, "format=duration"))
-    except ValueError:
-        duration = 0.0
+    duration = media_info.number(get_media_info(path).get("format", {}).get("duration"))
     part = output[:-4] + ".part.mp4"
     # 12102026 Same size as the source, so the same video bitrate; the audio is only copied
     bitrate, audio_codecs = get_source_streams(path)

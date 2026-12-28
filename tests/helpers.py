@@ -9,11 +9,14 @@ import pytest
 from PyQt6.QtWidgets import QApplication
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path
+from app.services import stabilize_service
 
 needs_ffmpeg = pytest.mark.skipif(
     not (os.path.isfile(get_ffmpeg_path()) or shutil.which(get_ffmpeg_path())),
     reason="không có FFmpeg",
 )
+
+needs_vidstab = pytest.mark.skipif(not stabilize_service.available(), reason="the FFmpeg for macOS has no vidstab")
 
 
 def make_keyframe_video(path):

@@ -23,7 +23,7 @@ v2 là giao diện mới, nền tối. Trên mỗi ảnh, **số trong vòng cam
 
 ## 1. Làm quen
 
-Khi mở app, chọn **Dùng thử v2**. Muốn quay lại bản cũ: **Trợ giúp > Chuyển sang giao diện cũ (v1)**. File và dự án dùng chung cho cả hai bản.
+App mở thẳng giao diện này. Giao diện cũ (v1) đã tắt; dự án làm bằng v1 vẫn mở được ở đây.
 
 ![Hộp thoại hỏi dùng thử v2](images/v2/start_vi.png)
 
@@ -190,7 +190,7 @@ Nút xuất của từng trang vẫn chỉ làm việc của trang đó, không 
 2. **Đổi kích thước video**: nhập rộng và cao; **Giữ tỷ lệ** để hình không bị méo.
 3. **Tăng tốc & Làm chậm video**, xem bên dưới.
 4. **Cắt nhiều đoạn**: giữ vài giây đầu của mỗi chu kỳ rồi ghép lại. Ví dụ giữ 2 giây trong mỗi 10 giây. Thanh thời gian tô tối phần bị bỏ.
-5. **Ổn định hình**: giảm rung. **Zoom** phóng nhẹ để che mép trống.
+5. **Ổn định hình**: giảm rung. **Zoom** phóng nhẹ để che mép trống. Không có trên macOS.
 6. **Màu & fade**, xem bên dưới.
 7. Nút xanh chạy công cụ đang mở.
 

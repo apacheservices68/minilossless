@@ -14,6 +14,13 @@ class JobCancelled(Exception):
     pass
 
 
+def check_current():
+    """12272026 For long loops without a process: raises JobCancelled when the job of this thread was cancelled."""
+    job = getattr(_current, "job", None)
+    if job is not None:
+        job.check()
+
+
 class Job:
     def __init__(self):
         self.cancelled = False
@@ -42,8 +49,9 @@ class Job:
     @contextmanager
     def running(self, *outputs):
         """
-        Track the processes started by this thread. If the job is cancelled before it
+        Track the processes started by this thread. If the job is cancelled or fails before it
         completes, remove the half-written outputs; files it never touched are kept.
+        12272026 So a worker that gives outputs must set `completed` before it leaves this block.
         """
         before = {path: _stamp(path) for path in outputs}
         previous = getattr(_current, "job", None)
@@ -52,7 +60,7 @@ class Job:
             yield self
         finally:
             _current.job = previous
-            if self.cancelled and not self.completed:
+            if not self.completed:
                 for process in self._processes:
                     process.wait()  # 12052026 Windows cannot remove a file that is still open
                 for path, stamp in before.items():

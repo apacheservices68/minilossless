@@ -2,10 +2,13 @@
 import subprocess
 import json
 import os
+from app.core import problems
 from app.core.constants import FFMPEG_COMMANDS, FFMPEG_FLAGS, FFPROBE_FLAGS, VIDEO_CODECS
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, build_track_args
 from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
 from app.core.helpers import get_origin_bitrate, get_origin_tbn_fps, get_video_codec
+from app.core.i18n import _
+from app.core.process_control import check_current
 
 def is_iphone_or_hevc(input_path: str) -> bool:
     """Check whether the file is .mov or its video codec is HEVC/H.265."""
@@ -13,27 +16,7 @@ def is_iphone_or_hevc(input_path: str) -> bool:
     if ext == ".mov":
         return True
 
-    ffprobe_path = get_ffprobe_path() or "ffprobe"
-    cmd = [
-        ffprobe_path,
-        "-v", "error",
-        FFPROBE_FLAGS.SELECT_STREAMS_VIDEO, "v:0",
-        FFPROBE_FLAGS.SHOW_ENTRIES, "stream=codec_name",
-        FFPROBE_FLAGS.OF_JSON, "json",
-        input_path
-    ]
-    try:
-        res = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
-        data = json.loads(res.stdout)
-        streams = data.get("streams", [])
-        if streams:
-            codec_name = streams[0].get("codec_name", "").lower()
-            if codec_name in ["hevc", "h265"]:
-                return True
-    except Exception as e:
-        print(f"[Probe Check Warning] Couldn't detect codec: {e}")
-
-    return False
+    return get_video_codec(input_path).lower() in ("hevc", "h265")
 
 def build_keyframe_probe_cmd(input_path: str) -> list[str]:
     ffprobe_path = get_ffprobe_path() or "ffprobe"
@@ -71,13 +54,33 @@ def get_video_keyframes(input_path: str) -> list[float]:
     try:
         result = subprocess.run(build_keyframe_probe_cmd(input_path), capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
         return parse_keyframes(result.stdout)
-    except Exception as e:
-        print(f"[Keyframe Error] Failed to read keyframes: {e}")
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        check_current()  # a cancelled job killed ffprobe: nothing to report
+        problems.warn(_("The keyframes of this video cannot be read: the cut parts are encoded again instead of copied."), e)
         return []
+
+# 12272026 A re-encoded head shorter than one audio packet (23 ms for AAC at 44.1 kHz) can hold no sound at all, and then
+# 12272026 the joined segment has none either. It is at most one or two pictures, so the segment begins at the keyframe.
+SHORTEST_HEAD = 0.025
+# 12272026 The player counts in milliseconds: a cut made on a keyframe can arrive this much after it.
+KEYFRAME_ROUNDING = 0.0015
+
+
+def snap_to_keyframe(start: float, end: float, keyframes: list[float]) -> float:
+    """The keyframe that `start` lies on or just before, else `start` itself."""
+    for k in keyframes:
+        # 12272026 What is left after the keyframe must be longer than what is dropped before it
+        if end - k <= SHORTEST_HEAD:
+            break
+        if -KEYFRAME_ROUNDING <= k - start < SHORTEST_HEAD:
+            return k
+    return start
+
 
 def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], input_path: str = None) -> list[dict]:
     """
     LosslessCut-style Smart Cut partitioning:
+    - A start on a keyframe (or a hair before it): LOSSLESS COPY of everything.
     - Head (Part 1): RE-ENCODE from `start` to the first keyframe after `start`.
     - Tail (Part 2): LOSSLESS COPY from that keyframe straight to `end`.
     """
@@ -91,28 +94,30 @@ def plan_smart_cut_segment(start: float, end: float, keyframes: list[float], inp
     if not keyframes:
         return [{"type": "encode", "start": start, "end": end}]
 
+    start = snap_to_keyframe(start, end, keyframes)
+    if start in keyframes:
+        return [{"type": "copy", "start": start, "end": end}]
+
     # Find the first keyframe AFTER the start time
     first_kf_after_start = next((k for k in keyframes if k > start), None)
 
-    # If start is exactly on a keyframe, or there is no keyframe between start and end -> copy all or encode all
+    # No keyframe between start and end -> encode all
     if first_kf_after_start is None or first_kf_after_start >= end:
-        # If start is exactly on a keyframe, copy 100%
-        if start in keyframes:
-            return [{"type": "copy", "start": start, "end": end}]
-        else:
-            return [{"type": "encode", "start": start, "end": end}]
+        return [{"type": "encode", "start": start, "end": end}]
 
-    parts = []
+    # Part 1: head re-encode (from start -> next keyframe). Part 2: lossless tail copy (from that keyframe -> end)
+    return [
+        {"type": "encode", "start": start, "end": first_kf_after_start},
+        {"type": "copy", "start": first_kf_after_start, "end": end},
+    ]
 
-    # Part 1: head re-encode (from start -> next keyframe)
-    if first_kf_after_start > start:
-        parts.append({"type": "encode", "start": start, "end": first_kf_after_start})
 
-    # Part 2: lossless tail copy (from that keyframe -> end)
-    if end > first_kf_after_start:
-        parts.append({"type": "copy", "start": first_kf_after_start, "end": end})
-
-    return parts
+def has_sound(path: str) -> bool:
+    """Whether the file holds at least one audio packet; an audio track alone can be empty."""
+    cmd = [get_ffprobe_path() or "ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "packet=size",
+           FFPROBE_FLAGS.OF_JSON, "json", path]
+    res = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
+    return bool(json.loads(res.stdout).get("packets"))
 
 def select_smart_cut_tracks(tracks: list) -> list:
     """Smart Cut can only concatenate video/audio; data, subtitles and cover art are dropped."""

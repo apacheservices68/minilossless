@@ -4,6 +4,7 @@ import threading
 
 from PyQt6.QtCore import QCoreApplication, QObject, QThread, pyqtSignal, pyqtSlot
 
+from app.core import problems
 from app.core.keyframes_helper import build_keyframe_probe_cmd, parse_keyframes
 
 
@@ -33,7 +34,7 @@ class KeyframeWorker(QThread):
                 return
             self.loaded.emit(self.path, parse_keyframes(output, from_file_start=True))
         except (OSError, ValueError) as e:
-            print(f"[Keyframe Error] Failed to read keyframes: {e}")
+            problems.note("Cannot read the keyframes for the timeline", e)
 
     def cancel(self):
         with self._lock:

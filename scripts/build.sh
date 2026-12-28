@@ -15,7 +15,7 @@ rm -rf $DISTPATH
 rm -f "./${APP_NAME}.spec"
 
 # Chạy PyInstaller
-pyinstaller --onefile main.py --name $APP_NAME --distpath $DISTPATH --workpath $WORKPATH
+pyinstaller --onefile main.py --name $APP_NAME --icon assets/icons/app.ico --distpath $DISTPATH --workpath $WORKPATH
 
 # Kiểm tra xem build có thành công không
 if [ -f "$DISTPATH/$APP_NAME" ]; then

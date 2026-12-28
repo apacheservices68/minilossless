@@ -9,8 +9,9 @@ from copy import deepcopy
 
 from PyQt6.QtCore import QObject, QTimer
 
-from app.core.config_manager import EDITOR_KEY, read_project
+from app.core.config_manager import EDITOR_KEY
 from app.core.i18n import _
+from app.core.project_file import read_project
 from app.services.face_follow_service import Sample
 from app.ui_v2.crop_follow import FacePath
 

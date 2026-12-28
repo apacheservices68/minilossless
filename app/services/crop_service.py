@@ -1,5 +1,7 @@
+from app.core import problems
 from app.core.ffmpeg_config import get_ffmpeg_crop_cmd
 from app.core.helpers import calculate_cropped_bitrate, check_cuda_support, get_media_info, get_origin_tbn_fps
+from app.core.i18n import _
 
 
 class CropService:
@@ -8,7 +10,7 @@ class CropService:
 
     def build_crop_command(self, input_path: str, output_path: str, x: int, y: int, w: int, h: int) -> list[str]:
         # Gọi hàm helper lấy template lệnh theo status GPU
-        target_bitrate = None
+        target_bitrate = timescale = fps = None
         # 1. Trích xuất thông tin video gốc bằng ffprobe
         try:
             info = get_media_info(input_path)
@@ -30,8 +32,10 @@ class CropService:
                 fps_tbn = get_origin_tbn_fps(input_path)
                 timescale = fps_tbn[1] if len(fps_tbn) > 1 else None
                 fps = fps_tbn[0] if len(fps_tbn) > 1 else None
-        except Exception as e:
-            print(f"[WARNING] Could not read the original bitrate: {e}")
+        except (AttributeError, KeyError, TypeError, ValueError) as e:
+            problems.note("Cannot read the source of the crop", e)
+        if not target_bitrate:
+            problems.warn(_("The bitrate of the source cannot be read: the export uses a standard quality."))
         template = get_ffmpeg_crop_cmd(
             is_gpu=self.use_gpu, 
             bitrate=target_bitrate,

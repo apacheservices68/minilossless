@@ -10,6 +10,7 @@ from app.core.helpers import parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job, JobCancelled
 from app.services.audio_fix_service import probe_duration
+from app.services.loudness_service import DEFAULT_AUDIO_BITRATE, pick_audio_bitrate, source_audio_params
 
 DB_MIN = 0.001  # 12062026 Boost only: no 0 and no negative values
 DB_MAX = 30.0
@@ -30,7 +31,7 @@ def unique_output_path(video_path: str) -> str:
     return candidate
 
 
-def build_command(video_path: str, output_path: str, db: float) -> list[str]:
+def build_command(video_path: str, output_path: str, db: float, audio_bitrate: int = DEFAULT_AUDIO_BITRATE) -> list[str]:
     if not FFMPEG_PATH:
         raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
     ext = os.path.splitext(output_path)[1].lower()
@@ -38,7 +39,7 @@ def build_command(video_path: str, output_path: str, db: float) -> list[str]:
     audio_filter = f"volume={clamp_db(db):.3f}dB"
     audio_filter += ",alimiter=limit=0.98"
     cmd = [FFMPEG_PATH, "-y", "-i", video_path, "-map", "0:v?", "-map", "0:a?", "-c:v", "copy",
-           "-af", audio_filter, "-c:a", "libopus" if ext == ".webm" else "aac"]
+           "-af", audio_filter, "-c:a", "libopus" if ext == ".webm" else "aac", "-b:a", str(audio_bitrate)]
     if ext in (".mp4", ".mov", ".m4v"):
         cmd += ["-movflags", "+faststart"]
     return cmd + [output_path]
@@ -70,7 +71,8 @@ class VolumeWorker(QThread):
 
     def _process(self):
         duration = probe_duration(self.video_path)
-        cmd = build_command(self.video_path, self.output_path, self.db)
+        cmd = build_command(self.video_path, self.output_path, self.db,
+                            pick_audio_bitrate(source_audio_params(self.video_path)[1]))
         self.log_signal.emit(_("Changing the volume by {db} dB...").format(db=f"{self.db:+.3f}"))
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")

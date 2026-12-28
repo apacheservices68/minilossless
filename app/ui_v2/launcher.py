@@ -2,6 +2,9 @@
 """
 12212026 Chooses the interface at start-up: the old one (v1) or the new one (v2).
 
+12272026 v1 is switched off (V1_ENABLED): the app always opens v2, asks nothing and has no menu entry for v1. Its code
+stays, the pages of v2 are built on it. With V1_ENABLED = True everything below works again:
+
 Nothing is remembered. A plain start asks; `--ui v1` / `--ui v2` skips the question. Switching inside the app restarts
 it with that argument (app/core/restart.py reuses sys.argv), so the choice made in the menu is not asked again.
 """
@@ -14,6 +17,7 @@ from app.ui_v2 import theme
 
 V1, V2 = "v1", "v2"
 ARGUMENT = "--ui"
+V1_ENABLED = False
 
 
 def choice_from_args(argv) -> str:
@@ -103,5 +107,7 @@ def switch_interface(window, choice: str):
 
 def start_window(argv=None):
     """Window for this start-up: from `--ui`, or from asking the user."""
+    if not V1_ENABLED:
+        return create_window(V2)
     choice = choice_from_args(argv if argv is not None else sys.argv) or ask_choice()
     return create_window(choice)

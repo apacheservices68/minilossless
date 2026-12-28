@@ -8,6 +8,7 @@ import pytest
 from PyQt6.QtWidgets import QApplication
 
 from app.core.ffmpeg_resolver import get_ffmpeg_path
+from app.core.safe_gc import MainThreadGC
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 if sys.platform == "win32":
@@ -43,6 +44,7 @@ def app():
     application = QApplication.instance() or QApplication([])
     # 12232026 Never destroyed: PyQt sometimes crashes in that step, after the last test, on an object already gone
     ctypes.pythonapi.Py_IncRef(ctypes.py_object(application))
+    application.collector = MainThreadGC(application)  # 12272026 as in main.py
     return application
 
 

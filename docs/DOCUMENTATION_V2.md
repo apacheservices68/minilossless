@@ -23,7 +23,7 @@ v2 is the new, dark interface. On every picture, **the number in the orange circ
 
 ## 1. First steps
 
-Choose **Try v2** when the app starts. To go back: **Help > Switch to classic UI (v1)**. Files and projects are the same in both.
+The app opens this interface directly. The classic one (v1) is switched off; projects made with it still open here.
 
 ![The question whether to try v2](images/v2/start_en.png)
 
@@ -190,7 +190,7 @@ The export button of a page still does only the work of that page and does not c
 2. **Resize Video**: type the width and height; **Keep Ratio** keeps the picture from being distorted.
 3. **Speed up & Slow down video**, see below.
 4. **Cut multiple segments**: keeps the first seconds of every period and joins them, for example 2 seconds of every 10. The time bar dims what is dropped.
-5. **Stabilize video**: reduces camera shake. **Zoom** enlarges a little to hide the empty borders.
+5. **Stabilize video**: reduces camera shake. **Zoom** enlarges a little to hide the empty borders. Not available on macOS.
 6. **Colour & fade**, see below.
 7. The blue button runs the open tool.
 

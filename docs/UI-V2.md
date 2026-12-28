@@ -3,7 +3,8 @@
 > Nhánh: `feature/ui-v2`. Mã nguồn: `app/ui_v2/`. UI cũ (v1) giữ nguyên, không sửa.
 
 ## Mục tiêu và quyết định đã chốt
-- Giữ nguyên UI v1. Khi mở app hiện hộp thoại hỏi dùng thử v2; đồng ý thì mở v2.
+- **2026-12-27: v1 đã tắt** (`V1_ENABLED = False` trong `launcher.py`): app luôn mở v2, không hỏi, không có mục chuyển về v1. Code v1 giữ nguyên vì v2 kế thừa từ đó.
+- (Khi v1 còn bật) Giữ nguyên UI v1. Khi mở app hiện hộp thoại hỏi dùng thử v2; đồng ý thì mở v2.
 - **Không** có ô "nhớ lựa chọn" và **không** có công tắc trong cài đặt. User đổi qua lại bằng menu
   `Help > Switch to classic UI (v1)` (v2) và một mục tương ứng ở v1 sau này. Đổi bản thì khởi động lại app
   (`app/core/restart.py`) cho sạch.

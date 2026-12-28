@@ -1,0 +1,127 @@
+# Author: Banh Vinh (@apacheservices68)
+# 12282026 Build for macOS on Apple Silicon. A v* tag puts it into the release of release.yml. To try it without a release,
+# 12282026 start it by hand from the Actions page, or push a branch named macos-*. Read docs/MACOS.md first.
+name: Build for macOS
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - 'macos-*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    # 12262026 mediapipe has no package for Intel Macs any more, so there is only an arm64 build
+    runs-on: macos-15  # 12262026 GitHub removed macos-14 on 11022026
+    timeout-minutes: 60
+    env:
+      FFMPEG_URL: https://github.com/jellyfin/jellyfin-ffmpeg/releases/download/v6.0.1-8/jellyfin-ffmpeg_6.0.1-8_portable_macarm64-gpl.tar.xz
+      FFMPEG_SHA256: efce8779d5f35127ec7dcd500669e00a2e13f2b099c7bf11ab5acee467dc5d57
+      PYTHONUTF8: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-cache-dir -r requirements.txt -r requirements-test.txt pyinstaller
+
+      # 12262026 FFmpeg 6.0 like the Windows and Linux builds; 9.1 dropped -filter_complex_script and blurred worse in the tests
+      # 12262026 A GPL build with libass, x264, x265 and opus. It has no vidstab: Stabilize video cannot work with it
+      - name: Download FFmpeg
+        run: |
+          mkdir -p assets/bin
+          cd assets/bin
+          curl -fL --retry 5 -o ffmpeg.tar.xz "$FFMPEG_URL"
+          echo "$FFMPEG_SHA256  ffmpeg.tar.xz" | shasum -a 256 -c -
+          tar -xJf ffmpeg.tar.xz ffmpeg ffprobe
+          rm ffmpeg.tar.xz
+          chmod +x ffmpeg ffprobe
+          ./ffmpeg -version
+
+      - name: Download AI Models
+        run: python -c "from app.core.asset_manager import ensure_assets_exist; ensure_assets_exist()"
+
+      - name: Run Tests
+        # 12262026 Annotations can be read without signing in, the full log cannot
+        run: |
+          set -o pipefail
+          if ! python -m pytest -v tests/ 2>&1 | tee pytest.log; then
+            echo "::error::$(grep -E '^(FAILED|ERROR) ' pytest.log | cut -c1-160 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            echo "::error::$(tail -n 40 pytest.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
+          echo "::notice::$(tail -n 1 pytest.log)"
+        env:
+          PYTHONPATH: '.'
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Build the App Bundle
+        run: |
+          pyinstaller --noconfirm --onedir --windowed \
+            --name "minilossless" \
+            --icon assets/icons/app.icns \
+            --osx-bundle-identifier io.github.apacheservices68.minilossless \
+            --collect-all app \
+            --collect-all PyQt6 \
+            --collect-all PIL \
+            --collect-all cv2 \
+            --collect-all mediapipe \
+            --collect-all faster_whisper \
+            --collect-all ctranslate2 \
+            --exclude-module tkinter \
+            --exclude-module sympy \
+            --exclude-module fontTools \
+            --add-data "assets:assets" \
+            main.py
+          version=$(python -c "from app.core.version import APP_VERSION; print(APP_VERSION)")
+          plist="dist/minilossless.app/Contents/Info.plist"
+          plutil -replace CFBundleDisplayName -string "Mini LosslessCut" "$plist"
+          plutil -replace CFBundleShortVersionString -string "$version" "$plist"
+          plutil -replace NSHighResolutionCapable -bool true "$plist"
+          # 12262026 Apple Silicon refuses an app whose signature does not match; "-" signs without a paid certificate
+          codesign --force --deep --sign - "dist/minilossless.app"
+          codesign --verify --deep "dist/minilossless.app"
+
+      - name: Smoke Test
+        run: |
+          status=0
+          dist/minilossless.app/Contents/MacOS/minilossless --smoke-test "$RUNNER_TEMP/smoke.txt" || status=$?
+          cat "$RUNNER_TEMP/smoke.txt" || true
+          echo "::notice::exit code $status%0A$(grep -E '^(OK|FAIL) ' "$RUNNER_TEMP/smoke.txt" | awk '{printf "%s%%0A", $0}')"
+          if [ $status -ne 0 ]; then
+            echo "::error::$(grep -v '^OK ' "$RUNNER_TEMP/smoke.txt" | tail -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          fi
+          exit $status
+        env:
+          QT_QPA_PLATFORM: offscreen
+
+      - name: Make the Disk Image
+        run: |
+          mkdir dmg
+          mv "dist/minilossless.app" "dmg/Mini LosslessCut.app"
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Mini LosslessCut" -srcfolder dmg -format UDZO -ov minilossless-macos-arm64.dmg
+
+      - name: Upload Build Artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: minilossless-macos-arm64
+          path: minilossless-macos-arm64.dmg
+
+      - name: Upload to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: minilossless-macos-arm64.dmg

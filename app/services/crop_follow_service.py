@@ -11,10 +11,11 @@ import numpy as np
 
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
 from app.core.helpers import (
-    FALLBACK_QUALITY, MP4_AUDIO_CODECS, calculate_cropped_bitrate, get_media_info, get_source_streams,
+    FALLBACK_QUALITY, MP4_AUDIO_CODECS, calculate_cropped_bitrate, get_source_streams,
 )
 from app.core.i18n import _
 from app.services import face_follow_service as follow
+from app.services.ffmpeg_service import get_video_info
 
 MP4_EXTENSIONS = (".mp4", ".mov", ".m4v")
 COMMANDS_FILE = "crop.txt"  # relative: FFmpeg runs in the work folder, no drive letter in a filter
@@ -119,7 +120,7 @@ def output_path(video_path: str) -> str:
 
 def video_offset(video_path: str) -> float:
     """OpenCV counts from the first picture, FFmpeg from the first packet of any stream: the difference in seconds."""
-    info = get_media_info(video_path) or {}
+    info = get_video_info(video_path) or {}  # 12272026 get_media_info has no start time of the file
     video = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), {})
     try:
         return max(0.0, float(video.get("start_time") or 0) - float(info.get("format", {}).get("start_time") or 0))

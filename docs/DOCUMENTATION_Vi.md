@@ -27,7 +27,7 @@ Trên mỗi ảnh, **số trong vòng cam là số của bước** viết ngay b
 
 ## 1. Cơ bản
 
-- **Cài đặt**: tải gói cho hệ điều hành của bạn ở trang Releases, giải nén rồi chạy `minilossless.exe` (Windows) hoặc `./minilossless` (Linux). FFmpeg và model AI đã đi kèm.
+- **Cài đặt**: tải gói cho hệ điều hành của bạn ở trang Releases, giải nén rồi chạy `minilossless.exe` (Windows) hoặc `./minilossless` (Linux); trên macOS mở file `.dmg` rồi kéo app vào Applications. FFmpeg và model AI đã đi kèm.
 - **Mở video**: bấm 📂 ở *Video nguồn* phía trên của bất kỳ tab nào. Mọi tab dùng chung một video, nhưng mỗi tab chỉ nạp video vào player của nó khi bạn mở tab đó: lần đầu mở tab (hoặc khi tab còn giữ video cũ) sẽ hiện vòng xoay khoảng một giây, tab đã có video thì mở ngay. Nhờ vậy app tốn ít bộ nhớ hơn.
 - **Video AV1** (hay gặp khi tải từ Facebook, YouTube): app tạo trước một bản sao để xem, có thanh tiến trình. Cắt và xuất vẫn làm trên file gốc.
 - **Đóng video**: `Ctrl+W` (`Cmd+W` trên macOS). Việc này cũng huỷ các tác vụ đang chạy của video đó.

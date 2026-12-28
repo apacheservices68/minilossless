@@ -1,10 +1,10 @@
 # Author: Banh Vinh (@apacheservices68)
 from decimal import ROUND_HALF_UP, Decimal
-import json
 import re
 import subprocess
 
-from app.core.ffmpeg_resolver import get_ffmpeg_path, get_ffprobe_path
+from app.core import media_info, problems
+from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.core.i18n import _
 
 def my_round(val: float) -> int:
@@ -113,15 +113,9 @@ def get_video_codec(input_path):
 
 
 def get_origin_bitrate(input_path):
-    info = get_media_info(input_path)
-    video_stream = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
-    orig_bitrate = None
-    if "bit_rate" in info.get("format", {}):
-        orig_bitrate = int(info["format"]["bit_rate"])
-    elif "bit_rate" in video_stream:
-        orig_bitrate = int(video_stream["bit_rate"])
-
-    return f"{int(orig_bitrate / 1000)}k" if orig_bitrate is not None else None
+    """12272026 MKV and WebM do not tell the bitrate of the picture: then it is that of the file less the sound."""
+    bitrate = get_source_streams(input_path)[0]
+    return f"{bitrate // 1000}k" if bitrate >= 1000 else None
 
 def get_origin_tbn_fps(input_path):
     info = get_media_info(input_path)
@@ -135,7 +129,9 @@ def get_origin_tbn_fps(input_path):
 
     # 1. Keep the original FPS fraction string (e.g. "60000/1001" or "60/1")
     # Prefer avg_frame_rate to get the actual average frame rate
-    fps_str = video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate", "60/1")
+    # 12282026 ffprobe writes "0/0" for a rate it does not know; whoever divides by it fails
+    rates = (video_stream.get("avg_frame_rate"), video_stream.get("r_frame_rate"))
+    fps_str = next((rate for rate in rates if rate and "0" not in rate.split("/")), "60/1")
 
     # 2. Get the TBN number (extract the denominator of "1/60000" as the string "60000")
     tbn_str = video_stream.get("time_base", "1/0")
@@ -144,19 +140,11 @@ def get_origin_tbn_fps(input_path):
     return [fps_str, tbn_num]
 
 def get_media_info(file_path):
-    """Get the video resolution by calling ffprobe directly"""
-    cmd = [
-        get_ffprobe_path(),
-        "-v", "quiet",
-        "-print_format", "json",
-        "-show_streams",
-        file_path
-    ]
+    """Streams and format of a file (app.core.media_info); no streams when it cannot be read."""
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
-        return json.loads(result.stdout)
-    except Exception as e:
-        print(f"Error running ffprobe: {e}")
+        return media_info.read(file_path)
+    except media_info.READ_ERRORS as e:
+        problems.note("Cannot read the file with ffprobe", e)
         return {"streams": []}
 
 def get_display_size(video_stream: dict) -> tuple[int, int]:
@@ -199,8 +187,8 @@ def timecode_to_ms(timecode_str: str) -> int:
             
             total_ms = (hrs * 3600 + mins * 60 + secs) * 1000 + millis
             return total_ms
-    except Exception:
-        pass
+    except ValueError:
+        pass  # not a time: the user is still typing
     return 0
 
 
@@ -210,21 +198,10 @@ FALLBACK_QUALITY = "26"  # CRF (CPU) / CQ (NVENC), only when the source bitrate 
 
 
 def get_source_streams(path: str) -> tuple:
-    """
-    12102026 (video bitrate in bps, audio codec names) of a file; 0 when it cannot be known.
-    Containers such as MKV and WebM keep no bitrate per stream: then it is the file's total less the audio.
-    """
-    cmd = [get_ffprobe_path(), "-v", "quiet", "-print_format", "json", "-show_streams", "-show_format", path]
-    try:
-        result = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
-        info = json.loads(result.stdout)
-        streams = info.get("streams", [])
-        audio = [s for s in streams if s.get("codec_type") == "audio"]
-        video = next(s for s in streams if s.get("codec_type") == "video")
-        bitrate = int(video.get("bit_rate") or 0)
-        if not bitrate:
-            total = int(info.get("format", {}).get("bit_rate") or 0)
-            bitrate = max(0, total - sum(int(s.get("bit_rate") or 128000) for s in audio))
-    except (OSError, subprocess.SubprocessError, ValueError, StopIteration):
+    """12102026 (video bitrate in bps, audio codec names) of a file; 0 when it cannot be known."""
+    info = get_media_info(path)
+    video = media_info.first_stream(info, "video")
+    if not video:
         return 0, []
-    return bitrate, [s.get("codec_name", "") for s in audio]
+    return int(media_info.number(video.get("bit_rate"))), [
+        s.get("codec_name", "") for s in info["streams"] if s.get("codec_type") == "audio"]

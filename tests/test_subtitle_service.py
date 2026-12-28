@@ -1,6 +1,7 @@
 # Author: Banh Vinh (@apacheservices68)
 """Subtitle burn: SRT/VTT reading, ASS building, command building and a real encode."""
 import subprocess
+import unicodedata
 
 import pytest
 
@@ -59,6 +60,31 @@ def test_load_subtitle_file_encodings_and_errors(tmp_path):
     empty.write_text("nothing here")
     with pytest.raises(ValueError):
         svc.load_subtitle_file(str(empty))
+
+
+@pytest.mark.parametrize("text,encoding", [
+    ("Đường phố Sài Gòn, người Việt", "cp1258"), ("Tiếng Việt rất đẹp", "cp1258"), ("Xin chào", "cp1258"),
+    ("Não põe a mão", "cp1252"), ("Però è così", "cp1252"), ("Straße für Übung, déjà vu", "cp1252"),
+    ("Tiếng Việt", "utf-16"), ("Tiếng Việt", "utf-16-le"), ("Tiếng Việt", "utf-16-be"), ("Tiếng Việt", "utf-8-sig"),
+])
+@pytest.mark.parametrize("ending", ["\n", "\n\n"])  # an even or an odd number of bytes
+def test_the_encoding_of_old_subtitles_is_found(tmp_path, text, encoding, ending):
+    content = f"1\n00:00:01,000 --> 00:00:02,000\n{text}{ending}"
+    if encoding == "cp1258":  # it has the tone marks as letters of their own
+        content = "".join(_split_tone(letter) for letter in content)
+    path = tmp_path / "a.srt"
+    path.write_bytes(content.encode(encoding))
+    assert svc.load_subtitle_file(str(path))[0].text == text
+
+
+def _split_tone(letter):
+    try:
+        letter.encode("cp1258")
+        return letter
+    except UnicodeError:
+        parts = unicodedata.normalize("NFD", letter)
+        tone = next(p for p in parts if p in "\u0300\u0301\u0303\u0309\u0323")
+        return unicodedata.normalize("NFC", parts.replace(tone, "")) + tone
 
 
 def test_validate_lines():

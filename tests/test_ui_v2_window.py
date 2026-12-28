@@ -2,6 +2,7 @@
 """12212026 The v2 frame (menu bar, page bar, status bar) around the unchanged v1 tabs."""
 import pytest
 
+from app.ui_v2 import launcher
 from app.ui_v2.main_window_v2 import MainWindowV2, page_titles
 from tests.helpers import wait_until
 
@@ -67,11 +68,16 @@ def test_the_log_stays_open_on_the_next_page(app, window):
     assert window.log_output.isVisible()
 
 
-def test_classic_signal(window):
-    seen = []
+def test_classic_signal(app, monkeypatch):
+    """12272026 The menu entry is there only while v1 is switched on."""
+    monkeypatch.setattr(launcher, "V1_ENABLED", True)
+    window, seen = MainWindowV2(), []
     window.switch_to_classic.connect(lambda: seen.append(1))
     window.menuBar().actions()[-1].menu().actions()[-1].trigger()
     assert seen == [1]
+    window.cancel_all_jobs()
+    window.close_video()
+    window.close()
 
 
 def edit_texts(window):

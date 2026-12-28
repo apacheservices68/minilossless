@@ -3,13 +3,13 @@ import subprocess
 import tempfile
 import numpy as np
 from pathlib import Path
-import soundfile as sf
 
 from scipy.io import wavfile
 
 from app.ai.vad_detector import VADDetector
 from app.ai.sound_classifier import SoundClassifier, keep_speech_only, add_speech_from_frames
 from app.core import audio_constants as const
+from app.core.process_control import JobCancelled
 
 class AudioService:
     def __init__(self):
@@ -57,7 +57,11 @@ class AudioService:
             return output_path
         except subprocess.CalledProcessError as e:
             print(f"Error extracting audio: {e.stderr}")
+            Path(output_path).unlink(missing_ok=True)
             return None
+        except JobCancelled:
+            Path(output_path).unlink(missing_ok=True)
+            raise
 
     def optimize_intervals(self, intervals, padding, min_gap=0.15):
         """Pads and merges intervals, matching muter0.py logic."""
@@ -146,15 +150,6 @@ class AudioService:
         ])
         
         return mute_chain
-
-    def get_audio_duration(self, audio_path):
-        """Gets the duration of an audio file in seconds."""
-        try:
-            info = sf.info(audio_path)
-            return info.duration
-        except Exception as e:
-            print(f"Could not get duration of {audio_path}: {e}")
-            return 0
 
     def generate_mute_filter_from_segments(self, segments, is_beep):
         if not segments:

@@ -8,7 +8,7 @@ import pytest
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.core.helpers import check_cuda_support, get_media_info
 from app.services import export_options as eo
-from app.services import face_follow_service, keyframe_service, speed_service, subtitle_service
+from app.services import face_follow_service, keyframe_service, speed_service, stabilize_service, subtitle_service
 from app.services.ai_process_worker import AIProcessWorker
 from app.services.color_service import ColorOptions, ColorWorker
 from app.services.crop_follow_service import Camera
@@ -122,6 +122,8 @@ TOOLS = {
 def test_every_tool_with_h265_and_480p(app, video, tmp_path, monkeypatch, name, gpu):
     if gpu and not check_cuda_support():
         pytest.skip("no NVENC on this computer")
+    if name == "stabilize" and not stabilize_service.available():
+        pytest.skip("the FFmpeg for macOS has no vidstab")
     if not gpu:
         for module in ("color_service", "crop_service", "crop_follow_worker", "util_service", "speed_worker", "periodic_cut_worker",
                        "stabilize_worker", "subtitle_worker", "keyframe_export_worker"):

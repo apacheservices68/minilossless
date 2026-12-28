@@ -11,7 +11,7 @@ import re
 import time
 import urllib.request
 
-from app.core import user_cache
+from app.core import problems, user_cache
 from app.core.version import APP_VERSION
 
 LATEST_URL = "https://api.github.com/repos/apacheservices68/minilossless/releases/latest"
@@ -85,7 +85,8 @@ def check(now: float = None, fetch=None) -> str:
         return newer(data.get("latest"))
     try:
         latest = (fetch or fetch_latest)()
-    except Exception:  # no network, a proxy page, a cut answer: never the user's problem
+    except Exception as error:  # no network, a proxy page, a cut answer: never the user's problem
+        problems.note("Cannot ask for a new version", error)
         latest = data.get("latest")
     _save(asked=now, latest=latest)
     return newer(latest)

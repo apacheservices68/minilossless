@@ -1,7 +1,9 @@
 # Author: Banh Vinh (@apacheservices68)
 """Burn typed or loaded subtitles into a video (hard sub). No Qt in this module."""
+import codecs
 import os
 import re
+import unicodedata
 from dataclasses import asdict, dataclass, field, replace
 from fractions import Fraction
 
@@ -146,6 +148,26 @@ def parse_subtitle_text(content: str) -> list:
     return lines
 
 
+def _decode_subtitles(raw: bytes) -> str:
+    """12272026 Almost any bytes can be read as UTF-16, so it is taken only with a mark or with its many zero bytes."""
+    if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return raw.decode("utf-16", errors="replace")
+    if raw.count(0) > len(raw) / 10:
+        little = raw[1::2].count(0) >= raw[::2].count(0)
+        return raw.decode("utf-16-le" if little else "utf-16-be", errors="replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeError:
+        pass
+    text = raw.decode("cp1258", errors="replace")
+    # 12272026 Vietnamese has tone marks after vowels only; in Western text the same bytes are letters after any letter
+    marks = [index for index, letter in enumerate(text) if unicodedata.combining(letter)]
+    after_vowels = all(index and text[index - 1].lower() in "aăâeêioôơuưy" for index in marks)
+    if after_vowels and (marks or any(letter in text for letter in "đĐưƯ")):
+        return unicodedata.normalize("NFC", text)
+    return raw.decode("cp1252", errors="replace")
+
+
 def load_subtitle_file(path: str) -> list:
     """Load an .srt or .vtt file; tries UTF-8 first, then the common legacy encodings."""
     ext = os.path.splitext(path)[1].lower()
@@ -153,15 +175,7 @@ def load_subtitle_file(path: str) -> list:
         raise ValueError(_("Only .srt and .vtt files are supported."))
     with open(path, "rb") as handle:
         raw = handle.read()
-    for encoding in ("utf-8-sig", "utf-16", "cp1258", "cp1252"):
-        try:
-            content = raw.decode(encoding)
-            break
-        except UnicodeError:
-            continue
-    else:
-        content = raw.decode("utf-8", errors="replace")
-    lines = parse_subtitle_text(content)
+    lines = parse_subtitle_text(_decode_subtitles(raw))
     if not lines:
         raise ValueError(_("No subtitle lines found in this file."))
     return lines

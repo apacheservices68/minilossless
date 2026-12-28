@@ -1,4 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
+import json
 import os
 
 import pytest
@@ -24,7 +25,7 @@ def trash(monkeypatch, tmp_path):
 def make_files(tmp_path):
     video, data = tmp_path / "clip.mp4", tmp_path / "clip.json"
     video.write_bytes(b"video")
-    data.write_text("{}")
+    data.write_text(json.dumps({"video_path": str(video)}))
     return video, data
 
 
@@ -52,6 +53,13 @@ def test_delete_original(tmp_path, trash, delete_data):
     assert not video.exists()
     assert data.exists() is not delete_data
     assert len(moved) == (2 if delete_data else 1) and not failed
+
+
+def test_a_file_of_another_app_is_not_deleted_with_the_video(tmp_path, trash):
+    video, data = make_files(tmp_path)
+    data.write_text('{"fps": 25}')
+    service.delete_original(str(video), True)
+    assert not video.exists() and data.exists()
 
 
 def test_data_is_kept_when_video_cannot_be_moved(tmp_path, monkeypatch):

@@ -22,8 +22,8 @@ class ExportWorker(QThread):
         if self.parent_tab:
             try:
                 self.parent_tab.log(message)
-            except Exception:
-                pass
+            except RuntimeError:
+                pass  # the tab is gone
 
     def run(self):
         try:

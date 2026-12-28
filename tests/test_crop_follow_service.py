@@ -154,3 +154,27 @@ def test_no_face_and_cancel(app, clip, monkeypatch):
     search.cancel()
     search.run()
     assert search.done and "Cancelled" in search.error and not search.runs
+
+
+@needs_ffmpeg
+@pytest.mark.parametrize("name", ["clip.ts", "clip.mp4"])
+def test_the_box_moves_on_time_when_the_file_does_not_start_at_zero(tmp_path, name):
+    """12272026 A .ts file starts at 1.4 s or so; that was added to the time of every move."""
+    source, output = tmp_path / name, tmp_path / "out.mp4"
+    subprocess.run([get_ffmpeg_path(), "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=128x64:r=10:d=3",
+                    "-vf", "drawbox=x=64:w=64:h=64:color=white:t=fill", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    str(source)], check=True)
+    moves = [(0.0, 0, 0), (0.95, 64, 0)]
+    offset = service.video_offset(str(source))
+    assert offset == pytest.approx(0, abs=0.01)
+    (tmp_path / service.COMMANDS_FILE).write_text(service.commands_text(moves, offset))
+    command = service.build_command(str(source), str(output), (64, 64), (128, 64), (0, 0), False)
+    subprocess.run(command, cwd=tmp_path, check=True, capture_output=True)
+    capture, bright = cv2.VideoCapture(str(output)), []
+    while True:
+        ok, frame = capture.read()
+        if not ok:
+            break
+        bright.append(bool(frame.mean() > 128))
+    capture.release()
+    assert len(bright) == 30 and bright.index(True) in (9, 10, 11) and all(bright[11:])

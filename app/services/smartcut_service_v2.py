@@ -13,7 +13,8 @@ from app.core.keyframes_helper import (
     plan_smart_cut_segment,
     cut_copy_subpart,
     encode_subpart,
-    select_smart_cut_tracks
+    select_smart_cut_tracks,
+    has_sound
 )
 from app.core.i18n import _
 
@@ -105,6 +106,11 @@ class SmartCutWorkerV2(QThread):
                     self.log_signal.emit(_("  -> Part {number}: RE-ENCODE ({p_start:.3f}s -> {p_end:.3f}s)").format(number=part_idx+1, p_start=p_start, p_end=p_end))
                     encode_subpart(self.input_path, p_start, p_dur, part_file, tracks)
 
+            # 12272026 Sounds with long packets: a silent head in front would silence the whole segment when they are joined
+            if len(part_files) == 2 and not has_sound(part_files[0]) and has_sound(part_files[1]):
+                self.log_signal.emit(_("  -> The re-encoded part is too short to hold sound, so it is left out."))
+                os.remove(part_files.pop(0))
+
             # Join the parts into one complete segment
             if len(part_files) == 1:
                 seg_final_file = part_files[0]
@@ -115,7 +121,7 @@ class SmartCutWorkerV2(QThread):
                 for pf in part_files:
                     if os.path.exists(pf) and pf != seg_final_file:
                         try: os.remove(pf)
-                        except Exception: pass
+                        except OSError: pass  # the work folder is removed at the end
 
             processed_segment_files.append(seg_final_file)
 

@@ -1,5 +1,5 @@
 # Author: Banh Vinh (@apacheservices68)
-from PyQt6.QtCore import pyqtSignal, QThread
+from PyQt6.QtCore import Qt, pyqtSignal, QThread
 
 from app.core.process_control import Job
 from app.services import export_options
@@ -39,7 +39,8 @@ class AIProcessWorker(QThread):
     def _process(self):
         signals = AIProcessorSignals()
         signals.progress.connect(self.progress.emit)
-        signals.finished.connect(self._mark_result)
+        # 12272026 Direct: queued, it would arrive after the job has ended, and Job would remove a good output
+        signals.finished.connect(self._mark_result, Qt.ConnectionType.DirectConnection)
         signals.finished.connect(self.finished.emit)
         try:
             process_video_ai(

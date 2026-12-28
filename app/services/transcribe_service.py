@@ -2,7 +2,7 @@
 """Auto caption: speech in a video to timed subtitle lines with faster-whisper (PhoWhisper). No Qt in this module."""
 import os
 
-from app.core import user_cache
+from app.core import problems, user_cache
 from app.core.i18n import _
 from app.services.subtitle_service import MIN_DURATION, SubtitleLine, SubtitleWord
 
@@ -143,7 +143,8 @@ def _cuda_available() -> bool:
     try:
         import ctranslate2
         return ctranslate2.get_cuda_device_count() > 0
-    except Exception:
+    except Exception as error:  # a missing driver or library: the CPU does it
+        problems.note("No GPU for speech", error)
         return False
 
 

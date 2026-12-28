@@ -381,8 +381,8 @@ class AdvanceWatermarkTab(QWidget):
             try:
                 self.worker.progress.disconnect()
                 self.worker.finished.disconnect()
-            except Exception:
-                pass
+            except (TypeError, RuntimeError):
+                pass  # not connected
             self.worker = None
 
         # 2. Reset the data variables and the child widgets

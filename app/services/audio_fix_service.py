@@ -28,7 +28,8 @@ def unique_output_path(video_path: str, mode: str) -> str:
     return candidate
 
 
-def build_command(video_path: str, output_path: str, mode: str, audio_path: str = None, duration: float = 0) -> list[str]:
+def build_command(video_path: str, output_path: str, mode: str, audio_path: str = None, duration: float = 0,
+                  audio_bitrate: int = 0) -> list[str]:
     if not FFMPEG_PATH:
         raise FileNotFoundError(_("FFmpeg executable not found. Please install it and add to your PATH."))
     ext = os.path.splitext(output_path)[1].lower()
@@ -44,6 +45,9 @@ def build_command(video_path: str, output_path: str, mode: str, audio_path: str 
         raise ValueError(f"Unknown mode: {mode}")
     cmd += ["-map", "0:v", "-map", "1:a", "-c:v", "copy",
             "-c:a", "libopus" if ext == ".webm" else "aac", "-shortest"]
+    if audio_bitrate > 0:
+        # 12272026 Opus takes at most 256k for one channel
+        cmd += ["-b:a", str(min(audio_bitrate, 256_000) if ext == ".webm" else audio_bitrate)]
     if duration > 0:
         cmd += ["-t", f"{duration:.3f}"]
     if ext in (".mp4", ".mov", ".m4v"):
@@ -83,9 +87,16 @@ class AudioFixWorker(QThread):
             except Exception as e:
                 self.finished_signal.emit(False, str(e))
 
+    def _audio_bitrate(self) -> int:
+        """12272026 As the new sound has it; silence needs none."""
+        if self.mode != MODE_REPLACE_AUDIO:
+            return 0
+        from app.services.loudness_service import pick_audio_bitrate, source_audio_params  # it imports this module
+        return pick_audio_bitrate(source_audio_params(self.audio_path)[1])
+
     def _process(self):
         duration = probe_duration(self.video_path)
-        cmd = build_command(self.video_path, self.output_path, self.mode, self.audio_path, duration)
+        cmd = build_command(self.video_path, self.output_path, self.mode, self.audio_path, duration, self._audio_bitrate())
         self.log_signal.emit(_("Adding an audio track..."))
         process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    text=True, encoding="utf-8", errors="replace")

@@ -62,13 +62,13 @@ def test_the_blur_comes_out_as_it_was_drawn(tmp_path, monkeypatch, style):
     monkeypatch.setattr(ffmpeg_service, "get_origin_bitrate", lambda _path: 4_000_000)
     monkeypatch.setattr(ffmpeg_service, "get_face_detector", lambda: object())
     monkeypatch.setattr(pipeline, "detect_faces", lambda _detector, _frame: [FACE])
-    drawn, real = [], pipeline.AIPipeline.process_frame
+    drawn, real = [], pipeline.AIPipeline.draw
 
-    def process_frame(self, frame, **options):
-        drawn.append((frame.copy(), real(self, frame=frame, **options)))
+    def draw(self, frame, *options):
+        drawn.append((frame.copy(), real(self, frame, *options)))
         return drawn[-1][1]
 
-    monkeypatch.setattr(pipeline.AIPipeline, "process_frame", process_frame)
+    monkeypatch.setattr(pipeline.AIPipeline, "draw", draw)
     source, output = make_video(tmp_path / "in.mp4", ["-colorspace", "bt709"]), str(tmp_path / "out.mp4")
     export(source, output, face_blur_enabled=True, face_blur_style=style, face_blur_strength=25)
 

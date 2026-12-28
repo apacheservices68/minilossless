@@ -4,10 +4,12 @@ import os
 
 from PyQt6.QtCore import QFile
 
+from app.core.project_file import project_path
+
 
 def project_data_path(video_path: str) -> str:
     """The project JSON that the app saves next to a video."""
-    return os.path.splitext(video_path)[0] + ".json"
+    return project_path(video_path)  # 12272026 never the file of another app
 
 
 def is_same_file(first: str, second: str) -> bool:

@@ -21,7 +21,7 @@ from app.core.asset_manager import ASSETS, MODELS_DIR
 from app.core.constants import DEFAULT_FONT_PATH
 from app.core.ffmpeg_resolver import get_base_dir, get_ffmpeg_path, get_ffprobe_path
 from app.core.platform_setup import HW_DECODE_VARIABLE
-from app.services import denoise_service, ffmpeg_service, fps_service, model_download_service, preview_service, transcribe_service
+from app.services import denoise_service, ffmpeg_service, fps_service, model_download_service, preview_service, stabilize_service, transcribe_service
 from app.services.color_service import ColorOptions, ColorWorker
 from app.services.loudness_service import LoudnessWorker
 from app.services.silence_worker import speech_segments
@@ -60,8 +60,11 @@ def _check_media_tools():
              "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", "-shortest", source],
             capture_output=True, check=True,
         )
-        for worker in (LoudnessWorker(source, "video"), StabilizeWorker(source, "light", 5),
-                       ColorWorker(source, ColorOptions(warmth=20, contrast=10, fade_in=0.5, fade_out=0.5))):
+        workers = [LoudnessWorker(source, "video"),
+                   ColorWorker(source, ColorOptions(warmth=20, contrast=10, fade_in=0.5, fade_out=0.5))]
+        if stabilize_service.available():  # 12282026 not on macOS, where its button is off
+            workers.append(StabilizeWorker(source, "light", 5))
+        for worker in workers:
             results = []
             worker.finished_signal.connect(lambda ok, result, results=results: results.append((ok, result)))
             worker.run()
@@ -127,6 +130,15 @@ def _check_qt_runtime():
     assert qVersion().startswith("6.11."), f"sai phiên bản Qt: {qVersion()}"
     if sys.platform == "win32":
         assert os.environ.get(HW_DECODE_VARIABLE), "chưa tắt giải mã GPU của trình phát"
+
+
+def _check_app_icon():
+    """12262026 The icon files are in the build and Qt can read the one of this system."""
+    from app.core.app_icon import install_app_icon
+    app = QApplication.instance()
+    install_app_icon(app)
+    if sys.platform != "darwin":  # 12262026 macOS takes the icon from the bundle
+        assert not app.windowIcon().pixmap(32, 32).isNull(), "app icon not readable"
 
 
 def _check_render():
@@ -248,6 +260,7 @@ def _check_av1_preview():
 CHECKS = [
     ("ffmpeg", _check_bundled_ffmpeg),
     ("qt runtime", _check_qt_runtime),
+    ("app icon", _check_app_icon),
     ("cut+probe", _check_cut_and_probe),
     ("loudness+stabilize", _check_media_tools),
     ("models", _check_models),

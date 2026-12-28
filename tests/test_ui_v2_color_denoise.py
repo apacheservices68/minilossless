@@ -99,7 +99,8 @@ def test_noise_reduction_exports_and_opens_the_result(window, video):
 
 
 @needs_ffmpeg
-def test_closing_the_video_stops_both_jobs(window, video):
+def test_closing_the_video_stops_both_jobs(window, video, monkeypatch):
+    monkeypatch.setattr(window, "confirm_close_video", lambda: True)
     window.set_active_video(video)
     window.resize_tab.right_layout.color_block.spin_fade_in.setValue(1)
     window.resize_tab.on_apply_color()

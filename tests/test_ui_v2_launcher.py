@@ -38,7 +38,18 @@ def test_dialog_has_no_remember_option(app):
     assert not launcher.UiChoiceDialog().findChildren(QCheckBox)
 
 
+@pytest.mark.parametrize("arguments", [[], ["--ui", "v1"], ["--ui=v1"], ["--ui", "v2"]])
+def test_v1_is_switched_off(app, monkeypatch, arguments):
+    monkeypatch.setattr(launcher, "ask_choice", lambda: pytest.fail("must not ask"))
+    window = launcher.start_window(["main.py", *arguments])
+    assert isinstance(window, MainWindowV2)
+    entries = [action.text() for menu in window.menuBar().actions() for action in menu.menu().actions()]
+    assert entries and not [text for text in entries if "v1" in text]
+    window.close_video()
+
+
 def test_start_window_skips_the_question_with_an_argument(app, monkeypatch):
+    monkeypatch.setattr(launcher, "V1_ENABLED", True)
     monkeypatch.setattr(launcher, "ask_choice", lambda: pytest.fail("must not ask"))
     window = launcher.start_window(["main.py", "--ui", "v2"])
     assert isinstance(window, MainWindowV2)
@@ -49,6 +60,7 @@ def test_start_window_skips_the_question_with_an_argument(app, monkeypatch):
 
 
 def test_start_window_asks_without_an_argument(app, monkeypatch):
+    monkeypatch.setattr(launcher, "V1_ENABLED", True)
     monkeypatch.setattr(launcher, "ask_choice", lambda: "v2")
     window = launcher.start_window(["main.py"])
     assert isinstance(window, MainWindowV2)

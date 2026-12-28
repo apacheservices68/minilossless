@@ -11,6 +11,7 @@ from app.core.helpers import parse_ffmpeg_progress
 from app.core.i18n import _
 from app.core.process_control import Job
 from app.services.audio_service import AudioService
+from app.services.loudness_service import pick_audio_bitrate, source_audio_params
 from app.core import audio_constants as const
 
 class AudioWorker(QThread):
@@ -37,8 +38,8 @@ class AudioWorker(QThread):
         if self.process and self.process.poll() is None:
             try:
                 self.process.kill()
-            except Exception:
-                pass
+            except OSError:
+                pass  # it has just ended
 
     def stop(self):
         self.cancel()
@@ -88,11 +89,6 @@ class AudioWorker(QThread):
                     self.log.emit(_("[INFO] Detected {count} speech segments...").format(count=len(intervals)))
                 self.progress.emit(50)
 
-                try:
-                    total_duration = self.get_video_duration()
-                except Exception:
-                    total_duration = 0.0
-                
                 # 13122026 Smart Mute silences (or beeps over) the detected speech, the rest of the audio is kept
                 if smart_mute and intervals:
                     audio_filter = self.audio_service.generate_mute_filter_from_segments(intervals, is_beep)
@@ -137,14 +133,6 @@ class AudioWorker(QThread):
             if cleaned:
                 self.log.emit(_("[INFO] Temporary files cleaned up."))
 
-    def get_video_duration(self):
-        command = [
-            "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1", self.video_file
-        ]
-        result = subprocess.run(command, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
-        return float(result.stdout)
-
     def run_ffmpeg_export(self, filter_script_path, mute_all=False, audio_filter=None):
         if mute_all:
             command = [
@@ -158,6 +146,8 @@ class AudioWorker(QThread):
                 FFMPEG_PATH, "-y", "-i", self.video_file,
                 FFMPEG_COMMANDS.VIDEO_CODEC, "copy",
                 FFMPEG_COMMANDS.AUDIO_FILTER, audio_filter,
+                # 12272026 As the source; without it FFmpeg takes a low default
+                "-b:a", str(pick_audio_bitrate(source_audio_params(self.video_file)[1])),
                 self.output_path
             ]
         elif filter_script_path:

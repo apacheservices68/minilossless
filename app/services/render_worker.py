@@ -239,6 +239,7 @@ class RenderWorker(QThread):
         options, (width, height) = self.plan.filters, self.plan.geometry.source
         pipeline = AIPipeline(detector=get_face_detector() if options["face_blur_enabled"] else None,
                               segmenter=get_selfie_segmenter() if options["bg_blur_enabled"] else None)
+        pipeline.check_models(options["face_blur_enabled"], options["bg_blur_enabled"])
         decoder = subprocess.Popen(render_service.decode_command(self.plan.source, info.fps), stdout=subprocess.PIPE,
                                    stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         size = width * height * 3

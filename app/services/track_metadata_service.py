@@ -2,9 +2,10 @@
 
 """Module for handling video/audio tracks and metadata."""
 
+import subprocess
 from typing import Dict
 import ffmpeg
-from app.core.ffmpeg_resolver import get_ffprobe_path
+from app.core import media_info
 from app.core.i18n import _
 
 def remove_audio(input_path: str, output_path: str):
@@ -90,8 +91,7 @@ def get_streams(input_path: str) -> Dict:
         Dict: A dictionary containing file format and stream information.
     """
     try:
-        probe = ffmpeg.probe(input_path, cmd=get_ffprobe_path())
-        return probe
-    except ffmpeg.Error as e:
-        print(_("FFmpeg error probing file: {stderr}").format(stderr=e.stderr.decode()))
+        return media_info.read(input_path)
+    except subprocess.CalledProcessError as e:
+        print(_("FFmpeg error probing file: {stderr}").format(stderr=e.stderr))
         raise

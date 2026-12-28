@@ -1,12 +1,12 @@
 # Author: Banh Vinh (@apacheservices68)
 import os
-import json
 from PyQt6.QtCore import QUrl, QSizeF, Qt
 from PyQt6.QtMultimedia import QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt6.QtWidgets import QLineEdit,QApplication
 from app.services.ffmpeg_service import format_seconds_to_time, parse_time_to_seconds
 from app.core.i18n import _
+from app.core.project_file import foreign_file, project_path, read_project, write_project
 
 def reset_workspace(main_window):
     """
@@ -73,16 +73,6 @@ def reset_workspace(main_window):
 EDITOR_KEY = "editor"  # 12262026 what only the v2 pages know: crop, rotate, resize, speed and so on
 
 
-def read_project(video_path: str) -> dict:
-    """12262026 The project file of a video; empty when there is none or it cannot be read."""
-    try:
-        with open(os.path.splitext(video_path)[0] + ".json", encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
-
-
 def save_project_state(main_window):
     """
     Save the current project state of the MainWindow to a JSON file.
@@ -91,8 +81,6 @@ def save_project_state(main_window):
     video_path = main_window.selected_video_path
     if not video_path:
         return
-    
-    json_path = os.path.splitext(video_path)[0] + ".json"
     
     # 1. basic_cut
     cuts = []
@@ -154,9 +142,12 @@ def save_project_state(main_window):
     if editor:
         data[EDITOR_KEY] = editor
     
+    # 12272026 The picture that covers the faces; without it they were only blurred after reopening the video
+    if ai_filters.get("face_blur_image_path"):
+        data["face_blur"]["image"] = ai_filters["face_blur_image_path"]
+
     try:
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=4, ensure_ascii=False)
+        json_path = write_project(video_path, data)
         main_window.log(_("Project state saved to {name}").format(name=os.path.basename(json_path)))
     except Exception as e:
         main_window.log(_("Failed to save project state: {error}").format(error=e))
@@ -168,21 +159,23 @@ def load_project_state(main_window, video_path):
     if not video_path:
         return
         
-    json_path = os.path.splitext(video_path)[0] + ".json"
-    
-    if not os.path.exists(json_path):
+    foreign = foreign_file(video_path)
+    if foreign:
+        main_window.log(_("{name} is not a project of this app, so it is left as it is.").format(name=os.path.basename(foreign)))
+    json_path = project_path(video_path)
+    data = read_project(video_path)
+    if not data:
         main_window.log(_("No JSON project file found at {path}. Starting with a clean state.").format(path=json_path))
         return
-        
-    try:
-        with open(json_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception as e:
-        main_window.log(_("Failed to read project JSON: {error}").format(error=e))
-        return
-        
+
     main_window.log(_("Loading project state from {name}").format(name=os.path.basename(json_path)))
-    
+    try:
+        _show_project(main_window, video_path, data)
+    except (AttributeError, KeyError, TypeError, ValueError) as e:  # 12272026 A damaged value must not stop the video
+        main_window.log(_("Failed to read project JSON: {error}").format(error=e))
+
+
+def _show_project(main_window, video_path, data):
     # 1. Restore basic_cut
     basic_cut = data.get("basic_cut")
     if isinstance(basic_cut, dict):
@@ -211,7 +204,7 @@ def load_project_state(main_window, video_path):
             "face_blur": face_blur.get("enabled", False) if isinstance(face_blur, dict) else False,
             "face_blur_pct": int(face_blur.get("pad_ratio", 0.0) * 100.0) if isinstance(face_blur, dict) else 0,
             "face_blur_type": face_blur.get("shape", "Square") if isinstance(face_blur, dict) else "Square",
-            "face_blur_image_path": "",
+            "face_blur_image_path": str(face_blur.get("image") or "") if isinstance(face_blur, dict) else "",
             "face_blur_style": face_blur.get("style", "Gaussian") if isinstance(face_blur, dict) else "Gaussian",
             "face_blur_strength": face_blur.get("strength", 15) if isinstance(face_blur, dict) else 15,
             "bg_blur": bg_blur.get("enabled", False) if isinstance(bg_blur, dict) else False,

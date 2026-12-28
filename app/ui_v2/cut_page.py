@@ -5,8 +5,6 @@
 It is BasicCutTab with a new init_ui: the actions (export, watermark, merge, silence, snapshot, tracks...) are the
 v1 methods, unchanged. Only the widgets and their layout are new, and the player is the window's shared player.
 """
-import os
-
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QComboBox, QDialog, QDoubleSpinBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
@@ -20,6 +18,7 @@ from app.services import ffmpeg_service
 from app.services.framed_merge_service import FramedMergeWorker
 from app.services.keyframe_worker import KeyframeLoader
 from app.services.merge_service import MergeWorker
+from app.services.plain_cut_worker import PlainCutWorker
 from app.services.split_service import split_evenly
 from app.services.waveform_service import WaveformLoader
 from app.ui.components.img_watermark_widget import ImgWatermarkWidget
@@ -208,47 +207,30 @@ class CutPageV2(BasicCutTab):
     def export_segments_action(self):
         source, tracks = self.main_window.selected_video_path, self.track_control_widget.tracks
         usable = any(t.get("enabled", True) for t in tracks) if tracks else not self.track_control_widget.is_audio_discarded
-        joined = self.segments_widget.cb_export_mode.currentData() == "merge"
-        if joined and source and self.segments and usable and not self.segments_widget.smart_cut_checkbox.isChecked():
-            self.join_segments(source, tracks)
+        if source and self.segments and usable and not self.segments_widget.smart_cut_checkbox.isChecked():
+            self.start_plain_cut(source, tracks)
             return
         with dated_output(tab_module, "SmartCutWorkerV2", "SmartCut", source or "", "merged_path"):
-            super().export_segments_action()
+            super().export_segments_action()  # Smart Cut, and the warnings when something is missing
 
-    def join_segments(self, source, tracks):
-        """The lossless cut and join of v1 (same steps and messages), into a dated file."""
-        folder, (base, ext) = os.path.dirname(source), os.path.splitext(os.path.basename(source))
-        output_path = dated_path(source, "Merged")
-        report = lambda status, progress: self.log(
-            _("[Cut] {status} at {progress}%").format(status=status, progress=progress))
-        try:
-            self.log(_("Starting export in '{export_mode}' mode...").format(export_mode="merge"))
-            parts = []
-            for i, segment in enumerate(self.segments):
-                part = os.path.join(folder, f"temp_{base}_{i}{ext}")
-                parts.append(part)
-                self.log(_("Cutting segment {number}/{count} for merge...").format(number=i + 1, count=len(self.segments)))
-                ffmpeg_service.cut_video(
-                    source, part, ffmpeg_service.format_seconds_to_time(segment["start"]),
-                    ffmpeg_service.format_seconds_to_time(segment["end"]), segment["end"] - segment["start"],
-                    is_smart_cut=False, tracks=tracks, progress_callback=report)
-            self.log(_("Merging {count} segments into {output_path}...").format(count=len(parts), output_path=output_path))
-            ffmpeg_service.merge_videos(parts, output_path, tracks=tracks)
-            if self.segments_widget.chk_cleanup.isChecked():
-                self.log(_("Cleaning up temporary files..."))
-                for part in parts:
-                    try:
-                        os.remove(part)
-                    except OSError as e:
-                        self.log(_("Could not remove temp file {f}: {error}").format(f=part, error=e))
-            self.log(_("Successfully merged segments into {output_filename}.").format(
-                output_filename=os.path.basename(output_path)))
-        except Exception as e:
-            message = _("An error occurred during export: {error}").format(error=str(e))
-            self.log(message)
-            QMessageBox.critical(self, _("Export Error"), message)
+    def start_plain_cut(self, source, tracks):
+        """12272026 The lossless cut in a worker; v1 runs it on the window thread, which freezes the app."""
+        if self.smart_worker is not None and self.smart_worker.isRunning():
             return
-        self.video_processed.emit(source, [output_path])
+        options = {"export_mode": self.segments_widget.cb_export_mode.currentData(), "tracks": tracks,
+                   "do_cleanup": self.segments_widget.chk_cleanup.isChecked()}
+        # In smart_worker, so that closing the video or the app cancels it and both kinds of cut exclude each other
+        worker = self.smart_worker = PlainCutWorker(source, self.segments, options, dated_path(source, "Merged"), self)
+        worker.log_signal.connect(self.log)
+        worker.finished_signal.connect(self.on_smartcut_finished)
+        worker.error_signal.connect(self.on_plain_cut_error)
+        worker.segment_started.connect(self.on_smartcut_segment)
+        worker.finished.connect(self.restore_job_buttons)
+        self.set_busy(self.segments_widget.btn_export, True, "")
+        worker.start()
+
+    def on_plain_cut_error(self, message):
+        QMessageBox.critical(self, _("Export Error"), message)
 
     # ----- 12232026 divide the video into equal parts -----
     def split_action(self):

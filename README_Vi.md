@@ -1,5 +1,7 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
 
+<img src="assets/icons/app.png" width="96" alt="Icon Mini LosslessCut">
+
 # Mini LosslessCut
 
 [English](README.md) | **Tiếng Việt**
@@ -10,7 +12,7 @@ Bộ công cụ video trên desktop: cắt và ghép lossless, chèn watermark, 
 
 [![Latest release](https://img.shields.io/github/v/release/apacheservices68/minilossless)](https://github.com/apacheservices68/minilossless/releases/latest)
 [![Build](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml/badge.svg)](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml)
-![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 
 ## Mục lục
 
@@ -33,12 +35,17 @@ Lấy bản build mới nhất tại **[trang Releases](https://github.com/apach
 | -------------- | ----------------------------- | -------------------------------------- |
 | Windows 64-bit | `minilossless-win64.zip`      | Giải nén rồi chạy `minilossless.exe`   |
 | Linux 64-bit   | `minilossless-linux64.tar.gz` | Giải nén rồi chạy `./minilossless`     |
+| macOS 15 trở lên, Apple Silicon (từ M1) | `minilossless-macos-arm64.dmg` | Mở file, kéo app vào Applications |
+
+Trên Linux, chạy `./install-shortcut.sh` trong thư mục đã giải nén để thêm app và icon vào menu ứng dụng; `./install-shortcut.sh --remove` để gỡ ra.
+
+Bản macOS còn mới: đã qua các bước kiểm tra tự động nhưng chưa được thử trên máy Mac thật. App chưa ký bằng chứng chỉ của Apple nên lần đầu mở macOS sẽ chặn: vào **System Settings > Privacy & Security**, bấm **Open Anyway**. Bản này không có Ổn định hình và xuất video bằng CPU. Không hỗ trợ Mac Intel.
 
 Gói tải đã kèm FFmpeg và các model AI. GPU NVIDIA là tuỳ chọn, dùng để tăng tốc phần cứng (CUDA / NVENC).
 
 ## Hai giao diện
 
-Mỗi lần mở, app hỏi bạn dùng giao diện nào. Cả hai dùng chung video và file dự án.
+App mở giao diện mới (v2). Giao diện cũ (v1) đã tắt từ bản 1.0.51; file dự án của nó vẫn mở được.
 
 | | v2 (mới) | v1 (cũ) |
 | --- | --- | --- |
@@ -239,7 +246,7 @@ pip install -r requirements.txt -r requirements-test.txt
 python main.py
 ```
 
-Gói phát hành cho Windows và Linux được GitHub Actions build khi push tag `v*`.
+Gói phát hành cho Windows, Linux và macOS được GitHub Actions build khi push tag `v*`.
 
 ### Bản dịch
 

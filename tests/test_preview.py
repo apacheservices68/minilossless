@@ -5,6 +5,7 @@ import subprocess
 import pytest
 from PyQt6.QtCore import QUrl
 
+from app.core.media_info import first_stream, read
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.services import preview_service as pv
 from app.ui.components.preview_dialog import prepare_preview
@@ -35,7 +36,8 @@ def test_only_av1_needs_a_preview(tmp_path):
 def test_preview_keeps_size_and_is_reused(tmp_path):
     source = make_video(tmp_path / "video có dấu.mp4", "libsvtav1")
     preview = pv.build_preview(source)
-    assert pv._probe(preview, "stream=codec_name,width,height", "-select_streams", "v:0").split() == ["h264", "160", "90"]
+    video = first_stream(read(preview), "video")
+    assert (video["codec_name"], video["width"], video["height"]) == ("h264", 160, 90)
     assert pv.build_preview(source) == preview
     assert pv.playback_path(source) == source  # not used until it is registered
     pv.use_preview(source, preview)

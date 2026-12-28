@@ -52,3 +52,32 @@ def test_cancelled_worker_drops_the_result():
     with patch("app.services.audio_service.AudioService", return_value=service):
         worker.run()
     assert found == []
+
+
+def test_cancel_stops_the_search_in_the_middle(tmp_path):
+    """12272026 Closing the app during the search must not wait for the end of a long video."""
+    import numpy as np
+    from app.ai.vad_detector import VADDetector
+
+    detector = VADDetector.__new__(VADDetector)
+    sound, calls, said = tmp_path / "a.wav", [], []
+    sound.write_bytes(b"x")
+    worker = SilenceWorker("video.mp4", 0.6, 0.15)
+
+    class Session:
+        def run(self, _outputs, inputs):
+            calls.append(1)
+            if len(calls) == 3:
+                worker.cancel()
+            return np.zeros((1, 1), np.float32), inputs["state"]
+
+    detector.session = Session()
+    service = MagicMock()
+    service.extract_audio.return_value = str(sound)
+    service.find_speech_intervals.side_effect = lambda *a, **k: detector._speech_probs(np.zeros(512 * 1000, np.float32))
+    worker.finished_signal.connect(said.append)
+    worker.error_signal.connect(said.append)
+    with patch("app.services.audio_service.AudioService", return_value=service):
+        worker.run()
+    assert len(calls) == 3 and not said
+    assert not sound.exists()

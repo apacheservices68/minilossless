@@ -1,19 +1,17 @@
 # Author: Banh Vinh (@apacheservices68)
 import math
 import os
-import json
 import tempfile
 import shutil
 import subprocess
 import cv2
 import numpy as np
-import ffmpeg
 from PIL import Image, ImageDraw, ImageFont
 from PyQt6.QtCore import Qt
 
 from app.core.helpers import get_origin_bitrate
 from app.core.watermark_constants import WATERMARK_POSITIONS
-from app.core.ffmpeg_resolver import get_ffprobe_path, get_ffmpeg_path
+from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.core.ffmpeg_config import (
     get_ffmpeg_cut_cmd,
     get_ffmpeg_watermark_cmd,
@@ -27,8 +25,8 @@ from app.services.exact_cut_service import exact_cut as exact_cut_video
 from app.ai.detectors import get_face_detector, get_selfie_segmenter
 from app.ai.pipeline import AIPipeline
 from app.core.i18n import _
-from app.core import output_check
-from app.services import export_options, steady_fps
+from app.core import media_info, output_check, problems
+from app.services import export_options, frame_flow, steady_fps
 
 
 def _make_temp_png() -> str:
@@ -39,19 +37,13 @@ def _make_temp_png() -> str:
 
 
 def get_video_info(input_path: str) -> dict:
-    """Run ffprobe to get video info."""
-    ffprobe_path = get_ffprobe_path()
-    if not ffprobe_path:
-        raise FileNotFoundError(_("ffprobe executable not found."))
-    cmd = [
-        ffprobe_path, "-v", "quiet", "-print_format", "json",
-        "-show_format", "-show_streams", input_path
-    ]
+    """Streams and format of a file (app.core.media_info); {} when it cannot be read."""
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace", check=True)
-        return json.loads(result.stdout)
-    except (subprocess.CalledProcessError, json.JSONDecodeError) as e:
-        print(f"Error getting video info: {e}")
+        return media_info.read(input_path)
+    except FileNotFoundError:
+        raise  # no ffprobe
+    except media_info.READ_ERRORS as e:
+        problems.note("Cannot read the video", e)
         return {}
 
 def parse_time_to_seconds(t_str: str) -> float:
@@ -287,8 +279,8 @@ def watermark_video(input_path: str, output_path: str, text: str, position: str)
         if os.path.exists(temp_watermark):
             try:
                 os.remove(temp_watermark)
-            except Exception as e:
-                print(f"Failed to remove temporary watermark file: {e}")
+            except OSError as e:
+                problems.note("Cannot remove the temporary watermark file", e)
 
 def save_overlay_png(overlay_image, width: int, height: int, output_path: str) -> None:
     """Save the text overlay QImage to a PNG matching the frame size; None produces a transparent image."""
@@ -331,22 +323,16 @@ def process_video_ai(
         if signals:
             try:
                 signals.progress.emit(pct, msg)
-            except Exception:
-                pass
+            except RuntimeError:
+                pass  # the window is gone
         if progress_callback:
-            try:
-                progress_callback(pct, msg)
-            except TypeError:
-                try:
-                    progress_callback(pct)
-                except Exception:
-                    pass
+            progress_callback(pct, msg)
 
-    temp_watermark_path = _make_temp_png()
-    
     detector = get_face_detector() if face_blur_enabled else None
     segmenter = get_selfie_segmenter() if bg_blur_enabled else None
     pipeline = AIPipeline(detector=detector, segmenter=segmenter)
+    pipeline.check_models(face_blur_enabled, bg_blur_enabled)
+    temp_watermark_path = _make_temp_png()
 
     cap = cv2.VideoCapture(input_video_path)
     if not cap.isOpened():
@@ -413,41 +399,37 @@ def process_video_ai(
         frame_idx = 0
         steady = steady_fps.SteadyFrames(lambda picture: process.stdin.write(picture), fps_rounded, lead)
 
-        while True:
-            if worker and getattr(worker, '_is_cancelled', False):
-                print(_("Processing cancelled by user."))
-                is_cancelled = True
-                break
-
+        # 12272026 Three threads, each with one step: the next frame is read and looked at, faces are followed here, the
+        # frame before is drawn and given to FFmpeg. Every frame passes all steps in order.
+        def next_frame():
             ret, frame = cap.read()
             if not ret:
-                break
+                return None
             seconds = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000
-
             if frame.shape[1] != width or frame.shape[0] != height:
                 frame = cv2.resize(frame, (width, height))
+            return frame, seconds, pipeline.look(frame, face_blur_enabled, bg_blur_enabled)
 
-            processed_frame = pipeline.process_frame(
-                frame=frame,
-                face_blur_enabled=face_blur_enabled,
-                face_blur_pct=face_blur_pct,
-                face_blur_type=face_blur_type,
-                face_blur_image_path=face_blur_image_path,
-                face_blur_style=face_blur_style,
-                face_blur_strength=face_blur_strength,
-                bg_blur_enabled=bg_blur_enabled,
-                bg_blur_strength=bg_blur_strength
-            )
-            
+        def draw_and_write(frame, seconds, seen, found):
+            picture = pipeline.draw(frame, seen, found, face_blur_pct, face_blur_type, face_blur_image_path,
+                                    face_blur_style, face_blur_strength, bg_blur_strength)
+            steady.put(picture.tobytes(), seconds)
+
+        with frame_flow.WriteBehind(draw_and_write) as writer, frame_flow.ReadAhead(next_frame) as reader:
             try:
-                steady.put(processed_frame.tobytes(), seconds)
-            except Exception as pipe_err:
+                for frame, seconds, seen in reader:
+                    if worker and getattr(worker, '_is_cancelled', False):
+                        print(_("Processing cancelled by user."))
+                        is_cancelled = True
+                        break
+                    writer.put(frame, seconds, seen, pipeline.find(frame, seen, face_blur_enabled))
+                    frame_idx += 1
+                    pct = int((frame_idx / total_frames) * 100)
+                    emit_progress(pct, _("Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)").format(frame_idx=frame_idx, total_frames=total_frames, pct=pct))
+                if not is_cancelled:
+                    writer.finish()
+            except OSError as pipe_err:
                 pipe_error_msg = _("Failed to write to the FFmpeg pipe: {pipe_err}").format(pipe_err=str(pipe_err))
-                break
-                
-            frame_idx += 1
-            pct = int((frame_idx / total_frames) * 100)
-            emit_progress(pct, _("Rendering CUDA Frame {frame_idx}/{total_frames} ({pct}%)").format(frame_idx=frame_idx, total_frames=total_frames, pct=pct))
 
         if not is_cancelled and not pipe_error_msg:
             try:
@@ -459,8 +441,8 @@ def process_video_ai(
         if process and process.stdin:
             try:
                 process.stdin.close()
-            except Exception:
-                pass
+            except OSError:
+                pass  # FFmpeg has ended already
             process.stdin = None
 
         # 4. Close the temporary log file to flush all log data to disk
@@ -510,28 +492,28 @@ def process_video_ai(
             if process.stdin and not process.stdin.closed:
                 try:
                     process.stdin.close()
-                except Exception:
-                    pass
+                except OSError:
+                    pass  # FFmpeg has ended already
             if process.poll() is None:
                 try:
                     process.kill()
                     process.wait()
-                except Exception:
-                    pass
+                except OSError:
+                    pass  # FFmpeg has ended already
 
         # Releasing the MediaPipe C++ memory is mandatory
         if detector is not None:
             try:
                 detector.close()
             except Exception as e:
-                print(f"Error closing detector: {e}")
+                problems.note("Cannot close the face detector", e)
             detector = None
             
         if segmenter is not None:
             try:
                 segmenter.close()
             except Exception as e:
-                print(f"Error closing segmenter: {e}")
+                problems.note("Cannot close the background model", e)
             segmenter = None
 
         if not temp_log_file.closed:
@@ -542,9 +524,6 @@ def process_video_ai(
             except OSError:
                 pass
 
-        # Run Python garbage collection immediately
-        import gc
-        gc.collect()
         # 6. RESOURCE CLEANUP BLOCK (clean, no careless `pass`)
         # if cap and cap.isOpened():
         #     cap.release()
@@ -582,18 +561,13 @@ def process_video_ai(
 def get_video_fps(input_path: str) -> float:
     """Get the FPS of a video file."""
     try:
-        ffprobe_path = get_ffprobe_path()
-        if not ffprobe_path:
-            print("Error getting video FPS: ffprobe not found.")
-            return 0.0
-        probe = ffmpeg.probe(input_path, cmd=ffprobe_path)
-        video_stream = next((stream for stream in probe["streams"] if stream["codec_type"] == "video"), None)
+        video_stream = media_info.first_stream(media_info.read(input_path), "video")
         if video_stream and "avg_frame_rate" in video_stream:
             num, den = map(int, video_stream["avg_frame_rate"].split("/"))
             if den > 0:
                 return num / den
     except Exception as e:
-        print(f"Error getting video FPS with ffprobe: {e}")
+        problems.note("Cannot read the FPS", e)
     return 0.0
 
 def take_snapshot(input_path: str, output_path: str, time: str, quality: int, format: str) -> bool:

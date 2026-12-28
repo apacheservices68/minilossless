@@ -35,6 +35,9 @@ class RightStabilizeBlockWidget(QGroupBox):
         row.addWidget(self.spin_zoom)
         row.addStretch(1)
         row.addWidget(self.apply_button)
+        if not svc.available():  # 12282026 The macOS package: say it here, not after the user has started the job
+            self.apply_button.setToolTip(_("Not available on macOS: the FFmpeg of this package cannot stabilize"))
+            self.set_idle(True)
 
     @property
     def level(self) -> str:
@@ -47,7 +50,7 @@ class RightStabilizeBlockWidget(QGroupBox):
     def set_idle(self, idle: bool):
         """The tab calls this while another job runs, so the button stays locked until all are done."""
         self._idle = idle
-        self.apply_button.setEnabled(idle)
+        self.apply_button.setEnabled(idle and svc.available())
 
     def reset_ui(self):
         self.cb_level.setCurrentIndex(1)

@@ -151,8 +151,8 @@ class VideoPlayerPreviewWidget(QWidget):
             if item != self.video_item:
                 try:
                     self.scene.removeItem(item)
-                except Exception:
-                    pass
+                except RuntimeError:
+                    pass  # removed with its parent
 
     def toggle_play_pause(self):
         toggle_play_pause(self.player, self.btn_play_pause)

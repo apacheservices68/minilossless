@@ -128,5 +128,6 @@ def test_a_failed_join_says_so_and_keeps_the_video(window, tmp_path, monkeypatch
     monkeypatch.setattr(cut_page.ffmpeg_service, "merge_videos", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("full disk")))
     window.basic_tab.video_processed.connect(lambda *args: done.append(args))
     join_cuts(False)(window)
+    wait_until(lambda: shown)
     assert "full disk" in shown[0] and not done
-    assert not [f for f in os.listdir(tmp_path) if "_Merged_" in f]
+    assert not [f for f in os.listdir(tmp_path) if re.search("_Merged_|temp_|cut_tmp", f)]

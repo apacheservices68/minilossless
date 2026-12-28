@@ -1,4 +1,6 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
+<img src="assets/icons/app.png" width="96" alt="Mini LosslessCut icon">
+
 # Mini LosslessCut
 
 **English** | [Tiếng Việt](README_Vi.md)
@@ -9,7 +11,7 @@ A desktop video toolkit for lossless cutting and merging, with watermarking, cro
 
 [![Latest release](https://img.shields.io/github/v/release/apacheservices68/minilossless)](https://github.com/apacheservices68/minilossless/releases/latest)
 [![Build](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml/badge.svg)](https://github.com/apacheservices68/minilossless/actions/workflows/release.yml)
-![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue)
 
 ## Table of Contents
 
@@ -32,12 +34,17 @@ Get the latest build from the **[Releases page](https://github.com/apacheservice
 | -------------- | ---------------------------- | ------------------------------------ |
 | Windows 64-bit | `minilossless-win64.zip`     | Extract, then run `minilossless.exe` |
 | Linux 64-bit   | `minilossless-linux64.tar.gz` | Extract, then run `./minilossless`   |
+| macOS 15 or later, Apple Silicon (M1 and newer) | `minilossless-macos-arm64.dmg` | Open it, drag the app into Applications |
+
+On Linux, `./install-shortcut.sh` in the extracted folder adds the app and its icon to the applications menu; `./install-shortcut.sh --remove` takes it out.
+
+The macOS build is new: it passes the automatic checks, but has not been tried on a real Mac yet. It is not signed with an Apple certificate, so macOS blocks it the first time: open **System Settings > Privacy & Security** and click **Open Anyway**. Stabilize video is not available there, and videos are exported with the CPU. Intel Macs are not supported.
 
 FFmpeg and the AI models are included in the packages. An NVIDIA GPU is optional and enables hardware acceleration (CUDA / NVENC).
 
 ## Two Interfaces
 
-The app asks at each start which one to open. Both work on the same videos and project files.
+The app opens the new interface (v2). The classic one (v1) is switched off since 1.0.51; its project files still open.
 
 | | v2 (new) | v1 (classic) |
 | --- | --- | --- |
@@ -238,7 +245,7 @@ pip install -r requirements.txt -r requirements-test.txt
 python main.py
 ```
 
-Release packages for Windows and Linux are built by GitHub Actions when a `v*` tag is pushed.
+Release packages for Windows, Linux and macOS are built by GitHub Actions when a `v*` tag is pushed.
 
 ### Translations
 

@@ -6,6 +6,8 @@ import numpy as np
 import soundfile as sf
 
 from app.core import audio_constants as const
+from app.core.i18n import _
+from app.core.process_control import check_current
 
 # 13122026 Silero v5 prepends the last 64 samples of the previous window to every 512-sample window
 CONTEXT_SIZE = 64
@@ -33,6 +35,7 @@ class VADDetector:
         sr = np.array(const.VAD_SAMPLE_RATE, dtype=np.int64)
         probs = []
         for i in range(0, len(wav), const.VAD_WINDOW_SIZE):
+            check_current()  # 12272026 Closing the app must not wait for the end of a long video
             window = wav[i:i + const.VAD_WINDOW_SIZE]
             if len(window) < const.VAD_WINDOW_SIZE:
                 window = np.pad(window, (0, const.VAD_WINDOW_SIZE - len(window)))
@@ -65,8 +68,8 @@ class VADDetector:
             if wav.ndim > 1:
                 wav = np.mean(wav, axis=1)  # Stereo to mono
         except Exception as e:
-            print(f"Error reading audio file: {e}")
-            return []
+            # 12272026 An empty answer meant "nobody speaks", and the caller went on with it
+            raise RuntimeError(_("Cannot read the sound of this video: {error}").format(error=e)) from e
 
         # 13122026 No peak normalisation: one loud noise would shrink the speech level the model sees
         probs = self._speech_probs(wav)

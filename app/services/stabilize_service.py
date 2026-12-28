@@ -1,7 +1,10 @@
 # Author: Banh Vinh (@apacheservices68)
 """14122026 Steady a shaky video with vidstab (two passes). No Qt in this module."""
 import os
+import subprocess
+import sys
 from fractions import Fraction
+from functools import lru_cache
 
 from app.core.ffmpeg_config import FFMPEG_CONFIGS, FFMPEG_PATH
 from app.core.helpers import FALLBACK_QUALITY, MP4_AUDIO_CODECS, get_source_streams
@@ -16,6 +19,19 @@ LEVELS = {
     "strong": (8, 30),
 }
 MP4_EXTENSIONS = (".mp4", ".mov", ".m4v")
+
+
+@lru_cache(maxsize=1)
+def available() -> bool:
+    """12282026 The FFmpeg of the macOS package has no vidstab. Those of Windows and Linux do, so they are not asked."""
+    if sys.platform != "darwin" or not FFMPEG_PATH:
+        return True
+    try:
+        answer = subprocess.run([FFMPEG_PATH, "-hide_banner", "-filters"], capture_output=True, text=True, encoding="utf-8",
+                                stdin=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return True  # the job itself tells what is wrong
+    return "vidstabdetect" in answer.stdout
 
 
 def output_path(video_path: str) -> str:

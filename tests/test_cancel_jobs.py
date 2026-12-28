@@ -154,7 +154,8 @@ def test_job_cannot_be_started_twice(window, sources, tmp_path, name, button):
     open_copy(window, tmp_path, sources["audio" if name == "audio" else "video"])
     worker = start_and_wait_for_ffmpeg(window, name)
 
-    assert not button(window).isEnabled() and button(window).text().startswith("⏳")
+    # 12272026 The audio button may show its percentage already
+    assert not button(window).isEnabled() and button(window).text().startswith(("⏳", "60%"))
     JOBS[name](window)
 
     assert window.running_jobs() == [worker]

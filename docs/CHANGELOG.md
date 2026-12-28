@@ -1,13 +1,38 @@
 <!-- Author: Banh Vinh (@apacheservices68) -->
 # Changelog
 
-All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux.
+All notable changes to Mini LosslessCut. Each version matches a `v*` tag, which GitHub Actions builds for Windows and Linux, and from 1.0.51 for macOS.
 Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng mục.
 
 ## [Unreleased]
 
+## [1.0.51] - 2026-12-28
+
+### Added
+- The app has its own icon: a play button cut in two. It shows on the windows, the taskbar and the Windows .exe. On Linux, `install-shortcut.sh` in the package adds the app and the icon to the applications menu
+- A package for macOS 15 and later on Apple Silicon. It passes the automatic checks but nobody has tried it on a real Mac yet. Stabilize video is switched off in it, because its FFmpeg cannot do that; see docs/MACOS.md
+
 ### Changed
-- Documentation: the READMEs and the guides of both interfaces, in English and Vietnamese, are rewritten step by step with numbered screenshots; the v2 guide now covers Project > Render, and its pictures, which were missing on GitHub, are there. `scripts/doc_screenshots.py` makes all pictures again from a drawn sample video
+- The app always opens the v2 interface; the classic one (v1) is switched off. Its projects still open
+- Closing the app or the video, or opening another one, while something is being processed asks first
+- Cutting without Smart Cut runs in the background, so the window stays usable
+- Face blur: the export takes about 12 % less time with an NVIDIA card, because frames are read, searched and drawn at the same time. The soft edge is calculated in whole numbers (at most one level of 255 apart, in very few places)
+
+### Fixed
+- A failed or cancelled export no longer leaves a broken file, and temporary files are always removed
+- Projects: an error or a power cut while saving keeps the old file, the picture over faces is remembered, a `.json` of another app is never overwritten, and `clip.mp4` and `clip.mov` in one folder no longer share a project
+- The sound keeps the bitrate of the source; crop, rotate and resize keep the picture quality of MKV and WebM files
+- Old Vietnamese and Western subtitle files that are not UTF-8 are read with the right letters
+- The crop that follows a face is on time in `.ts` files
+- Rare crashes of the whole app (segmentation faults), most of them while a blur was being exported
+- Face blur: a missing face model is an error now, it used to export the video with no face blurred; a picture over the faces that cannot be read is replaced by the blur
+- Errors that change the result are shown in the log, which opens by itself; they used to be hidden
+- Crop, rotate and resize go on with the CPU when the graphics card fails
+- A video whose frame rate FFmpeg does not know (`0/0`) no longer stops crop, resize and Smart Cut
+- Videos joined while the question about closing was open are opened when the answer is No
+
+### Documentation
+- The READMEs and the guides of both interfaces, in English and Vietnamese, are rewritten step by step with numbered screenshots; the v2 guide now covers Project > Render, and its pictures, which were missing on GitHub, are there. `scripts/doc_screenshots.py` makes all pictures again from a drawn sample video
 
 ## [1.0.50] - 2026-12-26
 

@@ -7,6 +7,34 @@ from unittest.mock import patch
 from app.core.ffmpeg_resolver import get_ffmpeg_path
 from app.services import stabilize_service as svc
 from app.services.stabilize_worker import StabilizeWorker
+from app.ui.components.utils.right_stabilize_block_widget import RightStabilizeBlockWidget
+from tests.helpers import needs_vidstab
+
+
+def test_the_button_stays_off_when_ffmpeg_cannot_stabilize(qapp, monkeypatch):
+    monkeypatch.setattr(svc, "available", lambda: False)
+    block = RightStabilizeBlockWidget()
+    assert not block.apply_button.isEnabled() and "macOS" in block.apply_button.toolTip()
+    block.set_idle(True)  # another job has ended
+    assert not block.apply_button.isEnabled()
+    monkeypatch.setattr(svc, "available", lambda: True)
+    block = RightStabilizeBlockWidget()
+    assert block.apply_button.isEnabled() and "macOS" not in block.apply_button.toolTip()
+
+
+def test_only_macos_asks_ffmpeg_for_the_filter(monkeypatch):
+    asked = []
+
+    def run(cmd, **_options):
+        asked.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, " ... loudnorm A->A", "")
+
+    monkeypatch.setattr(svc.subprocess, "run", run)
+    for system, wanted, calls in (("linux", True, 0), ("win32", True, 0), ("darwin", False, 1)):
+        monkeypatch.setattr(svc.sys, "platform", system)
+        svc.available.cache_clear()
+        assert svc.available() is wanted and len(asked) == calls
+    svc.available.cache_clear()
 
 
 def test_output_path_is_unique_and_mp4_family(tmp_path):
@@ -52,6 +80,7 @@ def _make_shaky_video(path):
     subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, check=True)
 
 
+@needs_vidstab
 def test_worker_stabilizes_a_video_in_a_folder_with_accents(tmp_path):
     folder = tmp_path / "thư mục có dấu"
     folder.mkdir()

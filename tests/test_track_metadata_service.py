@@ -84,14 +84,14 @@ class TestTrackMetadataService(unittest.TestCase):
         with self.assertRaises(ffmpeg.Error):
             clear_metadata("in.mp4", "out.mp4")
 
-    @patch("ffmpeg.probe")
-    def test_get_streams(self, mock_ffmpeg_probe):
-        """Test that get_streams calls ffmpeg.probe and returns the result."""
-        mock_ffmpeg_probe.return_value = {"format": {"tags": {"title": "test"}}}
+    @patch("app.core.media_info.read")
+    def test_get_streams(self, mock_read):
+        """Test that get_streams reads the file and returns the result."""
+        mock_read.return_value = {"format": {"tags": {"title": "test"}}}
 
         metadata = get_streams("input.mp4")
 
-        mock_ffmpeg_probe.assert_called_with("input.mp4", cmd=unittest.mock.ANY)
+        mock_read.assert_called_with("input.mp4")
         self.assertEqual(metadata, {"format": {"tags": {"title": "test"}}})
 
 if __name__ == '__main__':

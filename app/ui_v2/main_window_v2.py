@@ -21,7 +21,7 @@ from app.core.i18n import _
 from app.services import update_service
 import app.ui.main_window as main_window_module
 from app.ui.main_window import MainWindow
-from app.ui_v2 import theme
+from app.ui_v2 import launcher, theme
 from app.ui_v2.audio_page import AudioPageV2
 from app.ui_v2.crop_page import CropPageV2
 from app.ui_v2.cut_page import CutPageV2
@@ -60,6 +60,7 @@ class MainWindowV2(MainWindow):
     switch_to_classic = pyqtSignal()  # 12212026 The launcher restarts the app in v1 when this is emitted
 
     def init_ui(self):
+        self._held_merges = []  # 12272026 joined while a question about running jobs was open
         # 12212026 One player for the window; each v2 page shows it through its own PlayerViewV2
         self.engine = PlayerEngine(self)
         # v1 init_ui makes the tabs by these class names: swap in the v2 pages while it runs, then put them back
@@ -93,6 +94,7 @@ class MainWindowV2(MainWindow):
         self.log_group.setObjectName("logGroup")
         self.add_log_buttons()
         self.make_log_drawer()
+        main_window_module._output_warning_relay().message.connect(self.show_problem)
         self.enable_click_seek()
         self.enable_player_keys()
         self.page_undo = make_undo(self)
@@ -233,14 +235,65 @@ class MainWindowV2(MainWindow):
             bar = self.log_output.verticalScrollBar()
             QTimer.singleShot(0, lambda: bar.setValue(bar.maximum()))
 
+    def show_problem(self, _message: str):
+        """12272026 A warning must be seen: the log opens (the message itself is written there by `log`)."""
+        self.open_log(True)
+
     def copy_log(self):
         QApplication.clipboard().setText(self.log_output.toPlainText())
 
     def running_jobs(self):
         """12222026 With the jobs v1 does not count: those of the tools only v2 has, and the volume change."""
         workers = (self.crop_tab.follow.worker, self.resize_tab.color_worker, self.audio_tab.denoise_worker,
-                   self.audio_tab.volume_worker, self.render_queue.worker)
+                   self.audio_tab.volume_worker, self.render_queue.worker,
+                   # 12272026 Left out before: the app closed on them without a question
+                   self.resize_tab.stabilize_worker, self.subtitle_tab.transcriber)
         return super().running_jobs() + [worker for worker in workers if worker is not None and worker.isRunning()]
+
+    def close_video(self):
+        if self.may_stop_jobs(self.confirm_close_video):
+            super().close_video()
+
+    def set_active_video(self, video_path):
+        """12272026 Another video takes the place of this one and cancels its jobs, so ask first, as Ctrl+W does."""
+        if self.may_stop_jobs(self.confirm_open_other):
+            super().set_active_video(video_path)
+
+    def may_stop_jobs(self, question) -> bool:
+        """12272026 True when no job of this video runs or the user agrees. The render queue goes on without the video."""
+        if not any(worker is not self.render_queue.worker for worker in self.running_jobs()):
+            return True
+        self._quitting = True  # a job that ends while the question is open must not open its result
+        confirmed = question()
+        self._quitting = False
+        held, self._held_results = self._held_results, []
+        if confirmed:
+            self._held_merges = []
+            return True
+        for result in held:
+            self.handle_processed_video(*result)
+        self.open_held_merges()
+        return False
+
+    def handle_merged_videos(self, source_paths, output_path):
+        if self._quitting:
+            self._held_merges.append((source_paths, output_path))
+        else:
+            super().handle_merged_videos(source_paths, output_path)
+
+    def open_held_merges(self):
+        """12272026 Joined while a question was open, and the user stayed."""
+        held, self._held_merges = self._held_merges, []
+        for merged in held:
+            self.handle_merged_videos(*merged)
+
+    def confirm_open_other(self) -> bool:
+        return self.ask_yes_no(_("Processing in Progress"),
+                               _("A video is still being processed.\nCancel it and open the other video?"))
+
+    def confirm_close_video(self) -> bool:
+        return self.ask_yes_no(_("Processing in Progress"),
+                               _("A video is still being processed.\nCancel it and close the video?"))
 
     def closeEvent(self, event):
         self.project.flush()
@@ -248,6 +301,8 @@ class MainWindowV2(MainWindow):
         if event.isAccepted():
             self.render_queue.close()
             self.resize_tab.right_layout.color_block.stop()
+        else:
+            self.open_held_merges()
 
     def open_render(self):
         """12262026 Project > Render: the edits of all pages in one file."""
@@ -432,8 +487,9 @@ class MainWindowV2(MainWindow):
         self.act_updates.setChecked(update_service.is_enabled())
         self.act_updates.toggled.connect(self.set_update_check)
         help_menu.setToolTipsVisible(True)
-        help_menu.addSeparator()
-        self.add_action(help_menu, _("Switch to classic UI (v1)"), self.switch_to_classic.emit)
+        if launcher.V1_ENABLED:
+            help_menu.addSeparator()
+            self.add_action(help_menu, _("Switch to classic UI (v1)"), self.switch_to_classic.emit)
 
     @staticmethod
     def add_action(menu, text, slot, shortcut=None) -> QAction:
@@ -469,18 +525,18 @@ class MainWindowV2(MainWindow):
     def start_update_check(self):
         """12222026 Ask for a newer version in the background. Started by the launcher, so no test goes online."""
         import threading
-        result = {}
+        result = self._update_result = {}
         threading.Thread(target=lambda: result.update(version=update_service.check()), daemon=True).start()
         timer = self._update_timer = QTimer(self)
         timer.setInterval(500)
-
-        def poll():
-            if "version" in result:
-                timer.stop()
-                self.show_update(result["version"])
-
-        timer.timeout.connect(poll)
+        timer.timeout.connect(self._poll_update)
         timer.start()
+
+    def _poll_update(self):
+        """12272026 A method and not a nested function: Qt forgets it together with the window."""
+        if "version" in self._update_result:
+            self._update_timer.stop()
+            self.show_update(self._update_result["version"])
 
     def show_update(self, version: str):
         shown = bool(version) and self.act_updates.isChecked()
@@ -506,7 +562,7 @@ class MainWindowV2(MainWindow):
         import threading
         from app.core.ffmpeg_resolver import get_ffmpeg_path
         from app.core.helpers import check_cuda_support
-        result = {}
+        result = self._hardware_result = {}
 
         def probe():
             result["ffmpeg"] = bool(get_ffmpeg_path())
@@ -514,18 +570,15 @@ class MainWindowV2(MainWindow):
 
         self.lbl_hardware.setText(_("FFmpeg ... | NVENC ..."))
         threading.Thread(target=probe, daemon=True).start()
-        timer = QTimer(self)
+        timer = self._hardware_timer = QTimer(self)
         timer.setInterval(500)
-
-        def poll():
-            if "nvenc" not in result:
-                return
-            timer.stop()
-            self.show_hardware(result["ffmpeg"], result["nvenc"])
-
-        timer.timeout.connect(poll)
+        timer.timeout.connect(self._poll_hardware)
         timer.start()
-        self._hardware_timer = timer
+
+    def _poll_hardware(self):
+        if "nvenc" in self._hardware_result:
+            self._hardware_timer.stop()
+            self.show_hardware(self._hardware_result["ffmpeg"], self._hardware_result["nvenc"])
 
     def show_hardware(self, ffmpeg: bool, nvenc: bool):
         self.nvenc_works = nvenc

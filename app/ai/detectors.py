@@ -7,6 +7,8 @@ import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from app.ai import onnx_faces
+from app.core import problems
+from app.core.i18n import _
 from app.core.constants import (
     FACE_MODEL_PATH, SELFIE_MODEL_PATH, AI_IMAGE_SIZE,
     AI_FACE_DETECT_SIZE, AI_FACE_MIN_CONFIDENCE,
@@ -146,7 +148,7 @@ class CombinedFaceDetector:
         scale = AI_YUNET_SCALE
         small = cv2.resize(frame, None, fx=scale, fy=scale)
         self.yunet.setInputSize((small.shape[1], small.shape[0]))
-        _, rows = self.yunet.detect(small)
+        rows = self.yunet.detect(small)[1]
         boxes = []
         for row in (rows if rows is not None else []):
             x, y, w, h = [float(v) / scale for v in row[:4]]
@@ -157,8 +159,14 @@ class CombinedFaceDetector:
             boxes.append(((int(cx - w / 2), int(cy - h / 2), int(w), int(h)), float(row[14]), angle))
         return boxes
 
-    def detect_boxes(self, frame):
+    def look(self, frame):
+        """12272026 What the two models see in this frame alone. It may run in another thread, ahead of detect_boxes."""
+        return _blaze_scored(self.blaze, frame), self._yunet_boxes(frame) if self.yunet is not None else []
+
+    def detect_boxes(self, frame, seen=None):
         """
+        `seen` is what `look` gave for this frame. The frames must come in order: faces are followed through them.
+
         14122026 Each box gets a level. Strong: one model is sure of it, or both see it and the scores add up to
         a lot. Fair: a middling score, or two middling scores that add up to enough. A fair box counts only when
         the frame has no strong box (a second "face" next to a sure one is usually a chest or a pattern).
@@ -166,21 +174,20 @@ class CombinedFaceDetector:
         frames (turned or bowed heads drop to a weak score). A wrong box never stays solid for long, so it
         never earns trust and cannot keep itself alive.
         """
-        blaze = _blaze_scored(self.blaze, frame)
-        yunet = self._yunet_boxes(frame) if self.yunet is not None else []
+        blaze, yunet = seen if seen is not None else self.look(frame)
         short_side = float(min(frame.shape[:2]))
 
         def partner_score(box, others):
             """Score of the best box in others that overlaps this one, or None."""
             best = None
-            for other, other_score, *_ in others:
+            for other, other_score, *_rest in others:
                 if _iou(box, other) > 0.3 and (best is None or other_score > best):
                     best = other_score
             return best
 
         def partner_angle(box, others):
             """Tilt from the YuNet box that overlaps this one (its landmarks are the steadier ones), or None."""
-            for other, _, angle in others:
+            for other, _score, angle in others:
                 if _iou(box, other) > 0.3 and angle is not None:
                     return angle
             return None
@@ -207,10 +214,10 @@ class CombinedFaceDetector:
                     angle = rest[0] if rest else None
                 candidates.append((box, level(score, AI_BLAZE_STRONG_SCORE, AI_BLAZE_FAIR_SCORE, partner_score(box, yunet)), angle))
         for box, score, angle in yunet:
-            if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, _, _ in candidates):
+            if too_weak_small(box, score) or any(_iou(box, other) >= 0.3 for other, *_rest in candidates):
                 continue
             candidates.append((box, level(score, AI_YUNET_STRONG_SCORE, 2.0, partner_score(box, blaze)), angle))
-        has_strong = any(lvl == 2 for _, lvl, _ in candidates)
+        has_strong = any(lvl == 2 for _box, lvl, _angle in candidates)
 
         accepted = []  # (box, solid, angle); 12222026 an angle of None means the landmarks did not tell
         for box, lvl, angle in candidates:
@@ -224,7 +231,7 @@ class CombinedFaceDetector:
                 angle, reaches[index] = self._measured(frame, box, rough)
                 accepted[index] = (box, solid, angle)
         self.last_angles = self._update_tracks(accepted, reaches)
-        return [self._with_ears(box, angle) for (box, _, _), angle in zip(accepted, self.last_angles)]
+        return [self._with_ears(box, angle) for (box, *_rest), angle in zip(accepted, self.last_angles)]
 
     def _track_of(self, box):
         """The followed face at `box`, or None."""
@@ -322,7 +329,7 @@ def _onnx_face_detector():
         landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=picture))
         return detector
     except Exception as e:
-        print(f"ONNX face models unavailable, using MediaPipe and OpenCV: {e}")
+        problems.note("ONNX face models unavailable, using MediaPipe and OpenCV (same result, slower)", e)
         return None
 
 def get_face_detector():
@@ -350,7 +357,11 @@ def get_face_detector():
                     "onnx", buffer, np.empty(0, dtype=np.uint8), (320, 320), AI_YUNET_MIN_CONFIDENCE, 0.3, 5000
                 )
             except Exception as e:
-                print(f"YuNet unavailable, using BlazeFace only: {e}")
+                problems.warn(_("One of the two face models does not work: faces seen from the side or far away may not be "
+                                "blurred. Check the exported video."), e)
+        else:
+            problems.warn(_("A face model is missing: faces seen from the side or far away may not be blurred. "
+                            "Check the exported video."))
         if os.path.exists(FACE_LANDMARKER_PATH):
             try:
                 face_meter = FaceMeter(vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
@@ -358,7 +369,7 @@ def get_face_detector():
                     min_face_detection_confidence=FACE_METER_CONFIDENCE,
                     min_face_presence_confidence=FACE_METER_CONFIDENCE)))
             except Exception as e:
-                print(f"Face landmarker unavailable, the tilt of a face is less exact: {e}")
+                problems.note("Face landmarker unavailable, the tilt of a face is less exact", e)
         return CombinedFaceDetector(blaze, yunet, face_meter)
     return None
 
@@ -425,7 +436,7 @@ def _blaze_scored(detector, frame: np.ndarray) -> list[tuple[tuple[int, int, int
     return boxes
 
 def _blaze_boxes(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
-    return [box for box, *_ in _blaze_scored(detector, frame)]
+    return [box for box, *_rest in _blaze_scored(detector, frame)]
 
 def detect_faces(detector, frame: np.ndarray) -> list[tuple[int, int, int, int]]:
     """14122026 Detect faces on a letterboxed frame, returns (x, y, w, h) boxes in original pixels."""

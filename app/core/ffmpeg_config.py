@@ -344,12 +344,10 @@ def get_ffmpeg_crop_cmd(is_gpu = True, bitrate: str = None, filter_str: str = No
     # timescale
     my_timescale = timescale if timescale is not None else FFMPEG_CONFIGS["DEFAULT_TIMESCALE"]
     
-    fps_rounded = my_round(float(Fraction(fps)))
-
     # Changed to:
     filter = filter_str if filter_str is not None else "crop={w}:{h}:{x}:{y}"
     if fps != None:
-        filter += f",fps={fps_rounded}"
+        filter += f",fps={my_round(float(Fraction(fps)))}"
     print(f"Using filter: {filter}")
     
     # 2. Template CPU

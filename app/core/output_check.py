@@ -1,11 +1,10 @@
 # Author: Banh Vinh (@apacheservices68)
 """14122026 Checks after a write: FFmpeg can exit 0 on a cut-off input or write a file with a missing stream."""
-import json
 import os
-import subprocess
 
-from app.core.ffmpeg_resolver import get_ffprobe_path
+from app.core import media_info
 from app.core.i18n import _
+from app.core.problems import note
 
 # 14122026 What FFmpeg logs when the input ends early; the exit code stays 0 in that case
 TRUNCATION_MARKERS = ("premature eof", "premature end of file", "truncating packet")
@@ -26,8 +25,8 @@ def warn(message: str) -> None:
         try:
             _listener(message)
             return
-        except Exception:
-            pass
+        except RuntimeError:
+            pass  # the window is gone
     print(message)
 
 
@@ -37,15 +36,9 @@ def is_input_truncated(stderr) -> bool:
 
 
 def _probe(path: str) -> dict:
-    ffprobe = get_ffprobe_path()
-    if not ffprobe or not os.path.isfile(path):
-        return {}
-    cmd = [ffprobe, "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", path]
     try:
-        result = subprocess.run(cmd, capture_output=True, stdin=subprocess.DEVNULL, text=True,
-                                encoding="utf-8", errors="replace", check=True, timeout=60)
-        return json.loads(result.stdout)
-    except Exception:
+        return media_info.read(path, timeout=60)
+    except media_info.READ_ERRORS:
         return {}
 
 
@@ -98,7 +91,7 @@ def report_output(path: str, expected_duration: float = None, source_path: str =
                               "The output may be incomplete."))
         problems += check_output(path, expected_duration, source_path, check_audio)
     except Exception as e:
-        print(f"[output_check] {e}")
+        note("Cannot check the output", e)
     for problem in problems:
         warn(_("[Warning] {problem}").format(problem=problem))
     return problems

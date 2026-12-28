@@ -96,6 +96,7 @@ jobs:
         run: |
           pyinstaller --noconfirm --onedir --windowed \
             --name "minilossless" \
+            --icon assets/icons/app.ico \
             --collect-all app \
             --collect-all PyQt6 \
             --collect-all PIL \
@@ -157,6 +158,7 @@ jobs:
       - name: Archive Release (Linux)
         if: runner.os != 'Windows'
         run: |
+          cp assets/linux/install-shortcut.sh dist/minilossless/
           cd dist
           mv minilossless ${{ matrix.artifact_name }}
           tar -czvf ${{ matrix.artifact_name }}${{ matrix.asset_extension }} ${{ matrix.artifact_name }}
