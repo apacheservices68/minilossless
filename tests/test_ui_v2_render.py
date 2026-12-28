@@ -62,6 +62,10 @@ def video(path):
     return next(s for s in ffmpeg_service.get_video_info(path)["streams"] if s["codec_type"] == "video")
 
 
+def test_macos_does_not_paint_its_grey_bar_behind_the_tabs(window):
+    assert not window.tabs.tabBar().drawBase()
+
+
 def test_an_untouched_video_has_nothing_to_render(window):
     dialog = opened(window)
     assert dialog.isVisible() and not dialog.isModal()

@@ -6,6 +6,9 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 
 ## [Unreleased]
 
+### Fixed
+- macOS: the names of the two tabs of **Project > Render** can be read; they stood on a light grey bar
+
 ## [1.0.51] - 2026-12-28
 
 ### Added

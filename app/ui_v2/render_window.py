@@ -45,6 +45,7 @@ class RenderWindow(QDialog):
         self.unticked = {}  # key -> the user's own choice for this video
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
+        self.tabs.tabBar().setDrawBase(False)  # 12282026 macOS paints it light grey, the names could not be read
         self.tabs.addTab(self.build_settings(), _("Render"))
         self.tabs.addTab(self.build_queue(), _("Job queue"))
         layout = QVBoxLayout(self)
