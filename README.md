@@ -64,6 +64,7 @@ The app opens the new interface (v2). The classic one (v1) is switched off since
 Step-by-step guides with numbered screenshots:
 
 - **[Guide of the new interface (v2)](docs/DOCUMENTATION_V2.md)**
+- **[Guide for the Mac](docs/DOCUMENTATION_MACOS.md)**: installing, and every page with pictures taken on macOS
 - **[Guide of the classic interface (v1)](docs/DOCUMENTATION.md)**
 
 | I want to | v2 | v1 |

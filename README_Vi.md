@@ -65,6 +65,7 @@ App mở giao diện mới (v2). Giao diện cũ (v1) đã tắt từ bản 1.0.
 Hướng dẫn từng bước, có ảnh chụp đánh số:
 
 - **[Hướng dẫn giao diện mới (v2)](docs/DOCUMENTATION_V2_Vi.md)**
+- **[Hướng dẫn cho Mac](docs/DOCUMENTATION_MACOS_Vi.md)**: cài đặt và từng trang, ảnh chụp trên macOS
 - **[Hướng dẫn giao diện cũ (v1)](docs/DOCUMENTATION_Vi.md)**
 
 | Tôi muốn | v2 | v1 |
