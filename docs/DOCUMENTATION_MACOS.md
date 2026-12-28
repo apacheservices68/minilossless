@@ -50,7 +50,7 @@ FFmpeg and the AI models are inside the app. Only automatic subtitles download a
 ### What differs from Windows and Linux
 
 - **Stabilize video** is not available yet.
-- Version 1.0.51: the names of the two tabs at the top of the Render window stand on grey and are hard to read, but they work. The next version has it repaired, as in the pictures.
+- Version 1.0.51: the names of the two tabs at the top of the Render window stand on grey and are hard to read, but they work. Version 1.0.52 has it repaired, as in the pictures.
 - Videos are exported with the CPU; the acceleration of Apple chips is not used yet.
 - The window is at least about 1240 points wide. If its right edge is out of sight: **System Settings > Displays**, choose a size with more space.
 

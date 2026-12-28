@@ -50,7 +50,7 @@ FFmpeg và model AI đã có sẵn trong app. Chỉ riêng phụ đề tự đ�
 ### Bản Mac khác gì bản Windows và Linux
 
 - **Ổn định hình** chưa dùng được.
-- Bản 1.0.51: tên hai tab ở đầu cửa sổ Render nằm trên nền xám nên khó đọc, vẫn bấm được. Bản sau đã sửa, như trong ảnh.
+- Bản 1.0.51: tên hai tab ở đầu cửa sổ Render nằm trên nền xám nên khó đọc, vẫn bấm được. Bản 1.0.52 đã sửa, như trong ảnh.
 - Xuất video bằng CPU, chưa dùng phần tăng tốc của chip Apple.
 - Cửa sổ rộng ít nhất khoảng 1240 điểm. Nếu mép phải bị khuất: **Cài đặt hệ thống > Màn hình**, chọn mức có nhiều không gian hơn.
 
