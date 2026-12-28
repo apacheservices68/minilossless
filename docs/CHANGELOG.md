@@ -7,6 +7,7 @@ Tiếng Việt: các thay đổi giống nhau, xem tên tính năng trong từng
 ## [Unreleased]
 
 ### Fixed
+- Watermark & AI: a text can be turned to exactly 90°. The slider goes from -180° to 180° and stops at 0, 45, 90..., and the angle can be typed beside it
 - macOS: the names of the two tabs of **Project > Render** can be read; they stood on a light grey bar
 
 ## [1.0.51] - 2026-12-28

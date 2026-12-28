@@ -283,14 +283,14 @@ def test_adding_selecting_and_deleting_an_image(tab, tmp_path, monkeypatch):
     editor = tab.text_editor_widget
 
     assert not editor.edit_form.isRowVisible(editor.spin_font_size)
-    assert not editor.edit_form.isRowVisible(editor.slider_rotation)
+    assert not editor.edit_form.isRowVisible(editor.rotation_row)
     assert editor.edit_form.isRowVisible(editor.slider_opacity)
 
     editor.slider_opacity.setValue(30)
     assert tab.overlay_items[0].opacity_val == 0.3
 
     tab.clear_text_selection()
-    assert editor.edit_form.isRowVisible(editor.slider_rotation)
+    assert editor.edit_form.isRowVisible(editor.rotation_row)
     tab.reset_tab()
     tab.warnings.clear()
     # an image can be deleted

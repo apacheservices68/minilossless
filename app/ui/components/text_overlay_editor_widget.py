@@ -14,6 +14,21 @@ from app.ui.overlay.text_overlay_item import (
     DEFAULT_BORDER_COLOR, DEFAULT_BORDER_PERCENT, DEFAULT_TEXT_COLOR, MAX_BORDER_PERCENT
 )
 
+SNAP_EVERY, SNAP_WITHIN = 45, 4  # degrees
+
+
+def half_turn(angle) -> int:
+    """12282026 The same direction between -179 and 180 degrees: older projects may have any angle from -360 to 360."""
+    angle = round(angle) % 360
+    return angle - 360 if angle > 180 else angle
+
+
+def snapped(angle: int) -> int:
+    """12282026 An upright or a level text is what most people want: near such an angle the slider goes to it."""
+    straight = round(angle / SNAP_EVERY) * SNAP_EVERY
+    return straight if abs(angle - straight) <= SNAP_WITHIN else angle
+
+
 class TextOverlayEditorWidget(QWidget):
     add_text_overlay = pyqtSignal()
     add_image_overlay = pyqtSignal()
@@ -42,9 +57,23 @@ class TextOverlayEditorWidget(QWidget):
         self.spin_font_size.valueChanged.connect(self.on_properties_changed)
         
         self.slider_rotation = QSlider(Qt.Orientation.Horizontal)
-        self.slider_rotation.setRange(-360, 360)
+        # 12282026 It was -360 to 360: more than two degrees for each pixel of the slider, 90 could not be hit
+        self.slider_rotation.setRange(-180, 180)
         self.slider_rotation.setValue(0)
+        self.spin_rotation = QSpinBox()
+        self.spin_rotation.setRange(-180, 180)
+        self.spin_rotation.setWrapping(True)
+        self.spin_rotation.setSuffix("°")
+        self.spin_rotation.setToolTip(_("Rotation Angle (°)"))
+        self.slider_rotation.sliderMoved.connect(lambda angle: self.slider_rotation.setValue(snapped(angle)))
+        self.slider_rotation.valueChanged.connect(self.spin_rotation.setValue)
+        self.spin_rotation.valueChanged.connect(self.slider_rotation.setValue)
         self.slider_rotation.valueChanged.connect(self.on_properties_changed)
+        self.rotation_row = QWidget()
+        rotation_layout = QHBoxLayout(self.rotation_row)
+        rotation_layout.setContentsMargins(0, 0, 0, 0)
+        rotation_layout.addWidget(self.slider_rotation, 1)
+        rotation_layout.addWidget(self.spin_rotation)
         
         self.slider_opacity = QSlider(Qt.Orientation.Horizontal)
         self.slider_opacity.setRange(0, 100)
@@ -69,13 +98,13 @@ class TextOverlayEditorWidget(QWidget):
         border_layout.addWidget(self.btn_border_color)
 
         edit_form.addRow(icon_label("🔠", _("Font Size (px)"), self.spin_font_size), self.spin_font_size)
-        edit_form.addRow(icon_label("🔄", _("Rotation Angle (°)"), self.slider_rotation), self.slider_rotation)
+        edit_form.addRow(icon_label("🔄", _("Rotation Angle (°)"), self.slider_rotation), self.rotation_row)
         edit_form.addRow(icon_label("🎨", _("Text Color"), self.btn_text_color), self.btn_text_color)
         edit_form.addRow(icon_label("🔲", _("Border Width and Color"), self.border_row), self.border_row)
         edit_form.addRow(icon_label("💧", _("Opacity (%)"), self.slider_opacity), self.slider_opacity)
         text_layout.addLayout(edit_form)
         # 12062026 Rows that only make sense for text; hidden while a picture is selected
-        self._text_style_rows = [self.txt_overlay_text, self.spin_font_size, self.slider_rotation,
+        self._text_style_rows = [self.txt_overlay_text, self.spin_font_size, self.rotation_row,
                                  self.btn_text_color, self.border_row]
         
         self.list_overlays = QListWidget()
@@ -145,7 +174,7 @@ class TextOverlayEditorWidget(QWidget):
         controls = (
             (self.txt_overlay_text, text, lambda value: self.txt_overlay_text.setText(value)),
             (self.spin_font_size, font_size, lambda value: self.spin_font_size.setValue(value)),
-            (self.slider_rotation, angle, lambda value: self.slider_rotation.setValue(int(value))),
+            (self.slider_rotation, angle, self.show_angle),
             (self.slider_opacity, opacity, lambda value: self.slider_opacity.setValue(int(value * 100))),
             (self.btn_text_color, color, lambda value: self.btn_text_color.set_color(value)),
             (self.btn_border_color, border_color, lambda value: self.btn_border_color.set_color(value)),
@@ -156,6 +185,13 @@ class TextOverlayEditorWidget(QWidget):
                 widget.blockSignals(True)
                 apply(value)
                 widget.blockSignals(False)
+
+    def show_angle(self, angle):
+        """Without a signal of the number field either: set_properties only fills the controls."""
+        self.spin_rotation.blockSignals(True)
+        self.spin_rotation.setValue(half_turn(angle))
+        self.spin_rotation.blockSignals(False)
+        self.slider_rotation.setValue(half_turn(angle))
 
     # Add on 08172026 @apacheservice68 | editor encapsulating all reset actions
     def reset_ui(self):
