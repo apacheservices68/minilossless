@@ -9,7 +9,7 @@ tab works on it unchanged. The video widget is a single widget that moves into t
 the position, volume and mute state go with it, because they belong to the engine.
 """
 from PyQt6.QtCore import Q_ARG, QObject, Qt, QUrl, pyqtSignal
-from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
+from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer, QVideoFrame
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout
 
@@ -49,7 +49,8 @@ class PlayerEngine(QObject):
         self.player = EnginePlayer()  # see SafeMediaPlayer: avoids a GIL / Qt mutex freeze
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
-        self.player.setVideoOutput(self.video_widget)
+        self._outputs = []  # 12282026 every widget or item the video was drawn on
+        self.draw_on(self.video_widget)
         self.loaded_path = ""
         self.speed = 1.0
         self.actual_size = False
@@ -78,17 +79,33 @@ class PlayerEngine(QObject):
         self.player.setSource(QUrl.fromLocalFile(path))
         show_first_frame(self.player)
         self.loaded_path = path
+        self.clear_pictures()
         return True
+
+    def draw_on(self, output):
+        """12282026 The only way to move the video to another widget or item, so that clear_pictures knows them all."""
+        if output not in self._outputs:
+            self._outputs.append(output)
+        if self.player.videoOutput() is not output:
+            self.player.setVideoOutput(output)
+
+    def clear_pictures(self):
+        """
+        12282026 Qt empties only the output in use when the source changes. The others keep the last frame they got, and
+        a closed video was seen again on every page that had shown it.
+        """
+        for output in self._outputs:
+            output.videoSink().setVideoFrame(QVideoFrame())
 
     def use_widget(self):
         """Draw the video in the widget of the Cut and Audio pages; the other pages have a graphics item of their own."""
         output = self.actual_view.video_item if self.actual_size else self.video_widget
-        if self.player.videoOutput() is not output:
-            self.player.setVideoOutput(output)
+        self.draw_on(output)
 
     def forget(self):
         """The workspace was reset: the next load always sets the source again."""
         self.loaded_path = ""
+        self.clear_pictures()
 
 
 class PlayerViewV2(VideoPlayerWidget):

@@ -85,7 +85,7 @@ class _CropPlayerView:
 
     def claim(self):
         """This page is open: the shared player draws into the graphics item."""
-        self.engine.player.setVideoOutput(self.video_item)
+        self.engine.draw_on(self.video_item)
         self.view.show()
         self.container.set_actual_size(self.engine.actual_size)  # places the picture, which also calls fit_in_view
 

@@ -68,7 +68,7 @@ class RotatePlayerView(VideoPlayerWidget):
 
     def claim(self):
         """This page is open: the shared player draws into the graphics item."""
-        self.engine.player.setVideoOutput(self.video_item)
+        self.engine.draw_on(self.video_item)
         self.fit_video_to_view()  # 1:1 or fit may have been chosen on another page
         QTimer.singleShot(100, self._on_video_size_changed)  # the sink may not repeat a size it already knew
 

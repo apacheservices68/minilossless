@@ -116,7 +116,7 @@ class PreviewV2(VideoPlayerPreviewWidget):
 
     def claim(self):
         """This page is open: the shared player draws into the graphics item that the overlays sit on."""
-        self.engine.player.setVideoOutput(self.video_item)
+        self.engine.draw_on(self.video_item)
         self.fit_video_in_view()
 
 
