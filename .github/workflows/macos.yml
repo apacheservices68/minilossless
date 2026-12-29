@@ -120,8 +120,10 @@ jobs:
           path: minilossless-macos-arm64.dmg
 
       - name: Upload to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        # 12292026 GitHub had no Mac for the v1.0.53 tag, so this branch builds the same code and adds the file to that release
+        if: github.ref == 'refs/heads/macos-1.0.53'
         uses: softprops/action-gh-release@v2
         with:
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          tag_name: v1.0.53
+          prerelease: false
           files: minilossless-macos-arm64.dmg
